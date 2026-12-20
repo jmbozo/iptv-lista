@@ -24,14 +24,39 @@ const MAX_VALIDAR = (() => {
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
 const CONCURRENCIA = 6
-const MAX_FEEDS = 80
-const MAX_ITEMS = 12000
+const MAX_FEEDS = 120
+const MAX_ITEMS = 20000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 
 const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/countries/cl.m3u', origen: 'iptv-org', grupo: 'TV', cap: 220, confianza: 2 },
   { url: 'https://broadcastatlas.com/official.m3u', origen: 'broadcastatlas', grupo: 'TV', cap: 160, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/movies.m3u', origen: 'iptv-org', grupo: 'Películas', cap: 80, confianza: 2 }
+  { url: 'https://iptv-org.github.io/iptv/categories/movies.m3u', origen: 'iptv-org', grupo: 'Películas', cap: 80, confianza: 2 },
+  { url: 'https://www.tdtchannels.com/lists/tv.m3u8', origen: 'tdtchannels', grupo: 'TV', cap: 220, confianza: 2 },
+  { url: 'https://www.m3u.cl/lista/CL.m3u', origen: 'm3u.cl', grupo: 'TV', cap: 160, confianza: 2 },
+  { url: 'https://www.m3u.cl/lista/AR.m3u', origen: 'm3u.cl', grupo: 'TV', cap: 120, confianza: 2 },
+  { url: 'https://www.m3u.cl/lista/MX.m3u', origen: 'm3u.cl', grupo: 'TV', cap: 120, confianza: 2 },
+  { url: 'https://www.m3u.cl/lista/PE.m3u', origen: 'm3u.cl', grupo: 'TV', cap: 100, confianza: 2 },
+  { url: 'https://www.m3u.cl/lista/CO.m3u', origen: 'm3u.cl', grupo: 'TV', cap: 100, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/regions/latam.m3u', origen: 'iptv-org', grupo: 'TV', cap: 300, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', origen: 'iptv-org', grupo: 'TV', cap: 300, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/uy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/do.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/ec.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/gt.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/hn.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/sv.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/bo.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/cr.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/pa.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/py.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/ve.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/es.m3u', origen: 'iptv-org', grupo: 'TV', cap: 160, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/news.m3u', origen: 'iptv-org', grupo: 'Noticias', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', origen: 'iptv-org', grupo: 'Deportes', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/music.m3u', origen: 'iptv-org', grupo: 'Música', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 60, confianza: 2 }
 ]
 const QUERIES = [
   'm3u playlist in:name,description pushed:>2025-06-01',
@@ -39,14 +64,23 @@ const QUERIES = [
   'iptv m3u8 playlist in:name,description pushed:>2025-06-01',
   'series m3u public domain in:name,description,readme',
   'free tv m3u latino in:name,description',
-  'canales chile m3u in:name,description,readme'
+  'canales chile m3u in:name,description,readme',
+  'listas m3u canales abiertos in:name,description,readme',
+  'iptv chile m3u in:name,description',
+  'tv en vivo m3u8 lista in:name,description pushed:>2025-01-01',
+  'vod peliculas m3u publico in:name,description,readme',
+  'radios tv streaming m3u in:name,description',
+  'public domain films m3u archive in:name,description,readme'
 ]
 const ARCHIVE_JOBS = [
   ['collection:feature_films AND language:(spa OR Spanish)', 'Cine en español'],
   ['collection:feature_films AND year:[2020 TO ' + new Date().getFullYear() + ']', 'Películas'],
   ['collection:classic_tv', 'Series'],
   ['collection:feature_films AND mediatype:movies', 'Películas'],
-  ['collection:classic_tv AND language:(spa OR Spanish)', 'Series']
+  ['collection:classic_tv AND language:(spa OR Spanish)', 'Series'],
+  ['collection:feature_films AND (comedy OR horror OR western)', 'Películas'],
+  ['collection:cartoon_tv OR subject:animation', 'Series'],
+  ['collection:feature_films AND year:[2000 TO ' + new Date().getFullYear() + ']', 'Películas']
 ]
 
 const PAISES = {
@@ -84,6 +118,11 @@ function inferirGeo(tvgId, feedUrl, group) {
     const f = String(feedUrl || '').match(/\/countries\/([a-z]{2})\.m3u/i)
     if (f) code = f[1].toLowerCase()
   }
+  if (!code) {
+    const f = String(feedUrl || '').match(/\/lista\/([a-z]{2})\.m3u/i)
+    if (f) code = f[1].toLowerCase()
+  }
+  if (!code && /tdtchannels/i.test(String(feedUrl || ''))) code = 'es'
   if (code && !PAISES[code] && !LATAM.has(code) && !EUROPA.has(code)) code = code
   return {
     code,
@@ -501,15 +540,22 @@ function archiveTitle(d, meta, id, group) {
   return clean(t)
 }
 
-async function ingestArchive(state, items, errors) {
-  const job = ARCHIVE_JOBS[(state.archiveIndex || 0) % ARCHIVE_JOBS.length]
-  state.archiveIndex = ((state.archiveIndex || 0) + 1) % ARCHIVE_JOBS.length
+function tipoCandidato(x) {
+  const g = (x.group || '').toLowerCase()
+  if (/series|serie/.test(g) || episode(x.title)) return 'series'
+  if (/pel|cin|movie|film/.test(g) || /pel|cin|movie|film/.test((x.title || '').toLowerCase())) return 'peliculas'
+  if (/\.(mp4|mkv|webm|m4v|mov)$/i.test(x.url)) return 'peliculas'
+  return 'tv'
+}
+
+async function ingestArchive(state, items, errors, idx) {
+  const job = ARCHIVE_JOBS[idx % ARCHIVE_JOBS.length]
   const [query, group] = job
   const search = 'https://archive.org/advancedsearch.php?' + new URLSearchParams({
     q: query + ' AND mediatype:movies AND licenseurl:(*creativecommons.org*) AND format:"MPEG4"',
     'fl[]': 'identifier,title,licenseurl',
     'sort[]': 'addeddate desc',
-    rows: '6',
+    rows: '8',
     page: String(1 + ((state.round || 0) % 3)),
     output: 'json'
   })
@@ -522,7 +568,7 @@ async function ingestArchive(state, items, errors) {
     return 0
   }
   let added = 0
-  for (const d of docs.slice(0, 5)) {
+  for (const d of docs.slice(0, 8)) {
     if (!d.identifier || !/^[\w.-]+$/.test(d.identifier)) continue
     if (!/^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(d.licenseurl || '')) continue
     const root = 'https://archive.org/download/' + d.identifier + '/'
@@ -664,23 +710,37 @@ async function run() {
   for (const f of FIXED_FEEDS) addFeed(state, { ...f, origen: f.origen, confianza: 2 })
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
-  const archiveAdded = await ingestArchive(state, items, errors)
+  const r = state.round || 0
+  const archiveAdded = await ingestArchive(state, items, errors, r % 4) + await ingestArchive(state, items, errors, 4 + (r % 4))
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
   const feedsRonda = activeFeeds.slice(0, 10)
   await pool(feedsRonda, 3, async f => { await processFeed(f, items) })
 
-  let due = Object.values(items)
-    .filter(x => (x.fails || 0) < 8)
-    .filter(x => {
-      if (!x.checked) return true
-      if (x.fails) return now - x.checked >= Math.min(24, Math.pow(2, x.fails - 1)) * HOUR
-      if (x.ok) return now - x.checked >= 6 * HOUR
-      return true
-    })
-    .sort((a, b) => (a.checked || 0) - (b.checked || 0))
-    .slice(0, MAX_VALIDAR)
+  let due = []
+  {
+    const candidatosDue = Object.values(items)
+      .filter(x => (x.fails || 0) < 8)
+      .filter(x => {
+        if (!x.checked) return true
+        if (x.fails) return now - x.checked >= Math.min(24, Math.pow(2, x.fails - 1)) * HOUR
+        if (x.ok) return now - x.checked >= 6 * HOUR
+        return true
+      })
+    const cubos = { tv: [], peliculas: [], series: [] }
+    for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
+    for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
+    const quotas = { tv: Math.round(MAX_VALIDAR * 0.5), peliculas: Math.round(MAX_VALIDAR * 0.25), series: Math.round(MAX_VALIDAR * 0.25) }
+    for (const k of ['tv', 'peliculas', 'series']) due.push(...cubos[k].slice(0, quotas[k]))
+    let i = 0
+    const orden = ['series', 'peliculas', 'tv']
+    while (due.length < MAX_VALIDAR && i < orden.length) {
+      const k = orden[i]
+      due.push(...cubos[k].slice(quotas[k], quotas[k] + (MAX_VALIDAR - due.length)))
+      i++
+    }
+  }
 
   const roundReasons = {}
   let checked = 0
