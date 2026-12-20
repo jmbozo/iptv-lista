@@ -56,6 +56,6 @@ jobs:
             git commit -m "Actualizar lista M3U y EPG $(date -u +%FT%TZ)"
           fi
           git push || {
-            git pull --rebase -X ours origin main
+            git pull --rebase origin main
             git push
           }
