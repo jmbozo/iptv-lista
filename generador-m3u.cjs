@@ -23,9 +23,9 @@ const MAX_VALIDAR = (() => {
   const n = a ? parseInt(a.split('=')[1], 10) : 120
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
-const CONCURRENCIA = 10
-const MAX_FEEDS = 120
-const MAX_ITEMS = 20000
+const CONCURRENCIA = 16
+const MAX_FEEDS = 200
+const MAX_ITEMS = 40000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
@@ -478,7 +478,7 @@ async function discoverGitHub(state, errors) {
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
   const queries = []
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     queries.push(QUERIES[(state.queryIndex || 0) % QUERIES.length])
     state.queryIndex = ((state.queryIndex || 0) + 1) % QUERIES.length
   }
@@ -486,17 +486,17 @@ async function discoverGitHub(state, errors) {
   let revisados = 0
   for (const q of queries) {
     try {
-      const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=8'
+      const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=10'
       const data = await getJson(api, headers)
-      const repos = Array.isArray(data.items) ? data.items.slice(0, 6) : []
+      const repos = Array.isArray(data.items) ? data.items.slice(0, 8) : []
       for (const repo of repos) {
-        if (added >= 30) break
+        if (added >= 45) break
         revisados++
         try {
           const tree = await getJson('https://api.github.com/repos/' + repo.full_name + '/git/trees/' + encodeURIComponent(repo.default_branch || 'main') + '?recursive=1', headers)
           const files = (tree.tree || [])
             .filter(f => f.type === 'blob' && /\.m3u8?$/i.test(f.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(f.path) && (!f.size || f.size < 2000000))
-            .slice(0, 4)
+            .slice(0, 6)
           for (const f of files) {
             const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
             let grupo = 'TV'
@@ -522,7 +522,7 @@ async function discoverGitHub(state, errors) {
 }
 
 async function discoverFuentes(state, errors) {
-  if (state.lastSeeds && now - state.lastSeeds < 12 * HOUR) return { omitido: true, nuevos: 0 }
+  if (state.lastSeeds && now - state.lastSeeds < 6 * HOUR) return { omitido: true, nuevos: 0 }
   state.lastSeeds = now
   const links = new Set()
   for (const seed of SEEDS) {
@@ -550,7 +550,7 @@ async function discoverFuentes(state, errors) {
     else if (/document|docu/.test(p)) grupo = 'Documentales'
     else if (/noticia|news/.test(p)) grupo = 'Noticias'
     const origen = /m3u\.cl/i.test(u) ? 'm3u.cl' : /tdtchannels/i.test(u) ? 'tdtchannels' : /iptv-org|github\.io|raw\.githubusercontent/i.test(u) ? 'iptv-org' : 'web'
-    if (addFeed(state, { url: u, origen, grupo, cap: 120, confianza: origen === 'web' ? 0 : 1 })) added++
+    if (addFeed(state, { url: u, origen, grupo, cap: 200, confianza: origen === 'web' ? 0 : 1 })) added++
   }
   return { omitido: false, nuevos: added }
 }
@@ -751,7 +751,7 @@ function publish(live, state, report) {
     lines.push(x.url)
   }
   const content = lines.join('\r\n') + '\r\n'
-  const ok = live.length > 0 && live.length >= 0.6 * (state.total || 0)
+  const ok = live.length > 0 && live.length >= 0.4 * (state.total || 0)
   if (ok) {
     if (fs.existsSync(FILES.out)) save(FILES.prev, fs.readFileSync(FILES.out))
     save(FILES.out, content)
@@ -778,8 +778,8 @@ async function run() {
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
-  const feedsRonda = activeFeeds.slice(0, 16)
-  await pool(feedsRonda, 4, async f => { await processFeed(f, items) })
+  const feedsRonda = activeFeeds.slice(0, 20)
+  await pool(feedsRonda, 6, async f => { await processFeed(f, items) })
 
   let due = []
   {
@@ -840,9 +840,9 @@ async function run() {
     f.probados = own.length
     f.validos = own.filter(x => x.ok > 0).length
     if (f.probados >= 15) {
-      if (f.validos / f.probados < 0.15) f.malas = (f.malas || 0) + 1
+      if (f.validos / f.probados < 0.10) f.malas = (f.malas || 0) + 1
       else f.malas = 0
-      if ((f.malas || 0) >= 2) f.retirada = true
+      if ((f.malas || 0) >= 3) f.retirada = true
     }
   }
 
@@ -851,7 +851,7 @@ async function run() {
   const seenUrl = new Set()
   const seenTitulo = new Set()
   const candidatos = Object.values(items)
-    .filter(x => x.ok && (x.fails || 0) < 3 && now - x.ok <= 72 * HOUR)
+    .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
     .sort((a, b) => (isHttps(b.url) ? 1 : 0) - (isHttps(a.url) ? 1 : 0))
   for (const x of candidatos) {
     asegurarGeo(x)
