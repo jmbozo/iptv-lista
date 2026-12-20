@@ -89,6 +89,11 @@ const QUERIES = [
   'radios tv streaming m3u in:name,description',
   'public domain films m3u archive in:name,description,readme'
 ]
+const SEEDS = [
+  'https://iptv-org.github.io/iptv/PLAYLISTS.md',
+  'https://www.m3u.cl/',
+  'https://www.tdtchannels.com/lists/'
+]
 const PAISES = {
   cl: 'Chile', ar: 'Argentina', bo: 'Bolivia', br: 'Brasil', co: 'Colombia', cr: 'Costa Rica',
   cu: 'Cuba', do: 'República Dominicana', ec: 'Ecuador', sv: 'El Salvador', gt: 'Guatemala',
@@ -245,6 +250,16 @@ async function getText(url, timeout = 15000, headers = {}) {
 
 async function getJson(url, headers = {}, timeout = 18000) {
   return JSON.parse(await getText(url, timeout, { accept: 'application/vnd.github+json, application/json', ...headers }))
+}
+
+async function getRawText(url, timeout = 20000, max = 3000000) {
+  const signal = AbortSignal.timeout(timeout)
+  const { r } = await request(url, { signal, headers: { accept: 'text/html, text/plain, */*' } })
+  if (!r.ok) {
+    if (r.body) await r.body.cancel().catch(() => {})
+    throw httpError(r.status)
+  }
+  return (await readLimited(r, max)).toString('utf8')
 }
 
 async function getBytes(url, range, timeout = 14000, max = 512) {
@@ -506,6 +521,40 @@ async function discoverGitHub(state, errors) {
   return { ok: true, consultas: queries, repos: revisados, nuevos: added }
 }
 
+async function discoverFuentes(state, errors) {
+  if (state.lastSeeds && now - state.lastSeeds < 12 * HOUR) return { omitido: true, nuevos: 0 }
+  state.lastSeeds = now
+  const links = new Set()
+  for (const seed of SEEDS) {
+    try {
+      const txt = await getRawText(seed)
+      const re = /https?:\/\/[^\s"'<>()]+\.m3u8?(?:\?[^\s"'<>)]*)?/gi
+      for (const m of txt.match(re) || []) links.add(m.replace(/[.,;]+$/, ''))
+    } catch (e) {
+      errors.push('Seed ' + seed + ': ' + e.message)
+    }
+  }
+  let added = 0
+  for (const u of links) {
+    if (Object.keys(state.feeds).length >= MAX_FEEDS) break
+    if (!/^https?:\/\//i.test(u)) continue
+    if (state.feeds[u]) continue
+    if (/\/index(\.m3u)?$|index\.(category|country|language|region)\.m3u$|radio/i.test(u)) continue
+    const p = u.toLowerCase()
+    let grupo = 'TV'
+    if (/pelicula|movie|film|cine/.test(p)) grupo = 'Películas'
+    else if (/serie|series/.test(p)) grupo = 'Series'
+    else if (/deporte|sport/.test(p)) grupo = 'Deportes'
+    else if (/musica|music/.test(p)) grupo = 'Música'
+    else if (/infantil|kids|child/.test(p)) grupo = 'Infantil'
+    else if (/document|docu/.test(p)) grupo = 'Documentales'
+    else if (/noticia|news/.test(p)) grupo = 'Noticias'
+    const origen = /m3u\.cl/i.test(u) ? 'm3u.cl' : /tdtchannels/i.test(u) ? 'tdtchannels' : /iptv-org|github\.io|raw\.githubusercontent/i.test(u) ? 'iptv-org' : 'web'
+    if (addFeed(state, { url: u, origen, grupo, cap: 120, confianza: origen === 'web' ? 0 : 1 })) added++
+  }
+  return { omitido: false, nuevos: added }
+}
+
 function loadExtraFeeds(state) {
   let n = 0
   try {
@@ -722,6 +771,7 @@ async function run() {
   for (const f of FIXED_FEEDS) addFeed(state, { ...f, origen: f.origen, confianza: 2 })
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
+  const fuentes = await discoverFuentes(state, errors)
   // Fuera Internet Archive (cine antiguo con licencia CC).
   for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
   const archiveAdded = 0
@@ -824,6 +874,7 @@ async function run() {
       activas: Object.values(state.feeds).filter(f => !f.retirada).length,
       procesadas: feedsRonda.length,
       personales,
+      descubiertas: fuentes && fuentes.nuevos ? fuentes.nuevos : 0,
       retiradas: Object.values(state.feeds).filter(f => f.retirada).map(f => f.origen)
     },
     github,
