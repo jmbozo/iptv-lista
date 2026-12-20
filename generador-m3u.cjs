@@ -27,6 +27,7 @@ const CONCURRENCIA = 10
 const MAX_FEEDS = 120
 const MAX_ITEMS = 20000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
+const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
 const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/countries/cl.m3u', origen: 'iptv-org', grupo: 'TV', cap: 220, confianza: 2 },
@@ -194,7 +195,7 @@ async function request(url, { headers = {}, signal, redirects = 5 } = {}) {
     const r = await fetch(u.href, {
       redirect: 'manual',
       signal,
-      headers: { 'user-agent': UA, accept: '*/*', ...headers }
+      headers: { 'user-agent': UA, accept: '*/*', 'accept-language': 'es-CL,es;q=0.9,en;q=0.8', 'cache-control': 'no-cache', ...headers }
     })
     if (r.status >= 300 && r.status < 400) {
       const loc = r.headers.get('location')
@@ -216,7 +217,12 @@ function httpError(status) {
 
 async function getText(url, timeout = 15000, headers = {}) {
   const signal = AbortSignal.timeout(timeout)
-  const { r } = await request(url, { signal, headers })
+  let res = await request(url, { signal, headers })
+  if (res.r.status === 401 || res.r.status === 403) {
+    if (res.r.body) await res.r.body.cancel().catch(() => {})
+    res = await request(url, { signal, headers: { ...headers, 'user-agent': UA_VLC } })
+  }
+  const { r } = res
   if (!r.ok) {
     if (r.body) await r.body.cancel().catch(() => {})
     throw httpError(r.status)
@@ -239,7 +245,12 @@ async function getJson(url, headers = {}, timeout = 18000) {
 async function getBytes(url, range, timeout = 14000, max = 512) {
   const signal = AbortSignal.timeout(timeout)
   const headers = range ? { range } : {}
-  const { r } = await request(url, { signal, headers })
+  let res = await request(url, { signal, headers })
+  if ((res.r.status === 401 || res.r.status === 403) && range) {
+    if (res.r.body) await res.r.body.cancel().catch(() => {})
+    res = await request(url, { signal, headers: { 'user-agent': UA_VLC } })
+  }
+  const { r } = res
   if (!r.ok && r.status !== 206) {
     if (r.body) await r.body.cancel().catch(() => {})
     throw httpError(r.status)
@@ -265,6 +276,7 @@ function firstUri(txt) {
 }
 
 function reasonOf(e) {
+  if (e && e.status === 451) return 'geobloqueado'
   if (e && (e.status === 401 || e.status === 403)) return 'requiere_credenciales'
   if (e && (e.status === 404 || e.status === 410)) return 'no_encontrado'
   if (e && e.status === 429) return 'limite'
@@ -790,6 +802,7 @@ async function run() {
       .filter(x => {
         if (!x.checked) return true
         if (x.fails) return now - x.checked >= Math.min(24, Math.pow(2, x.fails - 1)) * HOUR
+        if (x.motivo === 'requiere_credenciales' || x.motivo === 'geobloqueado') return now - x.checked >= 24 * HOUR
         if (x.ok) return now - x.checked >= 6 * HOUR
         return true
       })
