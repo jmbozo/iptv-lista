@@ -8,6 +8,17 @@ Reemplaza `USUARIO` por tu usuario de GitHub:
 
 - Reproductor web (carga la lista automaticamente): `https://USUARIO.github.io/iptv-lista/`
 - Catalogo ordenado por region y pais: `https://USUARIO.github.io/iptv-lista/catalogo.html`
+
+## Proxy CORS/HTTPS (para que todo reproduzca en el navegador)
+
+Algunos canales no reproducen en el navegador por CORS o por enlaces `http://`. La solucion es un proxy propio en Cloudflare Workers (gratis):
+
+1. En `cloudflare.com` crea un Worker nuevo.
+2. Pega el contenido de `proxy-worker.js` y despliega.
+3. Copia la URL del Worker (ej. `https://tu-worker.workers.dev/?url=`) y pega en `config.js` dentro de `window.IPTV_PROXY`.
+4. Haz commit/push de `config.js`; el reproductor usara ese proxy automaticamente y lo reintentara solo si un canal falla por CORS/HTTP.
+
+Tambien puedes escribirlo a mano en el reproductor, en la seccion "Proxy CORS/HTTPS opcional" (se guarda solo en tu navegador).
 - Lista completa: `https://USUARIO.github.io/iptv-lista/lista.m3u`
 - EPG Chile: `https://USUARIO.github.io/iptv-lista/epg/chile.xml.gz`
 - EPG Mundo: `https://USUARIO.github.io/iptv-lista/epg/mundo.xml.gz`
