@@ -1,30 +1,31 @@
 {
-  "fecha": "20-12-2026, 8:56:17 p. m.",
-  "ronda": 14,
-  "duracionSeg": 22,
+  "fecha": "20-12-2026, 8:57:58 p. m.",
+  "ronda": 15,
+  "duracionSeg": 18,
   "fuentes": {
     "total": 49,
     "activas": 49,
     "procesadas": 16,
     "personales": 0,
+    "descubiertas": 0,
     "retiradas": []
   },
   "github": {
     "omitido": true
   },
-  "candidatos": 7865,
-  "pendientes": 6737,
+  "candidatos": 8175,
+  "pendientes": 6927,
   "comprobados": 120,
-  "validos": 691,
+  "validos": 722,
   "nuevos": 0,
   "archivadosNuevos": 0,
   "porRegion": {
     "Chile": 152,
     "Latinoamérica": 60,
     "España": 30,
-    "Norteamérica": 125,
-    "Europa": 152,
-    "Internacional": 172
+    "Norteamérica": 140,
+    "Europa": 154,
+    "Internacional": 186
   },
   "porPais": {
     "AE": 10,
@@ -38,7 +39,7 @@
     "BG": 10,
     "Bolivia": 2,
     "Brasil": 9,
-    "Canadá": 1,
+    "Canadá": 2,
     "Chequia": 7,
     "Chile": 152,
     "China": 1,
@@ -48,11 +49,11 @@
     "Corea del Sur": 1,
     "Costa Rica": 1,
     "EE": 1,
-    "Egipto": 2,
+    "Egipto": 3,
     "España": 30,
-    "Estados Unidos": 124,
+    "Estados Unidos": 138,
     "Finlandia": 1,
-    "Francia": 18,
+    "Francia": 19,
     "GE": 1,
     "GH": 1,
     "GN": 1,
@@ -61,10 +62,10 @@
     "HT": 1,
     "Hungría": 8,
     "India": 41,
-    "Internacional": 33,
+    "Internacional": 45,
     "IQ": 4,
     "IR": 4,
-    "Israel": 10,
+    "Israel": 11,
     "Italia": 3,
     "JM": 1,
     "KH": 1,
@@ -86,7 +87,7 @@
     "PS": 1,
     "Puerto Rico": 1,
     "QA": 7,
-    "Reino Unido": 16,
+    "Reino Unido": 17,
     "República Dominicana": 6,
     "Rumania": 13,
     "Rusia": 34,
@@ -105,19 +106,19 @@
     "YE": 1
   },
   "porGrupo": {
-    "Movies": 233,
+    "Movies": 236,
     "Entertainment": 22,
     "Películas": 53,
     "Culture": 8,
     "Classic": 5,
     "Music": 26,
     "Kids": 6,
-    "Series": 36,
+    "Series": 52,
     "Religious": 33,
-    "News": 62,
+    "News": 71,
     "General": 102,
-    "TV": 33,
-    "Sports": 3,
+    "TV": 34,
+    "Sports": 5,
     "Education": 3,
     "Business": 3,
     "Travel": 2,
@@ -158,16 +159,19 @@
     "Cooking": 1
   },
   "formatos": {
-    "hls": 670,
+    "hls": 701,
     "mp4": 1,
     "ts": 20
   },
   "rechazosRonda": {
-    "no_encontrado": 6,
-    "requiere_credenciales": 2,
-    "sin_respuesta": 52,
-    "respuesta_html": 1
+    "requiere_credenciales": 22,
+    "no_encontrado": 1,
+    "sin_respuesta": 66
   },
-  "errores": [],
+  "errores": [
+    "Seed https://iptv-org.github.io/iptv/PLAYLISTS.md: HTTP 404",
+    "Seed https://www.m3u.cl/: HTTP 403",
+    "Seed https://www.tdtchannels.com/lists/: HTTP 403"
+  ],
   "publicacion": "actualizada"
 }
