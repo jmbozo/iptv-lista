@@ -6,6 +6,7 @@ Generador automatico de una unica lista M3U (`lista.m3u`) y guia EPG ejecutado p
 
 Reemplaza `USUARIO` por tu usuario de GitHub:
 
+- Catalogo ordenado por region y pais: `https://USUARIO.github.io/iptv-lista/`
 - Lista completa: `https://USUARIO.github.io/iptv-lista/lista.m3u`
 - EPG Chile: `https://USUARIO.github.io/iptv-lista/epg/chile.xml.gz`
 - EPG Mundo: `https://USUARIO.github.io/iptv-lista/epg/mundo.xml.gz`

@@ -49,6 +49,60 @@ const ARCHIVE_JOBS = [
   ['collection:classic_tv AND language:(spa OR Spanish)', 'Series']
 ]
 
+const PAISES = {
+  cl: 'Chile', ar: 'Argentina', bo: 'Bolivia', br: 'Brasil', co: 'Colombia', cr: 'Costa Rica',
+  cu: 'Cuba', do: 'República Dominicana', ec: 'Ecuador', sv: 'El Salvador', gt: 'Guatemala',
+  hn: 'Honduras', mx: 'México', ni: 'Nicaragua', pa: 'Panamá', py: 'Paraguay', pe: 'Perú',
+  pr: 'Puerto Rico', uy: 'Uruguay', ve: 'Venezuela', es: 'España', us: 'Estados Unidos',
+  ca: 'Canadá', gb: 'Reino Unido', uk: 'Reino Unido', fr: 'Francia', de: 'Alemania',
+  it: 'Italia', pt: 'Portugal', nl: 'Países Bajos', be: 'Bélgica', ch: 'Suiza', at: 'Austria',
+  se: 'Suecia', no: 'Noruega', dk: 'Dinamarca', fi: 'Finlandia', pl: 'Polonia', ro: 'Rumania',
+  gr: 'Grecia', ie: 'Irlanda', cz: 'Chequia', hu: 'Hungría', ru: 'Rusia', ua: 'Ucrania',
+  tr: 'Turquía', au: 'Australia', nz: 'Nueva Zelanda', jp: 'Japón', kr: 'Corea del Sur',
+  cn: 'China', in: 'India', id: 'Indonesia', ph: 'Filipinas', th: 'Tailandia', il: 'Israel',
+  ma: 'Marruecos', eg: 'Egipto', za: 'Sudáfrica', ng: 'Nigeria'
+}
+const LATAM = new Set(['ar', 'bo', 'br', 'cl', 'co', 'cr', 'cu', 'do', 'ec', 'sv', 'gt', 'hn', 'mx', 'ni', 'pa', 'py', 'pe', 'pr', 'uy', 've'])
+const EUROPA = new Set(['es', 'gb', 'uk', 'fr', 'de', 'it', 'pt', 'nl', 'be', 'ch', 'at', 'se', 'no', 'dk', 'fi', 'pl', 'ro', 'gr', 'ie', 'cz', 'hu', 'ru', 'ua', 'tr'])
+const REGION_ORDEN = ['Chile', 'Latinoamérica', 'España', 'Español', 'Norteamérica', 'Europa', 'Internacional']
+
+function regionDe(code, group) {
+  if (code === 'cl') return 'Chile'
+  if (LATAM.has(code)) return 'Latinoamérica'
+  if (code === 'es') return 'España'
+  if (code === 'us' || code === 'ca') return 'Norteamérica'
+  if (EUROPA.has(code)) return 'Europa'
+  if (!code && /espa/i.test(group || '')) return 'Español'
+  return 'Internacional'
+}
+
+function inferirGeo(tvgId, feedUrl, group) {
+  let code = ''
+  const m = String(tvgId || '').match(/\.([a-zA-Z]{2})(?:@|$)/)
+  if (m) code = m[1].toLowerCase()
+  if (!code) {
+    const f = String(feedUrl || '').match(/\/countries\/([a-z]{2})\.m3u/i)
+    if (f) code = f[1].toLowerCase()
+  }
+  if (code && !PAISES[code] && !LATAM.has(code) && !EUROPA.has(code)) code = code
+  return {
+    code,
+    pais: PAISES[code] || (code ? code.toUpperCase() : ''),
+    region: regionDe(code, group)
+  }
+}
+
+function asegurarGeo(x) {
+  if (!x.region) {
+    const g = inferirGeo(x.tvg && x.tvg.id, x.fuente, x.group)
+    x.pais = g.code
+    x.paisNombre = g.pais
+    x.region = g.region
+  }
+  return x
+}
+
+const regionIdx = r => { const i = REGION_ORDEN.indexOf(r); return i < 0 ? REGION_ORDEN.length : i }
 const clean = x => String(x ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180)
 const attr = x => clean(x).replace(/"/g, "'")
 const key = x => clean(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '')
@@ -285,12 +339,17 @@ function makeItem(it, feed) {
     name: clean(a['tvg-name'] || ''),
     logo: /^https?:\/\//i.test(a['tvg-logo'] || '') ? clean(a['tvg-logo']) : ''
   }
+  const group = it.groupOverride || groupFor(it, feed)
+  const geo = inferirGeo(tvg.id, feed.url, group)
   return {
     title: clean(it.title) || tvg.name || 'Sin titulo',
-    group: it.groupOverride || groupFor(it, feed),
+    group,
     tvg,
     url: it.url,
     fuente: feed.url || feed.origen || 'personal',
+    pais: geo.code,
+    paisNombre: geo.pais,
+    region: geo.region,
     first: now,
     ok: 0,
     checked: 0,
@@ -487,8 +546,91 @@ async function ingestArchive(state, items, errors) {
   return added
 }
 
+function ordenarLive(live) {
+  return live.slice().sort((a, b) =>
+    regionIdx(a.region) - regionIdx(b.region) ||
+    (a.region || '').localeCompare(b.region || '', 'es') ||
+    (a.paisNombre || '').localeCompare(b.paisNombre || '', 'es') ||
+    (a.group || '').localeCompare(b.group || '', 'es') ||
+    b.first - a.first ||
+    a.title.localeCompare(b.title, 'es', { numeric: true }))
+}
+
+function buildCatalog(live, report, now) {
+  const datos = live.map(x => ({
+    t: x.title,
+    u: x.url,
+    g: x.group || 'General',
+    r: x.region || 'Internacional',
+    p: x.paisNombre || 'Internacional',
+    l: x.tvg && x.tvg.logo ? x.tvg.logo : '',
+    f: x.formato || ''
+  }))
+  const json = JSON.stringify(datos).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
+  const regiones = [...new Set(datos.map(x => x.r))].sort((a, b) => regionIdx(a) - regionIdx(b))
+  const paises = [...new Set(datos.map(x => x.p))].sort((a, b) => a.localeCompare(b, 'es'))
+  const grupos = [...new Set(datos.map(x => x.g))].sort((a, b) => a.localeCompare(b, 'es'))
+  const opt = arr => arr.map(v => '<option>' + v.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;') + '</option>').join('')
+  const fecha = new Date(now).toLocaleString('es-CL', { timeZone: 'America/Santiago' })
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Mi lista IPTV</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0c131c;color:#eef3fb;font:15px/1.4 system-ui,Segoe UI,sans-serif}
+header{padding:20px 18px 10px;max-width:1100px;margin:auto}h1{margin:0 0 4px;font-size:24px;color:#79e4c5}
+p,small{color:#9fb1c5;margin:4px 0}a{color:#79e4c5}.links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.links a{background:#182638;border:1px solid #31465f;border-radius:10px;padding:8px 12px;text-decoration:none;font-size:13px}
+main{max-width:1100px;margin:auto;padding:0 18px 50px}
+.filtros{position:sticky;top:0;z-index:5;background:#0c131c;padding:12px 0;display:grid;grid-template-columns:1fr repeat(3,minmax(0,150px));gap:8px}
+input,select{width:100%;min-width:0;background:#182638;color:#fff;border:1px solid #31465f;border-radius:10px;padding:10px;font:inherit}
+@media(max-width:720px){.filtros{grid-template-columns:1fr 1fr}input{grid-column:1/-1}}
+#resumen{display:block;margin:6px 0 14px;color:#9fb1c5;font-size:13px}
+h2{font-size:18px;margin:26px 0 4px;color:#79e4c5;border-bottom:1px solid #22344a;padding-bottom:6px}
+h3{font-size:15px;margin:16px 0 6px;color:#c8d6e8}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1b2a3c}
+.item img{width:38px;height:28px;object-fit:contain;background:#152233;border-radius:6px;flex:none}
+.item .tx{flex:1;min-width:0}.item .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{font-size:12px;color:#8fa3b9}
+.item button,.item a.btn{flex:none;background:#182638;color:#79e4c5;border:1px solid #31465f;border-radius:8px;padding:6px 9px;font-size:12px;text-decoration:none;cursor:pointer}
+mark{background:#254a45;color:#fff;border-radius:3px;padding:0 2px}
+</style></head><body>
+<header><h1>Mi lista IPTV</h1>
+<p>Actualizada: ${fecha} &middot; ${datos.length} titulos validos &middot; ordenada por region y pais</p>
+<div class="links"><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
+<main><section class="filtros"><input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar"><select id="r" aria-label="Region"><option value="">Todas las regiones</option>${opt(regiones)}</select><select id="p" aria-label="Pais"><option value="">Todos los paises</option>${opt(paises)}</select><select id="g" aria-label="Grupo"><option value="">Todos los grupos</option>${opt(grupos)}</select></section>
+<output id="resumen"></output><div id="lista"></div></main>
+<script id="datos" type="application/json">${json}</script>
+<script>
+(function(){
+const datos=JSON.parse(document.getElementById('datos').textContent);
+const q=document.getElementById('q'),sr=document.getElementById('r'),sp=document.getElementById('p'),sg=document.getElementById('g'),out=document.getElementById('lista'),res=document.getElementById('resumen');
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const marca=(texto,terms)=>{if(!terms.length)return esc(texto);let s=esc(texto);for(const t of terms){const i=s.toLowerCase().indexOf(t);if(i>=0)s=s.slice(0,i)+'<mark>'+s.slice(i,i+t.length)+'</mark>'+s.slice(i+t.length)}return s};
+function pintar(){
+ const terms=norm(q.value).split(/\\s+/).filter(Boolean).slice(0,5);let n=0;
+ const porRegion=new Map();
+ for(const x of datos){
+  if(sr.value&&x.r!==sr.value)continue;if(sp.value&&x.p!==sp.value)continue;if(sg.value&&x.g!==sg.value)continue;
+  if(terms.length){const hay=norm(x.t+' '+x.g+' '+x.p);if(!terms.every(t=>hay.includes(t)))continue}
+  n++;if(!porRegion.has(x.r))porRegion.set(x.r,new Map());const mp=porRegion.get(x.r);if(!mp.has(x.p))mp.set(x.p,[]);mp.get(x.p).push(x);
+ }
+ let html='';
+ for(const [region,paises] of porRegion){html+='<section><h2>'+esc(region)+'</h2>';
+  for(const [pais,items] of paises){html+='<h3>'+esc(pais)+' <small>('+items.length+')</small></h3>';
+   for(const x of items){html+='<div class="item">'+(x.l?'<img loading="lazy" src="'+esc(x.l)+'" alt="">':'')+'<div class="tx"><span class="tt">'+marca(x.t,terms)+'</span><span class="sub">'+esc(x.g)+(x.f?' &middot; '+esc(x.f.toUpperCase()):'')+'</span></div><button type="button" data-u="'+esc(x.u)+'">Copiar</button><a class="btn" href="'+esc(x.u)+'" target="_blank" rel="noreferrer">Abrir</a></div>'}
+  }
+  html+='</section>';
+ }
+ out.innerHTML=html||'<p>Sin resultados.</p>';res.textContent=n+' titulos';
+}
+out.addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;navigator.clipboard.writeText(b.dataset.u).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1200)}).catch(()=>{})});
+q.oninput=sr.onchange=sp.onchange=sg.onchange=pintar;pintar();
+})();
+</script></body></html>`
+}
+
 function publish(live, state, report) {
-  const sorted = live.slice().sort((a, b) => a.group.localeCompare(b.group, 'es') || b.first - a.first || a.title.localeCompare(b.title, 'es', { numeric: true }))
+  const sorted = ordenarLive(live)
   const lines = ['#EXTM3U']
   for (const x of sorted) {
     const attrs = []
@@ -573,6 +715,7 @@ async function run() {
   const live = []
   const seen = new Set()
   for (const x of Object.values(items)) {
+    asegurarGeo(x)
     if (!x.ok || (x.fails || 0) >= 3 || now - x.ok > 72 * HOUR) continue
     const k = normUrl(x.url)
     if (seen.has(k)) continue
@@ -599,6 +742,8 @@ async function run() {
     validos: live.length,
     nuevos: live.filter(x => x.first >= startRound).length,
     archivadosNuevos: archiveAdded,
+    porRegion: Object.fromEntries([...new Set(live.map(x => x.region))].sort((a, b) => regionIdx(a) - regionIdx(b)).map(r => [r, live.filter(x => x.region === r).length])),
+    porPais: Object.fromEntries([...new Set(live.map(x => x.paisNombre || 'Internacional'))].sort((a, b) => a.localeCompare(b, 'es')).map(p => [p, live.filter(x => (x.paisNombre || 'Internacional') === p).length])),
     porGrupo: Object.fromEntries([...new Set(live.map(x => x.group))].map(g => [g, live.filter(x => x.group === g).length])),
     formatos: Object.fromEntries([...new Set(live.map(x => x.formato))].map(f => [f, live.filter(x => x.formato === f).length])),
     rechazosRonda: roundReasons,
@@ -606,6 +751,9 @@ async function run() {
   }
 
   const ok = publish(live, state, report)
+  const catalog = buildCatalog(ordenarLive(live), report, now)
+  save('index.html', catalog)
+  save('catalogo.html', catalog)
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
   console.log(JSON.stringify({ ronda: report.ronda, candidatos: report.candidatos, comprobados: report.comprobados, validos: report.validos, publicacion: report.publicacion, porGrupo: report.porGrupo, rechazos: report.rechazosRonda }).slice(0, 700))
