@@ -649,8 +649,8 @@ async function ingestArchive(state, items, errors, idx) {
     q: query + ' AND mediatype:movies AND licenseurl:(*creativecommons.org*) AND format:"MPEG4"',
     'fl[]': ['identifier', 'title', 'licenseurl', 'year'],
     'sort[]': 'addeddate desc',
-    rows: '8',
-    page: String(1 + ((state.round || 0) % 3)),
+    rows: '20',
+    page: String(1 + (Math.floor((state.round || 0) / ARCHIVE_JOBS.length) % 5)),
     output: 'json'
   })
   let docs
@@ -662,12 +662,15 @@ async function ingestArchive(state, items, errors, idx) {
     return 0
   }
   let added = 0
-  for (const d of docs.slice(0, 8)) {
+  let metas = 0
+  for (const d of docs.slice(0, 20)) {
+    if (metas >= 8) break
     if (!d.identifier || !/^[\w.-]+$/.test(d.identifier)) continue
     if (!/^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(d.licenseurl || '')) continue
     const root = 'https://archive.org/download/' + d.identifier + '/'
     if (Object.keys(items).some(u => u.startsWith(root))) continue
     try {
+      metas++
       const meta = await getJson('https://archive.org/metadata/' + d.identifier)
       const files = (meta.files || []).filter(f => /\.mp4$/i.test(f.name) && !f.private && +f.size > 5000000)
       const file = files.sort((a, b) => (+b.size) - (+a.size))[0]
@@ -681,6 +684,7 @@ async function ingestArchive(state, items, errors, idx) {
       added++
     } catch (e) {
       errors.push('Archive metadatos: ' + d.identifier)
+      if (e && (e.status === 429 || e.status === 403)) { errors.push('Archive limite: se corta la ronda'); break }
     }
   }
   return added
