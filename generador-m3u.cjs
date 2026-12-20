@@ -713,14 +713,21 @@ async function run() {
     }
   }
 
+  const isHttps = u => /^https:\/\//i.test(u)
   const live = []
-  const seen = new Set()
-  for (const x of Object.values(items)) {
+  const seenUrl = new Set()
+  const seenTitulo = new Set()
+  const candidatos = Object.values(items)
+    .filter(x => x.ok && (x.fails || 0) < 3 && now - x.ok <= 72 * HOUR)
+    .sort((a, b) => (isHttps(b.url) ? 1 : 0) - (isHttps(a.url) ? 1 : 0))
+  for (const x of candidatos) {
     asegurarGeo(x)
-    if (!x.ok || (x.fails || 0) >= 3 || now - x.ok > 72 * HOUR) continue
-    const k = normUrl(x.url)
-    if (seen.has(k)) continue
-    seen.add(k)
+    const kUrl = normUrl(x.url)
+    if (seenUrl.has(kUrl)) continue
+    const kTit = key(x.title) + '|' + (x.group || '') + '|' + (x.region || '')
+    if (seenTitulo.has(kTit)) continue
+    seenUrl.add(kUrl)
+    seenTitulo.add(kTit)
     live.push(x)
   }
 
