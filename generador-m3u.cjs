@@ -58,6 +58,8 @@ const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/categories/music.m3u', origen: 'iptv-org', grupo: 'Música', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/comedy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/family.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/series.m3u', origen: 'iptv-org', grupo: 'Series', cap: 120, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/classic.m3u', origen: 'iptv-org', grupo: 'Películas', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/entertainment.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
@@ -453,44 +455,48 @@ async function discoverGitHub(state, errors) {
   state.search = now
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
-  const q = QUERIES[(state.queryIndex || 0) % QUERIES.length]
-  state.queryIndex = ((state.queryIndex || 0) + 1) % QUERIES.length
+  const queries = []
+  for (let i = 0; i < 2; i++) {
+    queries.push(QUERIES[(state.queryIndex || 0) % QUERIES.length])
+    state.queryIndex = ((state.queryIndex || 0) + 1) % QUERIES.length
+  }
   let added = 0
   let revisados = 0
-  try {
-    const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=6'
-    const data = await getJson(api, headers)
-    const repos = Array.isArray(data.items) ? data.items.slice(0, 5) : []
-    for (const repo of repos) {
-      if (added >= 15) break
-      revisados++
-      try {
-        const tree = await getJson('https://api.github.com/repos/' + repo.full_name + '/git/trees/' + encodeURIComponent(repo.default_branch || 'main') + '?recursive=1', headers)
-        const files = (tree.tree || [])
-          .filter(f => f.type === 'blob' && /\.m3u8?$/i.test(f.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(f.path) && (!f.size || f.size < 2000000))
-          .slice(0, 3)
-        for (const f of files) {
-          const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
-          let grupo = 'TV'
-          const p = f.path.toLowerCase()
-          if (/serie|series|tvshow/.test(p)) grupo = 'Series'
-          else if (/movie|film|pelicula|cine|vod/.test(p)) grupo = 'Películas'
-          else if (!/live|tv|channel|canal|iptv/.test(p) && /publicdomain|public.domain/.test((repo.name + ' ' + repo.description + ' ' + p).toLowerCase())) grupo = 'Películas'
-          if (addFeed(state, { url: raw, origen: 'github:' + repo.full_name, grupo, cap: 60, confianza: 0 })) added++
+  for (const q of queries) {
+    try {
+      const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=8'
+      const data = await getJson(api, headers)
+      const repos = Array.isArray(data.items) ? data.items.slice(0, 6) : []
+      for (const repo of repos) {
+        if (added >= 30) break
+        revisados++
+        try {
+          const tree = await getJson('https://api.github.com/repos/' + repo.full_name + '/git/trees/' + encodeURIComponent(repo.default_branch || 'main') + '?recursive=1', headers)
+          const files = (tree.tree || [])
+            .filter(f => f.type === 'blob' && /\.m3u8?$/i.test(f.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(f.path) && (!f.size || f.size < 2000000))
+            .slice(0, 4)
+          for (const f of files) {
+            const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
+            let grupo = 'TV'
+            const p = f.path.toLowerCase()
+            if (/serie|series|tvshow/.test(p)) grupo = 'Series'
+            else if (/movie|film|pelicula|cine|vod/.test(p)) grupo = 'Películas'
+            else if (!/live|tv|channel|canal|iptv/.test(p) && /publicdomain|public.domain/.test((repo.name + ' ' + repo.description + ' ' + p).toLowerCase())) grupo = 'Películas'
+            if (addFeed(state, { url: raw, origen: 'github:' + repo.full_name, grupo, cap: 80, confianza: 0 })) added++
+          }
+        } catch (e) {
+          if (e && (e.status === 403 || e.status === 429)) { errors.push('GitHub limite en arbol de ' + repo.full_name); break }
+          errors.push('GitHub arbol: ' + repo.full_name)
         }
-      } catch (e) {
-        if (e && (e.status === 403 || e.status === 429)) { errors.push('GitHub limite en arbol de ' + repo.full_name); break }
-        errors.push('GitHub arbol: ' + repo.full_name)
       }
+    } catch (e) {
+      const lim = e && (e.status === 403 || e.status === 429)
+      errors.push('GitHub busqueda: ' + (lim ? 'limite de API' : e.message))
+      if (lim) break
     }
-    state.github = { ok: true, consulta: q, repos: revisados, nuevos: added, fecha: now, token: !!token }
-    return { ok: true, consulta: q, repos: revisados, nuevos: added }
-  } catch (e) {
-    const lim = e && (e.status === 403 || e.status === 429)
-    state.github = { ok: false, consulta: q, error: lim ? 'limite_api' : clean(e.message), fecha: now, token: !!token }
-    errors.push('GitHub busqueda: ' + (lim ? 'limite de API' : e.message))
-    return { ok: false, error: lim ? 'limite_api' : clean(e.message) }
   }
+  state.github = { ok: true, consultas: queries, repos: revisados, nuevos: added, fecha: now, token: !!token }
+  return { ok: true, consultas: queries, repos: revisados, nuevos: added }
 }
 
 function loadExtraFeeds(state) {
