@@ -1,0 +1,51 @@
+'use strict'
+// Pruebas de regresion del generador (sin red). Se ejecutan en cada ronda de Actions.
+const assert = require('node:assert')
+const g = require('./generador-m3u.cjs')
+
+let n = 0
+const ok = (cond, msg) => { assert(cond, msg); n++ }
+
+const m3u = [
+  '#EXTM3U',
+  '#EXTINF:-1 tvg-id="Canal13.cl" tvg-logo="https://x/l.png" group-title="General",Canal 13 HD',
+  'https://example.com/c13.m3u8',
+  '#EXTINF:-1 tvg-name="Pelicula A",Pelicula A (2024)',
+  'https://example.com/a.mp4',
+  '#EXTINF:-1 group-title="Series",Serie X - S01E02',
+  'https://example.com/s.m3u8'
+].join('\n')
+const items = g.parseM3U(m3u, 'https://raw.example.com/list.m3u')
+ok(items.length === 3, 'parse 3 items')
+ok(items[0].attrs['tvg-id'] === 'Canal13.cl', 'tvg-id')
+ok(items[0].title === 'Canal 13 HD', 'titulo')
+ok(items[1].title === 'Pelicula A (2024)', 'titulo 2')
+
+const ep = g.episode('Serie X - S01E02')
+ok(ep && ep.name === 'Serie X' && ep.s === 1 && ep.e === 2, 'episode')
+
+ok(g.tipoCandidato({ group: 'Series', url: 'https://x/a.m3u8', title: '' }) === 'series', 'tipo series')
+ok(g.tipoCandidato({ group: 'Movies', url: 'https://x/a.m3u8', title: '' }) === 'peliculas', 'tipo movies')
+ok(g.tipoCandidato({ group: 'News', url: 'https://x/a.m3u8', title: '' }) === 'tv', 'tipo tv')
+ok(g.tipoCandidato({ group: 'General', url: 'https://x/a.mp4', title: '' }) === 'peliculas', 'mp4 peliculas')
+
+ok(g.regionDe('cl') === 'Chile', 'region cl')
+ok(g.regionDe('ar') === 'Latinoamérica', 'region ar')
+ok(g.regionDe('es') === 'España', 'region es')
+ok(g.regionDe('') === 'Internacional', 'region vacia')
+
+const geo = g.inferirGeo('TVN.cl', 'https://iptv-org.github.io/iptv/countries/cl.m3u', '')
+ok(geo.code === 'cl' && geo.pais === 'Chile' && geo.region === 'Chile', 'inferir cl')
+const geo2 = g.inferirGeo('', 'https://www.m3u.cl/lista/AR.m3u', '')
+ok(geo2.code === 'ar' && geo2.pais === 'Argentina', 'inferir m3u.cl')
+const geo3 = g.inferirGeo('', 'https://www.tdtchannels.com/lists/tv.m3u8', '')
+ok(geo3.code === 'es', 'inferir tdtchannels')
+
+const a = { title: 'B', group: 'X', region: 'Latinoamérica', paisNombre: 'Argentina', first: 1 }
+const b = { title: 'A', group: 'X', region: 'Chile', paisNombre: 'Chile', first: 2 }
+ok(g.ordenarLive([a, b])[0] === b, 'orden chile primero')
+
+const planes = g.planesSeries({ x: { title: 'Serie Q - S01E01' }, y: { title: 'Serie Q - S01E03' } })
+ok(planes.some(p => p.code === 'S01E02'), 'hueco S01E02')
+
+console.log('Pruebas OK:', n)

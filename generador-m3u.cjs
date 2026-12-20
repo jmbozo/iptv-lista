@@ -23,7 +23,7 @@ const MAX_VALIDAR = (() => {
   const n = a ? parseInt(a.split('=')[1], 10) : 120
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
-const CONCURRENCIA = 6
+const CONCURRENCIA = 10
 const MAX_FEEDS = 120
 const MAX_ITEMS = 20000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
@@ -438,7 +438,7 @@ function addFeed(state, feed) {
 }
 
 async function discoverGitHub(state, errors) {
-  if (state.search && now - state.search < 6 * HOUR) return { omitido: true }
+  if (state.search && now - state.search < 4 * HOUR) return { omitido: true }
   state.search = now
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
@@ -701,7 +701,7 @@ mark{background:#254a45;color:#fff;border-radius:3px;padding:0 2px}
 </style></head><body>
 <header><h1>Mi lista IPTV</h1>
 <p>Actualizada: ${fecha} &middot; ${datos.length} titulos validos &middot; ordenada por region y pais</p>
-<div class="links"><a href="./">Reproductor</a><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
+<div class="links"><a href="./">Reproductor</a><a href="sistema.html">Sistema en vivo</a><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
 <main><section class="filtros"><input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar"><select id="r" aria-label="Region"><option value="">Todas las regiones</option>${opt(regiones)}</select><select id="p" aria-label="Pais"><option value="">Todos los paises</option>${opt(paises)}</select><select id="g" aria-label="Grupo"><option value="">Todos los grupos</option>${opt(grupos)}</select></section>
 <output id="resumen"></output><div id="lista"></div></main>
 <script id="datos" type="application/json">${json}</script>
@@ -780,8 +780,8 @@ async function run() {
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
-  const feedsRonda = activeFeeds.slice(0, 10)
-  await pool(feedsRonda, 3, async f => { await processFeed(f, items) })
+  const feedsRonda = activeFeeds.slice(0, 16)
+  await pool(feedsRonda, 4, async f => { await processFeed(f, items) })
 
   let due = []
   {
@@ -893,8 +893,15 @@ async function run() {
   if (!ok) console.error('Aviso: lista conservada por baja de validos')
 }
 
-run().catch(e => {
-  console.error('Error fatal: ' + e.message)
-  try { save(FILES.report, JSON.stringify({ fecha: new Date().toISOString(), error: e.message }, null, 2)) } catch {}
-  process.exitCode = 1
-})
+if (require.main === module) {
+  run().catch(e => {
+    console.error('Error fatal: ' + e.message)
+    try { save(FILES.report, JSON.stringify({ fecha: new Date().toISOString(), error: e.message }, null, 2)) } catch {}
+    process.exitCode = 1
+  })
+}
+
+module.exports = {
+  parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
+  ordenarLive, planesSeries, groupFor, buildCatalog, save, FILES
+}

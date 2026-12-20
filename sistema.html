@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: http: data:; connect-src https: http:; base-uri 'none'; form-action 'none'">
+<title>Sistema IPTV en vivo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1017;color:#eef3fb;font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#0d1622;border-bottom:1px solid #1d2d40;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:18px;color:#79e4c5}
+header .sep{flex:1}
+header a,header button{background:#182638;color:#cfe0f2;border:1px solid #31465f;border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}
+header a:hover,header button:hover{border-color:#79e4c5;color:#79e4c5}
+main{max-width:1200px;margin:auto;padding:18px}
+.meta{color:#8fa3b9;font-size:12px;margin:2px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#111c2b;border:1px solid #1d2d40;border-radius:12px;padding:12px}
+.card .v{font-size:24px;font-weight:800;color:#79e4c5}
+.card .k{font-size:11px;color:#8fa3b9;text-transform:uppercase;letter-spacing:.05em}
+section.panel{background:#111c2b;border:1px solid #1d2d40;border-radius:12px;padding:14px;margin-top:16px}
+h2{font-size:15px;color:#79e4c5;margin:0 0 10px}
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.paso{background:#0d1622;border:1px solid #1d2d40;border-radius:10px;padding:10px}
+.paso .num{color:#79e4c5;font-weight:800;font-size:12px;letter-spacing:.08em}
+.paso .txt{font-size:12px;color:#9fb1c5;margin-top:4px}
+.bar{margin:6px 0}
+.bar .lab{display:flex;justify-content:space-between;font-size:12px;color:#c8d6e8}
+.bar .trk{background:#152233;border-radius:6px;height:10px;overflow:hidden;margin-top:3px}
+.bar .fil{background:#2fa887;height:100%;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #1d2d40;vertical-align:top}
+th{color:#8fa3b9;font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.05em}
+td a{color:#79e4c5;text-decoration:none;overflow-wrap:anywhere}
+.verde{color:#79e4c5}.roja{color:#ff9a9a}.ambar{color:#ffd68a}
+#errores{font-size:12px;color:#ffb4b4;white-space:pre-wrap}
+code{background:#152233;border-radius:5px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚙ Sistema IPTV en vivo</h1>
+  <span class="sep"></span>
+  <button type="button" id="recargar">Recargar</button>
+  <a href="./">Reproductor</a>
+  <a href="lista.m3u">lista.m3u</a>
+  <a href="generador-informe.json">informe.json</a>
+</header>
+<main>
+  <div class="meta" id="meta">Cargando informe de la ultima ronda...</div>
+  <div class="cards" id="cards"></div>
+  <section class="panel">
+    <h2>Pipeline de cada ronda (cada 10 minutos)</h2>
+    <div class="pipeline" id="pipeline"></div>
+  </section>
+  <section class="panel"><h2>Grupos</h2><div id="grupos"></div></section>
+  <section class="panel"><h2>Regiones</h2><div id="regiones"></div></section>
+  <section class="panel"><h2>Fuentes (estado en vivo)</h2><div style="overflow:auto"><table id="fuentes"></table></div></section>
+  <section class="panel" id="panelErrores"><h2>Errores de la ultima ronda</h2><div id="errores"></div></section>
+</main>
+<script>
+(function(){
+'use strict';
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function maxDe(obj){var m=0;for(var k in obj){if(obj[k]>m)m=obj[k]}return m||1}
+function barras(sel,obj){
+ var max=maxDe(obj),html='';
+ Object.keys(obj).sort(function(a,b){return obj[b]-obj[a]}).forEach(function(k){
+  html+='<div class="bar"><div class="lab"><span>'+esc(k)+'</span><span>'+obj[k]+'</span></div><div class="trk"><div class="fil" style="width:'+Math.max(2,Math.round(100*obj[k]/max))+'%"></div></div></div>';
+ });
+ document.getElementById(sel).innerHTML=html||'<span class="ambar">Sin datos</span>';
+}
+async function cargar(){
+ try{
+  var r=await fetch('generador-informe.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  var inf=await r.json();
+  var s=null;
+  try{var r2=await fetch('generador-estado.json?t='+Date.now(),{cache:'no-store'});if(r2.ok)s=await r2.json()}catch(e){}
+  document.getElementById('meta').textContent='Ultima ronda #'+inf.ronda+' · '+inf.fecha+' · duro '+inf.duracionSeg+' s · publicacion '+inf.publicacion+' · proxima ronda en <=10 min';
+  var fuentes=inf.fuentes||{};
+  var cards=[['Ronda',inf.ronda],['Candidatos',inf.candidatos],['Pendientes',inf.pendientes],['Comprobados',inf.comprobados],['Validos',inf.validos],['Nuevos',inf.nuevos],['Fuentes',(fuentes.activas||0)+'/'+(fuentes.total||0)],['Errores',(inf.errores||[]).length],['Archivo',inf.archivadosNuevos||0]];
+  document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card"><div class="v">'+esc(c[1])+'</div><div class="k">'+esc(c[0])+'</div></div>'}).join('');
+  var gh=inf.github||{};
+  var ghTxt=gh.omitido?'omitido (ya descubrio hace <4 h)':(gh.ok?('OK · repos '+gh.repos+' · fuentes nuevas '+gh.nuevos+(gh.token?' · con token':'')):('fallo: '+esc(gh.error||'')));
+  var pasos=[
+   ['1 · DESCUBRIR','GitHub: '+ghTxt+'<br>Personal: '+fuentes.personales+' · Archivadas: '+(inf.archivadosNuevos||0)],
+   ['2 · RECOLECTAR','Fuentes procesadas: '+fuentes.procesadas+' · Retiradas: '+(fuentes.retiradas||[]).join(', '||'ninguna')],
+   ['3 · VALIDAR','Comprobados '+inf.comprobados+' · Validos '+inf.validos+' · Rechazos: '+JSON.stringify(inf.rechazosRonda||{})],
+   ['4 · PUBLICAR','lista.m3u '+inf.publicacion+' · formatos: '+JSON.stringify(inf.formatos||{})]
+  ];
+  document.getElementById('pipeline').innerHTML=pasos.map(function(p){return '<div class="paso"><div class="num">'+p[0]+'</div><div class="txt">'+p[1]+'</div></div>'}).join('');
+  barras('grupos',inf.porGrupo||{});
+  barras('regiones',inf.porRegion||{});
+  var feeds=(s&&s.feeds)?Object.values(s.feeds):[];
+  feeds.sort(function(a,b){return (b.probados||0)-(a.probados||0)});
+  var html='<tr><th>Fuente</th><th>Rondas</th><th>Agregados</th><th>Probados</th><th>Validos</th><th>Estado</th></tr>';
+  feeds.slice(0,30).forEach(function(f){
+   var estado=f.retirada?'<span class="roja">retirada</span>':(f.motivo?'<span class="ambar">'+esc(f.motivo)+'</span>':'<span class="verde">activa</span>');
+   html+='<tr><td><a href="'+esc(f.url)+'" target="_blank" rel="noreferrer">'+esc(f.origen||f.url)+'</a></td><td>'+(f.rondas||0)+'</td><td>'+(f.agregados||0)+'</td><td>'+(f.probados||0)+'</td><td>'+(f.validos||0)+'</td><td>'+estado+(f.error?'<br><span class="roja">'+esc(f.error)+'</span>':'')+'</td></tr>';
+  });
+  document.getElementById('fuentes').innerHTML=html;
+  var errs=(inf.errores||[]).slice(0,30);
+  document.getElementById('errores').textContent=errs.length?errs.join('\n'):'Ninguno.';
+  document.getElementById('panelErrores').style.display=errs.length?'':'none';
+ }catch(e){
+  document.getElementById('meta').textContent='No se pudo cargar el informe: '+e.message;
+ }
+}
+document.getElementById('recargar').addEventListener('click',cargar);
+cargar();
+setInterval(cargar,60000);
+})();
+</script>
+</body>
+</html>
