@@ -392,6 +392,7 @@ function makeItem(it, feed) {
   }
   const group = it.groupOverride || groupFor(it, feed)
   const geo = inferirGeo(tvg.id, feed.url, group)
+  const idioma = /espa|doblada|latino|castellano|spanish/i.test((group + ' ' + clean(it.title)).toLowerCase()) ? 'es' : ''
   return {
     title: clean(it.title) || tvg.name || 'Sin titulo',
     group,
@@ -401,6 +402,7 @@ function makeItem(it, feed) {
     pais: geo.code,
     paisNombre: geo.pais,
     region: geo.region,
+    idioma,
     first: now,
     ok: 0,
     checked: 0,
@@ -551,6 +553,8 @@ function archiveTitle(d, meta, id, group) {
   else if (/^s\d+e\d+/i.test(t) && /beverly.?hillbillies/i.test(JSON.stringify(meta.metadata || {}).toLowerCase())) t = 'The Beverly Hillbillies - ' + t
   return clean(t)
 }
+
+const esEspanol = x => x.idioma === 'es' || /espa|doblada|latino|castellano|spanish/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
 
 function tipoCandidato(x) {
   const g = (x.group || '').toLowerCase()
@@ -784,10 +788,9 @@ async function run() {
   const github = await discoverGitHub(state, errors)
   const r = state.round || 0
   const seriesIdx = [1, 3, 5][r % 3]
-  const movieIdx = [2, 4, 6, 7][r % 4]
-  const archiveAdded = await ingestArchive(state, items, errors, 0)
+  const archiveAdded = await ingestArchive(state, items, errors, 2)
+    + await ingestArchive(state, items, errors, 6)
     + await ingestArchive(state, items, errors, seriesIdx)
-    + await ingestArchive(state, items, errors, movieIdx)
     + await buscarHuecosSeries(state, items, errors)
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
@@ -809,7 +812,8 @@ async function run() {
     const cubos = { tv: [], peliculas: [], series: [] }
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
-    const quotas = { tv: Math.round(MAX_VALIDAR * 0.30), peliculas: Math.round(MAX_VALIDAR * 0.35), series: Math.round(MAX_VALIDAR * 0.35) }
+    const quotas = { tv: Math.round(MAX_VALIDAR * 0.28), peliculas: Math.round(MAX_VALIDAR * 0.42), series: Math.round(MAX_VALIDAR * 0.30) }
+    cubos.peliculas.sort((a, b) => (esEspanol(b) ? 1 : 0) - (esEspanol(a) ? 1 : 0) || (a.checked || 0) - (b.checked || 0))
     for (const k of ['tv', 'peliculas', 'series']) due.push(...cubos[k].slice(0, quotas[k]))
     let i = 0
     const orden = ['series', 'peliculas', 'tv']
