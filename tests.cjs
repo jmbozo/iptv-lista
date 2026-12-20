@@ -48,4 +48,16 @@ ok(g.ordenarLive([a, b])[0] === b, 'orden chile primero')
 const planes = g.planesSeries({ x: { title: 'Serie Q - S01E01' }, y: { title: 'Serie Q - S01E03' } })
 ok(planes.some(p => p.code === 'S01E02'), 'hueco S01E02')
 
+
+// Prioridad latino/actual
+const Y = new Date().getFullYear()
+const lat = { title: 'Peli Latina (' + Y + ')', group: 'Películas', pais: 'mx', url: 'https://x/a.mp4' }
+const esp = { title: 'Peli doblada español (2005)', group: 'Películas', pais: '', url: 'https://x/b.mp4', idioma: 'es' }
+const ing = { title: 'Old Movie (1950)', group: 'Películas', pais: '', url: 'http://x/c.mp4' }
+ok(g.anioDe({ title: 'X (2021)' }) === 2021 && g.anioDe({ year: '1999', title: 'X' }) === 1999, 'anioDe')
+ok(g.esLatino(lat) && !g.esLatino(ing), 'esLatino')
+ok(g.puntaje(lat) > g.puntaje(esp) && g.puntaje(esp) > g.puntaje(ing), 'puntaje latino > español > otro')
+const orden = g.ordenarLive([ing, esp, lat].map(x => ({ region: 'Internacional', paisNombre: '', first: 1, ...x })))
+ok(orden[0].title === lat.title && orden[2].title === ing.title, 'orden VOD por puntaje')
+
 console.log('Pruebas OK:', n)

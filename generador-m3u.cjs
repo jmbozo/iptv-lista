@@ -403,6 +403,7 @@ function makeItem(it, feed) {
     paisNombre: geo.pais,
     region: geo.region,
     idioma,
+    year: +it.year > 0 ? +it.year : 0,
     first: now,
     ok: 0,
     checked: 0,
@@ -556,6 +557,23 @@ function archiveTitle(d, meta, id, group) {
 
 const esEspanol = x => x.idioma === 'es' || /espa|doblada|latino|castellano|spanish/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
 
+// Prioridad de contenido VOD: latino (+3) > español (+1); estreno reciente (+2/+1); HTTPS (+1).
+const ANIO = new Date().getFullYear()
+const anioDe = x => {
+  const y = +x.year
+  if (y >= 1900 && y <= ANIO + 1) return y
+  const m = String(x.title || '').match(/\b(19\d{2}|20\d{2})\b/)
+  return m ? +m[1] : 0
+}
+const esLatino = x => (x.pais !== 'br' && LATAM.has(x.pais)) || /latino|latam|latinoam|mexic|argentin|chilen|colomb|peruan|venezol/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
+const esVod = x => /^(pel|cin|serie)/i.test(String(x.group || '')) || /series|pel[ií]culas|cine/i.test(String(x.group || ''))
+function puntaje(x) {
+  const y = anioDe(x)
+  return (esLatino(x) ? 3 : esEspanol(x) ? 1 : 0) +
+    (y >= ANIO - 3 ? 2 : y >= ANIO - 10 ? 1 : 0) +
+    (/^https:/i.test(x.url || '') ? 1 : 0)
+}
+
 function tipoCandidato(x) {
   const g = (x.group || '').toLowerCase()
   if (/series|serie/.test(g) || episode(x.title)) return 'series'
@@ -629,7 +647,7 @@ async function ingestArchive(state, items, errors, idx) {
   const [query, group] = job
   const search = 'https://archive.org/advancedsearch.php?' + new URLSearchParams({
     q: query + ' AND mediatype:movies AND licenseurl:(*creativecommons.org*) AND format:"MPEG4"',
-    'fl[]': 'identifier,title,licenseurl',
+    'fl[]': ['identifier', 'title', 'licenseurl', 'year'],
     'sort[]': 'addeddate desc',
     rows: '8',
     page: String(1 + ((state.round || 0) % 3)),
@@ -657,7 +675,7 @@ async function ingestArchive(state, items, errors, idx) {
       const url = root + file.name.split('/').map(encodeURIComponent).join('/')
       if (items[url]) continue
       const title = archiveTitle(d, meta, d.identifier, group) || d.identifier
-      const item = makeItem({ url, title, attrs: {}, group: '', groupOverride: group }, { url: 'https://archive.org', origen: 'archive', grupo: group })
+      const item = makeItem({ url, title, year: d.year, attrs: {}, group: '', groupOverride: group }, { url: 'https://archive.org', origen: 'archive', grupo: group })
       item.group = group
       items[url] = item
       added++
@@ -670,6 +688,8 @@ async function ingestArchive(state, items, errors, idx) {
 
 function ordenarLive(live) {
   return live.slice().sort((a, b) =>
+    (esVod(a) ? 1 : 0) - (esVod(b) ? 1 : 0) ||
+    (esVod(a) ? puntaje(b) - puntaje(a) : 0) ||
     regionIdx(a.region) - regionIdx(b.region) ||
     (a.region || '').localeCompare(b.region || '', 'es') ||
     (a.paisNombre || '').localeCompare(b.paisNombre || '', 'es') ||
@@ -788,7 +808,7 @@ async function run() {
   const github = await discoverGitHub(state, errors)
   const r = state.round || 0
   const seriesIdx = [1, 3, 5][r % 3]
-  const archiveAdded = await ingestArchive(state, items, errors, 2)
+  const archiveAdded = await ingestArchive(state, items, errors, [0, 2][r % 2])
     + await ingestArchive(state, items, errors, 6)
     + await ingestArchive(state, items, errors, seriesIdx)
     + await buscarHuecosSeries(state, items, errors)
@@ -813,8 +833,16 @@ async function run() {
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
     const quotas = { tv: Math.round(MAX_VALIDAR * 0.28), peliculas: Math.round(MAX_VALIDAR * 0.42), series: Math.round(MAX_VALIDAR * 0.30) }
-    cubos.peliculas.sort((a, b) => (esEspanol(b) ? 1 : 0) - (esEspanol(a) ? 1 : 0) || (a.checked || 0) - (b.checked || 0))
-    for (const k of ['tv', 'peliculas', 'series']) due.push(...cubos[k].slice(0, quotas[k]))
+    for (const k of ['tv', 'peliculas', 'series']) {
+      if (k === 'tv') { due.push(...cubos[k].slice(0, quotas[k])); continue }
+      // 80% por prioridad (latino/actual); 20% reservado a los menos revisados para evitar inanicion.
+      const reserva = Math.floor(quotas[k] * 0.2)
+      const top = cubos[k].slice().sort((a, b) => puntaje(b) - puntaje(a) || (a.checked || 0) - (b.checked || 0)).slice(0, quotas[k] - reserva)
+      const usados = new Set(top)
+      const resto = cubos[k].filter(x => !usados.has(x)).slice(0, reserva)
+      cubos[k] = [...top, ...resto, ...cubos[k].filter(x => !usados.has(x)).slice(reserva)]
+      due.push(...cubos[k].slice(0, quotas[k]))
+    }
     let i = 0
     const orden = ['series', 'peliculas', 'tv']
     while (due.length < MAX_VALIDAR && i < orden.length) {
@@ -920,5 +948,5 @@ if (require.main === module) {
 
 module.exports = {
   parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
