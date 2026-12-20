@@ -73,17 +73,6 @@ const QUERIES = [
   'radios tv streaming m3u in:name,description',
   'public domain films m3u archive in:name,description,readme'
 ]
-const ARCHIVE_JOBS = [
-  ['collection:feature_films AND year:[2022 TO ' + new Date().getFullYear() + ']', 'Películas'],
-  ['collection:classic_tv', 'Series'],
-  ['collection:feature_films AND language:(spa OR Spanish)', 'Cine en español'],
-  ['collection:classic_tv AND language:(spa OR Spanish)', 'Series'],
-  ['collection:feature_films AND mediatype:movies', 'Películas'],
-  ['collection:cartoon_tv OR subject:animation', 'Series'],
-  ['collection:feature_films AND year:[2015 TO ' + new Date().getFullYear() + '] AND language:(spa OR Spanish)', 'Cine en español'],
-  ['collection:feature_films AND (comedy OR horror OR western)', 'Películas']
-]
-
 const PAISES = {
   cl: 'Chile', ar: 'Argentina', bo: 'Bolivia', br: 'Brasil', co: 'Colombia', cr: 'Costa Rica',
   cu: 'Cuba', do: 'República Dominicana', ec: 'Ecuador', sv: 'El Salvador', gt: 'Guatemala',
@@ -547,14 +536,6 @@ async function processFeed(feed, items) {
   feed.agregados = (feed.agregados || 0) + added
 }
 
-function archiveTitle(d, meta, id, group) {
-  let t = clean(d.title).replaceAll('_', ' ')
-  const m = id.match(/^([a-z0-9_]+)_Ep(\d+)_(.*)$/i)
-  if (m && group === 'Series') t = (m[1] + ' - Ep' + m[2] + ' ' + m[3]).replaceAll('_', ' ')
-  else if (/^s\d+e\d+/i.test(t) && /beverly.?hillbillies/i.test(JSON.stringify(meta.metadata || {}).toLowerCase())) t = 'The Beverly Hillbillies - ' + t
-  return clean(t)
-}
-
 const esEspanol = x => x.idioma === 'es' || /espa|doblada|latino|castellano|spanish/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
 
 // Prioridad de contenido VOD: latino (+3) > español (+1); estreno reciente (+2/+1); HTTPS (+1).
@@ -599,95 +580,6 @@ function planesSeries(items) {
     }
   }
   return out.sort((a, b) => Number(b.gap) - Number(a.gap)).slice(0, 12)
-}
-
-async function buscarHuecosSeries(state, items, errors) {
-  const planes = planesSeries(items)
-  if (!planes.length) return 0
-  const sel = planes[Math.max(0, ((state.round || 0) - 1) % planes.length)]
-  const limpio = sel.name.replace(/[^\p{L}\d ]/gu, ' ').replace(/\s+/g, ' ').trim()
-  let added = 0
-  try {
-    const params = new URLSearchParams({
-      q: 'collection:classic_tv AND mediatype:movies AND licenseurl:(*creativecommons.org*) AND format:"MPEG4" AND (title:("' + limpio + '" AND "' + sel.code + '") OR (subject:"' + limpio + '" AND title:' + sel.code + '*))',
-      'fl[]': 'identifier,title,licenseurl',
-      'sort[]': 'addeddate desc',
-      rows: '4',
-      page: '1',
-      output: 'json'
-    })
-    const data = await getJson('https://archive.org/advancedsearch.php?' + params)
-    for (const d of (data.response.docs || []).slice(0, 3)) {
-      if (!d.identifier || !/^[\w.-]+$/.test(d.identifier)) continue
-      if (!/^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(d.licenseurl || '')) continue
-      const root = 'https://archive.org/download/' + d.identifier + '/'
-      if (Object.keys(items).some(u => u.startsWith(root))) continue
-      try {
-        const meta = await getJson('https://archive.org/metadata/' + d.identifier)
-        const file = (meta.files || []).filter(f => /\.mp4$/i.test(f.name) && !f.private && +f.size > 5000000).sort((a, b) => (+b.size) - (+a.size))[0]
-        if (!file) continue
-        const url = root + file.name.split('/').map(encodeURIComponent).join('/')
-        if (items[url]) continue
-        const item = makeItem({ url, title: archiveTitle(d, meta, d.identifier, 'Series'), attrs: {}, group: '', groupOverride: 'Series' }, { url: 'https://archive.org', origen: 'archive', grupo: 'Series' })
-        item.group = 'Series'
-        items[url] = item
-        added++
-      } catch (e) {
-        errors.push('Hueco serie: ' + d.identifier)
-      }
-    }
-  } catch (e) {
-    errors.push('Huecos series: ' + e.message)
-  }
-  return added
-}
-
-async function ingestArchive(state, items, errors, idx) {
-  const job = ARCHIVE_JOBS[idx % ARCHIVE_JOBS.length]
-  const [query, group] = job
-  const search = 'https://archive.org/advancedsearch.php?' + new URLSearchParams({
-    q: query + ' AND mediatype:movies AND licenseurl:(*creativecommons.org*) AND format:"MPEG4"',
-    'fl[]': ['identifier', 'title', 'licenseurl', 'year'],
-    'sort[]': 'addeddate desc',
-    rows: '20',
-    page: String(1 + (Math.floor((state.round || 0) / ARCHIVE_JOBS.length) % 5)),
-    output: 'json'
-  })
-  let docs
-  try {
-    const data = await getJson(search)
-    docs = (data.response && data.response.docs) || []
-  } catch (e) {
-    errors.push('Archive busqueda: ' + e.message)
-    return 0
-  }
-  let added = 0
-  let metas = 0
-  for (const d of docs.slice(0, 20)) {
-    if (metas >= 8) break
-    if (!d.identifier || !/^[\w.-]+$/.test(d.identifier)) continue
-    if (!/^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(d.licenseurl || '')) continue
-    const root = 'https://archive.org/download/' + d.identifier + '/'
-    if (Object.keys(items).some(u => u.startsWith(root))) continue
-    try {
-      metas++
-      const meta = await getJson('https://archive.org/metadata/' + d.identifier)
-      const files = (meta.files || []).filter(f => /\.mp4$/i.test(f.name) && !f.private && +f.size > 5000000)
-      const file = files.sort((a, b) => (+b.size) - (+a.size))[0]
-      if (!file) continue
-      const url = root + file.name.split('/').map(encodeURIComponent).join('/')
-      if (items[url]) continue
-      const title = archiveTitle(d, meta, d.identifier, group) || d.identifier
-      const item = makeItem({ url, title, year: d.year, attrs: {}, group: '', groupOverride: group }, { url: 'https://archive.org', origen: 'archive', grupo: group })
-      item.group = group
-      items[url] = item
-      added++
-    } catch (e) {
-      errors.push('Archive metadatos: ' + d.identifier)
-      if (e && (e.status === 429 || e.status === 403)) { errors.push('Archive limite: se corta la ronda'); break }
-    }
-  }
-  return added
 }
 
 function ordenarLive(live) {
@@ -810,12 +702,9 @@ async function run() {
   for (const f of FIXED_FEEDS) addFeed(state, { ...f, origen: f.origen, confianza: 2 })
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
-  const r = state.round || 0
-  const seriesIdx = [1, 3, 5][r % 3]
-  const archiveAdded = await ingestArchive(state, items, errors, [0, 2][r % 2])
-    + await ingestArchive(state, items, errors, 6)
-    + await ingestArchive(state, items, errors, seriesIdx)
-    + await buscarHuecosSeries(state, items, errors)
+  // Fuera Internet Archive (cine antiguo con licencia CC).
+  for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
+  const archiveAdded = 0
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
