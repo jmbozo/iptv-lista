@@ -74,13 +74,13 @@ const QUERIES = [
 ]
 const ARCHIVE_JOBS = [
   ['collection:feature_films AND year:[2022 TO ' + new Date().getFullYear() + ']', 'Películas'],
-  ['collection:feature_films AND language:(spa OR Spanish)', 'Cine en español'],
   ['collection:classic_tv', 'Series'],
-  ['collection:feature_films AND mediatype:movies', 'Películas'],
+  ['collection:feature_films AND language:(spa OR Spanish)', 'Cine en español'],
   ['collection:classic_tv AND language:(spa OR Spanish)', 'Series'],
-  ['collection:feature_films AND (comedy OR horror OR western)', 'Películas'],
+  ['collection:feature_films AND mediatype:movies', 'Películas'],
+  ['collection:cartoon_tv OR subject:animation', 'Series'],
   ['collection:feature_films AND year:[2015 TO ' + new Date().getFullYear() + '] AND language:(spa OR Spanish)', 'Cine en español'],
-  ['collection:cartoon_tv OR subject:animation', 'Series']
+  ['collection:feature_films AND (comedy OR horror OR western)', 'Películas']
 ]
 
 const PAISES = {
@@ -548,6 +548,66 @@ function tipoCandidato(x) {
   return 'tv'
 }
 
+function planesSeries(items) {
+  const map = new Map()
+  for (const x of Object.values(items)) {
+    const p = episode(x.title)
+    if (!p) continue
+    const id = key(p.name) + '/' + p.s
+    if (!map.has(id)) map.set(id, { name: p.name, s: p.s, seen: new Set() })
+    map.get(id).seen.add(p.e)
+  }
+  const out = []
+  for (const { name, s, seen } of map.values()) {
+    const last = Math.max(...seen)
+    for (let i = 1; i <= last + 1; i++) {
+      if (!seen.has(i)) out.push({ name, code: 'S' + String(s).padStart(2, '0') + 'E' + String(i).padStart(2, '0'), gap: i <= last })
+    }
+  }
+  return out.sort((a, b) => Number(b.gap) - Number(a.gap)).slice(0, 12)
+}
+
+async function buscarHuecosSeries(state, items, errors) {
+  const planes = planesSeries(items)
+  if (!planes.length) return 0
+  const sel = planes[Math.max(0, ((state.round || 0) - 1) % planes.length)]
+  const limpio = sel.name.replace(/[^\p{L}\d ]/gu, ' ').replace(/\s+/g, ' ').trim()
+  let added = 0
+  try {
+    const params = new URLSearchParams({
+      q: 'collection:classic_tv AND mediatype:movies AND licenseurl:(*creativecommons.org*) AND format:"MPEG4" AND (title:("' + limpio + '" AND "' + sel.code + '") OR (subject:"' + limpio + '" AND title:' + sel.code + '*))',
+      'fl[]': 'identifier,title,licenseurl',
+      'sort[]': 'addeddate desc',
+      rows: '4',
+      page: '1',
+      output: 'json'
+    })
+    const data = await getJson('https://archive.org/advancedsearch.php?' + params)
+    for (const d of (data.response.docs || []).slice(0, 3)) {
+      if (!d.identifier || !/^[\w.-]+$/.test(d.identifier)) continue
+      if (!/^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(d.licenseurl || '')) continue
+      const root = 'https://archive.org/download/' + d.identifier + '/'
+      if (Object.keys(items).some(u => u.startsWith(root))) continue
+      try {
+        const meta = await getJson('https://archive.org/metadata/' + d.identifier)
+        const file = (meta.files || []).filter(f => /\.mp4$/i.test(f.name) && !f.private && +f.size > 5000000).sort((a, b) => (+b.size) - (+a.size))[0]
+        if (!file) continue
+        const url = root + file.name.split('/').map(encodeURIComponent).join('/')
+        if (items[url]) continue
+        const item = makeItem({ url, title: archiveTitle(d, meta, d.identifier, 'Series'), attrs: {}, group: '', groupOverride: 'Series' }, { url: 'https://archive.org', origen: 'archive', grupo: 'Series' })
+        item.group = 'Series'
+        items[url] = item
+        added++
+      } catch (e) {
+        errors.push('Hueco serie: ' + d.identifier)
+      }
+    }
+  } catch (e) {
+    errors.push('Huecos series: ' + e.message)
+  }
+  return added
+}
+
 async function ingestArchive(state, items, errors, idx) {
   const job = ARCHIVE_JOBS[idx % ARCHIVE_JOBS.length]
   const [query, group] = job
@@ -711,7 +771,12 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   const r = state.round || 0
-  const archiveAdded = await ingestArchive(state, items, errors, 0) + await ingestArchive(state, items, errors, 1 + (r % 7)) + await ingestArchive(state, items, errors, 1 + ((r + 3) % 7))
+  const seriesIdx = [1, 3, 5][r % 3]
+  const movieIdx = [2, 4, 6, 7][r % 4]
+  const archiveAdded = await ingestArchive(state, items, errors, 0)
+    + await ingestArchive(state, items, errors, seriesIdx)
+    + await ingestArchive(state, items, errors, movieIdx)
+    + await buscarHuecosSeries(state, items, errors)
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
@@ -731,7 +796,7 @@ async function run() {
     const cubos = { tv: [], peliculas: [], series: [] }
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
-    const quotas = { tv: Math.round(MAX_VALIDAR * 0.35), peliculas: Math.round(MAX_VALIDAR * 0.45), series: Math.round(MAX_VALIDAR * 0.20) }
+    const quotas = { tv: Math.round(MAX_VALIDAR * 0.30), peliculas: Math.round(MAX_VALIDAR * 0.35), series: Math.round(MAX_VALIDAR * 0.35) }
     for (const k of ['tv', 'peliculas', 'series']) due.push(...cubos[k].slice(0, quotas[k]))
     let i = 0
     const orden = ['series', 'peliculas', 'tv']
