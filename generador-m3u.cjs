@@ -73,14 +73,14 @@ const QUERIES = [
   'public domain films m3u archive in:name,description,readme'
 ]
 const ARCHIVE_JOBS = [
+  ['collection:feature_films AND year:[2022 TO ' + new Date().getFullYear() + ']', 'Películas'],
   ['collection:feature_films AND language:(spa OR Spanish)', 'Cine en español'],
-  ['collection:feature_films AND year:[2020 TO ' + new Date().getFullYear() + ']', 'Películas'],
   ['collection:classic_tv', 'Series'],
   ['collection:feature_films AND mediatype:movies', 'Películas'],
   ['collection:classic_tv AND language:(spa OR Spanish)', 'Series'],
   ['collection:feature_films AND (comedy OR horror OR western)', 'Películas'],
-  ['collection:cartoon_tv OR subject:animation', 'Series'],
-  ['collection:feature_films AND year:[2000 TO ' + new Date().getFullYear() + ']', 'Películas']
+  ['collection:feature_films AND year:[2015 TO ' + new Date().getFullYear() + '] AND language:(spa OR Spanish)', 'Cine en español'],
+  ['collection:cartoon_tv OR subject:animation', 'Series']
 ]
 
 const PAISES = {
@@ -711,7 +711,7 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   const r = state.round || 0
-  const archiveAdded = await ingestArchive(state, items, errors, r % 4) + await ingestArchive(state, items, errors, 4 + (r % 4))
+  const archiveAdded = await ingestArchive(state, items, errors, 0) + await ingestArchive(state, items, errors, 1 + (r % 7)) + await ingestArchive(state, items, errors, 1 + ((r + 3) % 7))
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
@@ -731,7 +731,7 @@ async function run() {
     const cubos = { tv: [], peliculas: [], series: [] }
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
-    const quotas = { tv: Math.round(MAX_VALIDAR * 0.5), peliculas: Math.round(MAX_VALIDAR * 0.25), series: Math.round(MAX_VALIDAR * 0.25) }
+    const quotas = { tv: Math.round(MAX_VALIDAR * 0.35), peliculas: Math.round(MAX_VALIDAR * 0.45), series: Math.round(MAX_VALIDAR * 0.20) }
     for (const k of ['tv', 'peliculas', 'series']) due.push(...cubos[k].slice(0, quotas[k]))
     let i = 0
     const orden = ['series', 'peliculas', 'tv']
