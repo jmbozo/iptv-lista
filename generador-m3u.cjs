@@ -57,7 +57,14 @@ const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', origen: 'iptv-org', grupo: 'Deportes', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/music.m3u', origen: 'iptv-org', grupo: 'Música', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 60, confianza: 2 }
+  { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/series.m3u', origen: 'iptv-org', grupo: 'Series', cap: 120, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/classic.m3u', origen: 'iptv-org', grupo: 'Películas', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/entertainment.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/mx.m3u', origen: 'iptv-org', grupo: 'TV', cap: 120, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/ar.m3u', origen: 'iptv-org', grupo: 'TV', cap: 120, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/co.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/pe.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 }
 ]
 const QUERIES = [
   'm3u playlist in:name,description pushed:>2025-06-01',
