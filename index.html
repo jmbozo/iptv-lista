@@ -1,55 +1,251 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Mi lista IPTV</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0c131c;color:#eef3fb;font:15px/1.4 system-ui,Segoe UI,sans-serif}
-header{padding:20px 18px 10px;max-width:1100px;margin:auto}h1{margin:0 0 4px;font-size:24px;color:#79e4c5}
-p,small{color:#9fb1c5;margin:4px 0}a{color:#79e4c5}.links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.links a{background:#182638;border:1px solid #31465f;border-radius:10px;padding:8px 12px;text-decoration:none;font-size:13px}
-main{max-width:1100px;margin:auto;padding:0 18px 50px}
-.filtros{position:sticky;top:0;z-index:5;background:#0c131c;padding:12px 0;display:grid;grid-template-columns:1fr repeat(3,minmax(0,150px));gap:8px}
-input,select{width:100%;min-width:0;background:#182638;color:#fff;border:1px solid #31465f;border-radius:10px;padding:10px;font:inherit}
-@media(max-width:720px){.filtros{grid-template-columns:1fr 1fr}input{grid-column:1/-1}}
-#resumen{display:block;margin:6px 0 14px;color:#9fb1c5;font-size:13px}
-h2{font-size:18px;margin:26px 0 4px;color:#79e4c5;border-bottom:1px solid #22344a;padding-bottom:6px}
-h3{font-size:15px;margin:16px 0 6px;color:#c8d6e8}
-.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1b2a3c}
-.item img{width:38px;height:28px;object-fit:contain;background:#152233;border-radius:6px;flex:none}
-.item .tx{flex:1;min-width:0}.item .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .sub{font-size:12px;color:#8fa3b9}
-.item button,.item a.btn{flex:none;background:#182638;color:#79e4c5;border:1px solid #31465f;border-radius:8px;padding:6px 9px;font-size:12px;text-decoration:none;cursor:pointer}
-mark{background:#254a45;color:#fff;border-radius:3px;padding:0 2px}
-</style></head><body>
-<header><h1>Mi lista IPTV</h1>
-<p>Actualizada: 20-12-2026, 8:06:14 p. m. &middot; 100 titulos validos &middot; ordenada por region y pais</p>
-<div class="links"><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
-<main><section class="filtros"><input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar"><select id="r" aria-label="Region"><option value="">Todas las regiones</option><option>Chile</option><option>Latinoamérica</option><option>España</option><option>Español</option><option>Norteamérica</option><option>Europa</option><option>Internacional</option></select><select id="p" aria-label="Pais"><option value="">Todos los paises</option><option>Argentina</option><option>Brasil</option><option>Chile</option><option>CM</option><option>España</option><option>Estados Unidos</option><option>Francia</option><option>Grecia</option><option>India</option><option>Internacional</option><option>IR</option><option>Reino Unido</option><option>Rusia</option><option>SA</option><option>SG</option></select><select id="g" aria-label="Grupo"><option value="">Todos los grupos</option><option>Cine en español</option><option>Classic</option><option>Comedy</option><option>Culture</option><option>Entertainment</option><option>General</option><option>Kids</option><option>Movies</option><option>Music</option><option>News</option><option>Outdoor</option><option>Películas</option><option>Religious</option><option>Series</option><option>TV</option></select></section>
-<output id="resumen"></output><div id="lista"></div></main>
-<script id="datos" type="application/json">[{"t":"13 Humor (1080p)","u":"https://origin.dpsgo.com/ssai/event/cKWySXKgSK-SzlJmESkOWw/master.m3u8","g":"Comedy","r":"Chile","p":"Chile","l":"https://i.imgur.com/KvMuTzN.png","f":"hls"},{"t":"13C (1080p)","u":"https://origin.dpsgo.com/ssai/event/GI-9cp_bT8KcerLpZwkuhw/master.m3u8","g":"Culture","r":"Chile","p":"Chile","l":"https://i.imgur.com/Zfe2f5j.png","f":"hls"},{"t":"Chiloe Red 25 (720p)","u":"https://v2.tustreaming.cl/chiloered/index.m3u8","g":"Culture","r":"Chile","p":"Chile","l":"https://i.imgur.com/3tqrImm.png","f":"hls"},{"t":"13 Realities (1080p)","u":"https://origin.dpsgo.com/ssai/event/g7_JOM0ORki9SR5RKHe-Kw/master.m3u8","g":"Entertainment","r":"Chile","p":"Chile","l":"https://i.imgur.com/m0SuwMU.png","f":"hls"},{"t":"Canal Chilote (720p)","u":"https://videostream.chileservidores.com:8081/chiloe2/index.m3u8","g":"Entertainment","r":"Chile","p":"Chile","l":"https://i.imgur.com/mdYIKyt.png","f":"hls"},{"t":"Chile Channel (720p)","u":"https://v2.tustreaming.cl/chilechannel/index.m3u8","g":"Entertainment","r":"Chile","p":"Chile","l":"https://i.imgur.com/F1it6fh.png","f":"hls"},{"t":"AM Canal","u":"https://streaming.bitsur.cl:3534/live/vdo1102live.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/wfi9NXL.png","f":"hls"},{"t":"Antofagasta TV (1080p)","u":"https://unlimited6-cl.dps.live/atv/atv.smil/playlist.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/XIQr0fs.png","f":"hls"},{"t":"Bio Bio TV (1080p)","u":"https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/bbtv/bbtv.smil/playlist.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/lhglEUP.png","f":"hls"},{"t":"Caldera Vision (720p)","u":"https://tv.arkeo.cl:1936/kymczwbrge/kymczwbrge/playlist.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/A3Jiffe.png","f":"hls"},{"t":"Canal 1 Nuble (1080p)","u":"https://tls-cl.cdnz.cl/canal21tv/live/playlist.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/PGSixH5.png","f":"hls"},{"t":"Canal 5 Puerto Montt (720p)","u":"https://5ff3d9babae13.streamlock.net/aufymdjpjf/aufymdjpjf/playlist.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/pLobTRW.png","f":"hls"},{"t":"Canal 13 (Chile) (1080p)","u":"http://15.204.246.24:8080/Canal13HD/index.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Canal_13_2025.svg/960px-Canal_13_2025.svg.png","f":"hls"},{"t":"Canal 30 Loncomilla (720p)","u":"https://v1.tustreaming.cl/canal30loncomilla/index.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/dgUHqrQ.png","f":"hls"},{"t":"Canal Local (720p)","u":"https://v2.tustreaming.cl/canallocalcl/index.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/ReZXqWR.png","f":"hls"},{"t":"Central TV (Chile) (720p)","u":"https://freya.mivideo.pro/centraltv/video.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://cdn.m3u.cl/logo/1706_Central_TV.png","f":"hls"},{"t":"ChileVision (1080p)","u":"http://15.204.246.24:8080/CHVHD/index.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://i.imgur.com/PRijvR0.png","f":"hls"},{"t":"China Channel (720p)","u":"https://v2.tustreaming.cl/chinachannel/index.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://cdn.m3u.cl/logo/1769_China_Channel.png","f":"hls"},{"t":"Ciudadano Radio (1080p)","u":"https://5eaccbab48461.streamlock.net:1936/8222/8222/playlist.m3u8","g":"General","r":"Chile","p":"Chile","l":"https://cdn.m3u.cl/logo/1655_Ciudadano_Radio.png","f":"hls"},{"t":"13 Kids (1080p)","u":"https://origin.dpsgo.com/ssai/event/LhHrVtyeQkKZ-Ye_xEU75g/master.m3u8","g":"Kids","r":"Chile","p":"Chile","l":"https://i.imgur.com/8WJUbSD.png","f":"hls"},{"t":"13 Festival (1080p)","u":"https://origin.dpsgo.com/ssai/event/Nftd0fM2SXasfDlRphvUsg/master.m3u8","g":"Music","r":"Chile","p":"Chile","l":"https://i.imgur.com/Ymk6j5o.png","f":"hls"},{"t":"Chocolate FM (720p)","u":"https://5eaccbab48461.streamlock.net:1936/8180/8180/playlist.m3u8","g":"Music","r":"Chile","p":"Chile","l":"https://cdn.m3u.cl/logo/382_ChocolateFM.png","f":"hls"},{"t":"24 Horas (Chile) (1080p)","u":"http://186.33.57.100:8000/play/a2sy/index.m3u8","g":"News","r":"Chile","p":"Chile","l":"https://i.imgur.com/CEE9zPe.png","f":"hls"},{"t":"ADN TV (720p)","u":"https://redirector.rudo.video/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/adntv/adntv.smil/playlist.m3u8","g":"News","r":"Chile","p":"Chile","l":"https://i.imgur.com/AVfTwNw.png","f":"hls"},{"t":"Atacama Noticias (720p) [Not 24/7]","u":"https://v2.tustreaming.cl/atacamanoticias/index.m3u8","g":"News","r":"Chile","p":"Chile","l":"https://i.imgur.com/Avx4Ecf.png","f":"hls"},{"t":"Agricultura TV (1080p)","u":"https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/playlist.m3u8","g":"Outdoor","r":"Chile","p":"Chile","l":"https://i.imgur.com/sxrYc3Q.png","f":"hls"},{"t":"15.1 BPB (720p)","u":"https://v2.tustreaming.cl/enlacebpbtv/index.m3u8","g":"Religious","r":"Chile","p":"Chile","l":"https://i.imgur.com/hyxkJYV.png","f":"hls"},{"t":"ADA TV (720p)","u":"https://live-evg10.tv360.bitel.com.pe/bitel/alasdeaguilaSRT/playlist.m3u8","g":"Religious","r":"Chile","p":"Chile","l":"https://cdn.m3u.cl/logo/1638_ADA_TV.png","f":"hls"},{"t":"Canal ISB (720p)","u":"https://unlimited1-us.dps.live/isb/isb.smil/playlist.m3u8","g":"Religious","r":"Chile","p":"Chile","l":"https://i.imgur.com/cQ4ggTw.png","f":"hls"},{"t":"13T (720p)","u":"https://origin.dpsgo.com/ssai/event/f4TrySe8SoiGF8Lu3EIq1g/master.m3u8","g":"Series","r":"Chile","p":"Chile","l":"https://i.imgur.com/csBNi2L.png","f":"hls"},{"t":"Campo Abierto TV (720p)","u":"https://v2.tustreaming.cl/catvlive/index.m3u8","g":"TV","r":"Chile","p":"Chile","l":"https://i.imgur.com/KL6pgaL.png","f":"hls"},{"t":"Canal 2 Quellon (1080p) [Not 24/7]","u":"https://pantera1-100gb-cl-movistar.dps.live/tvquellon/tvquellon.smil/playlist.m3u8","g":"TV","r":"Chile","p":"Chile","l":"https://i.imgur.com/MOwLCwT.png","f":"hls"},{"t":"Canal 9 Bio-Bio Television (1080p) [Not 24/7]","u":"https://unlimited6-cl.dps.live/c9/c9.smil/playlist.m3u8","g":"TV","r":"Chile","p":"Chile","l":"https://i.imgur.com/J2G1WMs.png","f":"hls"},{"t":"Canal Latino 54 (360p)","u":"https://videostream.chileservidores.com:8081/latina/index.m3u8","g":"TV","r":"Chile","p":"Chile","l":"https://i.imgur.com/mKUQoX7.png","f":"hls"},{"t":"Canal Survision Alerce (720p)","u":"https://s1.tvdatta.com:3384/live/canal20tvlive.m3u8","g":"TV","r":"Chile","p":"Chile","l":"https://i.imgur.com/FknQYSp.png","f":"hls"},{"t":"AlternaTV (720p) [Not 24/7]","u":"https://tv.alterna.ar/web/live.m3u8","g":"Culture","r":"Latinoamérica","p":"Argentina","l":"https://tv.alterna.ar/alternatv.png","f":"hls"},{"t":"+MaisUm (720p)","u":"https://stream.ichibansys.com:3230/hybrid/play.m3u8","g":"Entertainment","r":"Latinoamérica","p":"Brasil","l":"https://i.ibb.co/ZRDvqJcf/Logo-Mais-Um-original-sem-fundo.png","f":"hls"},{"t":"AXN (Brazil) (720p)","u":"http://170.83.16.50/AXN/index.m3u8","g":"Movies","r":"Latinoamérica","p":"Brasil","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png","f":"hls"},{"t":"Atrescine (1080i)","u":"http://138.59.177.78:9999/play/a0fv/index.m3u8","g":"Movies","r":"España","p":"España","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Atrescine_logo.svg/960px-Atrescine_logo.svg.png","f":"hls"},{"t":"AXN (Spain) (720p)","u":"http://edge01.cdn.omxx.net/live/es/es/unit/axn_hd/index.m3u8","g":"Movies","r":"España","p":"España","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png","f":"hls"},{"t":"AXN CEE Romania HD (1080i)","u":"http://92.83.151.161:8808/play/a049/index.m3u8","g":"Movies","r":"España","p":"España","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png","f":"hls"},{"t":"like Gecko) Chrome/120.0.0.0 Safari/537.36\" group-title=\"Movies\",AXN CEE","u":"http://88.212.15.50/live/axn_hun/index.m3u8","g":"Películas","r":"España","p":"España","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png","f":"hls"},{"t":"like Gecko) Chrome/149.0.0.0 Safari/537.3\" group-title=\"Movies\",AXN CEE Czech Republic","u":"http://88.212.15.50/live/test_axn/playlist.m3u8","g":"Películas","r":"España","p":"España","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png","f":"hls"},{"t":"Frankenstein ( 1931) Doblada Al Español FULL HD","u":"https://archive.org/download/frankenstein-1931-doblada-al-espanol/Frankenstein%20(1931)%20Doblada%20al%20espa%C3%B1ol.mp4","g":"Cine en español","r":"Español","p":"Internacional","l":"","f":"mp4"},{"t":"Invisible Man ( 1933) Doblada Al Español FULL HD","u":"https://archive.org/download/invisible-man-1933-doblada-al-eapanol/Invisible%20Man%20(1933)%20Doblada%20al%20eapa%C3%B1ol.mp4","g":"Cine en español","r":"Español","p":"Internacional","l":"","f":"mp4"},{"t":"King Kong 1933 Español","u":"https://archive.org/download/king-kong-1933-espanol_202401/King%20Kong%20-1933-%20Espa%C3%B1ol.mp4","g":"Cine en español","r":"Español","p":"Internacional","l":"","f":"mp4"},{"t":"La Novia de Frankenstein. HD Español","u":"https://archive.org/download/lp-473-pl/LP473PL.mp4","g":"Cine en español","r":"Español","p":"Internacional","l":"","f":"mp4"},{"t":"Night Of The Living Dead ( 1968) Doblada Al Español FULL HD","u":"https://archive.org/download/night-of-the-living-dead-1968-doblada-al-espanol/Night%20of%20the%20Living%20Dead%20(1968)%20Doblada%20al%20espa%C3%B1ol.mp4","g":"Cine en español","r":"Español","p":"Internacional","l":"","f":"mp4"},{"t":"ARTFLIX Movie Classics (720p)","u":"https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8","g":"Classic","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/5pOZQB4.png","f":"hls"},{"t":"24 Hour Free Movies (720p)","u":"https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/iSVnzR1.png","f":"hls"},{"t":"30A TV Classic Movies (720p)","u":"https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"","f":"hls"},{"t":"ABN Bible Movies Channel (720p)","u":"https://mediaserver.abnvideos.com/streams/abnbiblemovies.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/NCqZdaL.png","f":"hls"},{"t":"AMC Latin America (1080p)","u":"http://138.121.15.230:9002/AMC/index.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png","f":"hls"},{"t":"AMC Thrillers (1080p)","u":"https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/EVD0aIt.png","f":"hls"},{"t":"American Horrors (480p)","u":"http://107.167.7.162:8081/playlist/amhor/playlist.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://image.roku.com/developer_channels/prod/16f5571a82819e8992a748c70b256cbe63105f4b546b73d129668dc2cb701d91.png","f":"hls"},{"t":"AVI Rewind (1080p)","u":"http://45.70.201.81:8000/play/a010/index.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://zplay.cl/LogosV2/AVIREWINDS_NEW.png","f":"hls"},{"t":"AXN Black (United States) Poland (576p)","u":"http://185.227.34.179:8080/axn-black/index.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/Peo1QiZ.png","f":"hls"},{"t":"AXN Black (United States) Romania (576i)","u":"http://92.83.151.161:8808/play/a053/index.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/Peo1QiZ.png","f":"hls"},{"t":"Cinecanal Pacific (1080p)","u":"http://138.121.15.230:9002/CINECANAL/index.m3u8","g":"Movies","r":"Norteamérica","p":"Estados Unidos","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/CinecanalLA.png/960px-CinecanalLA.png","f":"hls"},{"t":"like Gecko) Chrome/149.0.0.0 Safari/537.3\" group-title=\"Movies\",AXN Black (United States) Czech Republic","u":"http://88.212.15.50/live/test_black/playlist.m3u8","g":"Películas","r":"Norteamérica","p":"Estados Unidos","l":"https://i.imgur.com/Peo1QiZ.png","f":"hls"},{"t":"like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36\" group-title=\"Animation;Kids\",Cartoon Network Latin America South Pacific (1080p)","u":"https://cdnbarinas.tvzamora.com/cartoon_network/index.m3u8","g":"TV","r":"Norteamérica","p":"Estados Unidos","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png","f":"hls"},{"t":"AnimationVideoPhoto WebTV (720p)","u":"https://direct.animationvideophoto.fr/avptv/auto/index.m3u8","g":"Culture","r":"Europa","p":"Francia","l":"https://direct.animationvideophoto.fr/logo/logo-webtv.png","f":"hls"},{"t":"Action (540p)","u":"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8","g":"Movies","r":"Europa","p":"Francia","l":"https://i.imgur.com/Zv9VsVq.png","f":"hls"},{"t":"Action 24 (1080p) [Not 24/7]","u":"http://actionlive.siliconweb.com/actionabr/actiontv/playlist.m3u8","g":"Movies","r":"Europa","p":"Grecia","l":"https://upload.wikimedia.org/wikipedia/commons/8/88/Action24-logo-small.png","f":"hls"},{"t":"Alfa Dramas (720p)","u":"https://av.hellasnet.tv/rst/alf/index.m3u8","g":"Movies","r":"Europa","p":"Grecia","l":"https://i.imgur.com/wnVEvRM.png","f":"hls"},{"t":"AMC Europe Poland (720p)","u":"http://edge01.cdn.omxx.net/live/pl/pl/unit/amc_hd/index.m3u8","g":"Movies","r":"Europa","p":"Reino Unido","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png","f":"hls"},{"t":"AMC Europe Spain (720p)","u":"http://edge01.cdn.omxx.net/live/es/es/unit/amc_hd/index.m3u8","g":"Movies","r":"Europa","p":"Reino Unido","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png","f":"hls"},{"t":"like Gecko) Chrome/120.0.0.0 Safari/537.36\" group-title=\"Movies\",AMC Europe Hungary","u":"http://88.212.7.14/live/amc_hun/index.m3u8","g":"Películas","r":"Europa","p":"Reino Unido","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png","f":"hls"},{"t":"like Gecko) Chrome/149.0.0.0 Safari/537.3\" group-title=\"Movies\",AMC Europe Bulgary","u":"http://212.70.131.37:8000/play/a05k","g":"Películas","r":"Europa","p":"Reino Unido","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png","f":"ts"},{"t":"like Gecko) Chrome/149.0.0.0 Safari/537.3\" group-title=\"Movies\",AMC Europe Czech Republic","u":"http://88.212.7.14/live/test_amc_25p/playlist.m3u8","g":"Películas","r":"Europa","p":"Reino Unido","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png","f":"hls"},{"t":"ANTENNA 2000s Movies","u":"https://live.antenna-tv.com/2000s/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/2000s/picon.png","f":"hls"},{"t":"ANTENNA Adventure","u":"https://live.antenna-tv.com/priklyucheniya/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/priklyucheniya/picon.png","f":"hls"},{"t":"ANTENNA Amoral","u":"https://live.antenna-tv.com/amoral/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/amoral/picon.png","f":"hls"},{"t":"ANTENNA China & Hong Kong","u":"https://live.antenna-tv.com/kitay/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/kitay/picon.png","f":"hls"},{"t":"ANTENNA Crime","u":"https://live.antenna-tv.com/kriminal-film/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/kriminal-film/picon.png","f":"hls"},{"t":"ANTENNA Detective","u":"https://live.antenna-tv.com/detektivy/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/detektivy/picon.png","f":"hls"},{"t":"ANTENNA Disaster Movies","u":"https://live.antenna-tv.com/katastrofy/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/katastrofy/picon.png","f":"hls"},{"t":"ANTENNA Epics & Legends","u":"https://live.antenna-tv.com/epos/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/epos/picon.png","f":"hls"},{"t":"ANTENNA Fantasy","u":"https://live.antenna-tv.com/fentezi/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/fentezi/picon.png","f":"hls"},{"t":"ANTENNA German Cinema","u":"https://live.antenna-tv.com/nemeckoe/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/nemeckoe/picon.png","f":"hls"},{"t":"ANTENNA History Movies","u":"https://live.antenna-tv.com/istoriya/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/istoriya/picon.png","f":"hls"},{"t":"ANTENNA Horror","u":"https://live.antenna-tv.com/uzhasy/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/uzhasy/picon.png","f":"hls"},{"t":"ANTENNA Korean Cinema","u":"https://live.antenna-tv.com/koreyskoe/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/koreyskoe/picon.png","f":"hls"},{"t":"ANTENNA Mafia & Gangsters","u":"https://live.antenna-tv.com/mafiya/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/mafiya/picon.png","f":"hls"},{"t":"ANTENNA Martial Arts","u":"https://live.antenna-tv.com/boevye-iskusstva/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/boevye-iskusstva/picon.png","f":"hls"},{"t":"ANTENNA Monsters & Zombies","u":"https://live.antenna-tv.com/monstry/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/monstry/picon.png","f":"hls"},{"t":"ANTENNA New Releases","u":"https://live.antenna-tv.com/novinki/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/novinki/picon.png","f":"hls"},{"t":"ANTENNA War","u":"https://live.antenna-tv.com/voennye/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/voennye/picon.png","f":"hls"},{"t":"ANTENNA Westerns","u":"https://live.antenna-tv.com/vesterny/index.m3u8","g":"Movies","r":"Europa","p":"Rusia","l":"https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/vesterny/picon.png","f":"hls"},{"t":"Allo Cine (1080p)","u":"https://d1yl6bf4hrzbr0.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-5km3zs4zs9sp0/allo.m3u8","g":"Movies","r":"Internacional","p":"CM","l":"https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/Allo%20Cine.jpeg","f":"hls"},{"t":"&TV International (1080p)","u":"https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8","g":"Movies","r":"Internacional","p":"India","l":"https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SYMANDTV/images/LOGO_HD/LOGO_HD_image.png","f":"hls"},{"t":"Alankar TV (720p)","u":"https://livetv.tarangplus.in/alankar-origin/live/playlist.m3u8","g":"Movies","r":"Internacional","p":"India","l":"https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ALANKAR/images/LOGO_HD/image.png","f":"hls"},{"t":"Asianet Cinema (576p)","u":"https://b-tr1.planetcast.in/asianet/master.m3u8","g":"Movies","r":"Internacional","p":"India","l":"https://mena-img-cdn-lb.aws.playco.com/ev-livechannels-avod/AVODASIANETCINEMAY2025MML/AVODASIANETCINEMAY2025MML-title-logo-en.png","f":"hls"},{"t":"Asianet Movies (396p)","u":"https://da86m1sqpm3o0.cloudfront.net/28072023/smil:asianetmovies.smil/chunklist_b1928000.m3u8","g":"Movies","r":"Internacional","p":"India","l":"https://i.imgur.com/cps67hs.png","f":"hls"},{"t":"like Gecko) Chrome/147.0.0.0 Safari/537.36\" group-title=\"Movies\",All Time Movies (576p)","u":"https://fta.ektv.in/live/54/54_0.m3u8","g":"Películas","r":"Internacional","p":"India","l":"https://yt3.googleusercontent.com/U4INXhwmEUOABHoemQBpI6C9t4jb9iBmDvZ3ZT3lAb9Au_jVl32NL8XDpy-9cBjRJ2LP69Ovzg=s900-c-k-c0x00ffffff-no-rj","f":"hls"},{"t":"like Gecko) Chrome/154.0.0.0 Safari/537.36\" group-title=\"Movies\",Anmol Cinema (576p)","u":"http://103.175.73.12:8080/live/271/271_0.m3u8","g":"Películas","r":"Internacional","p":"India","l":"https://dtil.tmsimg.com/assets/GNLZZGG00260YG8.png?lock=720x540","f":"hls"},{"t":"like Gecko) Chrome/154.0.0.0 Safari/537.36\" group-title=\"Movies\",Anmol Cinema 2 (576p)","u":"http://103.175.73.12:8080/live/257/257_0.m3u8","g":"Películas","r":"Internacional","p":"India","l":"https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_ANMOL_CINEMA_2/images/LOGO_HD/LOGO_HD_image.png","f":"hls"},{"t":"Afra Film","u":"https://afrafhls.wns.live/hls/stream.m3u8","g":"Movies","r":"Internacional","p":"IR","l":"","f":"hls"},{"t":"Aflam (1080p)","u":"https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8","g":"Movies","r":"Internacional","p":"SA","l":"https://i.imgur.com/cTLj7Yt.png","f":"hls"},{"t":"AXN Asia Vietnam (720p)","u":"http://antm.dynu.net:14285/rtp/232.84.1.14:8058","g":"Movies","r":"Internacional","p":"SG","l":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png","f":"ts"}]</script>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src https: http: data:; connect-src https: http:; media-src https: http: blob: data:; base-uri 'none'; form-action 'none'">
+<title>Reproductor IPTV</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0b121a;color:#eef3fb;font:15px/1.4 system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid #1d2d40;background:#0e1722}
+header h1{margin:0;font-size:19px;color:#79e4c5;letter-spacing:.02em}
+header .info{font-size:12px;color:#8fa3b9}
+header .sep{flex:1}
+header a,header button{background:#182638;color:#cfe0f2;border:1px solid #31465f;border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}
+header a:hover,header button:hover{border-color:#79e4c5;color:#79e4c5}
+main{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr}
+aside{border-right:1px solid #1d2d40;display:flex;flex-direction:column;min-height:0;background:#0e1722}
+.filtros{padding:12px;display:grid;gap:8px;border-bottom:1px solid #1d2d40}
+.filtros .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select{width:100%;min-width:0;background:#182638;color:#fff;border:1px solid #31465f;border-radius:9px;padding:9px 10px;font:inherit;font-size:13px}
+.cuenta{font-size:12px;color:#8fa3b9}
+#lista{overflow:auto;padding:4px 12px 24px;flex:1}
+#lista h2{font-size:14px;color:#79e4c5;margin:16px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+#lista h3{font-size:12px;color:#9fb1c5;margin:10px 0 2px;font-weight:600}
+.item{display:flex;width:100%;text-align:left;gap:9px;align-items:center;background:none;border:0;border-bottom:1px solid #1a2a3c;color:inherit;padding:8px 4px;cursor:pointer;font:inherit}
+.item:hover{background:#132233}
+.item.active{background:#17352f;border-radius:8px}
+.item img{width:36px;height:26px;object-fit:contain;background:#152233;border-radius:5px;flex:none}
+.item .tt{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{display:block;font-size:11px;color:#8fa3b9}
+section.player{display:flex;flex-direction:column;min-width:0;padding:16px 20px 24px;gap:10px;overflow:auto}
+.videoBox{background:#000;border:1px solid #1d2d40;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/9;max-height:62vh;width:100%}
+video{width:100%;height:100%;display:block;background:#000}
+.titulo{font-size:17px;font-weight:600;margin:0}
+.subtitulo{font-size:12px;color:#8fa3b9}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.acciones button{background:#182638;color:#79e4c5;border:1px solid #31465f;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.acciones button:hover{border-color:#79e4c5}
+#estado{font-size:13px;min-height:20px;color:#9fb1c5}
+#estado.err{color:#ff9a9a}
+#estado.warn{color:#ffd68a}
+details{font-size:12px;color:#9fb1c5;border-top:1px solid #1d2d40;padding-top:10px}
+details input{margin-top:6px}
+@media(max-width:860px){
+ main{grid-template-columns:1fr;display:flex;flex-direction:column}
+ section.player{order:-1}
+ aside{border-right:0;border-top:1px solid #1d2d40}
+ #lista{max-height:52vh}
+ .videoBox{max-height:44vh}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reproductor IPTV</h1>
+  <span class="info" id="info">Cargando lista...</span>
+  <span class="sep"></span>
+  <button type="button" id="recargar">Recargar lista</button>
+  <a href="lista.m3u">lista.m3u</a>
+  <a href="catalogo.html">Catalogo</a>
+  <a href="epg/chile.xml.gz">EPG Chile</a>
+  <a href="epg/mundo.xml.gz">EPG Mundo</a>
+</header>
+<main>
+  <aside>
+    <div class="filtros">
+      <input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar">
+      <div class="row">
+        <select id="sr" aria-label="Region"><option value="">Todas las regiones</option></select>
+        <select id="sp" aria-label="Pais"><option value="">Todos los paises</option></select>
+      </div>
+      <span class="cuenta" id="cuenta"></span>
+    </div>
+    <div id="lista"></div>
+  </aside>
+  <section class="player">
+    <div class="videoBox"><video id="video" controls playsinline preload="none"></video></div>
+    <p class="titulo" id="titulo">Elige un titulo de la lista</p>
+    <span class="subtitulo" id="subtitulo">La lista se carga automaticamente desde catalogo.json y se actualiza sola cada 5 minutos.</span>
+    <div class="acciones">
+      <button type="button" id="copiar">Copiar URL</button>
+      <button type="button" id="abrir">Abrir en pestana</button>
+      <button type="button" id="detener">Detener</button>
+    </div>
+    <div id="estado"></div>
+    <details>
+      <summary>Proxy CORS/HTTPS opcional</summary>
+      <input id="proxy" type="url" placeholder="https://tu-worker.workers.dev/?url=" aria-label="Proxy opcional">
+      <div style="margin-top:6px">Si un canal no reproduce por CORS o por ser HTTP en pagina HTTPS, escribe aqui un proxy propio que reciba la URL codificada (usa <code>{url}</code> como marcador o se agrega al final). Se guarda solo en este navegador.</div>
+    </details>
+  </section>
+</main>
+<script src="vendor/hls.min.js"></script>
+<script src="vendor/mpegts.min.js"></script>
 <script>
 (function(){
-const datos=JSON.parse(document.getElementById('datos').textContent);
-const q=document.getElementById('q'),sr=document.getElementById('r'),sp=document.getElementById('p'),sg=document.getElementById('g'),out=document.getElementById('lista'),res=document.getElementById('resumen');
-const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const marca=(texto,terms)=>{if(!terms.length)return esc(texto);let s=esc(texto);for(const t of terms){const i=s.toLowerCase().indexOf(t);if(i>=0)s=s.slice(0,i)+'<mark>'+s.slice(i,i+t.length)+'</mark>'+s.slice(i+t.length)}return s};
-function pintar(){
- const terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5);let n=0;
- const porRegion=new Map();
- for(const x of datos){
-  if(sr.value&&x.r!==sr.value)continue;if(sp.value&&x.p!==sp.value)continue;if(sg.value&&x.g!==sg.value)continue;
-  if(terms.length){const hay=norm(x.t+' '+x.g+' '+x.p);if(!terms.every(t=>hay.includes(t)))continue}
-  n++;if(!porRegion.has(x.r))porRegion.set(x.r,new Map());const mp=porRegion.get(x.r);if(!mp.has(x.p))mp.set(x.p,[]);mp.get(x.p).push(x);
- }
- let html='';
- for(const [region,paises] of porRegion){html+='<section><h2>'+esc(region)+'</h2>';
-  for(const [pais,items] of paises){html+='<h3>'+esc(pais)+' <small>('+items.length+')</small></h3>';
-   for(const x of items){html+='<div class="item">'+(x.l?'<img loading="lazy" src="'+esc(x.l)+'" alt="">':'')+'<div class="tx"><span class="tt">'+marca(x.t,terms)+'</span><span class="sub">'+esc(x.g)+(x.f?' &middot; '+esc(x.f.toUpperCase()):'')+'</span></div><button type="button" data-u="'+esc(x.u)+'">Copiar</button><a class="btn" href="'+esc(x.u)+'" target="_blank" rel="noreferrer">Abrir</a></div>'}
-  }
-  html+='</section>';
- }
- out.innerHTML=html||'<p>Sin resultados.</p>';res.textContent=n+' titulos';
+'use strict';
+var video=document.getElementById('video'),listaEl=document.getElementById('lista'),q=document.getElementById('q'),sr=document.getElementById('sr'),sp=document.getElementById('sp'),cuenta=document.getElementById('cuenta'),info=document.getElementById('info'),estadoEl=document.getElementById('estado'),titulo=document.getElementById('titulo'),subtitulo=document.getElementById('subtitulo'),proxyInput=document.getElementById('proxy');
+var datos=[],actual=null,hls=null,mp=null,actualizado=null;
+var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+proxyInput.value=localStorage.getItem('proxyIptv')||'';
+proxyInput.addEventListener('change',function(){localStorage.setItem('proxyIptv',proxyInput.value.trim())});
+function proxify(u){
+ var p=(localStorage.getItem('proxyIptv')||'').trim();
+ if(!p)return u;
+ if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));
+ return p+encodeURIComponent(u);
 }
-out.addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;navigator.clipboard.writeText(b.dataset.u).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1200)}).catch(()=>{})});
-q.oninput=sr.onchange=sp.onchange=sg.onchange=pintar;pintar();
+function estado(txt,tipo){estadoEl.textContent=txt||'';estadoEl.className=tipo||''}
+function limpiar(){
+ if(hls){try{hls.destroy()}catch(e){}hls=null}
+ if(mp){try{mp.destroy()}catch(e){}mp=null}
+ try{video.pause()}catch(e){}
+ video.removeAttribute('src');video.load();
+}
+function formatoDe(x){
+ var u=(x.u||'').split('?')[0].toLowerCase();
+ if(x.f)return x.f;
+ if(/\.m3u8$/.test(u))return 'hls';
+ if(/\.ts$/.test(u))return 'ts';
+ if(/\.mp4$|\.m4v$|\.mov$/.test(u))return 'mp4';
+ if(/\.webm$|\.mkv$/.test(u))return 'webm';
+ return '';
+}
+function opciones(s,v,label){
+ var o=document.createElement('option');o.value=v;o.textContent=label;return o;
+}
+function poblarFiltros(){
+ var rr=sr.value,pp=sp.value;
+ var regiones=[],paises=[];
+ for(var i=0;i<datos.length;i++){
+  if(regiones.indexOf(datos[i].r)<0)regiones.push(datos[i].r);
+  if(paises.indexOf(datos[i].p)<0)paises.push(datos[i].p);
+ }
+ while(sr.options.length>1)sr.remove(1);
+ while(sp.options.length>1)sp.remove(1);
+ regiones.forEach(function(r){sr.add(opciones(sr,r,r))});
+ paises.sort(function(a,b){return a.localeCompare(b,'es')}).forEach(function(p){sp.add(opciones(sp,p,p))});
+ if(regiones.indexOf(rr)>=0)sr.value=rr;else sr.value='';
+ if(paises.indexOf(pp)>=0)sp.value=pp;else sp.value='';
+}
+function render(){
+ var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5);
+ var regiones=new Map();
+ for(var i=0;i<datos.length;i++){
+  var x=datos[i];
+  if(sr.value&&x.r!==sr.value)continue;
+  if(sp.value&&x.p!==sp.value)continue;
+  if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var ok=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){ok=false;break}}if(!ok)continue}
+  if(!regiones.has(x.r))regiones.set(x.r,new Map());
+  var mpais=regiones.get(x.r);
+  if(!mpais.has(x.p))mpais.set(x.p,[]);
+  mpais.get(x.p).push(x);
+ }
+ var n=0,html='';
+ regiones.forEach(function(mpais,region){
+  html+='<h2>'+esc(region)+'</h2>';
+  mpais.forEach(function(items,pais){
+   html+='<h3>'+esc(pais)+' <span style="font-weight:400">('+items.length+')</span></h3>';
+   items.forEach(function(x){
+    n++;var idx=datos.indexOf(x);
+    var activo=actual&&actual.u===x.u?' active':'';
+    var f=formatoDe(x);
+    html+='<button type="button" class="item'+activo+'" data-i="'+idx+'">'+(x.l?'<img loading="lazy" src="'+esc(x.l)+'" alt="">':'')+'<span style="min-width:0"><span class="tt">'+esc(x.t)+'</span><span class="sub">'+esc(x.g)+(f?' &middot; '+esc(f.toUpperCase()):'')+'</span></span></button>';
+   });
+  });
+ });
+ listaEl.innerHTML=html||'<p style="color:#8fa3b9;padding:12px 0">Sin resultados.</p>';
+ cuenta.textContent=n+' titulos de '+datos.length;
+}
+function marcarActivo(){
+ var bs=listaEl.querySelectorAll('.item');
+ for(var i=0;i<bs.length;i++){var idx=+bs[i].dataset.i;bs[i].classList.toggle('active',!!(actual&&datos[idx]&&datos[idx].u===actual.u))}
+}
+function reproducir(x){
+ if(!x)return;
+ limpiar();
+ actual=x;marcarActivo();
+ titulo.textContent=x.t;
+ subtitulo.textContent=[x.r,x.p,x.g,formatoDe(x).toUpperCase()].filter(Boolean).join(' · ');
+ estado('Cargando...');
+ var original=x.u,url=proxify(original),f=formatoDe(x);
+ try{new URL(url)}catch(e){estado('URL invalida.','err');return}
+ if(location.protocol==='https:'&&/^http:\/\//i.test(url)){estado('Enlace HTTP bloqueado por el navegador en pagina HTTPS. Configura un proxy HTTPS en "Proxy CORS/HTTPS opcional" o copia la URL para VLC.','warn');return}
+ if(f==='hls'){
+  if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Reproduciendo HLS nativo...')}
+  else if(window.Hls&&window.Hls.isSupported()){
+   hls=new Hls({maxBufferLength:30,manifestLoadingTimeOut:15000,levelLoadingTimeOut:15000,fragLoadingTimeOut:20000});
+   hls.on(Hls.Events.MANIFEST_PARSED,function(){estado('Reproduciendo HLS...');video.play().catch(function(){})});
+   hls.on(Hls.Events.ERROR,function(ev,data){
+    if(!data||!data.fatal)return;
+    estado('No se pudo reproducir HLS ('+data.type+'/'+data.details+'). Suele ser CORS, enlace HTTP, geobloqueo o canal caido. Copia la URL y pruebala en VLC.','err');
+    if(hls){try{hls.destroy()}catch(e){}hls=null}
+   });
+   hls.loadSource(url);hls.attachMedia(video);
+  } else estado('Este navegador no soporta HLS.','err');
+ } else if(f==='ts'&&window.mpegts&&window.mpegts.isSupported()){
+  try{
+   mp=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableWorker:true,liveBufferLatencyChasing:true});
+   mp.on(mpegts.Events.ERROR,function(t,d){estado('No se pudo reproducir TS ('+t+'). Puede ser CORS o canal caido. Copia la URL para VLC.','err');if(mp){try{mp.destroy()}catch(e){}mp=null}});
+   mp.attachMediaElement(video);mp.load();video.play().catch(function(){});estado('Reproduciendo TS...');
+  }catch(e){estado('Error al iniciar TS: '+e.message,'err')}
+ } else {
+  video.src=url;video.play().then(function(){estado('Reproduciendo...')}).catch(function(){estado('No se pudo iniciar la reproduccion automaticamente; pulsa play o prueba otro titulo.','warn')});
+ }
+}
+video.addEventListener('error',function(){
+ if(!video.getAttribute('src'))return;
+ estado('Error de video (CORS, HTTP, codec o enlace caido). Copia la URL y pruebala en VLC.','err');
+});
+listaEl.addEventListener('click',function(e){
+ var b=e.target.closest('.item');if(!b)return;
+ var x=datos[+b.dataset.i];if(x)reproducir(x);
+});
+document.getElementById('copiar').addEventListener('click',function(){
+ if(!actual){estado('Elige primero un titulo.','warn');return}
+ var done=function(){estado('URL copiada al portapapeles.','')};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(actual.u).then(done).catch(function(){prompt('Copia la URL:',actual.u)})}
+ else prompt('Copia la URL:',actual.u);
+});
+document.getElementById('abrir').addEventListener('click',function(){if(actual)window.open(actual.u,'_blank','noreferrer')});
+document.getElementById('detener').addEventListener('click',function(){limpiar();estado('Detenido.')});
+document.getElementById('recargar').addEventListener('click',function(){cargar(false)});
+q.oninput=sr.onchange=sp.onchange=render;
+function actualizarInfo(){
+ var d=actualizado||new Date();
+ var txt='Actualizado: '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})+' · '+datos.length+' titulos';
+ info.textContent=txt;
+}
+async function cargar(silencioso){
+ try{
+  var r=await fetch('catalogo.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  var j=await r.json();
+  if(!Array.isArray(j))throw new Error('Formato inesperado');
+  datos=j;actualizado=new Date();
+  poblarFiltros();render();actualizarInfo();
+  if(!silencioso&&!actual)estado('Lista cargada. Elige un titulo para reproducir.');
+ }catch(e){
+  if(!silencioso)estado('No se pudo cargar catalogo.json: '+e.message,'err');
+ }
+}
+setInterval(function(){cargar(true)},300000);
+cargar(false);
 })();
-</script></body></html>
+</script>
+</body>
+</html>

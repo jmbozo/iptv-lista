@@ -572,7 +572,7 @@ function buildCatalog(live, report, now) {
   const grupos = [...new Set(datos.map(x => x.g))].sort((a, b) => a.localeCompare(b, 'es'))
   const opt = arr => arr.map(v => '<option>' + v.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;') + '</option>').join('')
   const fecha = new Date(now).toLocaleString('es-CL', { timeZone: 'America/Santiago' })
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Mi lista IPTV</title><style>
 *{box-sizing:border-box}body{margin:0;background:#0c131c;color:#eef3fb;font:15px/1.4 system-ui,Segoe UI,sans-serif}
@@ -595,7 +595,7 @@ mark{background:#254a45;color:#fff;border-radius:3px;padding:0 2px}
 </style></head><body>
 <header><h1>Mi lista IPTV</h1>
 <p>Actualizada: ${fecha} &middot; ${datos.length} titulos validos &middot; ordenada por region y pais</p>
-<div class="links"><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
+<div class="links"><a href="./">Reproductor</a><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
 <main><section class="filtros"><input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar"><select id="r" aria-label="Region"><option value="">Todas las regiones</option>${opt(regiones)}</select><select id="p" aria-label="Pais"><option value="">Todos los paises</option>${opt(paises)}</select><select id="g" aria-label="Grupo"><option value="">Todos los grupos</option>${opt(grupos)}</select></section>
 <output id="resumen"></output><div id="lista"></div></main>
 <script id="datos" type="application/json">${json}</script>
@@ -627,6 +627,7 @@ out.addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!
 q.oninput=sr.onchange=sp.onchange=sg.onchange=pintar;pintar();
 })();
 </script></body></html>`
+  return { html, datos }
 }
 
 function publish(live, state, report) {
@@ -752,8 +753,8 @@ async function run() {
 
   const ok = publish(live, state, report)
   const catalog = buildCatalog(ordenarLive(live), report, now)
-  save('index.html', catalog)
-  save('catalogo.html', catalog)
+  save('catalogo.html', catalog.html)
+  save('catalogo.json', JSON.stringify(catalog.datos))
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
   console.log(JSON.stringify({ ronda: report.ronda, candidatos: report.candidatos, comprobados: report.comprobados, validos: report.validos, publicacion: report.publicacion, porGrupo: report.porGrupo, rechazos: report.rechazosRonda }).slice(0, 700))
