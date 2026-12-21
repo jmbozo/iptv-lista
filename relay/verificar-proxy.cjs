@@ -94,6 +94,7 @@ function token() {
 }
 
 let ultimaPub = 0
+let reportesProcesados = 0
 async function publicar(estado, catalogo) {
   if (Date.now() - ultimaPub < 120000) return
   ultimaPub = Date.now()
@@ -148,6 +149,21 @@ async function ronda() {
   const catalogo = await traerCatalogo()
   if (!Array.isArray(catalogo)) return 0
   const estado = cargar()
+  try {
+    const repF = path.join(DIR, 'reportes.json')
+    if (fs.existsSync(repF)) {
+      const arr = JSON.parse(fs.readFileSync(repF, 'utf8'))
+      if (arr.length < reportesProcesados) reportesProcesados = 0
+      for (const r of arr.slice(reportesProcesados)) {
+        if (r && !r.ok && r.u) {
+          const e = estado[r.u]
+          if (e) { e.t = 0; if (!e.ok) e.motivo = e.motivo || 'reporte-usuario' }
+          else estado[r.u] = { ok: false, proto: undefined, t: 0, fallos: 1, motivo: 'reporte-usuario' }
+        }
+      }
+      reportesProcesados = arr.length
+    }
+  } catch {}
   const pend = catalogo.filter(x => {
     const e = estado[x.u]
     if (!e || e.proto === undefined || e.via === undefined) return true
