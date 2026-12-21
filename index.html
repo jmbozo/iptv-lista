@@ -273,7 +273,8 @@ function typeOf(x){
  var doc=/documental/i.test(g)||x.r==='Norteamérica'&&x.p==='NASA';
  if(/movie|pel[ií]cula|cine|film/i.test(g))return (!vivoFmt||anio)?(doc?'documentales':'peliculas'):'vivo';
  if(vivoFmt)return 'vivo';
- if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return doc?'documentales':'peliculas';
+ // mp4 sin año ni grupo de cine: es un canal en directo (p. ej. 'Canal 12 Web'), no una pelicula.
+ if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return doc?'documentales':((anio||/movie|pel[ií]cula|cine|film/i.test(g))?'peliculas':'vivo');
  return 'vivo';
 }
 // Genero aproximado por titulo y categoria (el catalogo no trae genero).

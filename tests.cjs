@@ -93,4 +93,8 @@ ok(g.bloqueado('Movies', 'Farz (Qazoq film)', ''), 'bloquea titulo (Qazoq film)'
 ok(g.bloqueado('Movies', 'Peli', 'https://raw.githubusercontent.com/uuu916501-star/Asil_TV/main/AsilTV.m3u8'), 'bloquea fuente Asil_TV')
 ok(!g.bloqueado('Outdoor', 'AgroBrasil TV (720p)', 'https://iptv-org.github.io/iptv/x.m3u') && !g.bloqueado('Movies', 'Cine.Ar', ''), 'no bloquea Brasil TV ni canales normales')
 
+ok(g.bloqueado('General', 'القناة', '', 'es'), 'bloquea escritura arabe')
+ok(g.bloqueado('General', 'Canal', '', 'ru') && g.bloqueado('General', 'Canal', '', 'IN'), 'bloquea paises de idioma raro')
+ok(!g.bloqueado('General', 'Canal 13', '', 'cl') && !g.bloqueado('Movies', 'Cine', '', 'us') && !g.bloqueado('General', 'Canal', '', 'br') && !g.bloqueado('General', 'Canal', '', 'fr') && !g.bloqueado('General', 'Canal', '', ''), 'conserva español, ingles, portugues, frances y sin pais')
+
 console.log('Pruebas OK:', n)
