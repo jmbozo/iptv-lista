@@ -61,6 +61,8 @@ https://cablered.iptvperu.tv:1936/cablered/espn3_new/playlist.m3u8
 https://cablered.iptvperu.tv:1936/cablered/espn4_new/playlist.m3u8
 #EXTINF:-1 tvg-id="3081dtv.cl" tvg-logo="https://i.imgur.com/1W6bl8N.png" group-title="🇨🇱 Chile",LAT | ESPN 6
 https://cablered.iptvperu.tv:1936/cablered/espn6_new/playlist.m3u8
+#EXTINF:-1 tvg-id="Girovisual.cl@SD" tvg-logo="https://i.imgur.com/BYBMuhf.png" group-title="🇨🇱 Chile",Girovisual [FHD] (fonte 2)
+https://panel.tvstream.cl:1936/puekxmssxt/puekxmssxt/playlist.m3u8
 #EXTINF:-1 tvg-id="PalMundoFM.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1803_PalMundo_FM.png" group-title="🇨🇱 Chile",PalMundo FM [HD] (fonte 2)
 https://streampanelcp.palmundofm.cl/hls/palmundofm/visual/live.m3u8
 #EXTINF:-1 tvg-id="Tevex.cl@SD" tvg-logo="https://i.imgur.com/FnInQRd.png" group-title="🇨🇱 Chile",Tevex (1080p)
@@ -79,8 +81,6 @@ https://unlimited6-cl.dps.live/uatv/uatv.smil/playlist.m3u8
 https://unlimited6-cl.dps.live/vtv/vtv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="SuyaiTV.cl@HD" group-title="🇨🇱 Chile",Suyai TV
 https://trun.suyaitv.cl/memfs/1255a743-cd41-40a8-86c4-d264ee16ebf3.m3u8
-#EXTINF:-1 tvg-id="chv.cl" tvg-logo="https://directostv.teleame.com/wp-content/uploads/2016/05/Chilevision-en-vivo-Online-1536x864.png" group-title="🇨🇱 Chile",CHV
-http://209.45.101.130:8040/play/a04m/index.m3u8
 #EXTINF:-1 tvg-id="1156dtv.cl" tvg-logo="https://raw.githubusercontent.com/Puticastillo/EPGCL/main/pedro/0113.png" group-title="🇨🇱 Chile",CL | 13C
 http://38.224.48.4:8000/play/a0ri/index.m3u8
 #EXTINF:-1 tvg-id="chv.cl" tvg-logo="https://i.imgur.com/8YE6hdG.png" group-title="🇨🇱 Chile",CL | Chilevision
@@ -127,8 +127,6 @@ http://streaming.multicontenidos.cl:8081/live/canalfeliz/playlist.m3u8
 https://v1.tustreaming.cl/emociontv/index.m3u8
 #EXTINF:-1 tvg-id="EstacionLimacheTV.cl@SD" tvg-logo="https://i.imgur.com/YAADx7P.png" group-title="🇨🇱 Chile",Estacion Limache TV (720p)
 https://v4.tustreaming.cl/limachemovil/index.m3u8
-#EXTINF:-1 tvg-id="Girovisual.cl@SD" tvg-logo="https://i.imgur.com/BYBMuhf.png" group-title="🇨🇱 Chile",Girovisual (1080p)
-https://live-evg8.tv360.bitel.com.pe/bitel/girovisualSRT-TRA/playlist.m3u8
 #EXTINF:-1 tvg-id="LibelulaChileTV.cl@HD" tvg-logo="https://libelulachile.cl/logoTV.png" group-title="🇨🇱 Chile",LibelulaChile TV (720p)
 https://radio.libelulachile.cl:8443/memfs/cc535559-8b6e-4149-9e93-837d8aeeb91f.m3u8
 #EXTINF:-1 tvg-id="NadaEsImposibleTV.cl@SD" tvg-logo="https://i.imgur.com/cGNgvOD.png" group-title="🇨🇱 Chile",Nada Es Imposible TV
@@ -336,7 +334,7 @@ https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68
 #EXTINF:-1 tvg-id="892mvstr.cl" tvg-logo="https://i.imgur.com/yYsiGHE.png" group-title="🇨🇱 Chile",NOV | Kanal D Drama
 https://cablered.iptvperu.tv:1936/cablered/kanald_new/playlist.m3u8
 #EXTINF:-1 tvg-id="AgriculturaTV.cl@SD" tvg-logo="https://i.imgur.com/sxrYc3Q.png" group-title="🇨🇱 Chile",Agricultura TV (1080p)
-https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/index.m3u8
+https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="ITVPatagonia.cl" group-title="🇨🇱 Chile",ITV Patagonia
 https://unlimited1-cl-isp.dps.live/itv/itv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="352dtv.cl" tvg-logo="https://i.imgur.com/EO2vmwM.png" group-title="🇨🇱 Chile",REL | Enlace
@@ -383,12 +381,16 @@ https://v2.tustreaming.cl/radioamericatv/playlist.m3u8?PlaylistM3UCL
 https://stmv5.voxtvhd.com.br/apocalipsistv/apocalipsistv/playlist.m3u8
 #EXTINF:-1 tvg-id="1231" tvg-logo="https://cdn.m3u.cl/logo/1231_Canal_Local.png" group-title="🇨🇱 Chile",Canal Local | CL
 https://v2.tustreaming.cl/canallocalcl/playlist.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1608" tvg-logo="https://cdn.m3u.cl/logo/1608_CTV35.png" group-title="🇨🇱 Chile",CTV35 | CL
+https://paneltv.stream:19360/ctv35/ctv35.m3u8
 #EXTINF:-1 tvg-id="74" tvg-logo="https://cdn.m3u.cl/logo/74_Girovisual_TV.png" group-title="🇨🇱 Chile",Girovisual TV | CL
 https://panel.tvstream.cl:1936/puekxmssxt/puekxmssxt/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="409" tvg-logo="https://cdn.m3u.cl/logo/409_Radio_Chiloe.png" group-title="🇨🇱 Chile",Radio Chiloe | CL
 https://videostream.chileservidores.com:8081/chiloe1/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1134" tvg-logo="https://cdn.m3u.cl/logo/1134_Radio_Maqui.png" group-title="🇨🇱 Chile",Radio Maqui | CL
 https://183.giatvcdn.com/ssh101/ssh101/maquitvrespaldo/playlist.m3u8
+#EXTINF:-1 tvg-id="332" tvg-logo="https://cdn.m3u.cl/logo/332_TV_Costa.png" group-title="🇨🇱 Chile",TV Costa | CL
+https://tvcosta.gleeze.com/memfs/39cef946-1aac-4418-8df8-6d8ff6d0a680.m3u8
 #EXTINF:-1 tvg-id="329" tvg-logo="https://cdn.m3u.cl/logo/329_TV_Elqui.png" group-title="🇨🇱 Chile",TV Elqui | CL
 https://panel.tvstream.cl:1936/campu/campu/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="995" tvg-logo="https://cdn.m3u.cl/logo/995_Vida_Nueva_TV.png" group-title="🇨🇱 Chile",Vida Nueva TV | CL
@@ -557,8 +559,6 @@ https://stream.blserver.cl/hls/ctv/index.m3u8?PlaylistM3UCL
 https://unlimited2-cl-isp.dps.live/cm/cm.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1013" tvg-logo="https://cdn.m3u.cl/logo/1013_CRadio_cl.png" group-title="🇨🇱 Chile",CRadio.cl | CL
 https://tls-cl.cdnz.cl/cradio/live/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1608" tvg-logo="https://cdn.m3u.cl/logo/1608_CTV35.png" group-title="🇨🇱 Chile",CTV35 | CL
-https://paneltv.stream:19360/ctv35/ctv35.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1591" tvg-logo="https://cdn.m3u.cl/logo/1591_DCH.png" group-title="🇨🇱 Chile",DCH | CL
 https://v2.tustreaming.cl:443/dchtv/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="85" tvg-logo="https://cdn.m3u.cl/logo/85_Decima_TV.png" group-title="🇨🇱 Chile",Decima TV | CL
@@ -709,8 +709,6 @@ https://5ff3d9babae13.streamlock.net:443/dxwdsmgesp/dxwdsmgesp/playlist.m3u8?Pla
 https://vdochile.com:3795/live/fxztdcgulive.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="80" tvg-logo="https://cdn.m3u.cl/logo/80_TV_5_Linares.png" group-title="🇨🇱 Chile",TV 5 Linares | CL
 https://v1.tustreaming.cl/tv5linares/index.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="332" tvg-logo="https://cdn.m3u.cl/logo/332_TV_Costa.png" group-title="🇨🇱 Chile",TV Costa | CL
-https://tvcosta.gleeze.com/memfs/39cef946-1aac-4418-8df8-6d8ff6d0a680.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="854" tvg-logo="https://cdn.m3u.cl/logo/854_TV_Quinta_Region.png" group-title="🇨🇱 Chile",TV Quinta Region | CL
 https://stmv7.voxtvhd.com.br/tvquintaregion/tvquintaregion/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="374" tvg-logo="https://cdn.m3u.cl/logo/374_TV_Turf.png" group-title="🇨🇱 Chile",TV Turf | CL
@@ -1055,6 +1053,10 @@ http://190.108.93.180:8000/play/a03f/index.m3u8
 http://181.224.255.210:8001/play/a0nw/index.m3u8?hls
 #EXTINF:-1 tvg-id="218dtv.co" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEicXsP3u7w3glvglhrn4G0WnDYyUECSdxJNRDQD4PRKR0zEfhLwZMJuW9u2eJIFEKP1gfxMb1heuzdK5N2d5NyHUCtgFGFvbtB2rz6hEASm56gkws611xealEP" group-title="⭐ Cine premium",Universal
 http://45.186.254.75:8000/play/a04e/index.m3u8
+#EXTINF:-1 tvg-id="UNIVERSAL.CINEMA.co" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQcA5OtBj1V_sz2ofup_bgNkbwLElRQVtfRg&s" group-title="⭐ Cine premium",UNIVERSAL CINEMA
+http://38.211.118.56:50002/play/a072/index.m3u8
+#EXTINF:-1 tvg-id="Universal.TV.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Universal_TV_logo.svg/500px-Universal_TV_logo.svg.png" group-title="⭐ Cine premium",Universal TV
+http://181.78.8.199:8000/play/a09w/index.m3u8
 #EXTINF:-1 tvg-id="UniversalCinema.ni" tvg-logo="https://i.imgur.com/XxfET68.png" group-title="⭐ Cine premium",Universal Cinema
 http://38.210.105.10:8000/play/a0hv/index.m3u8
 #EXTINF:-1 tvg-id="HBOXtremeLatinAmerica.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/HBO_Xtreme.svg/960px-HBO_Xtreme.svg.png" group-title="⭐ Cine premium",HBO Xtreme Latin America (fonte 2)
@@ -1359,6 +1361,22 @@ https://cnn.hostlagarto.com/megacinetv/index.m3u8
 https://jireh-7-hls-video-us-isp.dps.live/hls-video/plus226/latina2/latina2.smil/latina2/livestream2/chunks.m3u8
 #EXTINF:-1 tvg-id="Europa.Europa.(EE).ar" tvg-logo="https://raw.githubusercontent.com/dvds115/DowloadIP/main/icons/129-EuropaEuropa.png" group-title="🎬 Cine",Europa Europa
 http://181.209.37.74:8001/play/a07t/index.m3u8?token=miguel2026
+#EXTINF:-1 tvg-id="Disney.Jr.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/2024_Disney_Jr._Logo.svg/330px-2024_Disney_Jr._Logo.svg.png" group-title="🎬 Cine",Disney Jr
+http://181.78.8.199:8000/play/a084/index.m3u8
+#EXTINF:-1 tvg-id="EWTN.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/0/03/New_EWTN_logo.jpg" group-title="🎬 Cine",EWTN
+http://181.78.8.199:8000/play/a0ee/index.m3u8
+#EXTINF:-1 tvg-id="Food.Network.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Food_Network_logo.svg/330px-Food_Network_logo.svg.png" group-title="🎬 Cine",Food Network
+http://181.78.8.199:8000/play/a0hu/index.m3u8
+#EXTINF:-1 tvg-id="ID.co" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6s0VPEHJ2T7zgVMi3nYxmPKXQQxADhaTWxg&s" group-title="🎬 Cine",ID
+http://181.78.8.199:8000/play/a07j/index.m3u8
+#EXTINF:-1 tvg-id="MTV.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/250px-MTV_2021_%28brand_version%29.svg.png" group-title="🎬 Cine",MTV
+http://181.78.8.199:8000/play/a0ad/index.m3u8
+#EXTINF:-1 tvg-id="Sony.Entertainment.Television.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Sony_Entertainment_Television_logo.png/250px-Sony_Entertainment_Television_logo.png" group-title="🎬 Cine",Sony Entertainment Television
+http://181.78.8.199:8000/play/a0e6/index.m3u8
+#EXTINF:-1 tvg-id="TLC.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/TLC_logo_%282023%29.svg/330px-TLC_logo_%282023%29.svg.png" group-title="🎬 Cine",TLC
+http://181.78.8.199:8000/play/a0ch/index.m3u8
+#EXTINF:-1 tvg-id="Tlnovelas.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/TNT_Logo_2016.svg/250px-TNT_Logo_2016.svg.png" group-title="🎬 Cine",Tlnovelas
+http://181.78.8.199:8000/play/a0bq/index.m3u8
 #EXTINF:-1 tvg-id="hbo-2.mx" tvg-logo="https://images.seeklogo.com/logo-png/6/1/hbo-2-logo-png_seeklogo-65766.png" group-title="🎬 Cine",HBO2
 http://38.224.22.255:8000/play/a05h/index.m3u8
 #EXTINF:-1 tvg-id="AXNCEE.es@RomaniaHD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png" group-title="🎬 Cine",AXN CEE Romania HD (1080i)
@@ -2055,8 +2073,6 @@ http://190.93.224.42/RPP/index.m3u8
 https://live-evg11.tv360.bitel.com.pe/bitel/selvaticaSRT/playlist.m3u8
 #EXTINF:-1 tvg-id="Conecta2TV.pe@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/79ce5edaa4fa2261130fa11f12a21fbf6ccd097f5a9ec4f83fc254fee3947e67-256.webp" group-title="📰 Noticias",Conecta2TV
 https://live.obslivestream.com/conecta2/index.m3u8
-#EXTINF:-1 tvg-id="OzonoTV.pe" tvg-logo="https://raw.githubusercontent.com/draer23/peru-iptv-logos-550x550px/main/ozono-tv-pe.png" group-title="📰 Noticias",Ozono TV (720p)
-http://vps.chasquirouter.com/salida/ozono.m3u8
 #EXTINF:-1 tvg-id="Willax.pe" tvg-logo="https://raw.githubusercontent.com/draer23/peru-iptv-logos-550x550px/main/willax-pe.png" group-title="📰 Noticias",Willax Peru (720p)
 http://181.224.255.210:8001/play/a0s7/index.m3u8
 #EXTINF:-1 tvg-id="LATINA NOTICIAS.pe" tvg-logo="https://i.imgur.com/MOsWriY.png" group-title="📰 Noticias",Latina Noticias
@@ -2115,6 +2131,8 @@ https://english-livebkali.cgtn.com/live/encgtn.m3u8
 https://amg01076-lightningintern-gbnews-samsunguk-0lu52.amagi.tv/playlist/amg01076-lightningintern-gbnews-samsunguk/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/skynews/picture?width=200&height=200" group-title="📰 Noticias",Sky News Reino Unido EN
 https://dqco14bu26p3z.cloudfront.net/30505/89006005/hls/master.m3u8?ads.xumo_channelId=89006005&ads.xumo_streamId=89006005
+#EXTINF:-1 tvg-id="AtlanticoTelevision.es@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/8013bdc29acae9bd1dd7724bef801e2b3351948346ac771e2964599e82b03a57-256.webp" group-title="📰 Noticias",Atlantico Television
+https://live.atlanticotelevision.com/hls/hi/playlist.m3u8
 #EXTINF:-1 tvg-id="CanalSurNoticias.es@SD" tvg-logo="https://i.imgur.com/A3JscwS.png" group-title="📰 Noticias",Canal Sur Noticias
 https://cdnlive.codev8.net/rtvalive/smil:channel42.smil/index.m3u8
 #EXTINF:-1 tvg-id="Nortevision.es@SD" tvg-logo="https://i.imgur.com/C5SYw7B.png" group-title="📰 Noticias",Nortevision (1080p)
@@ -2123,12 +2141,12 @@ http://amaru.dyndns.org:8870/1.m3u8
 https://ztnr.rtve.es/ztnr/1694255.m3u8
 #EXTINF:-1 tvg-id="24HorasCatalunya.es@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/7b6ec128f0bccd13a2ff45f5c69d4197e983f48a8f228f45d24a4e75e84f7f25-256.webp" group-title="📰 Noticias",24 Horas Catalunya
 https://ztnr.rtve.es/ztnr/4952053.m3u8
-#EXTINF:-1 tvg-id="AtlanticoTelevision.es@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/8013bdc29acae9bd1dd7724bef801e2b3351948346ac771e2964599e82b03a57-256.webp" group-title="📰 Noticias",Atlantico Television
-https://live.atlanticotelevision.com/hls/hi/index.m3u8
 #EXTINF:-1 tvg-id="actualidad-360" group-title="📰 Noticias",Actualidad 360
 https://amg01821-amg01821c27-rakuten-gb-8652.playouts.now.amagi.tv/playlist/amg01821-lovetvfast-lovenews-rakutengb/playlist.m3u8?ads_amagi_channel_id=1031&ads_amznbrmid&ads_amznregion&ads_amznslots&ads_app_bundle=&ads_app_store_url=rakuten.tv&ads_app_version&ads_brand_name&ads_content_categories=IAB12&ads_content_genre=news&ads_content_livestream=0&ads_device_lmt=1&ads_device_make&ads_device_model&ads_device_type=web&ads_device_year&ads_env=prod&ads_extra_eids&ads_gam_correlator&ads_gdpr_consent&ads_google_ad_manager_nonce&ads_ifa_type&ads_inv_partner_domain=rakuten.tv&ads_ip=212.227.32.194&ads_market=es&ads_network_name=RakutenTV&ads_os_language&ads_placement=1&ads_player_height&ads_player_width&ads_pod_type=playerpage_midroll&ads_ppid&ads_prodq=1&ads_rating=0&ads_rtv_channel_name=actualidad-360_es&ads_rtv_content_id=6987&ads_rtv_content_language=es&ads_rtvid=271859&ads_streaming_id=88011083-8b32-4ff8-ae1f-dca7554c16a9&ads_tivo_devcountry&ads_tivo_devmakedate&ads_tivo_mvpd&ads_tivo_platform&ads_tivo_usid&ads_tivo_uxloc&ads_user_type=visitor
 #EXTINF:-1 tvg-id="africanews-eng" group-title="📰 Noticias",Africanews
 https://africanews-eng-es.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-6576-restreaming/bitok/eyJzdGlkIjoiNzEyZDVkYjQtM2JhZS00OWNmLWFiZjItNTI2ZGQ3ZjA5ZWQ4IiwibWt0IjoiZXMiLCJjaCI6NjU4OCwicHRmIjo1fQ%3D%3D/live/eds/africanews-en/26036/africanews-en.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_name=RakutenTV&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_livestream=1&ads.content_url=rakuten.tv&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_year&ads.did&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.google_ad_manager_nonce&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.os_language&ads.placement=1&ads.platform=web&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=12&ads.rtv_channel_id=6588&ads.rtv_channel_name=africanews-eng_es&ads.rtv_content_id=6588&ads.rtv_content_language=es&ads.rtv_language=es&ads.rtvid=271859&ads.streaming_id=712d5db4-3bae-49cf-abf2-526dd7f09ed8&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&channel_id=6588&publishing_platform_id=5&tenant_identifier=rtv
+#EXTINF:-1 tvg-id="bloomberg-tv-plus" group-title="📰 Noticias",Bloomberg TV+
+https://86ebec83.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0Jsb29tYmVyZ1RWUGx1c19ITFM/playlist.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_categories=IAB12&ads.content_genre=news%2Cbusiness&ads.content_livestream=0&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_type=web&ads.device_year&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.nonce&ads.os_language&ads.placement=1&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=12&ads.rtv_channel_name=bloomberg-tv-plus_es&ads.rtv_content_id=6958&ads.rtv_content_language=en&ads.rtvid=271859&ads.streaming_id=e28b4d1c-d918-431f-80d8-0de4b11fb39b&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&ads.wurl_channel_id=1511
 #EXTINF:-1 tvg-id="euronews-live-spa" group-title="📰 Noticias",Euronews EN DIRECTO
 https://euronews-live-spa-es.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-6571-restreaming/bitok/eyJzdGlkIjoiZTY1YjhhNzItNzZlYy00ZjdkLTk5ZWMtOTJmODkyNzAwOGU3IiwibWt0IjoiZXMiLCJjaCI6NjU3MSwicHRmIjo1fQ%3D%3D/live/eds/euronews-es/26034/euronews-es.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_name=RakutenTV&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_livestream=1&ads.content_url=rakuten.tv&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_year&ads.did&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.google_ad_manager_nonce&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.os_language&ads.placement=1&ads.platform=web&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=12&ads.rtv_channel_id=6571&ads.rtv_channel_name=euronews-live-spa_es&ads.rtv_content_id=6571&ads.rtv_content_language=es&ads.rtv_language=es&ads.rtvid=271859&ads.streaming_id=e65b8a72-76ec-4f7d-99ec-92f8927008e7&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&channel_id=6571&publishing_platform_id=5&tenant_identifier=rtv
 #EXTINF:-1 tvg-id="france-24-en" group-title="📰 Noticias",France 24 FAST English
@@ -2781,12 +2799,14 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839957.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839967.ts
 #EXTINF:-1 tvg-id="daznmotogpes.es" tvg-logo="https://www.movistarplus.es/recorte/m-NEO/canal/DAZMOT.png" group-title="⚽ Deportes",DAZN MOTOGP SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1843656.ts
-#EXTINF:-1 tvg-id="daznlaliga.es" tvg-logo="https://logo.m3uassets.com/daznlaliga.png" group-title="⚽ Deportes",#### DAZN LALIGA VIP SD ####
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839980.ts
+#EXTINF:-1 tvg-id="daznlaliga.es" tvg-logo="https://logo.m3uassets.com/daznlaliga.png" group-title="⚽ Deportes",#### DAZN LALIGA VIP ᵁᴴᴰ ####
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839974.ts
 #EXTINF:-1 tvg-id="daznlaliga.es" tvg-logo="https://logo.m3uassets.com/daznlaliga2.png" group-title="⚽ Deportes",DAZN LA LIGA 2 ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839981.ts
 #EXTINF:-1 tvg-id="daznlaliga.es" tvg-logo="https://logo.m3uassets.com/daznlaliga.png" group-title="⚽ Deportes",DAZN LA LIGA ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839982.ts
+#EXTINF:-1 tvg-id="MovistarLaLigaTV.es" tvg-logo="https://i.ibb.co/Q7d6hqjR/laligatv-por-movistar-plus-logo-png-seeklogo-490011.png" group-title="⚽ Deportes",LA LIGA TV M+
+http://zeetoit.com:8080/BjuygAZJZJZHJbsnzns/r8tEQuk8pBmonoW/179937
 #EXTINF:-1 tvg-id="rally-tv-fast" group-title="⚽ Deportes",Rally.TV FAST+
 https://d6a3f626.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X1JhbGx5VFZGQVNUUGx1c19ITFM/playlist.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_categories=IAB17&ads.content_genre=sports&ads.content_livestream=0&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_type=web&ads.device_year&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.nonce&ads.os_language&ads.placement=1&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=7&ads.rtv_channel_name=rally-tv-fast_es&ads.rtv_content_id=7460&ads.rtv_content_language=en&ads.rtvid=271859&ads.streaming_id=2bc07adc-03cd-4292-b2da-e061b1e4a971&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&ads.wurl_channel_id=2207
 #EXTINF:-1 tvg-id="billiards-tv" group-title="⚽ Deportes",World Billiards TV
@@ -3517,8 +3537,6 @@ http://167.250.223.26:9998/play/a02m/index.m3u8
 http://190.97.183.101:8028/play/a174/index.m3u8
 #EXTINF:-1 group-title="⚽ Deportes",Fox Deportes [Opc.2]
 http://45.171.64.30:8800/play/a08k
-#EXTINF:-1 group-title="⚽ Deportes",futbol
-http://190.119.205.14:8000/play/a0rt/index.m3u8
 #EXTINF:-1 group-title="⚽ Deportes",AZ DEPORTES [Opc.3]
 http://45.173.203.73:12000/play/a0ef/index.m3u8
 #EXTINF:-1 tvg-logo="http://45.5.117.57:8200/playlist/tvg-logo/a0e5.png" group-title="⚽ Deportes",Azteca Deportes [Opc.4]
@@ -3537,6 +3555,8 @@ http://200.37.62.107:8000/play/a019/index.m3u8
 http://45.5.118.136:8888/play/a0m5/index.m3u8
 #EXTINF:-1 group-title="⚽ Deportes",1604 Movistar Deportes
 http://216.107.136.17:18112/play/a03a/index.m3u8
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/futbol.png" group-title="⚽ Deportes",Futbol
+https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BD/futbol_44252d47.m3u8
 #EXTINF:-1 tvg-id="twitch:sirolopez56" tvg-logo="https://static-cdn.jtvnw.net/previews-ttv/live_user_sirolopez56-320x180.jpg" group-title="⚽ Deportes",sirolopez56 - 🔴DEPORTIVO DA CORUÑA - REAL MADRID en DIRECTO (980 viewers)
 https://twitch.445569.xyz/sirolopez56.m3u8
 #EXTINF:-1 tvg-id="2217" tvg-logo="https://gizmeon.mdc.akamaized.net/thumbnails/fastchannel/1791906667116632937.png" group-title="⚽ Deportes",Unanimo Deportes
@@ -3653,8 +3673,8 @@ https://cdn.telecloud.tv/CH16325/index.m3u8
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840032.ts
 #EXTINF:-1 tvg-id="clantve.es" tvg-logo="https://logo.m3uassets.com/clantve.png" group-title="🧸 Infantil",CLAN TVE ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840051.ts
-#EXTINF:-1 tvg-id="dreamworks.es" tvg-logo="https://logo.m3uassets.com/dreamworks.png" group-title="🧸 Infantil",DREAMWORKS SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840037.ts
+#EXTINF:-1 tvg-id="dreamworks.es" tvg-logo="https://logo.m3uassets.com/dreamworks.png" group-title="🧸 Infantil",DREAMWORKS ᴴᴰ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840046.ts
 #EXTINF:-1 tvg-id="nickjuniores.es" tvg-logo="https://logo.m3uassets.com/nickjunior.png" group-title="🧸 Infantil",NICK JUNIOR ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840042.ts
 #EXTINF:-1 tvg-id="nickelodeon.es" tvg-logo="https://logo.m3uassets.com/nickelodeon.png" group-title="🧸 Infantil",NICKELODEON SD
@@ -3743,8 +3763,8 @@ http://158.172.217.18:8000/play/a03a/index.m3u8
 http://23.237.104.106:8080/USA_STARZ_FAMILY/index.m3u8
 #EXTINF:-1 tvg-id="NickJrLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/KT4tdQs.png" group-title="🧸 Infantil",Nick Jr. Latin America (1080p)
 https://streaming.onnethn.com/NICK_JR/index.m3u8
-#EXTINF:-1 tvg-id="NickelodeonLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/E84jnP8.png" group-title="🧸 Infantil",Nickelodeon Latin America
-https://cdnbarinas.tvzamora.com/nickelodeon/playlist.m3u8
+#EXTINF:-1 tvg-id="NickelodeonLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/E84jnP8.png" group-title="🧸 Infantil",Nickelodeon Latin America (1080p)
+http://181.78.79.131:8000/play/a0qm
 #EXTINF:-1 tvg-id="BabyTV.uk@LatinAmerica" tvg-logo="https://i.imgur.com/4BDJ5FT.png" group-title="🧸 Infantil",BabyTV Latin America [HD] (fonte 3)
 http://138.121.15.230:9002/BABY-TV/index.m3u8
 #EXTINF:-1 tvg-logo="https://media.themoviedb.org/t/p/w300_and_h450_bestv2/vUEPnN7ZkW3buaTDmosFubwC7ZH.jpg" group-title="🧸 Infantil",Pesadilla en la Calle Elm 5 - El Niño de los Sueños (1989 Terror)
@@ -4989,6 +5009,8 @@ https://streaming.grupomediosdelnorte.com:19360/ecovision/ecovision.m3u8
 https://cnn.hostlagarto.com/oepmtelevision/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="SunChannel.ve@SD" tvg-logo="https://i.imgur.com/B26qL3e.png" group-title="📚 Documentales",Sun Channel (720p)
 http://168.196.127.137:6001/play/a06p/index.m3u8
+#EXTINF:-1 tvg-id="Discovery.Kids.co" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Discovery_Kids_2021_2D_Gradient.svg/330px-Discovery_Kids_2021_2D_Gradient.svg.png" group-title="📚 Documentales",Discovery Kids
+http://181.78.8.199:8000/play/a070/index.m3u8
 #EXTINF:-1 tvg-id="Teletur.do@SD" tvg-logo="https://i.imgur.com/Ig4gR93.png" group-title="📚 Documentales",Teletur (720p) [Not 24/7]
 https://fox.hostlagarto.com:8081/teleturtv/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="TurismoRDTV.do@HD" tvg-logo="https://www.vivalivetv.com/public/files/shows/0/1/3800-294x165-FFFFFF.jpg" group-title="📚 Documentales",Turismo RDTV (720p) [Not 24/7]
@@ -5025,8 +5047,8 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839901.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579774.ts
 #EXTINF:-1 tvg-id="bbchistoryes.es" tvg-logo="https://logo.m3uassets.com/history.png" group-title="📚 Documentales",BBC HISTORY SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579778.ts
-#EXTINF:-1 tvg-id="dmax.es" tvg-logo="https://logo.m3uassets.com/dmax.png" group-title="📚 Documentales",DMAX ᴴᴰ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839899.ts
+#EXTINF:-1 tvg-id="dmax.es" tvg-logo="https://logo.m3uassets.com/dmax.png" group-title="📚 Documentales",DMAX SD
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839889.ts
 #EXTINF:-1 tvg-id="maxavances.es" tvg-logo="https://logo.m3uassets.com/avance.png" group-title="📚 Documentales",Max Avances SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579772.ts
 #EXTINF:-1 tvg-id="nationalgeographic.es" tvg-logo="https://logo.m3uassets.com/nationalgeographic.png" group-title="📚 Documentales",NATIONAL GEOGRAPHIC SD
@@ -5081,6 +5103,8 @@ https://amg01515-amg01515c17-hp-us-10891.playouts.now.amagi.tv/playlist/amg01515
 https://primexclusive.day:443/1444576/5450985/13514
 #EXTINF:-1 tvg-logo="https://static.wikia.nocookie.net/logopedia/images/3/35/Discovery_Science_2017.svg/revision/latest/scale-to-width-down/220?cb=20191226125532" group-title="📚 Documentales",LAT | Discovery Science HD
 https://primexclusive.day:443/1444576/5450985/13566
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/2015_Discovery_theater_HD_logo.svg/500px-2015_Discovery_theater_HD_logo.svg.png" group-title="📚 Documentales",LAT | Discovery Theater UHD
+https://primexclusive.day:443/1444576/5450985/13570
 #EXTINF:-1 tvg-logo="https://image.mypanel.cc/?img=http://stalkertvlatinoplay.com/LOGOS/CULTURALES/DISCOVERYWORLD.jpg" group-title="📚 Documentales",LAT | Discovery World HD
 https://primexclusive.day:443/1444576/5450985/13583
 #EXTINF:-1 tvg-logo="https://i.ibb.co/7VNVyTs/animal-planet.png" group-title="📚 Documentales",LAT | Animal Planet HD℠
@@ -5089,8 +5113,6 @@ http://primexclusive.day:80/1444576/5450985/13561
 http://primexclusive.day:80/1444576/5450985/298629
 #EXTINF:-1 tvg-logo="https://image.mypanel.cc/?img=http://swedtv.vip/logos/entretenimiento/Discovery_hyh.png" group-title="📚 Documentales",LAT | Discovery H&H HD
 http://primexclusive.day:80/1444576/5450985/13526
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/2015_Discovery_theater_HD_logo.svg/500px-2015_Discovery_theater_HD_logo.svg.png" group-title="📚 Documentales",LAT | Discovery Theater UHD
-http://primexclusive.day:80/1444576/5450985/13570
 #EXTINF:-1 tvg-logo="https://seeklogo.com/images/D/discovery-turbo-logo-5206AA4570-seeklogo.com.png" group-title="📚 Documentales",LAT | Discovery Turbo HD
 http://primexclusive.day:80/1444576/5450985/13520
 #EXTINF:-1 group-title="📚 Documentales",Love The Planet en Español
@@ -5221,6 +5243,10 @@ https://cdn-1.netplaygo.com.br/DISCOVERY_KIDS/playlist.m3u8
 https://amg01821-lovetv-amg01821c22-lg-es-3264.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 group-title="📚 Documentales",Nature Time (ES)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01576-blueskyeenterta-naturetimeemea-lges/playlist.m3u8
+#EXTINF:-1 group-title="📚 Documentales",Asesino por Naturaleza (2024) [Dual]
+https://archive.org/download/10_20260504_20260504/Linux/08.mp4
+#EXTINF:-1 group-title="📚 Documentales",Naturaleza Oscura (2023) [Dual]
+https://archive.org/download/02_20260604/upload/02.mkv
 #EXTINF:-1 tvg-logo="https://media.themoviedb.org/t/p/w300_and_h450_bestv2/ybSIUt48PsM08F4UZwHdjL9ZVG2.jpg" group-title="📚 Documentales",El Cuartel Secreto (2022) (Acción Aventura Comedia Ciencia ficción Familia)
 https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2022pelicu%2Fseptiembe%2FVer%20Secret%20Headquarters%20(2022)%20Online%20Gratis%20en%20HD%20-%20InkaPelis.mp4
 #EXTINF:-1 tvg-logo="https://media.themoviedb.org/t/p/w300_and_h450_bestv2/4KNTMdGPpklyQWC8D95kBxQkC8P.jpg" group-title="📚 Documentales",La batalla del lago Changjin II (2022) Bélica Historia Acción Drama
@@ -5323,6 +5349,8 @@ https://hola-play-2108fd06-86d4-44e8-9867-c35b4895a1c1-es.fast.rakuten.tv/v1/mas
 https://china-en-vivo-es.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-cgtn-1-restreaming/bitok/eyJzdGlkIjoiNmFlNWM4OGEtNDJlNy00NTM4LTg0ZTAtYWJhNTdmNDhjNGRmIiwibWt0IjoiZXMiLCJjaCI6IjEiLCJwdGYiOjV9/out/v1/e5288609a5e946c2882c797ef969b826/index.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_name=RakutenTV&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.cgtn_channel_id=1&ads.content_livestream=0&ads.content_url=rakuten.tv&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_year&ads.did&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.google_ad_manager_nonce&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=83.50.115.160&ads.market=es&ads.network_name=RakutenTV&ads.os_language&ads.placement=1&ads.platform=web&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=0&ads.rtv_channel_name=china-en-vivo_es&ads.rtv_content_id=1&ads.rtv_content_language=es&ads.rtv_language=es&ads.rtvid=271859&ads.streaming_id=6ae5c88a-42e7-4538-84e0-aba57f48c4df&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&channel_id=1&publishing_platform_id=5&tenant_identifier=cgtn
 #EXTINF:-1 group-title="🍳 Cocina y estilo de vida",Andalucia Turismo (España) (🇪🇸)
 https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=12685
+#EXTINF:-1 tvg-id="RedADvenirTV.bo" tvg-logo="https://i.imgur.com/WGkMt2j.png" group-title="🙏 Religión",Red ADvenir TV (Alt. 4)
+https://streamer1.streamhost.org/salive/GMIredadvenirHD/chunklist_w1951046431.m3u8
 #EXTINF:-1 tvg-id="PoderdeDiosTV.bo" tvg-logo="https://i.imgur.com/jUfRz3L.png" group-title="🙏 Religión",Poder de Dios TV
 https://s3.tvdatta.com:3846/live/poderdedioslive.m3u8
 #EXTINF:-1 tvg-id="EnlaceTelevision.co@SD" tvg-logo="https://cdn.colombia.com/canales/enlace-television-3301.jpg" group-title="🙏 Religión",Enlace Television (1080p)
@@ -5380,7 +5408,7 @@ https://cdn3.wowza.com/1/TUI5dU5ucnUxdGFD/ZFlVeGRl/hls/live/playlist.m3u8
 #EXTINF:-1 group-title="🙏 Religión",EWTN España
 https://cdn3.wowza.com/1/SmVrQmZCUXZhVDgz/b3J3MFJv/hls/live/playlist.m3u8
 #EXTINF:-1 tvg-id="1806" tvg-logo="https://cdn.m3u.cl/logo/1806_Horeb_Television.png" group-title="🙏 Religión",Horeb Television | CL
-https://multistream.comunikados.cl/live/horebtv/playlist.m3u8?PlaylistM3UCL
+https://multistream.comunikados.cl/live/horebtv/playlist.m3u8
 #EXTINF:-1 tvg-id="843" tvg-logo="https://cdn.m3u.cl/logo/843_Vida_Television.png" group-title="🙏 Religión",Vida Television | US
 https://2-fss-2.streamhoster.com/pl_120/amlst:200226-1449024/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="PE | JN19" tvg-logo="http://www.jn19television.com/templates/televid_23/images/object979167786.png" group-title="🙏 Religión",159 | JN19 Televisión
@@ -5417,8 +5445,6 @@ https://streaming.telered.com.ar/santa-maria/streaming/mystream.m3u8
 https://proxystream.iteltv.com.ar/output/iteltv/playlist.m3u8
 #EXTINF:-1 tvg-id="T5Satelital.ar@SD" group-title="📡 Variedades · Latinoamérica",T5 Satelital
 https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8
-#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-logo="https://i.imgur.com/TLM592m.png" group-title="📡 Variedades · Latinoamérica",Unife TV
-https://cdn.mycloudstream.io/hls/live/broadcast/xundwjvp/index.m3u8
 #EXTINF:-1 tvg-id="CincoTV.ar" tvg-logo="https://i.imgur.com/p9aaBKg.png" group-title="📡 Variedades · Latinoamérica",Cinco TV (ARG) 🟢
 https://videostream.shockmedia.com.ar:19360/cincotv/cincotv.m3u8
 #EXTINF:-1 tvg-id="NETTV.ar" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/a5/Net_TV_logo.png" group-title="📡 Variedades · Latinoamérica",Net TV (ARG)
@@ -5501,6 +5527,8 @@ https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream2/chunks.m3u8
 https://media.cdnvid.com/public/1tgsjc7hs1kv.m3u8
 #EXTINF:-1 tvg-id="canalluz.ar" tvg-logo="https://i.imgur.com/ewsQlQR.png" group-title="📡 Variedades · Latinoamérica",REL | Canal Luz
 https://cablered.iptvperu.tv:1936/cablered/canalluz/playlist.m3u8
+#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/524020ad2d07f9e0a2a9809cc8948fe2c1469b1891151c30e4ef394a1ffe01d7-256.webp" group-title="📡 Variedades · Latinoamérica",Unife TV (Unife TV)
+https://cdn.mycloudstream.io/hls/live/broadcast/pgv5kerk/index.m3u8
 #EXTINF:-1 tvg-id="CanalOrbe21.ar@SD" tvg-logo="https://i.imgur.com/USD6Wn8.png" group-title="📡 Variedades · Latinoamérica",Canal Orbe 21 (1080p)
 https://stream.arcast.net:4443/canal21/ngrp:canal21_all/playlist.m3u8
 #EXTINF:-1 tvg-id="MultivisionFederal.ar" tvg-logo="https://i.imgur.com/jX0lqy3.png" group-title="📡 Variedades · Latinoamérica",Multivisión Federal Salta
@@ -5549,6 +5577,8 @@ https://streamyes.alsolnet.com/canal34hd/live/index.m3u8?PlaylistM3UCL
 http://138.121.113.213:8001/play/a08e
 #EXTINF:-1 tvg-id="TNTNovelas.ar" tvg-logo="https://github.com/dvds1151/AR-TV/blob/22cc66e94bdbd51852f892b716eb60f54801f106/icons/06-TNTNovelas.png?raw=true group-title=" group-title="📡 Variedades · Latinoamérica",index.m3u8
 http://181.209.38.115:8000/play/a02w/index.m3u8
+#EXTINF:-1 tvg-id="Canal4Esquel.ar@SD" tvg-logo="https://i.imgur.com/6kbOr16.png" group-title="📡 Variedades · Latinoamérica",Canal 4 Esquel (720p)
+https://stream.arcast.com.ar/canal4esquel/canal4esquel/index.m3u8
 #EXTINF:-1 tvg-id="Canal2Misiones.ar@SD" tvg-logo="https://i.imgur.com/YqTNXDf.png" group-title="📡 Variedades · Latinoamérica",Canal 2 Misiones (1080p)
 https://nd106.republicaservers.com:4433/hls/canal2misioness/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal3Pinamar.ar@SD" tvg-logo="https://i.imgur.com/IABFaH1.png" group-title="📡 Variedades · Latinoamérica",Canal 3 Pinamar
@@ -5701,8 +5731,6 @@ https://stmvideo6.livecastv.com/agenfor/agenfor/playlist.m3u8
 https://stream.arcast.com.ar/c3lapampa/ngrp:c3lapampa_all/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal3LasHeras.ar@SD" tvg-logo="https://i.imgur.com/bd2afET.png" group-title="📡 Variedades · Latinoamérica",Canal 3 Las Heras (720p)
 https://stream.arcast.com.ar/canal3/canal3/playlist.m3u8
-#EXTINF:-1 tvg-id="Canal4Esquel.ar@SD" tvg-logo="https://i.imgur.com/6kbOr16.png" group-title="📡 Variedades · Latinoamérica",Canal 4 Esquel (720p)
-https://stream.arcast.com.ar/canal4esquel/canal4esquel/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal4Posadas.ar@SD" tvg-logo="https://i.imgur.com/tElJr3e.png" group-title="📡 Variedades · Latinoamérica",Canal 4 Posadas (576p)
 https://iptv.ixfo.com.ar:30443/live/C4POS/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal5SantaFe.ar@SD" tvg-logo="https://i.imgur.com/WX0esjQ.png" group-title="📡 Variedades · Latinoamérica",Canal 5 Santa Fe (240p)
@@ -5799,6 +5827,8 @@ https://edge.enhdtv.com/redamerica/playlist.m3u8
 http://tv.istbolivia.com:1935/tvshow/tvshow/index.m3u8
 #EXTINF:-1 tvg-id="ELDEBER.bo@SD" tvg-logo="https://www.trabajopolis.bo/attachment/images/cw600_ch315_sw585_sh300_clfff_q100_id618378_8e3aaf1db590f10.jpeg" group-title="📡 Variedades · Latinoamérica",EL DEBER (1080p)
 https://master.tucableip.com/eldebertv/playlist.m3u8
+#EXTINF:-1 tvg-id="AsContenidos.bo@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/802dc2aeac0b200c195b6dbc9f9c16e49415824b174e945bce859c6e7450d4d0-256.webp" group-title="📡 Variedades · Latinoamérica",As Contenidos
+https://master.tucableip.com/ascontenido/playlist.m3u8
 #EXTINF:-1 tvg-id="SPCCanal15.bo@SD" tvg-logo="https://i.imgur.com/8GzjELt.jpeg" group-title="📡 Variedades · Latinoamérica",SPC Canal 15 (720p)
 https://tv.centaurychile.com/magicatv/streams/22AdscM3Y6Un17Zo4747081346569358.m3u8
 #EXTINF:-1 tvg-id="EnVivoTV.bo@SD" tvg-logo="https://static-cdn.jtvnw.net/jtv_user_pictures/d3971ef0-0005-4a40-a152-390ce681a7a7-profile_image-150x150.png" group-title="📡 Variedades · Latinoamérica",En Vivo TV (1080p)
@@ -5849,8 +5879,6 @@ https://tv.centaurychile.com/imperial/streams/EnCyCiwNLsqEQ2kv2852222720686498.m
 https://tv.mediacp.eu:8081/coraltv/index.m3u8
 #EXTINF:-1 tvg-id="DmodaChannel.bo@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/f1fc0876e66c40ee160c0c6b63bdc88d93675068c9f5cd2ec8aa656d1eac4714-256.webp" group-title="📡 Variedades · Latinoamérica",Dmoda Channel
 https://master.tucableip.com/dmoda/index.m3u8
-#EXTINF:-1 tvg-id="AsContenidos.bo@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/802dc2aeac0b200c195b6dbc9f9c16e49415824b174e945bce859c6e7450d4d0-256.webp" group-title="📡 Variedades · Latinoamérica",As Contenidos
-https://master.tucableip.com/ascontenido/index.m3u8
 #EXTINF:-1 tvg-id="Gigavision.bo" tvg-logo="https://i.imgur.com/fE3BkcT.png" group-title="📡 Variedades · Latinoamérica",Gigavision
 https://tv2.bitstreaming.net:3576/multi_live/play.m3u8
 #EXTINF:-1 tvg-id="VTVCanal17.bo@SD" tvg-logo="https://i.imgur.com/TUhFzql.png" group-title="📡 Variedades · Latinoamérica",VTV Canal 17 (720p)
@@ -6069,16 +6097,14 @@ https://tiquiciatv.com/hls/lstv.m3u8
 https://videoserver.tmcreativos.com:19360/gesfnvpamn/gesfnvpamn.m3u8
 #EXTINF:-1 tvg-id="Canal4.cr@SD" tvg-logo="https://i.imgur.com/5arZEgO.png" group-title="📡 Variedades · Latinoamérica",Canal 4 (Costa Rica) (720p)
 http://45.186.106.207:8000/play/a09t/index.m3u8
-#EXTINF:-1 tvg-id="NicoyaTV.cr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/b009e942b3b9317c4b4d1e4a3c93e3d7baa8be52406bc9a7aba1dc04972623be-256.webp" group-title="📡 Variedades · Latinoamérica",NicoyaTV
-https://59ef525c24caa.streamlock.net/nicoyatv/nicoyatv/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal1.cr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/c8b9d5c7762c4dcfd1fbd7dbcafb738d9d2d010b4a169580f23be9749ed2dd15.png" group-title="📡 Variedades · Latinoamérica",Canal 1
 https://vid.canal1cr.com:3424/multi_live/play_720.m3u8
 #EXTINF:-1 tvg-id="AgrotendenciaTV.cr@SD" tvg-logo="https://i.imgur.com/frd60hR.png" group-title="📡 Variedades · Latinoamérica",Agrotendencia TV (1080p)
 https://5fc584f3f19c9.streamlock.net/agrotendencia/videoagrotendencia_hls1/playlist.m3u8
-#EXTINF:-1 tvg-id="ExtremaTV.cr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/ae5dd38b885f212646cd54a56c4b561bb2c93188c2f7e54d2f93462cc3391201-256.webp" group-title="📡 Variedades · Latinoamérica",Extrema TV
-https://627bb251f23c7.streamlock.net:444/ExtremaTV/ExtremaTV/index.m3u8
 #EXTINF:-1 tvg-id="LuzNacienteTV.cr@SD" tvg-logo="https://i.imgur.com/GC2lubh.png" group-title="📡 Variedades · Latinoamérica",Luz Naciente TV
 https://streeming.protoscr.com:3858/live/streeminglive.m3u8
+#EXTINF:-1 tvg-id="ExtremaTV.cr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/ae5dd38b885f212646cd54a56c4b561bb2c93188c2f7e54d2f93462cc3391201-256.webp" group-title="📡 Variedades · Latinoamérica",Extrema TV
+https://627bb251f23c7.streamlock.net:444/ExtremaTV/ExtremaTV/playlist.m3u8
 #EXTINF:-1 tvg-id="1738" tvg-logo="https://cdn.m3u.cl/logo/1738_Best_Clasicos_TV.png" group-title="📡 Variedades · Latinoamérica",Best Clasicos TV | CR
 https://acceso.mediosdecostarica.com:3873/hybrid/play.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1043" tvg-logo="https://cdn.m3u.cl/logo/1043_Canal_8.png" group-title="📡 Variedades · Latinoamérica",Canal 8 | CR
@@ -6171,8 +6197,6 @@ http://157.100.248.242:8080/TeleamazonasHD/index.m3u8
 http://provedores.unsion.tv:8081/srt/1/index.m3u8
 #EXTINF:-1 tvg-id="TCTelevision.ec@SD" group-title="📡 Variedades · Latinoamérica",TC Television
 http://45.171.108.253:8888/TC/index.m3u8
-#EXTINF:-1 tvg-id="Canal.Gamavisión.ec" tvg-logo="https://imagenes.gatotv.com/logos/canales/claros/gamavision-mediano.png" group-title="📡 Variedades · Latinoamérica",GAMAVISIÓN HD
-http://205.235.6.29:8000/play/a0yf/index.m3u8?hls
 #EXTINF:-1 tvg-id="95" tvg-logo="https://cdn.m3u.cl/logo/95_America_Estereo.png" group-title="📡 Variedades · Latinoamérica",America Estereo | EC
 https://video2.makrodigital.com/americaestereoquito/americaestereoquito/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="99" tvg-logo="https://cdn.m3u.cl/logo/99_Ecotel_TV.png" group-title="📡 Variedades · Latinoamérica",Ecotel TV | EC
@@ -6231,16 +6255,18 @@ https://5d32e2b9b7eed.streamlock.net:4443/ectv/ectv/index.m3u8
 https://videoserver.tmcreativos.com:19360/abbftuhxxs/abbftuhxxs.m3u8
 #EXTINF:-1 tvg-id="TVLeondeJuda.sv@SD" tvg-logo="https://i.imgur.com/ZUCppwi.png" group-title="📡 Variedades · Latinoamérica",TV Leon de Juda (720p)
 https://6110f70ea8d0e.streamlock.net/1838/1838/playlist.m3u8
+#EXTINF:-1 tvg-id="AgapeTV.sv@SD" tvg-logo="https://i.imgur.com/DsGmrnc.png" group-title="📡 Variedades · Latinoamérica",Agape TV (720p)
+https://5fc584f3f19c9.streamlock.net/agape/smil:agape.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVCRET.sv@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/84c16c01193909ac1b37897212b020523990d3f8c7c294676d12ec6e822348f8-256.webp" group-title="📡 Variedades · Latinoamérica",TV CRET
 https://radiocret.net:8082/hls/tvcret.m3u8
 #EXTINF:-1 tvg-id="TVGetsemani.sv@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/dfc94d11472d62505a5640f053236ab00ad7a6d978b982b353401f4c3f24963e-256.webp" group-title="📡 Variedades · Latinoamérica",TV Getsemani
 https://serversv.com:8080/hls/tvgetsemani.m3u8
 #EXTINF:-1 tvg-id="JFVTV.sv@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/bc13acaeff2b79fc9984feed9e4321b60127fb5dee97db48839f8b15670e0130.jpg" group-title="📡 Variedades · Latinoamérica",JFV TV
 https://2nbyj587d53k-hls-live.5centscdn.com/09/25b94ec89b2aa708c3c4ad0014b09845.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="AgapeTV.sv" group-title="📡 Variedades · Latinoamérica",[SV] Agape TV [respaldo 2]
-https://5fc584f3f19c9.streamlock.net/agape/videoagape/chunklist_w153454298.m3u8
 #EXTINF:-1 tvg-id="Sony.sv" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Sony_Channel_Logo.png/960px-Sony_Channel_Logo.png" group-title="📡 Variedades · Latinoamérica",Sony
 http://181.224.255.210:8001/play/a0oc/index.m3u8?hls
+#EXTINF:-1 tvg-id="Canal.Gamavisión.sv" tvg-logo="https://imagenes.gatotv.com/logos/canales/claros/gamavision-mediano.png" group-title="📡 Variedades · Latinoamérica",GAMAVISIÓN HD
+http://205.235.6.29:8000/play/a0yf/index.m3u8
 #EXTINF:-1 tvg-id="Canal.National.Geographic.(Centro).sv" tvg-logo="https://imagenes.gatotv.com/logos/canales/claros/national_geographic_latinoamerica-mediano.png" group-title="📡 Variedades · Latinoamérica",NATGEO HD
 http://181.79.87.132:8000/play/a0as/index.m3u8
 #EXTINF:-1 tvg-id="Canal.Star.Channel.(Centro).sv" tvg-logo="https://imagenes.gatotv.com/logos/canales/claros/star_channel-mediano.png" group-title="📡 Variedades · Latinoamérica",STAR CHANEL HD
@@ -6319,6 +6345,8 @@ https://s.emisoras.tv:8081/girasoltv/index.m3u8
 https://stmv2.srvif.com/rsvhonduras/rsvhonduras/playlist.m3u8
 #EXTINF:-1 tvg-id="Telemas.hn@SD" tvg-logo="https://i.imgur.com/eORs1yt.jpg" group-title="📡 Variedades · Latinoamérica",Telemas (1080p)
 https://s.emisoras.tv:8081/telemas/playlist.m3u8
+#EXTINF:-1 tvg-id="Canal7TalangaVision.hn@SD" tvg-logo="https://i.ibb.co/0cqcyz4/Logo-2020-azul-El-lider-de-la-zona.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Talanga Vision (720p)
+https://amixtv.com:8081/talangavision/playlist.m3u8
 #EXTINF:-1 tvg-id="GloboTV.hn@SD" tvg-logo="https://i.imgur.com/hxGvZ77.png" group-title="📡 Variedades · Latinoamérica",Globo TV (Honduras) (1080p)
 https://stream.condoristream.com/live/g2pFZAuNDeqeDdDBr7PEqngdC7TzxFWl/index.m3u8
 #EXTINF:-1 tvg-id="GuayapeTV.hn@SD" tvg-logo="https://i.imgur.com/cteBdAJ.jpg" group-title="📡 Variedades · Latinoamérica",Guayape TV
@@ -6341,8 +6369,6 @@ https://media.streambrothers.com:19360/8308/8308.m3u8
 https://s.emisoras.tv:8081/atv/index.m3u8
 #EXTINF:-1 tvg-id="AztecaHonduras.hn@SD" tvg-logo="https://i.imgur.com/sxFh1dw.png" group-title="📡 Variedades · Latinoamérica",Azteca Honduras (720p)
 https://mdstrm.com/live-stream-playlist/65a1d2fd7e7f14355550d570.m3u8
-#EXTINF:-1 tvg-id="Canal7TalangaVision.hn@SD" tvg-logo="https://i.ibb.co/0cqcyz4/Logo-2020-azul-El-lider-de-la-zona.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Talanga Vision (720p)
-https://amixtv.com:8081/talangavision/index.m3u8
 #EXTINF:-1 tvg-id="CHTV.hn@SD" tvg-logo="https://i.imgur.com/QLQgwc6.png" group-title="📡 Variedades · Latinoamérica",CHTV (1080p)
 https://viewhn.com/chtv/live/playlist.m3u8
 #EXTINF:-1 tvg-id="PuringlaTV.hn@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/31652cc93abb62798aa8a34668cdaf38cb3d999f52db722f5fcba11419d7c3c2-256.webp" group-title="📡 Variedades · Latinoamérica",Puringla TV
@@ -6399,8 +6425,6 @@ https://player.tvstream.mx/livestream/teleplay/livehd/playlist.m3u8
 https://capomo01-enitv.eninetworks.com/locales_vbmedia_publico/index.m3u8
 #EXTINF:-1 tvg-id="PSN.mx@SD" tvg-logo="https://i.imgur.com/7i7GkSL.png" group-title="📡 Variedades · Latinoamérica",PSN (288p)
 https://srspsn.live/live/livestream.m3u8
-#EXTINF:-1 tvg-id="bitMeLatinAmerica.mx@SD" tvg-logo="https://i.imgur.com/JgXQz6c.png" group-title="📡 Variedades · Latinoamérica",bitMe Latin America (1080p)
-https://cablered.iptvperu.tv:1936/cablered/bitme_new/playlist.m3u8
 #EXTINF:-1 tvg-id="UniCable.mx" tvg-logo="https://i.imgur.com/MnH8XKh.png" group-title="📡 Variedades · Latinoamérica",Unicable
 http://190.61.101.11:7050/play/a04j/index.m3u8?hls
 #EXTINF:-1 tvg-id="AztecaInternacional.mx" tvg-logo="https://i.ibb.co/tpZCM4Ly/Azteca-Internacional2024.png" group-title="📡 Variedades · Latinoamérica",Azteca Internacional
@@ -6471,6 +6495,8 @@ https://5f1af61612fb5.streamlock.net/tv4/videotv4/playlist.m3u8
 https://5fc584f3f19c9.streamlock.net/tvunam/videotvunam/chunklist_w372205069_DVR.m3u8
 #EXTINF:-1 tvg-id="Bandamax.mx@SD" tvg-logo="https://i.imgur.com/4DfnOTA.png" group-title="📡 Variedades · Latinoamérica",Bandamax
 https://streaming.onnethn.com/Bandamax/index.m3u8
+#EXTINF:-1 tvg-id="bitMeLatinAmerica.mx@SD" tvg-logo="https://i.imgur.com/JgXQz6c.png" group-title="📡 Variedades · Latinoamérica",bitMe Latin America
+https://streaming.onnethn.com/BITME/playlist.m3u8
 #EXTINF:-1 tvg-id="XEIPNTDT.mx" tvg-logo="https://i.imgur.com/K0351vF.png" group-title="📡 Variedades · Latinoamérica",XEIPN-TDT
 https://vivo.canaloncelive.tv/secureoncedos/oncedigital/chunklist.m3u8
 #EXTINF:-1 tvg-id="MariaVision.mx@SD" tvg-logo="https://i.imgur.com/GylOPxE.png" group-title="📡 Variedades · Latinoamérica",Maria Vision
@@ -6501,6 +6527,8 @@ https://5ca9af4645e15.streamlock.net/lobodurango/videolobodurango/index.m3u8
 https://59d39900ebfb8.streamlock.net/rytqrolive/rytqrolive/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="865" tvg-logo="https://cdn.m3u.cl/logo/865_Alcance_TV.png" group-title="📡 Variedades · Latinoamérica",Alcance TV | MX
 https://5bf8041cb3fed.streamlock.net/AlcanceTV/AlcanceTV/index.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="641" tvg-logo="https://cdn.m3u.cl/logo/641_UMTV.png" group-title="📡 Variedades · Latinoamérica",UMTV | MX
+https://60417ddeaf0d9.streamlock.net/montemorelos/videomontemorelos/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1692" tvg-logo="https://cdn.m3u.cl/logo/1692_PRIDEtv_Latam.png" group-title="📡 Variedades · Latinoamérica",PRIDEtv Latam | CL
 https://stream.pridetvlatam.cl/iptv/channel/2.m3u8
 #EXTINF:-1 tvg-id="660" tvg-logo="https://cdn.m3u.cl/logo/660_Canal_10_Chiapas.png" group-title="📡 Variedades · Latinoamérica",Canal 10 Chiapas | MX
@@ -6551,8 +6579,6 @@ https://trun.suyaitv.cl/memfs/1255a743-cd41-40a8-86c4-d264ee16ebf3.m3u8?Playlist
 https://mdstrm.com/live-stream-playlist/57b4dc126338448314449d0c.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="650" tvg-logo="https://cdn.m3u.cl/logo/650_TVP_Obregon.png" group-title="📡 Variedades · Latinoamérica",TVP Obregon | MX
 https://5ca3e84a76d30.streamlock.net:443/gpacifico3/smil:obregon.smil/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="641" tvg-logo="https://cdn.m3u.cl/logo/641_UMTV.png" group-title="📡 Variedades · Latinoamérica",UMTV | MX
-https://60417ddeaf0d9.streamlock.net:443/montemorelos/videomontemorelos/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="de-pelicula.mx" tvg-logo="https://i.imgur.com/5qNYRyw.png" group-title="📡 Variedades · Latinoamérica",VIX | De Película
 http://187.245.231.227:8000/play/a0v4/index.m3u8
 #EXTINF:-1 tvg-id="UniversalPremiere.ni" tvg-logo="https://i.imgur.com/KdFk80C.png" group-title="📡 Variedades · Latinoamérica",Universal Premiere West HD Dual [EN/LAT]
@@ -6725,6 +6751,8 @@ http://187.102.210.46/NATIVATV/index.m3u8
 https://live-evg7.tv360.bitel.com.pe/bitel/nativachanchamayoSRT/playlist.m3u8
 #EXTINF:-1 tvg-id="OndaTV.pe@SD" tvg-logo="https://i.imgur.com/gbjdiLW.jpeg" group-title="📡 Variedades · Latinoamérica",Onda TV (Peru) (1080p)
 https://v4.tustreaming.cl:2020/hls/ondatv/ondatv.m3u8
+#EXTINF:-1 tvg-id="OzonoTV.pe@SD" tvg-logo="https://i.imgur.com/Wkdibpv.png" group-title="📡 Variedades · Latinoamérica",Ozono TV (720p)
+https://live-evg8.tv360.bitel.com.pe/bitel/ozonotv/playlist.m3u8
 #EXTINF:-1 tvg-id="PanamericanaTV.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Logo_Panamericana_2020.png/1280px-Logo_Panamericana_2020.png" group-title="📡 Variedades · Latinoamérica",Panamericana TV (1080p)
 http://181.224.200.5:2277/play/kkio/index.m3u8
 #EXTINF:-1 tvg-id="PiuraTV.pe@SD" tvg-logo="https://i.imgur.com/KnJAqbd.png" group-title="📡 Variedades · Latinoamérica",PiuraTV (720p)
@@ -6815,8 +6843,6 @@ https://cablered.iptvperu.tv:1936/cablered/bethel_new/playlist.m3u8
 https://live-evg7.tv360.bitel.com.pe/bitel/andestvSRT/playlist.m3u8
 #EXTINF:-1 tvg-id="BethelTV.pe@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/bd5aa5a6dd9b390beeaf9f1cd202462f5e3930a6d825467ceb2e180c964b3c18.jpg" group-title="📡 Variedades · Latinoamérica",Bethel TV
 https://alfa.betheltv.tv/srt/3_abr/playlist.m3u8
-#EXTINF:-1 tvg-id="1657" tvg-logo="https://cdn.m3u.cl/logo/1657_Latina.png" group-title="📡 Variedades · Latinoamérica",Latina | PE
-https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latina/latina.smil/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="691" tvg-logo="https://cdn.m3u.cl/logo/691_Exitosa.png" group-title="📡 Variedades · Latinoamérica",Exitosa | PE
 https://streamtv.onliv3.online:1936/exito-tv/exito-tv/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="AmazonicaTV.pe@SD" group-title="📡 Variedades · Latinoamérica",Amazonica TV
@@ -6875,6 +6901,8 @@ https://www.opencaster.com/resources/hls_stream/cultura24.m3u8?PlaylistM3UCL
 https://mc.servidor.stream:19360/8274/8274.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1740" tvg-logo="https://cdn.m3u.cl/logo/1740_Impacto_TV.png" group-title="📡 Variedades · Latinoamérica",Impacto TV | PE
 https://cloudpro.servidoresdestream.com:8081/8010/index.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1657" tvg-logo="https://cdn.m3u.cl/logo/1657_Latina.png" group-title="📡 Variedades · Latinoamérica",Latina | PE
+https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latina/latina.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1741" tvg-logo="https://cdn.m3u.cl/logo/1741_Latina_Clasicos.png" group-title="📡 Variedades · Latinoamérica",Latina Clasicos | PE
 https://redirector.rudo.video/hls-video/plus226/latina2/latina2.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1491" tvg-logo="https://cdn.m3u.cl/logo/1491_Mega_TV_Jaen.png" group-title="📡 Variedades · Latinoamérica",Mega TV Jaen | PE
@@ -6981,6 +7009,8 @@ https://stream1.28tv.online/HilandoFinoTvcanal77/playlist.m3u8
 https://5790d294af2dc.streamlock.net/Nexxo/Nexxo/index.m3u8
 #EXTINF:-1 tvg-id="Ame47.do@SD" tvg-logo="https://i.imgur.com/MUEbjeP.png" group-title="📡 Variedades · Latinoamérica",Ame 47 (576p)
 https://ss2.tvrdomi.com:1936/ame47/ame47/index.m3u8
+#EXTINF:-1 tvg-id="CascaraTV.do@SD" tvg-logo="https://i.imgur.com/DEUR7mB.png" group-title="📡 Variedades · Latinoamérica",Cascara TV (720p)
+https://ss2.tvrdomi.com:1936/cascaratv/cascaratv/index.m3u8
 #EXTINF:-1 tvg-id="Canal4RD.do@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/1528606a73dd3c15a5d5359317e703e5bfd6d41e7c88a69bbed24b23f5098f6e-256.webp" group-title="📡 Variedades · Latinoamérica",Canal 4 RD
 https://cdn.protvradiostream.com/canal4rd-1/ngrp:canal4rd-1_all/index.m3u8
 #EXTINF:-1 tvg-id="ManielTV.do@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/2098a9b5b10b8c9af1b3d19a8ecddcf6f6045bbead4b85c651bcbbeb13a639ed-256.webp" group-title="📡 Variedades · Latinoamérica",Maniel TV
@@ -7015,8 +7045,6 @@ https://cloud5.livescast.com:19360/bebetotv/bebetotv.m3u8
 https://183.giatvcdn.com/giatv/giatv-cnal70tv/cnal70tv/playlist.m3u8
 #EXTINF:-1 tvg-id="CanangaTV.do@SD" tvg-logo="https://i.imgur.com/isXlMAh.png" group-title="📡 Variedades · Latinoamérica",Cananga TV (720p)
 https://cdn.streamingcpanel.com:3545/live/canangatlive.m3u8
-#EXTINF:-1 tvg-id="CascaraTV.do@SD" tvg-logo="https://i.imgur.com/DEUR7mB.png" group-title="📡 Variedades · Latinoamérica",Cascara TV (720p)
-https://ss2.tvrdomi.com:1936/cascaratv/cascaratv/playlist.m3u8
 #EXTINF:-1 tvg-id="CDN.do@SD" tvg-logo="https://i.imgur.com/eQyjIgf.png" group-title="📡 Variedades · Latinoamérica",CDN (480p)
 http://187.245.231.226:8000/play/a0ss/index.m3u8
 #EXTINF:-1 tvg-id="CenovisionHD.do@HD" tvg-logo="https://imgur.com/ShPaOvn.jpg" group-title="📡 Variedades · Latinoamérica",Cenovision HD (720p)
@@ -7269,6 +7297,8 @@ https://edge.enhdtv.com/litustv/playlist.m3u8
 https://tv.streamcasthd.com:3031/live/neoxtvlive.m3u8
 #EXTINF:-1 tvg-id="TVManaArgentina.ar@SD" tvg-logo="https://i.imgur.com/jars0mP.png" group-title="📡 Variedades · Latinoamérica",TV Mana Argentina (576p) [Not 24/7]
 https://w2.manasat.com/tvmana-ar/smil:tvmana-ar.smil/index.m3u8
+#EXTINF:-1 tvg-id="CableImagenArmstrong.ar@SD" tvg-logo="https://i.imgur.com/U9NuJQC.png" group-title="📡 Variedades · Latinoamérica",Cable Imagen Armstrong (540p) [Not 24/7]
+https://stream.arcast.com.ar/casse/casse/index.m3u8
 #EXTINF:-1 tvg-id="5tv.ar@SD" group-title="📡 Variedades · Latinoamérica",5TV Corrientes (480p) [Not 24/7]
 http://www.coninfo.net:1935/tvcinco/live1/playlist.m3u8
 #EXTINF:-1 tvg-id="ChacoTV.ar@SD" group-title="📡 Variedades · Latinoamérica",Chaco TV (720p) [Not 24/7]
@@ -7277,12 +7307,8 @@ https://wowzasrv.chaco.gov.ar/Streamtv/chacotv/playlist.m3u8
 https://vivo.solumedia.com:19360/uniteve/uniteve.m3u8
 #EXTINF:-1 tvg-id="RTN.ar@SD" tvg-logo="https://i.imgur.com/8xqYg4C.png" group-title="📡 Variedades · Latinoamérica",RTN (Argentina) (720p) [Not 24/7]
 https://media.neuquen.gov.ar/rtn/television/media.m3u8
-#EXTINF:-1 tvg-id="CableImagenArmstrong.ar@SD" tvg-logo="https://i.imgur.com/U9NuJQC.png" group-title="📡 Variedades · Latinoamérica",Cable Imagen Armstrong (540p) [Not 24/7]
-https://stream.arcast.com.ar/casse/casse/playlist.m3u8
 #EXTINF:-1 tvg-id="CEACOMTV.bo@SD" tvg-logo="https://i.imgur.com/hutdRfk.png" group-title="📡 Variedades · Latinoamérica",CEACOM TV (1080p) [Not 24/7]
 https://eu1.servers10.com:8081/ceacom/index.m3u8
-#EXTINF:-1 tvg-id="RedADvenirTV.bo@SD" group-title="📡 Variedades · Latinoamérica",Red ADvenir TV (360p) [Not 24/7]
-http://streamer1.streamhost.org:1935/salive/GMIredadvenirm/index.m3u8
 #EXTINF:-1 tvg-id="TeveColombia.co@SD" tvg-logo="https://i.imgur.com/vPwiJTw.png" group-title="📡 Variedades · Latinoamérica",TeveColombia (720p) [Not 24/7]
 https://cloud6.livescast.com:3900/live/tevecolombialive.m3u8
 #EXTINF:-1 tvg-id="CanalNets.co@SD" tvg-logo="https://i.imgur.com/edaAexc.png" group-title="📡 Variedades · Latinoamérica",Canal Nets (720p) [Not 24/7]
@@ -7443,6 +7469,8 @@ https://fox.hostlagarto.com:8081/pronemstv/playlist.m3u8
 https://fox.hostlagarto.com:8081/telenonisa43/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="AIONTV.do@SD" tvg-logo="https://i.imgur.com/DBvm7YS.png" group-title="📡 Variedades · Latinoamérica",AION TV (1080p) [Not 24/7]
 https://edge.essastream.com/aiontelevision/index.m3u8
+#EXTINF:-1 tvg-id="ColomeTV.do@HD" tvg-logo="https://colometv.com/assets/images/logo.png" group-title="📡 Variedades · Latinoamérica",Colome TV (614p) [Not 24/7]
+https://ss2.tvrdomi.com:1936/colometv/colometv/index.m3u8
 #EXTINF:-1 tvg-id="CinevisionCanal19.do@SD" tvg-logo="https://i.imgur.com/mJN2XNm.png" group-title="📡 Variedades · Latinoamérica",Cinevision Canal 19 (1080p) [Not 24/7]
 https://5790d294af2dc.streamlock.net/tvhdlive/tvhdlive/index.m3u8
 #EXTINF:-1 tvg-id="AlcarrizosTV.do@SD" tvg-logo="https://i.ibb.co/C3fdPYGs/Alcarrizo.jpg" group-title="📡 Variedades · Latinoamérica",Alcarrizos TV (720p) [Not 24/7]
@@ -7513,8 +7541,6 @@ https://183.giatvcdn.com/ssh101/ssh101/canalmulti24/playlist.m3u8
 https://canalda.rgradio.net:3084/live/canaldalive.m3u8
 #EXTINF:-1 tvg-id="CNTMasTV.do@HD" tvg-logo="https://dominicanchannels.com/wp-content/uploads/ctnmas.jpg" group-title="📡 Variedades · Latinoamérica",CNT Mas TV (720p) [Not 24/7]
 https://edge.essastream.com/cntmas/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="ColomeTV.do@HD" tvg-logo="https://colometv.com/assets/images/logo.png" group-title="📡 Variedades · Latinoamérica",Colome TV (614p) [Not 24/7]
-https://ss2.tvrdomi.com:1936/colometv/colometv/playlist.m3u8
 #EXTINF:-1 tvg-id="ConstanzaTV.do@SD" tvg-logo="https://i.imgur.com/4uV90gw.png" group-title="📡 Variedades · Latinoamérica",ConstanzaTV (720p) [Not 24/7]
 https://183.giatvcdn.com/ssh101/ssh101/ctv8hd/playlist.m3u8
 #EXTINF:-1 tvg-id="CromTV.do@SD" tvg-logo="https://i.imgur.com/jk1lkOV.png" group-title="📡 Variedades · Latinoamérica",CromTV (1080p) [Not 24/7]
@@ -7666,7 +7692,7 @@ https://video3.lhdserver.es/cartayatv/live.m3u8
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/m95tvmarbella/picture?width=200&height=200" group-title="📡 Variedades · España y español",M95 Marbella
 https://limited2.todostreaming.es/live/m95-livestream.m3u8
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/parlamentodeandalucia.es/picture?width=200&height=200" group-title="📡 Variedades · España y español",Parlamento de Andalucía
-https://stream2.parlamentodeandalucia.es/realizacion2/realizacion2/playlist.m3u8
+https://stream2.parlamentodeandalucia.es/realizacion3/realizacion3/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/Telegranada/picture?width=200&height=200" group-title="📡 Variedades · España y español",TeleGranada
 https://telegranada.es/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/Rtvalhaurin/picture?width=200&height=200" group-title="📡 Variedades · España y español",Televisión Alhaurín
@@ -7819,8 +7845,6 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683663.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683693.ts
 #EXTINF:-1 tvg-id="tpa7.es" tvg-logo="https://logo.m3uassets.com/tpa7.png" group-title="📡 Variedades · España y español",TPA 7 ᴿᴬᵂ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683645.ts
-#EXTINF:-1 tvg-id="trece.es" tvg-logo="https://logo.m3uassets.com/trece.png" group-title="📡 Variedades · España y español",TRECE ᴿᴬᵂ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683694.ts
 #EXTINF:-1 tvg-id="tvgaliciaes.es" tvg-logo="https://logo.m3uassets.com/tvgalicia.png" group-title="📡 Variedades · España y español",TV GALICIA 2 ᴿᴬᵂ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683684.ts
 #EXTINF:-1 tvg-id="mplusestrenos.es" tvg-logo="https://logo.m3uassets.com/mestrenos.png" group-title="📡 Variedades · España y español",ESTRENOS M+ 10 ᴿᴬᵂ
@@ -7913,8 +7937,6 @@ https://streaming.mediacast.pro/live/xaloa/playlist.m3u8
 https://streaming005.gestec-video.com/hls/canal24.m3u8
 #EXTINF:-1 tvg-id="APunt.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logotip_d%27%C3%80_Punt_%282017-%29.svg/960px-Logotip_d%27%C3%80_Punt_%282017-%29.svg.png" group-title="📡 Variedades · España y español",A Punt (720p)
 https://fastly.live.brightcove.com/1846756479408303045/eu-central-1/6057955885001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiZWFxNWh4LmVncmVzcy53YzQ3bTEiLCJhY2NvdW50X2lkIjoiNjA1Nzk1NTg4NTAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU3OTU1ODg1MDAxIl0sImp0aSI6IjE4NDY3NTY0Nzk0MDgzMDMwNDUifQ.o6wb_VA-TVxl3ERgr7FKLlaTjY7smErmsf73QAydySE/playlist-hls-dvr.m3u8
-#EXTINF:-1 tvg-id="Antena3Internacional.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/83/Antena3Internacional2025.png" group-title="📡 Variedades · España y español",Antena 3 Internacional (1080p)
-http://138.59.177.78:9999/play/a08q/index.m3u8
 #EXTINF:-1 tvg-id="Canal4Catalunya.es@SD" tvg-logo="https://i.imgur.com/tQh8C3s.png" group-title="📡 Variedades · España y español",Canal 4 Catalunya (1080p)
 https://5caf24a595d94.streamlock.net:1937/8014/8014/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal4Mallorca.es@SD" tvg-logo="https://i.imgur.com/tQh8C3s.png" group-title="📡 Variedades · España y español",Canal 4 Mallorca (1080p)
@@ -8191,6 +8213,8 @@ https://video.telemotril.com/telemotril-channel-1/index.m3u8
 https://cdn318.fractalmedia.es/318/live/hls/tvc/master.m3u8
 #EXTINF:-1 tvg-id="TitoTV.es@HD" group-title="📡 Variedades · España y español",Tito TV
 https://cloud.tvomix.com/TITOTV/index.m3u8
+#EXTINF:-1 tvg-id="Trece.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Trece.svg/960px-Trece.svg.png" group-title="📡 Variedades · España y español",Trece
+https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/021/playlist.m3u8
 #EXTINF:-1 tvg-id="TVOMIX.es@HD" group-title="📡 Variedades · España y español",TVOMIX
 https://cloud.tvomix.com/TVOMIX/index.m3u8
 #EXTINF:-1 tvg-id="VentdelnordTV.es@SD" group-title="📡 Variedades · España y español",Ventdelnord TV
@@ -8315,6 +8339,8 @@ https://video.telesafor.com/hls/video_high.m3u8
 https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-afrique_tm7tu45/playlist_dvr.m3u8
 #EXTINF:-1 tvg-id="13" tvg-logo="https://i.imgur.com/tve-logo.png" group-title="📡 Variedades · España y español",TVE
 https://rtvehlsvodlote7.rtve.es/mediavodv2/resources/SHO_L-APRO/mp4/7/2/1729270243327.mp4/video.m3u8?hls_no_audio_only=true&hls_client_manifest_version=3&idasset=16294073
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/89/Logo_Antena_3_2025_%28Naranja%29.svg" group-title="📡 Variedades · España y español",Antena 3
+http://177.53.153.21:8000/play/a0dy/index.m3u8
 #EXTINF:-1 tvg-id="andalucia-television" tvg-logo="https://raw.githubusercontent.com/CINECITY2023/cinecity/refs/heads/cinecity.net/logos/canales-internacionales/CHandaluciatelevisionespaña.png" group-title="📡 Variedades · España y español",Andalucía Television
 https://stream-us-east-1.getpublica.com/playlist.m3u8?cb=[CACHEBUSTER]&network_id=12685&live=1&avod=1&hls_marker=1&pod_duration=[POD_DURATION]&min_ad_duration=6&max_ad_duration=120&site_page=[SITE_PAGE]&site_name=
 #EXTINF:-1 tvg-id="bbc-topgear" tvg-logo="https://raw.githubusercontent.com/luiski90/luiskitv/refs/heads/main/logos/BBCTopGear.png" group-title="📡 Variedades · España y español",BBC TopGear
@@ -8707,6 +8733,8 @@ https://cdn.younow.com/php/api/broadcast/videoPath/hls=1/broadcastId=177342811_l
 http://stream.mediawork.cz/retrotv/retrotvHQ1/chunklist_w627639048.m3u8
 #EXTINF:-1 group-title="📡 Variedades · España y español",FARO DE SANTIDAD
 https://5dbcd1053301e.streamlock.net:4443/farotv/farotv/chunklist_w1856751743.m3u8
+#EXTINF:-1 group-title="📡 Variedades · España y español",NICOYA TV
+http://k4.usastreams.com/nicoyatv/nicoyatv/chunklist_w1409466758.m3u8
 #EXTINF:-1 group-title="📡 Variedades · España y español",Tv Sul Bahia
 https://a.cdni.live/radiomultimidia/radiomultimidia/chunklist_w1711981393.m3u8
 #EXTINF:-1 group-title="📡 Variedades · España y español",TVP
@@ -8845,8 +8873,8 @@ http://45.5.118.136:8888/play/a0oo/index.m3u8
 http://181.65.191.173:8069/play/a04j
 #EXTINF:-1 group-title="📡 Variedades · España y español",405 Cine Latino
 http://181.65.191.173:8069/play/a03v
-#EXTINF:-1 group-title="📡 Variedades · España y español",1001 LATINA
-http://190.93.224.162:8000/play/a020/index.m3u8
+#EXTINF:-1 group-title="📡 Variedades · España y español",1001 LATINA [Opc.2]
+http://216.107.136.17:18112/play/a04o/index.m3u8
 #EXTINF:-1 group-title="📡 Variedades · España y español",1002 Latina HD
 http://200.62.232.50:3542/play/a0f3/index.m3u8
 #EXTINF:-1 group-title="📡 Variedades · España y español",1994 Latina HD
@@ -9893,6 +9921,8 @@ https://amdici.akamaized.net/hls/live/873426/ICI-Live-Stream/master.m3u8
 https://a-cdn.klowdtv.com/live3/jltv_720p/playlist.m3u8
 #EXTINF:-1 tvg-id="SMCTVChannel24.us@SD" tvg-logo="https://i.imgur.com/4Autljp.png" group-title="📡 Variedades · Internacional",Santa Maria Community Television Education Channel [FHD]
 https://livestream.telvue.com/santamariactv2/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="FXLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/FX_International_logo.svg/960px-FX_International_logo.svg.png" group-title="📡 Variedades · Internacional",FX Latin America [FHD]
+http://190.93.224.42/FX/index.m3u8
 #EXTINF:-1 tvg-id="PasionesLatinAmerica.us@SD" tvg-logo="https://i.imgur.com/VGnbWjO.png" group-title="📡 Variedades · Internacional",Pasiones Latin America [FHD]
 http://190.93.224.42/PASIONES/index.m3u8
 #EXTINF:-1 tvg-id="BHTV10.us@SD" tvg-logo="https://i.imgur.com/NRrJ6xb.png" group-title="📡 Variedades · Internacional",Beverly Hills Television 10 [HD]
@@ -9947,6 +9977,8 @@ https://30a-tv.com/feeds/masters/30atv.m3u8
 https://streaming.onnethn.com/HOLA_TV/playlist.m3u8
 #EXTINF:-1 tvg-id="LoneStar.us@SD" group-title="📡 Variedades · Internacional",Lone Star (1080p)
 https://lonestar-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="HBOFamilyLatinAmerica.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/HBO_Family.svg/960px-HBO_Family.svg.png" group-title="📡 Variedades · Internacional",HBO Family Latin America (1080p)
+http://45.171.64.30:6060/play/a00k/index.m3u8
 #EXTINF:-1 tvg-id="ComercioTV.us@SD" tvg-logo="https://www.amagi.com/hubfs/Group%202-3.png" group-title="📡 Variedades · Internacional",Comercio TV (1080p)
 http://45.70.201.81:8000/play/a014/index.m3u8
 #EXTINF:-1 tvg-id="TelemundoInternacional.us@CentralAmerica" tvg-logo="https://i.imgur.com/j2O4ndp.png" group-title="📡 Variedades · Internacional",Telemundo Internacional Central America (1080p)
@@ -9965,8 +9997,6 @@ https://2-fss-1.streamhoster.com/pl_122/206858-4412976-1/chunklist.m3u8
 http://187.102.210.46/universo/index.m3u8
 #EXTINF:-1 tvg-id="UniversalTVLatinAmerica.us@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Universal_TV_logo.svg/960px-Universal_TV_logo.svg.png" group-title="📡 Variedades · Internacional",Universal TV Latin America Mexico (720p)
 https://streaming.onnethn.com/UNIVERSAL_HD/playlist.m3u8
-#EXTINF:-1 tvg-id="HBOFamilyLatinAmerica.us@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/HBO_Family.svg/960px-HBO_Family.svg.png" group-title="📡 Variedades · Internacional",HBO Family Latin America HD (1080p)
-https://cdnbarinas.tvzamora.com/hbofamily/index.m3u8
 #EXTINF:-1 tvg-id="StudioUniversalLatinAmerica.us@South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/StudioUniversal2016.png/960px-StudioUniversal2016.png" group-title="📡 Variedades · Internacional",Studio Universal Latin America South
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/53.m3u8
 #EXTINF:-1 tvg-id="TCMLatinAmerica.us@South" tvg-logo="https://i.imgur.com/QpDkrmT.png" group-title="📡 Variedades · Internacional",TCM Latin America South (1080p)
@@ -9975,8 +10005,6 @@ http://45.171.64.30:6060/play/a014/index.m3u8
 https://streaming.onnethn.com/TCM_HD/playlist.m3u8
 #EXTINF:-1 tvg-id="AMCLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png" group-title="📡 Variedades · Internacional",AMC Latin America
 https://cdnbarinas.tvzamora.com/amc/playlist.m3u8
-#EXTINF:-1 tvg-id="FXLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/FX_International_logo.svg/960px-FX_International_logo.svg.png" group-title="📡 Variedades · Internacional",FX Latin America
-https://cdnbarinas.tvzamora.com/fx/playlist.m3u8
 #EXTINF:-1 tvg-id="HGTVLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/HGTV_US_Logo_2015.svg/960px-HGTV_US_Logo_2015.svg.png" group-title="📡 Variedades · Internacional",HGTV Latin America
 https://cdnbarinas.tvzamora.com/hgtv/playlist.m3u8
 #EXTINF:-1 tvg-id="HTV1HoustonTelevision.us@SD" tvg-logo="https://i.imgur.com/zvj1boM.jpg" group-title="📡 Variedades · Internacional",HTV 1 Houston Television
@@ -10147,6 +10175,8 @@ https://unlimited1-cl-isp.dps.live/ucvtveventos/ucvtveventos.smil/playlist.m3u8
 https://v2.tustreaming.cl/radioamericatv/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/CVImFf1.png" group-title="📡 Variedades · Internacional",CANAL 9 CHILE
 https://unlimited1-cl-isp.dps.live/c9/c9.smil/c9/livestream1/chunks.m3u8
+#EXTINF:-1 tvg-logo="https://brandemia.org/sites/default/files/inline/images/logo_chilevision.jpg" group-title="📡 Variedades · Internacional",Chv
+https://jireh-4-hls-video-cl-movistar.dps.live/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/chvn/chvn.smil/chvn/livestream2/chunks.m3u8?
 #EXTINF:-1 tvg-logo="https://i.imgur.com/73g17x0.jpg" group-title="📡 Variedades · Internacional",Gracia tv
 https://v4.tustreaming.cl/graciatv/index.m3u8
 #EXTINF:-1 tvg-logo="https://unlimited6-cl.dps.live/pudahueltv/pudahueltv.smil/pudahueltv/livestream3/chunks.JPG" group-title="📡 Variedades · Internacional",PUDAHUEL TV
@@ -11047,8 +11077,6 @@ https://ssai.aniview.com/api/v1/hls/stream.m3u8?cb=[CACHEBUSTER]&AV_WIDTH=[ADS.W
 https://amg00793-amg00793c40-vidaa-gb-7823.playouts.now.amagi.tv/playlist/amg00793-bbcstudios-bbcdramaspain-vidaagb/playlist.m3u8?ads.dnt=REPLACEME&ads.app_bundle=REPLACEME&ads.brand_name=REPLACEME&ads.ifa=REPLACEME&ads.ifa_type=REPLACEME&ads.vauth=REPLACEME&ads.device_type=REPLACEME&ads.device_country=REPLACEME&ads.device_language=REPLACEME&ads.device_osv=REPLACEME&ads.app_name=REPLACEME&ads.app_store_url=REPLACEME&ads.us_privacy=REPLACEME&ads.gdpr=REPLACEME&ads.gdpr_consent=REPLACEME&ads.w=REPLACEME&ads.h=REPLACEME&ads.vidaa_ads_param=1190602996&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=8483
 #EXTINF:-1 group-title="📡 Variedades · Internacional",BBC Earth (ES)
 https://amg00793-amg00793c24-vidaa-gb-9957.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00793-bbcstudios-bbcearthspain-vidaagb/playlist.m3u8?ads.dnt=REPLACEME&ads.app_bundle=REPLACEME&ads.brand_name=REPLACEME&ads.ifa=REPLACEME&ads.ifa_type=REPLACEME&ads.vauth=REPLACEME&ads.device_type=REPLACEME&ads.device_country=REPLACEME&ads.device_language=REPLACEME&ads.device_osv=REPLACEME&ads.app_name=REPLACEME&ads.app_store_url=REPLACEME&ads.us_privacy=REPLACEME&ads.gdpr=REPLACEME&ads.gdpr_consent=REPLACEME&ads.w=REPLACEME&ads.h=REPLACEME&ads.vidaa_ads_param=1190602996&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=10128
-#EXTINF:-1 group-title="📡 Variedades · Internacional",Bloomberg TV+ (ES)
-https://8825d6aa.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/VmlkYWEtZXNfQmxvb21iZXJnX0hMUw/playlist.m3u8?ads.wurl_channel=1511&ads.wurl_name=Bloomberg&ads.coppa=0&ads.ifa=&ads.dnt=&ads.us_privacy=&ads.gdpr=&ads.gdpr_consent=&ads.app_name=&ads.app_bundle=&ads.app_store_url=&ads.ifa_type=&ads.custom=&ads.device_make=&ads.device_model=&ads.vidaa_ads_param=1190406319&ads.vauth=&ads.device_type=&ads.brand_name=&ads.device_osv=&ads.device_language=&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=8685
 #EXTINF:-1 tvg-logo="http://www.fotogramas.es/var/ezflow_site/storage/images/peliculas/la-forma-del-agua/135589642-3-esl-ES/La-forma-del-agua.jpg" group-title="📡 Variedades · Internacional",La Forma del Agua SUBTITULADO
 http://archive.org/download/ThSRREGIO_201802/ThSRREGIO.mkv
 #EXTINF:-1 tvg-logo="https://3.bp.blogspot.com/-7-XqbhwtPAM/WsurmGFoCRI/AAAAAAAAomI/Cyd_4sTIxb4GDEBMb_-EX69DarhdQSZ0QCLcBGAs/s1600/El_Legado_del_Diablo_Poster_Teaser_JPosters.jpg" group-title="📡 Variedades · Internacional",Legado del Diablo SUBTITULADA
@@ -11111,6 +11139,10 @@ https://183.giatvcdn.com/giatvplayout7/giatv-210075/playlist.m3u8
 http://181.66.249.246:8000/play/a04b/index.m3u8
 #EXTINF:-1 tvg-id="TVLatinaSat.br@HD" group-title="📡 Variedades · Internacional",TVLatinaSat
 https://www.latinasat.com.br/hls/live/stream/index.m3u8
+#EXTINF:-1 group-title="🎞 Películas 2026",Psicópata: el Asesino del Conejo Blanco (2026)[Lat]
+https://archive.org/download/02_20260526_202605/Linux/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Robot Girls (2026)[Lat]
+https://archive.org/download/05_20260605/samba/03.mp4
 #EXTINF:-1 group-title="🎞 Películas 2026",Pucca - Temporada 1 - Capítulo 10B (Apagón de la Aurora Boreal) - Español Latino - Disney XD (2026)
 https://archive.org/download/pucca-temporada-1-capitulo-10-b-apagon-de-la-aurora-boreal-espanol-latino-disney-xd/Pucca%20-%20Temporada%201%20-%20Cap%C3%ADtulo%2010B%20(Apag%C3%B3n%20de%20la%20Aurora%20Boreal)%20-%20Espa%C3%B1ol%20Latino%20-%20Disney%20XD.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/6WWJiE7Dwj63H122IOG2htJsCGP.jpg" group-title="🎞 Películas 2026",Moana (2026)
@@ -11123,6 +11155,94 @@ https://dl.dropboxusercontent.com/scl/fi/i0haua51m36rzbsmtnyny/B1OD4QA-S1ASNGRIR
 https://dl.dropboxusercontent.com/scl/fi/32h4feapt3fhs2ih0c7fl/MOANKEYS.mp4?rlkey=5qan3lwv8mfzp42xk7j2tu6mb&st=quky4zhm
 #EXTINF:-1 tvg-logo="https://media.themoviedb.org/t/p/w300_and_h450_face/rmCkNtzYR2xTOO3ZXmIqB5zgYdE.jpg" group-title="🎞 Películas 2026",Obsession (2026) español latino
 https://dl.dropboxusercontent.com/scl/fi/u7ix5dae3xohf0vwm4dv9/O1BESS21IEON.mp4?rlkey=yzlsitgcru4kk60cfb7n1xbrv&st=1bvj7b4j
+#EXTINF:-1 group-title="🎞 Películas 2026",Apex (2026) [Dual]
+https://archive.org/download/index_20260430_1627/unix/08.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Boda sangrienta 2 (2026) [DUAL]
+https://archive.org/download/01_20260506_202605/Linux/08.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Couture (Alta Costura) (2026)[Dual]
+https://archive.org/download/01_20260607_20260607/upload/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Dead Man's Wire (2026) [DUAL]
+https://archive.org/download/06_20260630/project/06.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Dolly Juega conmigo (2026) [DUAL]
+https://archive.org/download/06_20260630/project/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",El diablo viste a la moda 2 (2026) [DUAL]
+https://archive.org/download/06_20260630/project/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",El Drama (2026)[Dual]
+https://archive.org/download/03_20260601_20260601/Edit/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",El Guardián: Último Refugio (2026) [DUAL]
+https://archive.org/download/04_20260628_202606/regedit/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",El Mago del Kremlin (2026)[Dual]
+https://archive.org/download/01_20260607_20260607/upload/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",El Manuscrito De Dante (2026) [DUAL]
+https://archive.org/download/03_20260628/edit/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",En la Ruta del Crimen (2026)[Dual]
+https://archive.org/download/07_20260607/upload/09.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Exterminio el Templo de Huesos (2026)
+https://archive.org/download/02_20260404_20260404/up/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Hermanito (2026) [DUAL]
+https://archive.org/download/04_20260628_202606/regedit/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Hokum: la Maldición de la Bruja (2026) [Dual]
+https://archive.org/download/05_20260621/servers/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Ice Skater (2026) [Dual]
+https://archive.org/download/11_20260419_20260419/Federratas/08.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Impacto Mortal (2026)[Eng]
+https://archive.org/download/0002_20260623/servers/0001.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Instinto Implacable (2026) [Dual]
+https://archive.org/download/05_20260621/servers/06.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",La Desconocida (2026)[Dual]
+https://archive.org/download/07_20260607/upload/07.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",La Herencia del Mal (2026) [Dual]
+https://archive.org/download/02_20260617_20260617_0812/new/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",La Posesión de la Momia (2026)[Eng]
+https://archive.org/download/05_20260604/Servers/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Las ovejas detectives (2026) [DUAL]
+https://archive.org/download/03_20260628/edit/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Los Colores del Mal: Negro (2026) [Dual]
+https://archive.org/download/02_20260613/YA/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Los Simpson: Extreme Makeover: Edición Homero (2026) [Dual]
+https://archive.org/download/04_20260619/new/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Mensajes de Voz para Isabelle (2026) [Dual]
+https://archive.org/download/05_20260621/servers/08.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Michael (2026) [Dual]
+https://archive.org/download/02_20260609/upload/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Misdirection (2026) [Dual]
+https://archive.org/download/04_20260619/new/06.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Mortal Kombat 2 (2026) [Dual]
+https://archive.org/download/02_20260609/upload/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Mortal Kombat 2 (2026)[Eng]
+https://archive.org/download/01_20260630_20260630/regedit/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Outcome (2026) [Dual]
+https://archive.org/download/07_20260420/manjaritos/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Peaky Blinders: el Hombre Inmortal (2026)
+https://archive.org/download/03_20260424/Linux/09.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Per Aspera Ad Astra (2026) [Dual]
+https://archive.org/download/04_20260619/new/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Pinocho (2026) [Dual]
+https://archive.org/download/servers_202605/Linux/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Primate (2026)[Dual]
+https://archive.org/download/03_20260522_20260522/Distros/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Proyecto Fin del Mundo (2026)[Dual]
+https://archive.org/download/05_20260604/Servers/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Psycho Killer (2026) [DUAL]
+https://archive.org/download/03_20260628/edit/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Sobre Tu Cadáver (2026) [Dual]
+https://archive.org/download/02_20260613/YA/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Solos (2026)[Cast]
+https://archive.org/download/03_20260601_20260601/Edit/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Strung (2026) [DUAL]
+https://archive.org/download/04_20260628_202606/regedit/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",The Summoning (2026) [Dual]
+https://archive.org/download/02_20260617_20260617/up/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Turbulencia En la Oficina (2026)[Dual]
+https://archive.org/download/01_20260607_20260607/upload/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Undertone (2026) [Dual]
+https://archive.org/download/02_20260617_20260617/up/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Wardriver (2026)[Dual]
+https://archive.org/download/06_20260527/Nano/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2026",Sueños galácticos (2026)
+https://hugh.cdn.rumble.cloud/video/fwe2/35/s8/2/U/f/O/y/UfOyA.aaa.mp4
+#EXTINF:-1 group-title="🎞 Películas 2026",Un poco de compañía antes de morir (2026)
+https://grrfff66me7t.objectstorage.sa-saopaulo-1.oci.customer-oci.com/n/grrfff66me7t/b/Cubojoselyn/o/reset%2Fpeliculas%2Fpeliculas2026%2FUn%20poco%20de%20compa%C3%B1%C3%ADa%20antes%20de%20morir.ts
 #EXTINF:-1 group-title="🎞 Películas 2026",Hitpig! on HBO (Latin America) (2026)
 https://archive.org/download/vid-20261018-012017/VID_20261018_012017.mp4
 #EXTINF:-1 group-title="🎞 Películas 2026",Kimetsu no Yaiba/Demon Slayer - Infinity Castle on HBO (Latin America) (2026)
@@ -11161,10 +11281,108 @@ http://contenido.aulaclases.com/peliculas/Intercambiados%20%282026%29.mp4
 https://hugh.cdn.rumble.cloud/video/fwe2/12/s8/2/u/k/K/B/ukKBA.aaa.mp4
 #EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNTRkODc0MmItYzQ2NS00MGU3LTkwMTUtMGRmZjMwODNiNmI0XkEyXkFqcGc@._V1_.jpg" group-title="🎞 Películas 2026",Super Mario Galaxy La película (2026)
 https://1a-1791.com/video/fww1/2c/s8/2/8/J/Z/e/8JZeA.aaa.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Instintos (2025) [Lat]
+https://archive.org/download/10_20260504_20260504/Linux/11.mp4
 #EXTINF:-1 group-title="🎞 Películas 2025",Tortugas Ninja Gaiden Manga Completo En Español (2025)
 https://archive.org/download/tortugas-ninja-gaiden-manga-completo-en-espanol/Tortugas%20Ninja%20Gaiden_%20Manga%20Completo%20en%20Espa%C3%B1ol.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w154/zLbhKNJGDSfBCXFNtypM7ZuPTaW.jpg" group-title="🎞 Películas 2025",Thunderbolts (2025) 720p latino
 https://dl.dropbox.com/scl/fi/3d547vysd0q4eblasca2w/TH4U13ND1ER3B4OLT5AS.ts?rlkey=ooubd2hhuoln986pl9jrdshvs&st=exsgc80t&
+#EXTINF:-1 group-title="🎞 Películas 2025",Halloween: la Noche del Espantapajaros (2025)Dual]
+https://archive.org/download/index_20260430_1627/unix/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",13 Noches (2025)[Dual]
+https://archive.org/download/03_20260601_20260601/Edit/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",A pesar de ti (2025) [Dual]
+https://archive.org/download/02_20260419_20260419_2355/Debianitos/08.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Ahora No (2025) [Dual]
+https://archive.org/download/03_20260424/Linux/07.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Amores Materialistas (2025) [Dual]
+https://archive.org/download/04_20250819/text-editors/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Ash (2025) [Dual]
+https://archive.org/download/07_20260502/upload/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Ataque 13 (2025) [Dual]
+https://archive.org/download/09_20260425/Linux/04.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Bailarina (2025) [Dual]
+https://archive.org/download/12_20260502_202605/upload/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Baramulla (2025) [Dual]
+https://archive.org/download/09_20260425/Linux/05.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Blue Sun Palace (2025) [Dual]
+https://archive.org/download/11_20260419_20260419/Federratas/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Carretera Forestal 825 (2025) [Dual]
+https://archive.org/download/02_20260404_20260404/up/09.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Control Room (2025) [Cast]
+https://archive.org/download/09_20260503_202605/Linux/07.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Criatura Voraz (2025) [Dual]
+https://archive.org/download/06_20260504/upload/12.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Cumpleaños Sangriento (2025) [Dual]
+https://archive.org/download/10_20260430_20260430_1725/unix/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Destino Final Lazos de Sangre (2025) [Dual]
+https://archive.org/download/09_20260503_202605/Linux/05.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Drop: Amenaza Anónima (2025) [Dual]
+https://archive.org/download/02_20260502_20260502/upload/05.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",El Muñeco de Arcilla (2025) [Dual]
+https://archive.org/download/03_20260623_20260623/daemons/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",El Muro Negro (2025) [Dual]
+https://archive.org/download/12_20260503_20260503/upload/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Extraterritorial (2025) [Dual]
+https://archive.org/download/03_20260505_20260505_1914/Linux/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",F*Llar Casar Matar (2025)[Dual]
+https://archive.org/download/03_20260602/Servers/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",F1 (2025) [Dual]
+https://archive.org/download/10_20260430_20260430_1725/unix/10.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Five Nights At Freddy_s 2 (2025) [Dual]
+https://archive.org/download/05_20260501/upload/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Good Boy (2025) [DUAL]
+https://archive.org/download/02_20260629/regedit/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Haz Que Regrese (2025) [Dual]
+https://archive.org/download/09_20260425/Linux/11.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Hogar Dulce Hogar: Renacimiento (2025) [Dual]
+https://archive.org/download/11_20260419_20260419/Federratas/11.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Hook (2025) [Dual]
+https://archive.org/download/05_20260505_202605/Linux/08.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Instinto Animal (2025)[Dual]
+https://archive.org/download/01_20260607_20260607/upload/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Invocación (2025)[Dual]
+https://archive.org/download/07_20260607/upload/08.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Juegos de Seducción (2025) [Dual]
+https://archive.org/download/01_20250722_20250722_1518/cursos/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Karate Kid: Leyendas (2025) [Dual]
+https://archive.org/download/linux_202506/linux/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Kill Bill: Todo el Sangriento Asunto (2025) [Dual]
+https://archive.org/download/06_20251017/rpm/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",La venganza de Popeye (2025) [DUAL]
+https://archive.org/download/04_20260501/upload/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Llamada A Medianoche (2025) [Dual]
+https://archive.org/download/05_20260501/upload/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Mickey 17 (2025) [Dual]
+https://archive.org/download/02_20250721_20250721/kk/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Misión: Imposible - la Sentencia Final (2025)[Dual]
+https://archive.org/download/10_20260523_202605/BSD/10.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Mundo Jurásico Renace (2025) [Dual]
+https://archive.org/download/01_20250808_20250808_1322/daemons/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Nadie 2 (2025) [Dual]
+https://archive.org/download/daemons_202509/daemons/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Nine-Ring Golden Dagger (2025) [Dual]
+https://archive.org/download/12_20260502_202605/upload/07.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",No alimentes a los niños (2025) [Dual]
+https://archive.org/download/05_20260406_202604/DEBIAN/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Primitive War (2025)[Dual]
+https://archive.org/download/03_20260601_20260601/Edit/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Rescate en las alturas (2025) [DUAL]
+https://archive.org/download/04_20260628_202606/regedit/06.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Salida 8 (2025) [Jap]
+https://archive.org/download/01_20260506_202605/Linux/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Sé Lo Que Hicieron el Verano Pasado (2025) [Dual]
+https://archive.org/download/03_20260424/Linux/10.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Teléfono Negro 2 (2025) [Dual]
+https://archive.org/download/03_20251117/gedit/00.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Todo Lo Que No Sé (2025) [Cast]
+https://archive.org/download/10_20260430_20260430_1725/unix/09.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Tres Adioses (2025)[Cast]
+https://archive.org/download/03_20260601_20260601/Edit/06.mkv
+#EXTINF:-1 group-title="🎞 Películas 2025",Un Cuento de Pescadores la Maldición de la Miringua (2025) [Cast]
+https://archive.org/download/09_20260501/upload/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2025",Vida Privada (2025) [Dual]
+https://archive.org/download/11_20260419_20260419/Federratas/10.mkv
 #EXTINF:-1 group-title="🎞 Películas 2025",2 Juegos De Terror En Un Video La Abuela Y El Ataud Siniestros (2025)
 https://archive.org/download/youtube-dtz-eUg4Ruo/2%20Juegos%20de%20Terror%20en%20un%20Video%20_%20La%20Abuela%20y%20el%20Ataud%20Siniestros(1080P_60FPS).ia.mp4
 #EXTINF:-1 tvg-logo="http://redworld.pro:8880/images/4f4ba701d8313cd2ee86af2b87dc9569.jpg" group-title="🎞 Películas 2025",Atoman (2025)
@@ -11221,6 +11439,8 @@ https://hugh.cdn.rumble.cloud/video/fww1/63/s8/2/C/j/4/a/Cj4aA.aaa.mp4
 https://archive.org/download/05_20260502/upload/11.mp4
 #EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BN2FhODA4M2UtNmU5ZC00YjQwLTliNDQtZDVmMGYxMTk4NTczXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🎞 Películas 2025",Elio (2025)
 https://archive.org/download/04_20250819/text-editors/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Turno Nocturno (2024) [Lat]
+https://archive.org/download/06_20260504/upload/08.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/6KeQT6HS9AyWQS2OrPGzoCLHNgb.jpg" group-title="🎞 Películas 2024",Vi el brillo del televisor (2024)
 http://archive.org/download/DOICE/1.mp4
 #EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNTI2M2UzNTctNDcxNy00MzQwLWI1MzMtZmQ2ZDk4ZGY2YzA1XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" group-title="🎞 Películas 2024",V/H/S (2024) (CASTELLANO)
@@ -11233,6 +11453,110 @@ https://dl.dropboxusercontent.com/scl/fi/m1wwp1bmdxh17go2qskbr/A2BIG1AI145L.mp4?
 https://dl.dropboxusercontent.com/scl/fi/9lsbrup6x52xwun0jsqo7/L4Q1G4A-D41E-L1A-J54ST41IC14IA-P1A4RT3E-1.mp4?rlkey=rjzob9x60qsrcjzhtknteydqs&st=dcamucq7
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w154/aOT8n3YOOkInZ5VHJN4FffHrm43.jpg" group-title="🎞 Películas 2024",La Liga de la Justicia: Crisis en Tierras Infinitas parte 2 parte 2 (2024) 720p latino infantil
 https://dl.dropboxusercontent.com/scl/fi/o4bax634t8bgyhven2f4c/L4Q1G4A-D41E-L1A-J54ST41IC14IA-P1A4RT3E-2.mp4?rlkey=srxs3b33pnqavk8j2gr9h3hek&st=21lpd1va
+#EXTINF:-1 group-title="🎞 Películas 2024",Aire (2024) [Dual]
+https://archive.org/download/09_20260425/Linux/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Angeles Caidos Guerreros de la Paz (2024) [Dual]
+https://archive.org/download/09_20260501/upload/11.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Asesinos Sadicos 2 Hermanos Hambrientos (2024) [Dual]
+https://archive.org/download/09_20260425/Linux/13.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Azrael (2024) [Dual]
+https://archive.org/download/07_20260502/upload/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Bambi: una Aventura En el Bosque (2024) [Dual]
+https://archive.org/download/12_20260502_202605/upload/04.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Blackwater Lane (2024) [Dual]
+https://archive.org/download/12_20260502_202605/upload/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Blue Lock: Episodio Nagi (2024) [Dual]
+https://archive.org/download/05_20260621/servers/05.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Código: Traje rojo (2024) [Dual]
+https://archive.org/download/01_20241213_202412/opensource/linux/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Conjuring The Cult (2024) [Dual]
+https://archive.org/download/12_20260503_20260503/upload/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Cuidado con el Boogeyman (2024) [Dual]
+https://archive.org/download/09_20260425/Linux/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Del Mas Allá (2024) [Dual]
+https://archive.org/download/05_20251202_202512/Linux/09.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Descubriendo A Mi Hijo (2024) [Dual]
+https://archive.org/download/05_20260505_202605/Linux/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Dientes de Leche (2024) [Dual]
+https://archive.org/download/05_20260505_202605/Linux/07.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Distant (2024) [Dual]
+https://archive.org/download/05_20260505_202605/Linux/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Django Imbatible (2024) [Dual]
+https://archive.org/download/02_20260502_20260502/upload/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Efecto Paradoja (2024) [Dual]
+https://archive.org/download/01_20250625_20250625_1655/temp/04.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",El Padre del Año (2024) [Dual]
+https://archive.org/download/06_20260504/upload/10.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",El Verano Que Cambió Todo (2024) [Dual]
+https://archive.org/download/02_20250721_20250721/kk/11.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Entre el Loco y el Monstruo (2024) [Dual]
+https://archive.org/download/11_20260503_20260503/upload/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Fear Cabin: The Last Weekend Of Summer (2024) [Dual]
+https://archive.org/download/08_20260419/apt/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Gladiator 2 (2024) [Dual]
+https://archive.org/download/09_20260503_202605/Linux/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Gladiator 2 (2024)) [Eng]
+https://archive.org/download/5432_20241222/sabayon/24524r.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Grafted (2024) [Dual]
+https://archive.org/download/06_20251017/rpm/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Guasón 2: Folie À Deux (2024)[Dual]
+https://archive.org/download/05_20260604/Servers/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Guerra de Mutantes (2024)[DUAL]
+https://archive.org/download/02_20260629/regedit/08.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Hellboy: el Hombre Torcido (2024) [Dual]
+https://archive.org/download/11_20260419_20260419/Federratas/02.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Heretic (2024) [Dual]
+https://archive.org/download/02_20250721_20250721/kk/08.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Heretic (2024) [Eng]
+https://archive.org/download/05_20241210_202412/utp/7549.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Jurado #2 (2024) [Dual]
+https://archive.org/download/02_20241203_202412/opnbsd/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Kill: Masacre En el Tren (2024) [Dual]
+https://archive.org/download/05_20260501/upload/12.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",La Celebración Macabra (2024) [Dual]
+https://archive.org/download/05_20260501/upload/04.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",La Zona Vacía (2024) [Cast]
+https://archive.org/download/05_20260505_202605/Linux/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Ladrones con Clase (2024) [Dual]
+https://archive.org/download/12_20260503_20260503/upload/08.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Llamado Nocturno (2024) [Dual]
+https://archive.org/download/01_20250625_20250625_1655/temp/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Longlegs: Coleccionista de Almas (2024) [Dual]
+https://archive.org/download/05_20250626_202506/linux/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Longlegs: Coleccionista de Almas (2024) [Dual]
+https://archive.org/download/07_20260502_202605/upload/01.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Los Colores del Mal: Rojo (2024) [Dual]
+https://archive.org/download/02_20260613/YA/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Nazi Supersoldier (2024) [Dual]
+https://archive.org/download/08_20260419/apt/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",No Estoy Sola (2024) [Dual]
+https://archive.org/download/11_20260503_20260503/upload/04.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",No Te Sueltes (2024)
+https://archive.org/download/ewdwe3ww/sql/rhbteyrwqew.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Oddity: Médium (2024) [Dual]
+https://archive.org/download/12_20260502_202605/upload/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Oficina 749 (2024) [Dual]
+https://archive.org/download/09_20260425/Linux/09.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Párvulos: Hijos del Apocalipsis (2024) [SPA]
+https://archive.org/download/09_20260503_202605/Linux/04.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Possessions (2024) [DUAL]
+https://archive.org/download/02_20260502_20260502_2006/upload/12.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Presencia (2024) [Dual]
+https://archive.org/download/04_20250728_20250728_1905/Linux/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Project Silence (2024) [Kor]
+https://archive.org/download/index_20240823/cursos/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Project Silence (2024)[Dual]
+https://archive.org/download/05_20260605/samba/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Proyecto Génesis (2024) [Dual]
+https://archive.org/download/05_20260621/servers/04.mkv
+#EXTINF:-1 group-title="🎞 Películas 2024",Respira (2024) [Dual]
+https://archive.org/download/12_20260502_202605/upload/08.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Ritual de la Oscuridad (2024) [Dual]
+https://archive.org/download/07_20260502/upload/00.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Un Grito Silencioso (2024) [Dual]
+https://archive.org/download/06_20260504/upload/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2024",Las Voces (2024)
+http://archive.org/download/voz_20200821/voz.mp4
 #EXTINF:-1 group-title="🎞 Películas 2024",El #CambioClimático / ¿Dónde está el niño ñu'savi #JavierModesto? #ResumenInformativo (2024)
 https://archive.org/download/rvtv-El_CambioClimatico_Donde_esta_el_nino_nu_savi_JavierModesto_ResumenInformativo/El_CambioClimatico_Donde_esta_el_nino_nu_savi_JavierModesto_ResumenInformativo.mp4
 #EXTINF:-1 group-title="🎞 Películas 2024",Ver Mufasa El Rey León 2024 Online HD Cuevana (2024)
@@ -11277,6 +11601,74 @@ https://dl.dropbox.com/scl/fi/vxye9lc56mj903vxbutz9/Ver-The-Boogeyman-Online-Gra
 https://dl.dropboxusercontent.com/scl/fi/j3ghfd6js8mdvi8qzbnvw/G51D6Z7I4LL31A-M4I5N87U23S-9001ONE.mp4?rlkey=e1vph40auenwzw5r6616uo2ye&st=0uoyht80
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w154/nEWftodqakZu0RcfqhVr9f7ZdUH.jpg" group-title="🎞 Películas 2023",Resident evil:Death island (2023) 720p latino infantil
 https://dn720304.ca.archive.org/0/items/resident-evil-isla-de-la-muerte-2023/Resident%20evil%20Isla%20de%20la%20Muerte%202023.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",El Entregador Nocturno (2023) [Dual]
+https://archive.org/download/11_20251104/Gedit/09.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",El Frío En los Huesos (2023) [Dual]
+https://archive.org/download/03_20260505_20260505_1914/Linux/06.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",Five Nights At Freddy’S (2023) [Dual]
+https://archive.org/download/05_20260501/upload/03.mkv
+#EXTINF:-1 group-title="🎞 Películas 2023",Flash (2023) [Dual]
+https://archive.org/download/08_20260522_202605/Freak/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",Inmersión (2023)
+https://archive.org/download/09_20260503_202605/Linux/03.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",La Creación de los Dioses el Reino de las Tormentas (2023)[DUAL]
+https://archive.org/download/02_20260629/regedit/02.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",La cuidadora de la mansión Garret (2023)
+https://archive.org/download/10_20260504_20260504/Linux/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",La Noche de los Desaparecidos (2023) [Dual]
+https://archive.org/download/06_20260504/upload/07.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",La Noche del Demonio: la Puerta Roja (2023) [Dual]
+https://archive.org/download/05_20260501/upload/10.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",Los Habitantes (2023) [Dual]
+https://archive.org/download/02_20260502_20260502_2006/upload/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",Misión: Imposible - Sentencia Mortal Parte Uno (2023)[Dual]
+https://archive.org/download/10_20260523_202605/BSD/09.mkv
+#EXTINF:-1 group-title="🎞 Películas 2023",My Mother_s Eyes (2023) [Dual]
+https://archive.org/download/03_20260505_20260505_1914/Linux/01.mp4
+#EXTINF:-1 group-title="🎞 Películas 2023",Pintemos (2023) [Dual]
+https://archive.org/download/000003_202605/Linux/000001.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/ngl2FKBlU4fhbdsrtdom9LVLBXw.jpg" group-title="🎞 Películas 2023",Ant-Man y la Avispa: Quantumanía (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fabril%2FVer%20Ant-Man%20and%20the%20Wasp-%20Quantumania%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500//iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg" group-title="🎞 Películas 2023",Barbie (2023) (CAM)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjulio%2FVer%20Barbie%20Online%20Castellano%20Latino%20Subtitulada%20HD%20-%20HDFull.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/v7UF7ypAqjsFZFdjksjQ7IUpXdn.jpg" group-title="🎞 Películas 2023",Calabozos y Dragones: Honor entre ladrones (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fabril%2FVer%20Calabozos%20%26%20Dragones-%20Honor%20entre%20ladrones%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/ra3xm8KFAkwK0CdbPRkfYADJYTB.jpg" group-title="🎞 Películas 2023",Chupa (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fabril%2FVer%20Chupa%20Online%20Castellano%20Latino%20Subtitulada%20HD%20-%20HDFull.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/n8ZpMwYT02XjpQHpSxn1eJw5Zpz.jpg" group-title="🎞 Películas 2023",Crater (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fmayooo%2FVer%20Cr%C3%A1ter%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/uiFcFIjig0YwyNmhoxkxtAAVIL2.jpg" group-title="🎞 Películas 2023",Demonio negro (2023) (CAM)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fmayooo%2FVer%20Demonio%20negro%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/7ibI5KJmdEYQnCcuDMk0clCrz1C.jpg" group-title="🎞 Películas 2023",El pacto (The Covenant) (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjunn%2FVer%20El%20Pacto%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/8riWcADI1ekEiBguVB9vkilhiQm.jpg" group-title="🎞 Películas 2023",Elemental (2023) (CAM)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjunn%2FVer%20Elemental%20Online%20Castellano%20Latino%20Subtitulada%20HD%20-%20HDFull.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/rktDFPbfHfUbArZ6OOOKsXcv0Bm.jpg" group-title="🎞 Películas 2023",Flash (2023) (CAM)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjunn%2FVer%20Flash%20Online%20Castellano%20Latino%20Subtitulada%20HD%20-%20HDFull_2.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg" group-title="🎞 Películas 2023",Guardianes de la galaxia Vol. 3 (2023)
+https://objectstorage.sa-saopaulo-1.oraclecloud.com/n/grrfff66me7t/b/Cubojoselyn/o/reset%2Fpeliculas%2Fjulio%2FVer%20Guardianes%20de%20la%20Galaxia%20volumen%203%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/3IhGkkalwXguTlceGSl8XUJZOVI.jpg" group-title="🎞 Películas 2023",Hypnotic (2023) (CAM)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fmayooo%2FVer%20Hypnotic%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/Af4bXE63pVsb2FtbW8uYIyPBadD.jpg" group-title="🎞 Películas 2023",Indiana Jones y el dial del destino (2023)(CAM)
+https://od.lk/s/NV8xODY2OTYzNzRf/Indiana%20Jones%20y%20el%20dial%20del%20destino%20Online%202023.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg" group-title="🎞 Películas 2023",John Wick 4 (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fmayooo%2FVer%20John%20Wick%204%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol_2.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/ym1dxyOk4jFcSl4Q2zmRrA5BEEN.jpg" group-title="🎞 Películas 2023",La sirenita (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fmayooo%2FVer%20La%20sirenita%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/tBiUXvCqz34GDeuY7jK14QQdtat.jpg" group-title="🎞 Películas 2023",Los Caballeros del Zodiaco (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fmayooo%2FVer%20Los%20Caballeros%20del%20Zodiaco-%20Saint%20Seiya%20-%20El%20inicio%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/7gKI9hpEMcZUQpNgKrkDzJpbnNS.jpg" group-title="🎞 Películas 2023",Misión de rescate 2 (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjunn%2FVer%20Tyler%20Rake%202%20Online%20Castellano%20Latino%20Subtitulada%20HD%20-%20HDFull.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/NNxYkU70HPurnNCSiCjYAmacwm.jpg" group-title="🎞 Películas 2023",Misión imposible: Sentencia mortal (2023)(CAM)
+https://objectstorage.sa-saopaulo-1.oraclecloud.com/n/grrfff66me7t/b/Cubojoselyn/o/reset%2Fpeliculas%2Fjulio%2FVer%20Misi%C3%B3n-%20Imposible%20-%20Sentencia%20mortal%20parte%20uno%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500//8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" group-title="🎞 Películas 2023",Oppenheimer (2023) (CAM)
+https://axa4wow3dcia.objectstorage.us-phoenix-1.oci.customer-oci.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjulio%2FVer%20Oppenheimer%20Online%20Castellano%20Latino%20Subtitulada%20HD%20-%20HDFull.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500//8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" group-title="🎞 Películas 2023",Oppenheimer: el dilema de la bomba atómica (2023)
+https://objectstorage.sa-saopaulo-1.oraclecloud.com/n/grrfff66me7t/b/Cubojoselyn/o/reset%2Fpeliculas%2Fjulio%2FVer%20Oppenheimer-%20el%20dilema%20de%20la%20bomba%20at%C3%B3mica%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/fiVW06jE7z9YnO4trhaMEdclSiC.jpg" group-title="🎞 Películas 2023",Rápidos y furiosos 10 (2023)
+https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjunn%2FVer%20R%C3%A1pidos%20y%20furiosos%20X%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol_2.mp4
+#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/5dliMQ2ODbGNoq0hlefdnuXQxMw.jpg" group-title="🎞 Películas 2023",Unos suegros de armas tomar (2023)
+https://objectstorage.sa-saopaulo-1.oraclecloud.com/n/grrfff66me7t/b/Cubojoselyn/o/reset%2Fpeliculas%2Fjulio%2FVer%20Unos%20suegros%20de%20armas%20tomar%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/s9EWMx96aWVDQzuCBdSwO63HDfu.jpg" group-title="🎞 Películas 2023",¡No estás invitada a mi bat Mitzvah! (2023)
 https://grrfff66me7t.objectstorage.sa-saopaulo-1.oci.customer-oci.com/n/grrfff66me7t/b/Cubojoselyn/o/reset%2Fpeliculas%2Fagosto%2FVer%20%C2%A1No%20est%C3%A1s%20invitada%20a%20mi%20bat%20Mitzvah!%20online%20HD%20-%20Cuevana%202.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/hy48coaN2eRaoXN5u1Qzt8xYpwM.jpg" group-title="🎞 Películas 2023",¡Patos! (2023)
@@ -11475,6 +11867,8 @@ http://contenido.aulaclases.com/peliculas/Garra%20%282022%29.mp4
 http://contenido.aulaclases.com/peliculas/Interceptor%20%282022%29.mp4
 #EXTINF:-1 tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDY9cZhs9rtorYQVr6F6gT1kOsAZuLw4-n-Q&s" group-title="🎞 Películas 2022",Avatar 2 (2022)
 https://archive.org/download/4v-4t-4r-720p-dual-2.67-gb/4v4t4r%20-%202%20720p%20DUAL%201%2C94%20GB.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Jumanji siguiente nivel 2019 latino (480p HD)
+http://ia601400.us.archive.org/1/items/000_20200302_202003/01.mp4
 #EXTINF:-1 group-title="🎞 Películas 2010-2019",TORTUGAS NINJA (2014)
 http://archive.org/download/3_20200510/2.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/wA9I2KKUT1moiSnshjTL2QALv3q.jpg" group-title="🎞 Películas 2010-2019",David Attenborough: Una vida en nuestro planeta (2020)
@@ -11490,7 +11884,7 @@ http://archive.org/download/0_20200326/7.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/vH5stD5pTogbZVXadIKQyMSKzTt.jpg" group-title="🎞 Películas 2010-2019",My Hero Academia: El Despertar de los Héroes (2019)
 http://archive.org/download/bknhra21fr4k/bknhra21fr4k.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/xyDaLADqd2BUUk0kRDtmaX3sjQV.jpg" group-title="🎞 Películas 2010-2019",One Piece: Estampida (2019)
-http://archive.org/download/0_20200419/1.mp4
+http://archive.org/download/3-ntr-3-n-4-nd-04-p-4-p-41-nf-4-n-71-l/0N3P13C3%24T4MP3D34N1M4C10N.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/9w30rykSjSw9KVmESIxYuPBUj4l.jpg" group-title="🎞 Películas 2010-2019",Pokémon: Mewtwo contraataca: Evolución (2019)
 http://archive.org/download/5_20200304_20200304/2.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/8U26HBfh6h3bS377U5vfMJjCSgp.jpg" group-title="🎞 Películas 2010-2019",Rambo: Last Blood (2019)
@@ -11661,6 +12055,58 @@ http://ia801405.us.archive.org/20/items/000_20200108_202001/1.mp4
 http://archive.org/download/mio53_yopmail_8/8.mp4
 #EXTINF:-1 tvg-logo="https://i.ibb.co/GpfLbHm/007-Skyfall.jpg" group-title="🎞 Películas 2010-2019",007 - Skyfall (2012)
 http://archive.org/download/mio53_yopmail_7/7.mp4
+#EXTINF:-1 tvg-logo="https://i.ibb.co/2cxt8nY/latin.jpg" group-title="🎞 Películas 2010-2019",Cómo ser un Latin Lover (2017)
+https://ia601608.us.archive.org/5/items/c-mo-ser-un-latin-lover-dvdrip-1307840/C_mo_Ser_un_Latin_Lover_DVDRip__1307840.mp4
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Black widow (2021) sub - Salver Patreon Free
+http://ia801401.us.archive.org/12/items/00001_202106/00036.mp4
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Zona 414 (2021) sub - Free Salver patreon
+http://ia601403.us.archive.org/28/items/000109_202109/000139.mp4
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",El avi�n del dinero 2020 sub peli de la gran N(calidad 480p)
+http://ia801404.us.archive.org/8/items/00000_20200928/000003.mp4
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",El plan perfecto 2: El impostor 2019 (Dual Audio + Sub Esp)(480P HD)
+http://archive.org/download/kicinigi2/Sub1d0_p4r4_5tr34ming_A85_V4R145_2/12.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Hombres de negro: Internacional 2019 (Dual Audio + Sub 480P)
+http://archive.org/download/kehe1/Sub1d0_p4r4_5tr34ming_A85_V4R1_4/5.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Plan de escape 3: El rescate. 2019 (Dual Audio+Sub)HD
+http://archive.org/download/ayojahuviw2/Sub1d0_p4r4_5tr34ming_A85_v4r145_13/5.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Primal. 2019 (Dual Audio+Sub)HD
+http://archive.org/download/mafaki1/Sub1d0_p4r4_5tr34ming_A85_v4r8/5.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Proyecto G�minis 2019 (Dual Audio Sub)(HD)
+http://archive.org/download/pedoxor2/Sub1d0_p4r4_5tr34ming_A85%20_v4r145_8/3.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Proyecto G�minis 2019 (SUB) (480p HD)
+http://archive.org/download/vodaya19/Sub1d0_p4r4_5tr34ming_A85_V4R145_91/5.mp4
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",R�pidos y furiosos: Hobbs & Shaw 2019 (Dual Audio Sub)HD
+http://archive.org/download/yofasih1/Sub1d0_p4r4_5tr34ming_A85_A2/4.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Shazam 2019 (Dual Audio + Sub Esp)(480P HD)
+http://archive.org/download/butih1/Sub1d0_p4r4_5tr34ming_A85_v4r145_11/11.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",SPIDERMAN LEJOS DE CASA 2019(Dual Audio+Sub)(480P)
+http://archive.org/download/kicinigi1/Sub1d0_p4r4_5tr34ming_A85_V4R145_21/10.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Maquinas Mortales. 2018 (Dual Audio+Sub) (480p HD)
+http://archive.org/download/pedoxor2/Sub1d0_p4r4_5tr34ming_A85%20_v4r145_8/2.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Maze Runner: La cura mortal 2018 (Dual Audio + Sub Esp)HD
+http://archive.org/download/xativesatu1/Sub1d0_p4r4_5tr34ming_A85_V4r145_61/7.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Plan de Escape 2: Hades 2018(Dual Audio Sub)HD
+http://archive.org/download/ayojahuviw2/Sub1d0_p4r4_5tr34ming_A85_v4r145_13/4.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Warcraft: El primer encuentro de dos mundos 2016 (Dual Audio+Sub)HD
+http://archive.org/download/odex1/Sub1d0_p4r4_5tr34ming_A85_V4R145_7/9.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Cuarto de guerra 2015 (Dual Audio+Sub)-(DVD-RIP)
+http://archive.org/download/gikudec5/Sub1d0_p4r4_5tr34ming_A85_Cr15T14n4S/14.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",El Transportador Recargado 2015 (Dual Audio+Sub)(480P HD)
+http://archive.org/download/ditemo1/Sub1d0_p4r4_5tr34ming_A85_V4R145_8/14.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Maze Runner: Prueba de fuego 2015 (Dual Audio + Sub Esp)HD
+http://archive.org/download/xativesatu1/Sub1d0_p4r4_5tr34ming_A85_V4r145_61/6.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Rapidos y furiosos 7 2015 (Dual Audio + Sub)HD
+http://archive.org/download/nujupezus7/Sub1d0_p4r4_5tr34ming_A85_v4r145_8/7.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Terminator 5: G�nesis. 2015 (Dual Audio + Sub)HD
+http://archive.org/download/putov1/Sub1d0_p4r4_5tr34ming_A85_v4r145_10/8.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Maze Runner 2014 (Dual Audio+Sub)(HD)
+http://archive.org/download/xativesatu1/Sub1d0_p4r4_5tr34ming_A85_V4r145_61/5.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",RoboCop 2014 (Dual Audio+Sub) (480p HD)
+http://archive.org/download/kicinigi1/Sub1d0_p4r4_5tr34ming_A85_V4R145_21/9.mkv
+#EXTINF:-1 group-title="🎞 Películas 2010-2019",Poder sin limites 2012 (Dual Audio + Sub)(480P HD)
+http://archive.org/download/juan18/Sub1d0_p4r4_5tr34ming_A85v4r1a5/11.mkv
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BMTU2MDY3MzAzMl5BMl5BanBnXkFtZTcwMTg0NjM5NA@@._V1_.jpg" group-title="🎞 Películas 2010-2019",Rio (2011)
+https://archive.org/download/rio_20240926/Rio.mp4
 #EXTINF:-1 group-title="🎞 Películas 2010-2019",La caja de Pandora: Entrevista a la abuela Margarita [wGpHwVlRObo] (2015)
 https://archive.org/download/youtube-wGpHwVlRObo/Coraz%C3%B3n%20de%20Ni%C3%B1a%20-%20La%20Abuela%20Margarita%20%5BwGpHwVlRObo%5D.mkv
 #EXTINF:-1 group-title="🎞 Películas 2010-2019",¿Cuánto vale la vida de un indígena en Chiapas? Reportaje especial de Rompeviento TV (2020)
@@ -12101,6 +12547,32 @@ http://archive.org/download/zozenunole1/sub1d0_p4r4_5tr34ming_A85/2.mp4
 http://archive.org/download/ch-1-q-1-t-0-p-3-r-0-p-3-l-1-gr-0-s-0/3RINBR0.mp4
 #EXTINF:-1 tvg-logo="https://pelisimg.online/cover/ninja-asesino.jpg" group-title="🎞 Películas 2000-2009",Ninja Asesino (2009) 720p latino
 https://dl.dropboxusercontent.com/scl/fi/qcblvhukq2gav2ujhekfi/N3I1NJ4A-AS3I4NSIN1O.mp4?rlkey=gge869w5dabldyyb579jtt6dy&st=4ts2zz5n
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",Rapido y furioso 4 2009(Dual Audio+Sub Esp)HD
+http://archive.org/download/nujupezus7/Sub1d0_p4r4_5tr34ming_A85_v4r145_8/4.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",Terminator 4: La salvaci�n 2009 (Dual Audio + Sub)HD
+http://archive.org/download/putov1/Sub1d0_p4r4_5tr34ming_A85_v4r145_10/7.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",El Transportador 3. 2008 (Dual Audio+Sub) (480P HD)
+http://archive.org/download/ditemo1/Sub1d0_p4r4_5tr34ming_A85_V4R145_8/13.mkv
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BMTg1NzY2OTczMF5BMl5BanBnXkFtZTcwNTU0NjIzMQ@@._V1_.jpg" group-title="🎞 Películas 2000-2009",Camino hacia el terror 2 (2007)
+https://archive.org/download/camino-hacia-el-terror-2-final-mortal-2007_202409/Camino%20Hacia%20el%20Terror%202%20Final%20mortal%202007.mp4
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",El plan perfecto 2006 (Dual Audio + Sub Esp)(480P HD)
+http://archive.org/download/ditemo1/Sub1d0_p4r4_5tr34ming_A85_V4R145_8/4.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",El Transportador 2. 2005 (Dual Audio+Sub) (480P HD)
+http://archive.org/download/ditemo1/Sub1d0_p4r4_5tr34ming_A85_V4R145_8/12.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",Taxi: Derrape total 2004 (Dual Audio+Sub)(480P HD)
+http://archive.org/download/ditemo1/Sub1d0_p4r4_5tr34ming_A85_V4R145_8/9.mkv
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BMTQwNzE3NzY2OV5BMl5BanBnXkFtZTYwODc0NTk2._V1_.jpg" group-title="🎞 Películas 2000-2009",Camino hacia el terror (2003)
+https://archive.org/download/camino-hacia-el-terror-2003_202409/Camino%20hacia%20el%20terror%202003.mp4
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",Terminator 3: La reb de las m�quinas 2003(Dual Audio+Sub)HD
+http://archive.org/download/putov1/Sub1d0_p4r4_5tr34ming_A85_v4r145_10/6.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",El Señor de los Anillos: las Dos Torres (2002) [Dual]
+https://archive.org/download/03_20260605/samba/02.2.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",El Transportador. 2002 (Dual Audio+Sub)(480P HD)
+http://archive.org/download/ditemo1/Sub1d0_p4r4_5tr34ming_A85_V4R145_8/11.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",Rapido y furioso 1 2001(Dual Audio+Sub)HD
+http://archive.org/download/nujupezus7/Sub1d0_p4r4_5tr34ming_A85_v4r145_8/1.mkv
+#EXTINF:-1 group-title="🎞 Películas 2000-2009",Duelo de Titanes (2000) [Dual]
+https://archive.org/download/linux_202506/linux/09.mp4
 #EXTINF:-1 tvg-logo="https://img2.static-ottera.com/prod/run/video/thumbnails/widescreen/366x206/sub_zero_thumbnail_16x9_widescreen_bpor.jpg" group-title="🎞 Películas 2000-2009",Sub-zero (2005)
 https://cfvod.kaltura.com/p/513551/sp/51355100/playManifest/entryId/1_6y728xlp/flavorIds/1_1pm11z6j,1_5qkw39f9,1_mefo5266/format/applehttp/protocol/https/a.m3u8
 #EXTINF:-1 tvg-logo="https://img3.static-ottera.com/prod/run/video/thumbnails/widescreen/366x206/100_feet_thumbnail_16x9_widescreen_bpor.jpg" group-title="🎞 Películas 2000-2009",Refém do Espírito (2008)
@@ -12311,8 +12783,6 @@ http://archive.org/download/meda_000/PAPASIEM.mp4
 http://archive.org/download/0_20200406_20200406_2113/3.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/8q9VtJHf4fTG8q094M2U2FbIOaN.jpg" group-title="🎞 Películas clásicas (antes de 2000)",Videozone: The Making of 'Puppet Master II' (1990)
 http://archive.org/download/0_20200406_202004/2.mp4
-#EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/uu6RaEAfkIQaolf20axWaRU4h3w.jpg" group-title="🎞 Películas clásicas (antes de 2000)",Mi vecino Totoro (1988)
-http://archive.org/download/0_20200414_20200414_2013/2.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/3GwTPQkAcgDeAirRpEuJG8HDdRz.jpg" group-title="🎞 Películas clásicas (antes de 2000)",Michael Jackson: Moonwalker (1988)
 http://archive.org/download/1_20200424_202004/1.mp4
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w500/7Z1NgiJ3cq5tasdfKVuAmcJpXyK.jpg" group-title="🎞 Películas clásicas (antes de 2000)",Amanecer rojo (1984)
@@ -12395,6 +12865,14 @@ https://dn720004.ca.archive.org/0/items/04-dragon-ball-el-camino-hacia-el-mas-fu
 https://dn720406.ca.archive.org/0/items/el-camino-hacia-el-poder-dragonball_202206/03-Una%20aventura%20mistica.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/download/bla2por/blapor.png" group-title="🎞 Películas clásicas (antes de 2000)",Blade Runner (1982)
 https://archive.org/download/006_20200426/006.mkv
+#EXTINF:-1 group-title="🎞 Películas clásicas (antes de 2000)",Pánico y Locura En las Vegas (1998)
+https://archive.org/download/myav_20200511/zik/myav.mp4
+#EXTINF:-1 group-title="🎞 Películas clásicas (antes de 2000)",Mi Pobre Angelito (1990)
+http://archive.org/download/alogupax1/Sub1d0_p4r4_5tr34ming_A85_v4r145_12/1.mkv
+#EXTINF:-1 group-title="🎞 Películas clásicas (antes de 2000)",Terminator 1: Exterminador. 1984 (Dual Audio + Sub)HD
+http://archive.org/download/putov1/Sub1d0_p4r4_5tr34ming_A85_v4r145_10/4.mkv
+#EXTINF:-1 group-title="🎞 Películas clásicas (antes de 2000)",Pinocho (1940)
+https://ia601408.us.archive.org/15/items/123a_20191206/998hb.mp4
 #EXTINF:-1 group-title="🎞 Películas clásicas (antes de 2000)",Alarido del terror (1991)
 https://archive.org/download/alarido-del-terror-1991/Alarido%20del%20terror%20(1991).mp4
 #EXTINF:-1 group-title="🎞 Películas clásicas (antes de 2000)",Electric Blue Special. Famosas Al Desnudo ( S. A. V) (1989)
@@ -12601,6 +13079,10 @@ https://ia801002.us.archive.org/20/items/1973-el-exorcista-720p-br-rip-x-264/%28
 https://archive.org/download/031_20200504_202005/031.mkv
 #EXTINF:-1 tvg-logo="https://i.blogs.es/617452/1917-cartel/450_1000.jpeg" group-title="🎞 Películas clásicas (antes de 2000)",1917 (2019)
 https://archive.org/download/09_20260501/upload/09.mp4
+#EXTINF:-1 group-title="🎞 Películas · sin año",Bumblebee espa�ol latino (480p HD)
+http://ia801500.us.archive.org/18/items/00000_202009/00000005.mp4
+#EXTINF:-1 group-title="🎞 Películas · sin año",Deadpool 1 Latino salver (480p HD)
+http://ia801507.us.archive.org/19/items/00000_202008/00015.mp4
 #EXTINF:-1 group-title="🎞 Películas · sin año",El Hombre Invisible (castellano).mkv
 https://archive.org/download/el-hombre-invisible-castellano.mkv/El%20Hombre%20invisible%20(castellano).mp4
 #EXTINF:-1 group-title="🎞 Películas · sin año",El show de scooby doo en español
@@ -12741,6 +13223,16 @@ http://ia801506.us.archive.org/18/items/sototo_patonce_01/01.mp4
 http://archive.org/download/00100rrt/020000511RE.mp4
 #EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BMTQzNzg0NDI2MF5BMl5BanBnXkFtZTgwMzgxNzY2MTE@._V1_UX182_CR0,0,182,268_AL_.jpg" group-title="🎞 Películas · sin año",ASI EN LA TIERRA COMO EL INFIERNO
 http://ia801401.us.archive.org/10/items/0_20200519/05.mp4
+#EXTINF:-1 group-title="🎞 Películas · sin año",47 Runin (Dual audio+Sub Esp & Eng) (480p HD)
+http://archive.org/download/1_20190723/sub1d0_p4r4_5tr34ming_A85/1.mkv
+#EXTINF:-1 group-title="🎞 Películas · sin año",Aves de Presa (sub) (480p HD)
+http://archive.org/download/01_20200311_20200311/Sub1do_p4r4_Str34m_AB5/01.mp4
+#EXTINF:-1 group-title="🎞 Películas · sin año",Breaking Bad - El camino (SUB) Peli De La Gran N
+http://archive.org/download/1_20191012_201910/Sub1d0_p4r4_str34m1ng_A85/1.mp4
+#EXTINF:-1 group-title="🎞 Películas · sin año",faan (SUB) (480p HD)
+http://ia601504.us.archive.org/29/items/Sh1r5kkFl1n2/sharukk%20flan.mp4
+#EXTINF:-1 group-title="🎞 Películas · sin año",happy new years (SUB) (480p HD)
+http://ia601507.us.archive.org/18/items/Sh1r5kH1pp6/sharuk%20happy.mp4
 #EXTINF:-1 group-title="🎞 Películas · sin año",El Niño Y La Vestia
 https://archive.org/download/el-nino-y-la-vestia_202007/El%20ni%C3%B1o%20y%20la%20vestia%20.mp4
 #EXTINF:-1 group-title="🎞 Películas · sin año",4 Â¿Ranma y Ranma? Vaya confusiÃ³n
