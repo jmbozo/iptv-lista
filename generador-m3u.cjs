@@ -765,6 +765,53 @@ async function discoverApi(state, items, errors) {
   return { omitido: false, nuevos: added }
 }
 
+// Pluto TV (API oficial, sin GitHub): canales FAST gratuitos con HLS y subtitulos.
+const PLUTO_GRUPO = {
+  'Películas': 'Películas', 'Series': 'Series', 'Novelas': 'Series', 'Kids': 'Infantil',
+  'Animé & Gaming': 'Infantil', 'Anime': 'Infantil', 'Deportes': 'Deportes', 'Noticias': 'Noticias',
+  'Música': 'Música', 'Musica': 'Música', 'Curiosidad': 'Documentales', 'Investigación': 'Documentales',
+  'Documentales': 'Documentales', 'Comedia': 'TV', 'Entretenimiento': 'TV', 'Reality': 'TV',
+  'Retro': 'Series', 'Competencia': 'TV', 'Estilo de Vida': 'TV', 'Teen': 'TV', 'South Park ve': 'TV'
+}
+async function ingestPluto(state, items, errors) {
+  if (state.lastPluto && now - state.lastPluto < 6 * HOUR) return 0
+  state.lastPluto = now
+  let canales
+  try {
+    canales = await getJson('https://api.pluto.tv/v2/channels', { 'user-agent': 'Mozilla/5.0' })
+    if (!Array.isArray(canales)) return 0
+  } catch (e) {
+    errors.push('Pluto API: ' + e.message)
+    return 0
+  }
+  const qs = new URLSearchParams({
+    appName: 'web', appVersion: '1.0.0', deviceType: 'web', deviceMake: 'Chrome', deviceModel: 'Chrome',
+    deviceVersion: '131', deviceLat: '-33.4700', deviceLon: '-70.7600', deviceDNT: '0', deviceId: 'pluto-web',
+    sid: 'pluto-web', userId: 'pluto-web', advertisingId: 'pluto-web', marketingRegion: 'CL', includeExtendedEvents: 'false'
+  }).toString()
+  let added = 0
+  for (const ch of canales) {
+    if (added >= 260) break
+    if (!ch || !ch._id || !ch.stitched || !Array.isArray(ch.stitched.urls) || !ch.stitched.urls.length) continue
+    const url = 'https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/' + ch._id + '/master.m3u8?' + qs
+    if (items[url]) continue
+    const group = PLUTO_GRUPO[ch.category] || 'TV'
+    const logo = ch.logo && ch.logo.path ? ch.logo.path : ''
+    const item = makeItem(
+      { url, title: clean(ch.name || ch.slug || 'Pluto TV'), attrs: { 'tvg-id': 'pluto:' + ch._id, 'tvg-name': clean(ch.name || ''), 'tvg-logo': logo }, group: '', groupOverride: group },
+      { url: 'https://api.pluto.tv', origen: 'pluto-api', grupo: group }
+    )
+    item.group = group
+    item.pais = ''
+    item.paisNombre = 'Pluto TV'
+    item.region = 'Español'
+    item.idioma = 'es'
+    items[url] = item
+    added++
+  }
+  return added
+}
+
 function loadExtraFeeds(state) {
   let n = 0
   try {
@@ -1013,6 +1060,7 @@ async function run() {
   const fuentes = await discoverFuentes(state, errors)
   const code = await discoverCode(state, errors)
   const api = await discoverApi(state, items, errors)
+  const pluto = await ingestPluto(state, items, errors)
   // Fuera Internet Archive (cine antiguo con licencia CC).
   for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
   const archiveAdded = 0
@@ -1161,6 +1209,7 @@ async function run() {
       descubiertas: fuentes && fuentes.nuevos ? fuentes.nuevos : 0,
       apiNuevas: api && api.nuevos ? api.nuevos : 0,
       codeNuevas: code && code.nuevos ? code.nuevos : 0,
+      plutoNuevas: pluto || 0,
       retiradas: Object.values(state.feeds).filter(f => f.retirada).map(f => f.origen)
     },
     github,
