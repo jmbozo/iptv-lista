@@ -2,6 +2,8 @@
 // Relay IP fija (VPS Chile): proxy CORS + Range + reescritura HLS, mismo contrato que el Worker.
 // Uso: GET /?url=<url-codificada>. Escucha en PORT (8787) y confia en Caddy para HTTPS.
 const http = require('node:http')
+const fs = require('node:fs')
+const path = require('node:path')
 const { Readable } = require('node:stream')
 
 const PORT = +process.env.PORT || 8787
@@ -13,7 +15,7 @@ const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 function cors(origin) {
   return {
     'Access-Control-Allow-Origin': origin || '*',
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS, POST',
     'Access-Control-Allow-Headers': 'Range, Content-Type, Accept, Origin',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, Content-Type',
     'Access-Control-Allow-Credentials': 'false',
@@ -82,9 +84,32 @@ const server = http.createServer(async (req, res) => {
   const c = cors(origin)
   if (req.method === 'OPTIONS') { res.writeHead(204, c); return res.end() }
   if (origin && !ALLOWED.some(o => origin.startsWith(o))) { res.writeHead(403, { ...c, 'Content-Type': 'text/plain' }); return res.end('Origen no permitido') }
+  let reqUrl = null
+  try { reqUrl = new URL(req.url, 'http://local') } catch {}
+  if (req.method === 'POST' && reqUrl && reqUrl.pathname === '/reporte') {
+    const chunks = []
+    let n = 0
+    req.on('data', ch => { n += ch.length; if (n <= 16384) chunks.push(ch); else req.destroy() })
+    req.on('end', () => {
+      try {
+        const j = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        if (j && typeof j.u === 'string') {
+          const f = path.join(__dirname, 'reportes.json')
+          let arr = []
+          try { arr = JSON.parse(fs.readFileSync(f, 'utf8')) } catch {}
+          arr.push({ u: j.u.slice(0, 600), t: String(j.t || '').slice(0, 120), ok: !!j.ok, f: String(j.f || '').slice(0, 12), m: String(j.m || '').slice(0, 160), fecha: new Date().toISOString() })
+          if (arr.length > 800) arr = arr.slice(-800)
+          fs.writeFileSync(f + '.tmp', JSON.stringify(arr))
+          fs.renameSync(f + '.tmp', f)
+        }
+      } catch {}
+      res.writeHead(204, c); res.end()
+    })
+    return
+  }
   let target = ''
   try {
-    const u = new URL(req.url, 'http://local')
+    const u = reqUrl || new URL(req.url, 'http://local')
     target = u.searchParams.get('url') || ''
   } catch {}
   if (!/^https?:\/\//i.test(target)) { res.writeHead(400, { ...c, 'Content-Type': 'text/plain' }); return res.end('Falta ?url=') }

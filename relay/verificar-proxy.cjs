@@ -147,10 +147,35 @@ async function ronda() {
   return lote.length
 }
 
+let ultimoRep = ''
+async function publicarReportes() {
+  try {
+    const f = path.join(DIR, 'reportes.json')
+    if (!fs.existsSync(f)) return
+    const txt = fs.readFileSync(f, 'utf8')
+    if (txt === ultimoRep || txt.length < 3) return
+    const tok = token(); if (!tok) return
+    const arr = JSON.parse(txt)
+    const body = JSON.stringify({ fecha: new Date().toISOString(), total: arr.length, reportes: arr.slice(-400) })
+    const api = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/reportes.json'
+    const headers = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
+    let sha
+    try { const cur = await fetch(api, { headers, signal: AbortSignal.timeout(10000) }); if (cur.ok) sha = (await cur.json()).sha } catch {}
+    const r = await fetch(api, {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ message: 'Auto: reportes de prueba del usuario', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: 'main' })
+    })
+    if (r.ok) ultimoRep = txt
+  } catch {}
+}
+
 ;(async function loop() {
   for (;;) {
     try { const n = await ronda(); if (n === 0) await new Promise(r => setTimeout(r, 60000)) }
     catch (e) { console.error(e.message) }
+    try { await publicarReportes() } catch {}
     await new Promise(r => setTimeout(r, 15000))
   }
 })()

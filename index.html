@@ -168,6 +168,13 @@ function fetchFresh(path){
   return fetch(path+'?t='+Date.now(),{cache:'no-store'});
  });
 }
+function reportar(x,ok,motivo){
+ try{
+  if(!x)return;var ps=proxiesList();if(!ps.length)return;
+  var base=ps[0].split('/?url')[0];if(!/^https:/i.test(base))base='https://'+base;
+  fetch(base+'/reporte',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({u:x.u,t:x.t,ok:!!ok,f:x.f||'',m:motivo||''}),keepalive:true}).catch(function(){});
+ }catch(e){}
+}
 function aplicarConfig(t){
  var m=t.match(/IPTV_PROXIES\s*=\s*\[([\s\S]*?)\]/);if(!m)return;
  var arr=[],re=/'([^']+)'|"([^"]+)"/g,mm;while((mm=re.exec(m[1])))arr.push(mm[1]||mm[2]);
@@ -285,6 +292,7 @@ function siguienteCandidato(){
   var g=gen;setTimeout(function(){if(g===gen)arrancar()},espera);return;
  }
  estado('No se pudo cargar tras varios intentos. Vuelve a seleccionarlo en unos segundos.','err');
+ reportar(ultimo,false,'sin-solucion');
 }
 function reproducir(x){
  if(!x)return;
@@ -316,7 +324,7 @@ function arrancar(){
  if(f==='hls'){
   if(window.Hls&&window.Hls.isSupported()){
    hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:6000,levelLoadingTimeOut:6000,fragLoadingTimeOut:15000,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:1});
-   hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Reproduciendo.');video.play().catch(function(){})});
+   hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Reproduciendo.');reportar(ultimo,true,'');video.play().catch(function(){})});
    hls.on(Hls.Events.ERROR,function(ev,data){if(myGen!==gen)return;if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
    hls.loadSource(url);hls.attachMedia(video);
   } else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Reproduciendo (HLS nativo).')}
@@ -329,6 +337,7 @@ function arrancar(){
   }catch(e){siguienteCandidato()}
  } else {video.src=url;video.play().then(function(){if(myGen!==gen)return;estado('Reproduciendo.')}).catch(function(){estado('Pulsa play para iniciar.','warn')})}
 }
+video.addEventListener('playing',function(){if(ultimo)reportar(ultimo,true,'')});
 video.addEventListener('error',function(){if(!video.getAttribute('src'))return;siguienteCandidato()});
 function mover(delta){
  if(!filtrados.length)return;
