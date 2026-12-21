@@ -1031,6 +1031,12 @@ async function run() {
   }
 
   const isHttps = u => /^https:\/\//i.test(u)
+  // Calidad de un enlace como fuente: HTTPS, dominio (no IP cruda), CORS y validado recientemente; resta fallos.
+  const calidad = u => {
+    const it = items[u]
+    return (isHttps(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
+      (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5
+  }
   const live = []
   const seenUrl = new Set()
   const porTitulo = new Map()
@@ -1045,7 +1051,7 @@ async function run() {
   }
   const candidatos = Object.values(items)
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
-    .sort((a, b) => (isHttps(b.url) ? 1 : 0) - (isHttps(a.url) ? 1 : 0))
+    .sort((a, b) => calidad(b.url) - calidad(a.url))
   for (const x of candidatos) {
     asegurarGeo(x)
     const kUrl = normUrl(x.url)
@@ -1067,7 +1073,7 @@ async function run() {
     const alt = (x.alt || []).slice()
     for (const u of arr) { if (alt.length >= 10) break; if (u !== x.url && !alt.includes(u)) alt.push(u) }
     const uniq = [...new Set(alt)]
-    uniq.sort((a, b) => (isHttps(b) ? 1 : 0) - (isHttps(a) ? 1 : 0))
+    uniq.sort((a, b) => calidad(b) - calidad(a))
     if (uniq.length) x.alt = uniq.slice(0, 10)
   }
 

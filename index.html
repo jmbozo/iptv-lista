@@ -307,9 +307,10 @@ function limpiar(){clearTimeout(vig);if(hls){try{hls.destroy()}catch(e){}hls=nul
 function siguienteCandidato(){
  if(cambiando)return;
  cambiando=true;setTimeout(function(){cambiando=false},600);
+ if(inicio&&Date.now()-inicio>90000){estado('No se encontró un servidor que funcione ahora. Prueba más tarde o copia la URL para VLC.','err');reportar(ultimo,false,'sin-solucion');return}
  if(candIdx+1<candidatos.length){
   candIdx++;
-  estado('Reintentando ('+(candIdx+1)+'/'+candidatos.length+')…','warn');
+  estado('Buscando otro servidor… ('+(candIdx+1)+' de '+candidatos.length+')','warn');
   arrancar();return;
  }
  if(pass<3){
@@ -321,6 +322,27 @@ function siguienteCandidato(){
  estado('No se pudo cargar tras varios intentos. Vuelve a seleccionarlo en unos segundos.','err');
  reportar(ultimo,false,'sin-solucion');
 }
+var inicio=0;
+function esIP(u){return /^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u)}
+function rutaGuardada(u){try{return (JSON.parse(localStorage.getItem('iptv-ruta')||'{}'))[u]||null}catch(e){return null}}
+function guardarRuta(u,ruta){try{var m=JSON.parse(localStorage.getItem('iptv-ruta')||'{}');m[u]=ruta;var k=Object.keys(m);if(k.length>300)delete m[k[0]];localStorage.setItem('iptv-ruta',JSON.stringify(m))}catch(e){}}
+// Orden de intentos: ultima ruta que funciono; luego, por cada servidor, directo (si hay CORS) y proxies; el Worker se salta con IP cruda.
+function construirCandidatos(x,mirrors){
+ var proxies=proxiesList(x),out=[],vistos={},seguro=location.protocol==='https:',rutas=[];
+ mirrors.forEach(function(m){
+  var puedeDirecto=/^https:/i.test(m)||!seguro,r=[];
+  var ps=proxies.filter(function(p){return !(esIP(m)&&/workers\.dev/i.test(p))});
+  if(puedeDirecto&&!(x.c&&m===x.u))r.push(m);
+  ps.forEach(function(p){r.push(proxifyCon(m,p))});
+  if(puedeDirecto&&x.c&&m===x.u)r.push(m);
+  rutas.push(r);
+ });
+ // Rondas: la mejor ruta de cada servidor primero, despues las siguientes (un servidor muerto no bloquea a los demas).
+ for(var i=0,hay=true;hay;i++){hay=false;rutas.forEach(function(r){if(i<r.length){hay=true;var q=r[i];if(!vistos[q]){vistos[q]=1;out.push(q)}}})}
+ var memo=rutaGuardada(x.u);
+ if(memo&&vistos[memo]){out.splice(out.indexOf(memo),1);out.unshift(memo)}
+ return out.length?out:[x.u];
+}
 function reproducir(x){
  if(!x)return;
  gen++;pass=0;
@@ -328,13 +350,8 @@ function reproducir(x){
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
  if(verif[x.u]&&verif[x.u].u2){mirrors=[verif[x.u].u2].concat(mirrors.filter(function(m){return m!==verif[x.u].u2}))}
- var proxies=proxiesList(x),vistos={};
- mirrors.forEach(function(m){
-  if(/^https:/i.test(m)&&proxies.length===0&&!vistos[m]){vistos[m]=1;candidatos.push(m)}
-  proxies.forEach(function(p){var q=proxifyCon(m,p);if(!vistos[q]){vistos[q]=1;candidatos.push(q)}});
-  if(/^https:/i.test(m)&&proxies.length>0){var q0=m;if(!vistos[q0]){vistos[q0]=1;if(x.c)candidatos.push(q0);else candidatos.unshift(q0)}}
- });
- if(!candidatos.length)candidatos=[x.u];
+ candidatos=construirCandidatos(x,mirrors);
+ inicio=Date.now();
  candIdx=0;
  limpiar();actual=x;player.classList.remove('hidden');app.classList.add('reproduciendo');marcarActivo();
  titulo.textContent=x.t;subtitulo.textContent=[x.r,x.p,x.g,(x.f||'').toUpperCase()].filter(Boolean).join(' · ');
@@ -345,14 +362,14 @@ function arrancar(){
  limpiar();
  var myGen=gen;
  var url=candidatos[candIdx],f=(ultimo&&ultimo.f)||'';
- var viaProxy=/[?=]https?%3A%2F%2F/i.test(url||'');
+ var viaProxy=/[?=]https?%3A%2F%2F/i.test(url||''),otros=candIdx+1<candidatos.length;
  estado(viaProxy?'Cargando por proxy (puede tardar unos segundos)…':'Cargando…');
- vig=setTimeout(function(){if(myGen!==gen)return;if(!video.paused&&video.currentTime>0)return;estado('Sin respuesta, probando otra ruta…','warn');siguienteCandidato()},viaProxy?20000:12000);
+ vig=setTimeout(function(){if(myGen!==gen)return;if(!video.paused&&video.currentTime>0)return;estado('Sin respuesta, probando otra ruta…','warn');siguienteCandidato()},viaProxy?12000:9000);
  try{new URL(url)}catch(e){siguienteCandidato();return}
  if(location.protocol==='https:'&&/^http:\/\//i.test(url)){siguienteCandidato();return}
  if(f==='hls'){
   if(window.Hls&&window.Hls.isSupported()){
-   hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:viaProxy?12000:6000,levelLoadingTimeOut:viaProxy?12000:6000,fragLoadingTimeOut:viaProxy?25000:15000,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:1});
+   hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:viaProxy?9000:6000,levelLoadingTimeOut:viaProxy?9000:6000,fragLoadingTimeOut:viaProxy?25000:15000,manifestLoadingMaxRetry:otros?0:1,levelLoadingMaxRetry:otros?0:1,fragLoadingMaxRetry:otros?1:3});
    hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Conectando con el canal…');reportar(ultimo,true,'');video.play().catch(function(){})});
    hls.on(Hls.Events.ERROR,function(ev,data){if(myGen!==gen)return;if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
    hls.loadSource(url);hls.attachMedia(video);
@@ -366,7 +383,7 @@ function arrancar(){
   }catch(e){siguienteCandidato()}
  } else {video.src=url;video.play().then(function(){if(myGen!==gen)return;estado('Reproduciendo.')}).catch(function(){estado('Pulsa play para iniciar.','warn')})}
 }
-video.addEventListener('playing',function(){clearTimeout(vig);estado('Reproduciendo.');if(ultimo)reportar(ultimo,true,'')});
+video.addEventListener('playing',function(){clearTimeout(vig);estado('Reproduciendo.');if(ultimo){guardarRuta(ultimo.u,candidatos[candIdx]);reportar(ultimo,true,'')}});
 video.addEventListener('error',function(){if(!video.getAttribute('src'))return;siguienteCandidato()});
 function mover(delta){
  if(!filtrados.length)return;
