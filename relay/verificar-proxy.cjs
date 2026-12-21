@@ -67,13 +67,23 @@ async function check(x, base, timeout = 9000) {
   }
 }
 
+const hostCola = new Map()
+function conHost(url, fn) {
+  let h = 'x'
+  try { h = new URL(url).host } catch {}
+  const prev = hostCola.get(h) || Promise.resolve()
+  const p = prev.then(fn, fn)
+  hostCola.set(h, p.catch(() => {}))
+  return p
+}
+
 // Busca solucion: principal -> espejos -> Worker (principal y espejos). Devuelve res, via, u2.
 async function resolver(x) {
-  const principal = await check(x, RELAY, 9000)
+  const principal = await conHost(x.u, () => check(x, RELAY, 9000))
   if (principal.ok) return { ...principal, via: 'relay', u2: '' }
   const alt = (x.a || []).slice(0, 4)
   for (const u of alt) {
-    const r = await check({ ...x, u, f: /\.m3u8(\?|$)/i.test(u) ? 'hls' : x.f }, RELAY, 6000)
+    const r = await conHost(u, () => check({ ...x, u, f: /\.m3u8(\?|$)/i.test(u) ? 'hls' : x.f }, RELAY, 6000))
     if (r.ok) return { ok: true, proto: r.proto, motivo: '', via: 'espejo', u2: u, motivoPrincipal: principal.motivo }
   }
   return { ok: false, proto: principal.proto, motivo: principal.motivo, via: '', u2: '', intentos: 1 + alt.length }
@@ -129,12 +139,20 @@ async function ronda() {
   const estado = cargar()
   const pend = catalogo.filter(x => {
     const e = estado[x.u]
-    return !e || e.proto === undefined || e.via === undefined || Date.now() - e.t > 12 * 3600000
+    if (!e || e.proto === undefined || e.via === undefined) return true
+    if (!e.ok) return Date.now() - e.t > 5 * 60 * 1000
+    return Date.now() - e.t > 12 * 3600000
   })
-  pend.sort((a, b) => (estado[a.u]?.t || 0) - (estado[b.u]?.t || 0))
-  const lote = pend.slice(0, 140)
+  pend.sort((a, b) => {
+    const ea = estado[a.u], eb = estado[b.u]
+    const fa = !ea || ea.proto === undefined || ea.via === undefined
+    const fb = !eb || eb.proto === undefined || eb.via === undefined
+    if (fa !== fb) return fa ? -1 : 1
+    return (ea?.t || 0) - (eb?.t || 0)
+  })
+  const lote = pend.slice(0, 100)
   let i = 0
-  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => {
+  await Promise.all([0, 1, 2].map(async () => {
     while (i < lote.length) {
       const x = lote[i++]
       const res = await resolver(x)
