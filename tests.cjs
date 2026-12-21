@@ -199,4 +199,25 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ]).then(r => { srv.close(); ok(r[0], 'sostenido: un vivo que avanza pasa'); ok(r[1], 'sostenido: uno congelado se rechaza'); ok(r[2], 'sin sostenido el congelado pasa (validacion normal)'); console.log('Pruebas sostenido OK') })
   })
 }
+// Codecs y senuelos
+{
+  const pk = (pid, pusi, payload) => { const b = Buffer.alloc(188, 0xff); b[0] = 0x47; b[1] = (pusi ? 0x40 : 0) | (pid >> 8); b[2] = pid & 0xff; b[3] = 0x10; b[4] = 0; Buffer.from(payload).copy(b, 5); return b }
+  const pat = pk(0, true, [0x00, 0xb0, 0x0d, 0x00, 0x01, 0xc1, 0x00, 0x00, 0x00, 0x01, 0xe1, 0x00, 0, 0, 0, 0])
+  const pmt = tipos => { const st = []; tipos.forEach((t, i) => st.push(t, 0xe1, 0x01 + i, 0xf0, 0x00)); const sl = 9 + st.length + 4; return pk(0x100, true, [0x02, 0xb0, sl, 0x00, 0x01, 0xc1, 0x00, 0x00, 0xe1, 0xff, 0xf0, 0x00, ...st, 0, 0, 0, 0]) }
+  ok(g.codecsTS(Buffer.concat([pat, pmt([0x1b, 0x0f])])).h264 === true, 'codec: H.264 + AAC se reconoce')
+  ok(g.codecsTS(Buffer.concat([pat, pmt([0x02, 0x03])])).video === 'mpeg2v', 'codec: MPEG-2 se detecta (el navegador no lo muestra)')
+  ok(g.codecsTS(Buffer.concat([pat, pmt([0x0f])])).video === null, 'codec: solo audio se detecta')
+  ok(g.codecsTS(Buffer.concat([pat, pmt([0x24, 0x0f])])).hevc === true, 'codec: HEVC se detecta')
+  ok(g.codecsTS(Buffer.from('hola')) === null, 'codec: lo que no es TS devuelve null')
+  const now = Date.now(), items = {}
+  const nombres = ['Todo Noticias', 'A24 senal', 'El Trece', 'TV Publica', 'RCN senal', 'Canal Futbol']
+  nombres.forEach((n, i) => { items['u' + i] = { title: n, ok: now, fails: 0, okN: 2, huella: 'ts2.x.com/videos/magma_playstore/_#.ts' } })
+  items.legit1 = { title: 'Canal Real', ok: now, fails: 0, huella: 'cdn.y.com/real/#.ts' }
+  items.dup1 = { title: 'ESPN', ok: now, fails: 0, huella: 'cdn.z.com/espn/#.ts' }
+  items.dup2 = { title: 'ESPN HD', ok: now, fails: 0, huella: 'cdn.z.com/espn/#.ts' }
+  const st = {}
+  const m = g.detectarSenuelos(items, st, x => x.toLowerCase().replace(/[^a-z]/g, ''), now)
+  ok(m === 6 && items.u0.ok === 0 && items.u0.motivo === 'senuelo' && items.legit1.ok === now && items.dup1.ok === now, 'senuelo: 6 canales distintos con el mismo video se marcan; un canal repetido 2 veces no')
+  ok(g.huellaSegmento('http://ts2.x.com/videos/magma_playstore/_975354.ts?fr') === 'ts2.x.com/videos/magma_playstore/_#.ts', 'huella: sin numeros ni query')
+}
 console.log('Pruebas OK:', n)

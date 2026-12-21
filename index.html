@@ -531,7 +531,15 @@ function cortesLeer(){try{return JSON.parse(localStorage.getItem('iptv-cortes')|
 function marcarCorte(m){if(!m)return;try{var c=cortesLeer(),ahora=Date.now();Object.keys(c).forEach(function(k){if(ahora-c[k]>1800000)delete c[k]});c[m]=ahora;var k=Object.keys(c);if(k.length>200)delete c[k[0]];localStorage.setItem('iptv-cortes',JSON.stringify(c))}catch(e){}}
 function ordenarPorCortes(ms){var c=cortesLeer(),ahora=Date.now();var bien=[],mal=[];ms.forEach(function(m){(c[m]&&ahora-c[m]<1800000?mal:bien).push(m)});return bien.concat(mal)}
 // Corte durante la reproduccion (solo en vivo): si el video deja de avanzar 10 s, pasa al siguiente servidor.
-var vigT=0,vigCambio=0;
+var vigT=0,vigCambio=0,negroDesde=0;
+// Pantalla negra: suena pero no hay imagen (codec sin soporte o solo audio). Tras 6 s se pasa al siguiente servidor y ese queda al final 30 min.
+setInterval(function(){
+ if(!ultimo||video.paused||video.ended||!actual){negroDesde=0;return}
+ if(video.currentTime>1.5&&video.videoWidth===0&&video.readyState>=2){
+  if(!negroDesde)negroDesde=Date.now();
+  else if(Date.now()-negroDesde>6000){negroDesde=0;marcarCorte(espejoActual());reportar({u:espejoActual(),t:ultimo.t,f:ultimo.f},false,'sin-imagen');olvidarRuta(ultimo.u);inicio=Date.now();pass=0;estado('Sin imagen en este servidor. Probando otro…','warn');siguienteCandidato()}
+ }else negroDesde=0;
+},1500);
 setInterval(function(){
  if(!ultimo||video.paused||video.ended||!actual)return;
  if(typeOf(ultimo)!=='vivo')return;

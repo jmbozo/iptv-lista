@@ -524,6 +524,57 @@ async function segmentoCompleto(url) {
   return b
 }
 
+// Codecs de un segmento MPEG-TS (tabla PMT). Devuelve { video, h264, audio } o null si no es TS / no trae PMT.
+const TS_TIPOS = { 0x01: 'mpeg1v', 0x02: 'mpeg2v', 0x1b: 'h264', 0x24: 'hevc', 0x10: 'mpeg4v', 0x03: 'mpeg1a', 0x04: 'mpeg2a', 0x0f: 'aac', 0x11: 'aac', 0x81: 'ac3', 0x87: 'eac3' }
+function codecsTS(buf) {
+  if (!buf || buf.length < 376 || buf[0] !== 0x47) return null
+  let pmt = -1
+  for (let o = 0; o + 188 <= buf.length; o += 188) {
+    if (buf[o] !== 0x47) return null
+    if (!(buf[o + 1] & 0x40)) continue
+    const pid = ((buf[o + 1] & 0x1f) << 8) | buf[o + 2]
+    let p = o + 4
+    if (buf[o + 3] & 0x20) p += 1 + buf[o + 4]
+    p += 1 + buf[p]
+    if (pid === 0 && pmt < 0) pmt = ((buf[p + 10] & 0x1f) << 8) | buf[p + 11]
+    else if (pid === pmt) {
+      const sl = ((buf[p + 1] & 0x0f) << 8) | buf[p + 2]
+      const pil = ((buf[p + 10] & 0x0f) << 8) | buf[p + 11]
+      let q = p + 12 + pil
+      const fin = Math.min(p + 3 + sl - 4, o + 188)
+      const tipos = []
+      while (q + 5 <= fin) { tipos.push(TS_TIPOS[buf[q]] || 'otro'); q += 5 + (((buf[q + 3] & 0x0f) << 8) | buf[q + 4]) }
+      const vid = tipos.find(t => /v$|^h264$|^hevc$/.test(t)) || null
+      return { video: vid, h264: tipos.includes('h264'), hevc: tipos.includes('hevc'), audio: tipos.some(t => /a$|aac|ac3/.test(t)) }
+    }
+  }
+  return null
+}
+// Huella del segmento: host + ruta con los numeros borrados. Si muchos canales distintos comparten la huella, es un video unico (aviso/señuelo).
+const SENUELO_SEG = /magma_?playstore|actualiz|update[_-]?app|tv_?off|sin_?senal_?app/i
+function huellaSegmento(u) {
+  try { const x = new URL(u); return x.host + x.pathname.replace(/\d+/g, '#') } catch { return '' }
+}
+// Si 5 o mas canales con nombres distintos comparten la huella, todos son el mismo video: se marcan como señuelo y la huella queda vetada.
+function detectarSenuelos(items, state, baseFn, now) {
+  state.senuelos = state.senuelos || {}
+  const por = new Map()
+  for (const it of Object.values(items)) {
+    if (!it.huella || !it.ok) continue
+    if (!por.has(it.huella)) por.set(it.huella, [])
+    por.get(it.huella).push(it)
+  }
+  let marcados = 0
+  for (const [h, arr] of por) {
+    const nombres = new Set(arr.map(x => baseFn(x.title)).filter(Boolean))
+    const primeras = new Set([...nombres].map(n => n.slice(0, 4)))
+    if (!state.senuelos[h] && nombres.size >= 5 && primeras.size >= 4) state.senuelos[h] = now
+    if (!state.senuelos[h]) continue
+    for (const it of arr) { it.ok = 0; it.fails = 8; it.okN = 0; it.motivo = 'senuelo'; it.checked = now; marcados++ }
+  }
+  return marcados
+}
+
 // Validacion sostenida: un canal en vivo debe seguir avanzando unos segundos despues (muchos arrancan y se cortan).
 const SOSTENIDO_MS = 7000
 async function validateHls(url, depth = 0, opt = {}) {
@@ -536,7 +587,7 @@ async function validateHls(url, depth = 0, opt = {}) {
     const variant = firstUri(txt)
     if (!variant) throw new Error('HLS master sin variantes')
     const inner = await validateHls(new URL(variant, url).href, depth + 1, opt)
-    return { format: 'hls', subs: subs || inner.subs, cors: inner.cors }
+    return { format: 'hls', subs: subs || inner.subs, cors: inner.cors, huella: inner.huella, codec: inner.codec }
   }
   if (!/#EXT-X-(TARGETDURATION|MEDIA-SEQUENCE|INF|ENDLIST|MAP)/i.test(txt)) throw new Error('HLS sin segmentos')
   const seg = firstUri(txt)
@@ -545,6 +596,12 @@ async function validateHls(url, depth = 0, opt = {}) {
   const segs = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
   // Primer segmento completo (con Origin para medir CORS) y el ultimo (el mas nuevo en un vivo): ambos deben bajar enteros.
   const b = await segmentoCompleto(segUrl)
+  if (SENUELO_SEG.test(segUrl)) throw new Error('Senuelo: video de aviso de la app')
+  const cod = codecsTS(b.body)
+  if (cod) {
+    if (!cod.video) throw new Error('Sin video (solo audio)')
+    if (!cod.h264 && !cod.hevc) throw new Error('Codec de video no compatible (' + cod.video + ')')
+  }
   if (segs.length > 1) {
     try { await segmentoCompleto(new URL(segs[segs.length - 1], url).href) } catch (e) {
       if (e && (e.status === 404 || e.status === 410)) throw new Error('Segmento siguiente no existe (formato)')
@@ -561,7 +618,7 @@ async function validateHls(url, depth = 0, opt = {}) {
     if (!segs2.length || (segs2[segs2.length - 1] === ultimo0 && seq2 <= seq0)) throw new Error('La transmision se detiene (sostenido)')
     try { await segmentoCompleto(new URL(segs2[segs2.length - 1], url).href) } catch { throw new Error('La transmision se corta (sostenido)') }
   }
-  return { format: 'hls', subs, cors: b.cors }
+  return { format: 'hls', subs, cors: b.cors, huella: huellaSegmento(segUrl), codec: cod ? (cod.hevc && !cod.h264 ? 'hevc' : 'h264') : '' }
 }
 
 async function validateDirect(url, ext) {
@@ -1410,6 +1467,8 @@ async function run() {
     try {
       const res = await validate(it, { sostenido: sostenidos.has(it) })
       it.formato = res.format
+      it.huella = res.huella || ''
+      it.codec = res.codec || ''
       it.subtitulos = !!res.subs
       it.cors = !!res.cors
       it.ok = now
@@ -1427,6 +1486,7 @@ async function run() {
     }
   })
 
+  const senuelosMarcados = detectarSenuelos(items, state, baseTitulo, now)
   const fijados = actualizarFijados(state.pin, items, now, baseTitulo)
 
   // Reputacion por fuente: retirar fuentes nuevas que rinden muy poco.
@@ -1503,7 +1563,7 @@ async function run() {
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
-    estabilizador: { ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
+    estabilizador: { senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
     fuentes: {
       total: Object.keys(state.feeds).length,
@@ -1556,7 +1616,8 @@ if (require.main === module) {
 function calidadEnlace(it, u) {
   return (/^https:\/\//i.test(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
     (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5 -
-    (it && it.tot >= 3 ? ((it.bad || 0) / it.tot) * 2 : 0) // estabilidad historica: penaliza enlaces que fallan a menudo
+    (it && it.tot >= 3 ? ((it.bad || 0) / it.tot) * 2 : 0) - // estabilidad historica: penaliza enlaces que fallan a menudo
+    (it && it.codec === 'hevc' ? 2 : 0) // HEVC no lo reproduce todo navegador: mejor otra copia en H.264
 }
 
 // Estabilizador: reparte parte de cada ronda de validacion en tres tareas, antes de las cuotas normales.
@@ -1785,5 +1846,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
