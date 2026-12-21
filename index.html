@@ -160,17 +160,92 @@ body{background:var(--sala)}
 .mas button{border-radius:8px}
 .controles button{border-radius:8px}.pantalla{border-radius:8px}
 .barra-carga{background:var(--texto)}
+
+/* Navegación y biblioteca */
+:root{--sala:#090f19;--panel:#121e2f;--borde:#27354a;--tenue:#adbbcf;--acento:#53e2c0}
+body{background:radial-gradient(ellipse 850px 420px at 10% 0,#123337,transparent),var(--sala);min-height:100vh}
+.top{gap:10px;padding:12px max(18px,calc((100% - 1464px)/2));background:#090f19f5}
+.marca{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:-.04em}
+.marca:before{content:"";width:30px;height:30px;border-radius:10px;background:linear-gradient(130deg,#6af5c8,#25bac4);mask:linear-gradient(black 0 0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M11 8L22 15L11 22Z'/%3E%3C/svg%3E");mask-composite:exclude}
+.top input[type=search],.top select,.menu{min-height:44px;border-radius:12px;font-size:16px;min-width:0}
+.top input[type=search]{padding-left:40px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23adbbcf' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13L18 18'/%3E%3C/svg%3E") no-repeat 13px center}
+.menu{color:var(--texto);background:var(--panel);border:1px solid var(--borde);width:44px;cursor:pointer}
+.top .acciones{display:none;inset:62px max(12px,calc((100% - 1464px)/2)) auto auto;margin:0;width:min(310px,94vw);padding:12px;background:var(--panel);border:1px solid var(--borde);border-radius:16px;box-shadow:0 18px 60px #0009;opacity:1}
+.top .acciones:popover-open{display:grid}
+.top .acciones :is(a,button){display:flex;align-items:center;padding:12px;font-size:15px;min-height:44px;color:var(--texto);background:#1c2b40}
+.ciclo{white-space:normal}
+.cab{align-items:center;flex-wrap:wrap;margin:8px 0 16px}
+.cab h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;font-weight:750}
+.tabs{gap:7px;border:0;padding:3px 0;scrollbar-width:thin}
+.tab{border:1px solid var(--borde);background:var(--panel);border-radius:24px;padding:0 15px;min-height:44px;flex:none}
+.tab[aria-selected=true]{background:var(--acento);color:#06231f;border-color:transparent}
+.card .logo{border-radius:13px;background:linear-gradient(145deg,#1e3046,#101928);border:1px solid var(--borde)}
+.card:is(:hover,:focus-visible,.on) .logo{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento)}
+.card .t{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.fila-cab h3{font-size:18px;font-weight:700}
+.fila-cab .ver{color:var(--acento);min-height:44px}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+@media(max-width:1000px){
+ .top{position:relative;padding:10px 14px;gap:8px}
+ .top input[type=search]{flex:1 1 45%}
+ .menu{order:1}
+ .top select{order:2;flex:1 1 28%;max-width:none;font-size:14px}
+ .top:after{content:"";order:1;flex-basis:100%;height:0;margin-bottom:-8px}
+ .controles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .top select{padding-inline:5px}
+ .generos{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+ .generos .gen{flex:none;min-height:40px;border-radius:10px}
+ .marca{font-size:16px;gap:5px;margin:0}
+ .marca:before{width:24px;height:24px}
+ .top input[type=search]{flex:1 1 30%;padding-right:4px}
+ .tabs{margin-right:-14px;padding-right:14px;scroll-snap-type:x proximity}
+ .tab{scroll-snap-align:start;padding:0 12px}
+ .tab small{display:none}
+ .grid:not(.inicio){gap:20px 12px}
+}
+
+/* Inicio de televisión */
+:root{--acento:#ff914c;--sala:#0c0c12;--panel:#1b1b26;--borde:#31313f;--tenue:#bcbcca}
+body{background:var(--sala);font-family:system-ui,sans-serif}
+.top{background:#101017}
+.marca:before,.tab[aria-selected=true],.destacado b{background:linear-gradient(110deg,#ffac52,#ff6638);color:#200e08}
+.destacado{display:flex;isolation:isolate;position:relative;overflow:hidden;flex-direction:column;align-items:start;justify-content:center;width:100%;min-height:clamp(164px,19vw,275px);margin:4px 0 18px;padding:clamp(18px,3vw,42px);border:1px solid #ffffff19;border-radius:19px;background:linear-gradient(110deg,#251528,#622438 55%,#ff733b);color:white;cursor:pointer;text-align:left;gap:10px}
+.destacado:before,.destacado:after{content:"";position:absolute;z-index:-1;right:-8%;width:52%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 8px,#ffe49c44 9px,transparent 10px 14px);transform:skew(-16deg)}
+.destacado:after{width:21%;right:12%;background:linear-gradient(145deg,#fff5af,#ff9350 48%,#ed395a);box-shadow:0 0 60px #ff752a;transform:none;mask:linear-gradient(black 54%,transparent 55% 57%,black 58% 65%,transparent 66% 69%,black 70% 77%,transparent 78% 83%,black 84% 89%,transparent 90%)}
+.destacado span{font:700 11px system-ui;letter-spacing:.16em;color:#ffd4ba}
+.destacado strong{font:800 clamp(21px,3.6vw,54px)/1.1 system-ui;letter-spacing:-.04em;max-width:65%;overflow-wrap:anywhere}
+.destacado b{padding:12px 20px;border-radius:24px;font:700 14px system-ui;margin-top:4px}
+.generos .gen[aria-pressed=true]{background:#412519;border-color:#ff914c;color:#ffbd91}
+.fila-cab .ver{color:var(--acento)}
+.biblioteca:has(.inicio) .cab{display:none}
+.reproduciendo .destacado{display:none}
+@media(min-width:1001px){
+ .app{padding-left:196px;position:relative}
+ .tabs{position:fixed;top:85px;left:max(14px,calc(50vw - 736px));width:176px;flex-direction:column;overflow:auto;max-height:calc(100vh - 100px)}
+ .tab{text-align:left;border-radius:12px;background:none;border-color:transparent;min-height:48px}
+ .tab:hover{border-color:var(--acento)}
+ .tab small{float:right}
+}
+@media(max-width:560px){
+ .tabs{margin-top:0}
+ .destacado{margin-bottom:12px}
+ .carril .card{flex-basis:145px}
+ .fila{margin-bottom:12px}
+}
 </style>
 </head>
 <body>
 <div class="barra-carga" id="barraCarga" aria-hidden="true"></div>
 <header class="top">
-  <span class="marca">IPTV<i>.</i></span>
-  <input id="q" type="search" placeholder="Buscar canal, película o categoría  ( / )" aria-label="Buscar">
-  <select id="sr" aria-label="Región"><option value="">Todas las regiones</option></select>
-  <select id="sp" aria-label="País"><option value="">Todos los países</option></select>
-  <select id="sg" aria-label="Género de cine"><option value="">Género de cine</option></select>
-  <div class="acciones">
+  <span class="marca">IPTV</span>
+  <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar">
+  <select id="sr" aria-label="Región"><option value="">Región</option></select>
+  <select id="sp" aria-label="País"><option value="">País</option></select>
+  <select id="sg" aria-label="Género de cine"><option value="">Género</option></select>
+  <button type="button" class="menu" popovertarget="opciones" aria-label="Más opciones">•••</button>
+  <div class="acciones" popover id="opciones">
     <span class="ciclo" id="ciclo">Cargando ciclo…</span>
     <button type="button" id="recargar">Recargar</button>
     <a href="sistema.html">Sistema</a>
@@ -490,7 +565,11 @@ function render(reset){
  var n=Math.min(limite,filtrados.length),html='';
  var inicio=nav==='vivo'&&!q.value&&!genSel&&!sr.value&&!sp.value&&!sg.value&&filtrados.length>0;
  grid.classList.toggle('inicio',inicio);
- if(inicio){html=filasInicio();n=filtrados.length}
+ if(inicio){
+  html=filasInicio();n=filtrados.length
+  var destacado=filtrados.find(function(x){return /^(24 horas|chilevisi[oó]n|tvn|canal 13)\b/i.test(x.t)})||filtrados[0]
+  html='<button class="destacado" type="button" data-u="'+esc(destacado.u)+'"><span>TV EN VIVO</span><strong>'+esc(destacado.t.split(/ *[([]/)[0]||destacado.t)+'</strong><b>▶  Ver ahora</b></button>'+html
+ }
  else for(var i=0;i<n;i++)html+=tarjeta(filtrados[i]);
  grid.innerHTML=html||((nav==='peliculas'&&!q.value&&!sr.value&&!sp.value&&!sg.value)?'<div class="vacio"><strong>Aún no hay películas</strong>El catálogo no tiene películas a demanda que cumplan: en español o latino, o con subtítulos, y de una fuente permitida. Para añadirlas, agrega una lista M3U de películas en <code>generador-fuentes.txt</code>. Mientras tanto, los canales de cine en vivo están en <b>En vivo › Cine</b>.</div>':'<div class="vacio"><strong>No hay resultados'+(q.value?' para «'+esc(q.value)+'»':'')+'</strong>Prueba con otra palabra o quita algún filtro.'+((q.value&&nav!=='todo')?'<br><button type="button" class="gen" id="buscarTodo">Buscar en Todos</button>':'')+'</div>');
  var resto=filtrados.length-n;
@@ -505,7 +584,7 @@ grid.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='
 grid.addEventListener('click',function(e){
  var v=e.target.closest('.ver');if(v){genSel=v.dataset.gen;marcarChips();render();window.scrollTo(0,0);return}
  var f=e.target.closest('.flecha');if(f){var c2=f.parentNode.querySelector('.carril');c2.scrollBy({left:(f.classList.contains('izq')?-1:1)*c2.clientWidth*.85,behavior:'smooth'});return}
- var c=e.target.closest('.card');if(c)reproducirPorUrl(c.dataset.u)});
+ var c=e.target.closest('.card,.destacado');if(c)reproducirPorUrl(c.dataset.u)});
 masBtn.addEventListener('click',function(){limite+=PAGINA;render(false)});
 function reproducirPorUrl(u){
  var x=null;for(var i=0;i<datos.length;i++){if(datos[i].u===u){x=datos[i];break}}
