@@ -1029,7 +1029,7 @@ function planesSeries(items) {
 function ordenarLive(live) {
   return live.slice().sort((a, b) =>
     (esVod(a) ? 1 : 0) - (esVod(b) ? 1 : 0) ||
-    (esVod(a) ? ((anioDe(b) - anioDe(a)) || (esHispano(b) ? 1 : 0) - (esHispano(a) ? 1 : 0) || (puntaje(b) - puntaje(a))) : 0) ||
+    (esVod(a) ? (((esCanalPelicula(b) ? 1 : 0) - (esCanalPelicula(a) ? 1 : 0)) || (anioDe(b) - anioDe(a)) || (esHispano(b) ? 1 : 0) - (esHispano(a) ? 1 : 0) || (puntaje(b) - puntaje(a))) : 0) ||
     regionIdx(a.region) - regionIdx(b.region) ||
     (a.region || '').localeCompare(b.region || '', 'es') ||
     (a.paisNombre || '').localeCompare(b.paisNombre || '', 'es') ||
