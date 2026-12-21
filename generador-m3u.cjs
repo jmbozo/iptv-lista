@@ -174,7 +174,15 @@ const QUERIES = [
   'estrenos 2026 m3u in:name,description',
   'novedades cine m3u in:name,description,readme',
   'new movies 2026 m3u8 in:name,description,readme',
-  'peliculas recientes m3u8 in:name,description'
+  'peliculas recientes m3u8 in:name,description',
+  'canales anime m3u in:name,description,readme',
+  'canales documentales m3u in:name,description,readme',
+  'canales novelas m3u in:name,description,readme',
+  'canales deportes latino m3u in:name,description,readme',
+  'canales noticias latino m3u in:name,description,readme',
+  'radio tv espanol m3u in:name,description,readme',
+  'tv abierta latinoamerica m3u in:name,description,readme',
+  'canales culturales m3u espanol in:name,description,readme'
 ]
 const CODE_QUERIES = [
   'extension:m3u movies',
@@ -188,7 +196,17 @@ const CODE_QUERIES = [
   'extension:m3u noticias',
   'extension:m3u infantil',
   'extension:m3u estrenos',
-  'extension:m3u8 cine'
+  'extension:m3u8 cine',
+  'extension:m3u deportes en vivo',
+  'extension:m3u noticias',
+  'extension:m3u infantil',
+  'extension:m3u documentales',
+  'extension:m3u anime',
+  'extension:m3u novelas',
+  'extension:m3u radio',
+  'extension:m3u cultura',
+  'extension:m3u8 latino',
+  'extension:m3u canales chilenos'
 ]
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',

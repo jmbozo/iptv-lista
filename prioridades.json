@@ -21,18 +21,18 @@
     "series": 0.25
   },
   "limites": {
-    "concurrencia": 64,
-    "maxFeeds": 5000,
-    "maxItems": 400000,
-    "feedsPorRonda": 80,
-    "feedsPool": 16,
-    "githubConsultas": 16,
-    "githubRepos": 30,
-    "githubArchivos": 20,
+    "concurrencia": 80,
+    "maxFeeds": 10000,
+    "maxItems": 600000,
+    "feedsPorRonda": 120,
+    "feedsPool": 24,
+    "githubConsultas": 20,
+    "githubRepos": 25,
+    "githubArchivos": 30,
     "githubNuevas": 300,
-    "apiNuevas": 12000,
-    "seedsCap": 3000,
-    "codeConsultas": 6,
-    "codeNuevas": 200
+    "apiNuevas": 15000,
+    "seedsCap": 4000,
+    "codeConsultas": 10,
+    "codeNuevas": 300
   }
 }

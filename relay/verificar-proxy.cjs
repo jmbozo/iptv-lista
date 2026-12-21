@@ -204,9 +204,9 @@ async function ronda() {
     if (fa !== fb) return fa ? -1 : 1
     return (ea?.t || 0) - (eb?.t || 0)
   })
-  const lote = pend.slice(0, 160)
+  const lote = pend.slice(0, 200)
   let i = 0
-  await Promise.all([0, 1, 2, 3].map(async () => {
+  await Promise.all([0, 1, 2, 3, 4].map(async () => {
     while (i < lote.length) {
       const x = lote[i++]
       const res = await resolver(x)
