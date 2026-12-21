@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src https: http: data:; connect-src https: http:; media-src https: http: blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src https: http: data:; connect-src https: http:; media-src https: http: blob: data:; base-uri 'none'; form-action 'none'">
 <title>IPTV</title>
 <style>
 :root{
@@ -302,6 +302,7 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
   </section>
 </div>
 <script src="versiones.js"></script>
+<script src="audio-archivo.js"></script>
 <script src="config.js"></script>
 <script src="vendor/hls.min.js"></script>
 <script src="vendor/mpegts.min.js"></script>
@@ -623,6 +624,7 @@ function selectorAudio(video, caja, menu, avisar){
   }
   if(idioma)idioma=idioma.charAt(0).toUpperCase()+idioma.slice(1);
   if(/^(audio|track|pista)[ _-]*[0-9]+$/i.test(nombre))nombre='';
+  if(/www\.|https?:|\.(com|net|org|ac)\b/i.test(nombre))nombre='';
   if(!idioma)return nombre||'Pista '+(i+1);
   if(!nombre||[codigo,idioma].some(function(s){return s.toLowerCase()===nombre.toLowerCase()}))return idioma;
   return idioma+' · '+nombre;
@@ -689,7 +691,28 @@ function selectorAudio(video, caja, menu, avisar){
   elegido=true;
   try{lector.elegir(i)}catch(e){mostrar();avisar('No se pudo cambiar el audio.','warn')}
  });
- return {conectar:conectar,limpiar:limpiarAudio};
+ function archivo(url,rutas,cambiar){
+  if(video.audioTracks || typeof AudioArchivo==='undefined')return;
+  limpiarAudio();
+  var control=new AbortController();
+  var espera=setTimeout(function(){control.abort();conectar()},10000);
+  cambios.push(function(){clearTimeout(espera);control.abort()});
+  lector={lista:function(){return []}};
+  mostrar();
+  AudioArchivo.abrir([url].concat(rutas),control.signal).then(function(fuente){
+   if(control.signal.aborted)return;
+   clearTimeout(espera);
+   if(!fuente){conectar();return}
+   var seleccion=Math.max(0,fuente.pistas.findIndex(function(p){return p.activa}));
+   var original=seleccion;
+   lector={lista:function(){return fuente.pistas},actual:function(){return seleccion},elegir:function(i){
+    if(i===seleccion)return;
+    cambiar(i===original?url:fuente.seleccionar(i));seleccion=i;
+   }};
+   mostrar();
+  }).catch(function(){if(!control.signal.aborted)conectar()});
+ }
+ return {conectar:conectar,limpiar:limpiarAudio,archivo:archivo};
 }
 var audioUI=selectorAudio(video,$('idiomas'),$('pistaAudio'),estado);
 var vig=null;
@@ -851,7 +874,23 @@ function arrancar(){
    mp.on(mpegts.Events.ERROR,function(t,d){if(myGen!==gen)return;if(mp){try{mp.destroy()}catch(e){}mp=null}siguienteCandidato()});
    mp.attachMediaElement(video);mp.load();intentarPlay();estado('Conectando con el canal…');
   }catch(e){siguienteCandidato()}
- } else {video.src=url;intentarPlay()}
+ } else {
+  video.src=url;intentarPlay();
+  if(admiteAudio && /^(mkv|mp4)$/i.test(f) && !video.audioTracks){
+   var archivoActual=espejoActual();
+   var rutasAudio=proxiesList(ultimo).map(function(p){return proxifyCon(archivoActual,p)})
+    .filter(function(r){return candidatos.indexOf(r)>=0});
+   audioUI.archivo(url,rutasAudio,function(fuente){
+    if(myGen!==gen)return;
+    retomar=video.currentTime||retomar;
+    confirmado=false;desdePlay=null;negroDesde=0;
+    estado('Cambiando audio…');
+    clearTimeout(vig);
+    vig=setTimeout(function(){if(myGen===gen&&desdePlay===null)siguienteCandidato()},20000);
+    video.src=fuente;intentarPlay();
+   });
+  }
+ }
 }
 var confirmado=false,desdePlay=null;
 video.addEventListener('playing',function(){
