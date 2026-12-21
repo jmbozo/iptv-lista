@@ -1,6 +1,25 @@
-# Relay IP fija (VPS Chile)
+# Relay IP fija
 
-Segundo proxy para el reproductor: sale por una IP fija en Chile, mantiene sesiones atadas a IP y evita bloqueos a Cloudflare. No evade DRM.
+Proxy del reproductor: CORS + Range + reescritura HLS. **Reintenta los segmentos vacios o cortados** (3 veces) antes de entregarlos, abre canales con IP cruda (puertos 80 y 8080 incluidos) y bloquea el acceso a redes internas. No evade DRM.
+
+## Recomendado: VM 24/7 en un comando (Oracle Cloud Always Free)
+1. Crea una cuenta en Oracle Cloud (pide tarjeta solo para verificar; el plan Always Free no cobra).
+2. Compute -> Create instance: imagen **Ubuntu 24.04**, forma **VM.Standard.E2.1.Micro** (o Ampere A1), IP publica asignada. Guarda la clave SSH.
+3. En la Virtual Cloud Network -> Security List -> **Ingress Rules**, agrega TCP **80** y TCP **443** desde `0.0.0.0/0`.
+4. Conectate por SSH y ejecuta:
+```bash
+curl -fsSL https://raw.githubusercontent.com/jmbozo/iptv-lista/main/relay/instalar-vm.sh | sudo bash
+```
+5. Al terminar imprime `LISTO. Tu relay: https://IP-CON-GUIONES.sslip.io/?url=`. Pasasela a Claude o agregala **primera** en `IPTV_PROXIES` de `config.js`.
+   `relay/auto-servicio.ps1` conserva esa linea cuando actualiza el tunel de tu PC.
+
+Sirve igual en cualquier Ubuntu con IP publica (Vultr, Hetzner, etc.). Si la deteccion de IP falla: `RELAY_IP=1.2.3.4 sudo -E bash instalar-vm.sh`.
+
+Notas:
+- El certificado HTTPS lo saca Caddy solo (Let's Encrypt, con respaldo ZeroSSL). `sslip.io` es un DNS gratuito de terceros: si algun dia falla, usa un dominio propio en `RELAY_HOST`.
+- La IP de Oracle no es chilena: no pasa geobloqueos de Chile. Para eso hace falta una VM en Santiago (Vultr, ~US$5/mes) o tu PC.
+- Actualizar: `cd /opt/iptv && sudo git pull && cd relay && sudo docker compose up -d --build`.
+- Probar: `curl https://TU-HOST/health` -> `ok`.
 
 ## Opcion GRATIS A: tu PC + tunel Cloudflare (IP residencial chilena)
 1. Copia la carpeta `relay/` a tu PC (o clona el repo).

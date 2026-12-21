@@ -32,11 +32,20 @@ function ActualizarConfig([string]$url) {
     $reg = '{}'
     $regF = Join-Path $PSScriptRoot 'regiones.json'
     if (Test-Path $regF) { try { $reg = ((Get-Content $regF -Raw) -replace "`r?`n", ' ').Trim() } catch {} }
+    # Conserva los proxies fijos ya configurados (p. ej. el relay de la VM); solo se reemplaza el tunel temporal.
+    $extras = @()
+    try {
+      $curTxt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($cur.content -replace '\s', '')))
+      $extras = @([regex]::Matches($curTxt, "'(https://[^']+/\?url=)'") | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notmatch 'trycloudflare|workers\.dev' } | Select-Object -Unique)
+    } catch {}
+    $proxyLineas = @()
+    foreach ($e in $extras) { $proxyLineas += "  '$e'," }
+    $proxyLineas += "  '${url}/?url=',"
     $lineas = @(
       '// Configuracion del reproductor (actualizada automaticamente por relay/auto-servicio.ps1).',
       "window.IPTV_PROXY = 'https://iptv-proxy.jmbacevedo.workers.dev/?url=';",
       'window.IPTV_PROXIES = [',
-      "  '${url}/?url=',",
+      ($proxyLineas -join "`n"),
       "  'https://iptv-proxy.jmbacevedo.workers.dev/?url='",
       '];',
       "window.IPTV_PROXIES_POR_REGION = $reg;",

@@ -5,10 +5,15 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const { Readable } = require('node:stream')
+const dns = require('node:dns').promises
+const net = require('node:net')
 
 const PORT = +process.env.PORT || 8787
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, '')
-const ALLOWED = ['https://jmbozo.github.io', 'http://localhost']
+const ALLOWED = ['https://jmbozo.github.io']
+const origenPermitido = o => ALLOWED.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)
+const SEG_MIN = 2000
+const SEG_MAX_BUFFER = 8 * 1024 * 1024
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
@@ -21,6 +26,25 @@ function cors(origin) {
     'Access-Control-Allow-Credentials': 'false',
     'Vary': 'Origin'
   }
+}
+
+// Evita que el relay se use para llegar a la red interna de la VM (metadatos de la nube, localhost, redes privadas).
+function ipPrivada(ip) {
+  if (net.isIPv6(ip)) return /^(::1?$|f[cd]|fe[89ab]|::ffff:(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))/i.test(ip)
+  const p = ip.split('.').map(Number)
+  return p[0] === 0 || p[0] === 10 || p[0] === 127 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
+    (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127)
+}
+const PERMITIR_PRIVADAS = process.env.ALLOW_PRIVATE === '1' // solo para pruebas locales
+async function destinoSeguro(target) {
+  if (PERMITIR_PRIVADAS) return true
+  try {
+    const host = new URL(target).hostname.replace(/^\[|\]$/g, '')
+    if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal')) return false
+    if (net.isIP(host)) return !ipPrivada(host)
+    const all = await dns.lookup(host, { all: true })
+    return all.length > 0 && all.every(a => !ipPrivada(a.address))
+  } catch { return false }
 }
 
 function rewrite(text, base, pub) {
@@ -78,12 +102,34 @@ async function upstream(target, headers) {
 }
 
 const plCache = new Map()
+function reqUrl0(req) { try { return new URL(req.url, 'http://local').pathname } catch { return '' } }
+
+// Segmento completo: lo descarga entero y lo reintenta si llega vacio o cortado (los servidores IPTV gratuitos lo hacen a ratos).
+async function segmentoConReintentos(target, headers) {
+  let ultimo = null
+  for (let i = 0; i < 3; i++) {
+    let r
+    try { r = await upstream(target, headers) } catch (e) { ultimo = { error: e.message }; await new Promise(x => setTimeout(x, 300 * (i + 1))); continue }
+    if (r.status !== 200) return { r }
+    const cl = +(r.headers.get('content-length') || 0)
+    if (cl > SEG_MAX_BUFFER) return { r }
+    try {
+      const buf = Buffer.from(await r.arrayBuffer())
+      if (buf.length >= SEG_MIN && (!cl || buf.length === cl)) return { r, buf }
+      ultimo = { error: 'segmento vacio o truncado (' + buf.length + 'B)' }
+    } catch (e) { ultimo = { error: 'segmento cortado: ' + e.message } }
+    await new Promise(x => setTimeout(x, 300 * (i + 1)))
+  }
+  return { fallo: ultimo }
+}
+const esSegmento = (t, ct) => /\.(ts|m4s|aac|mp4|cmfv|cmfa)(\?|$)/i.test(t) && !/mpegurl|html|json/i.test(ct || '')
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || ''
   const c = cors(origin)
   if (req.method === 'OPTIONS') { res.writeHead(204, c); return res.end() }
-  if (origin && !ALLOWED.some(o => origin.startsWith(o))) { res.writeHead(403, { ...c, 'Content-Type': 'text/plain' }); return res.end('Origen no permitido') }
+  if (reqUrl0(req) === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok') }
+  if (origin && !origenPermitido(origin)) { res.writeHead(403, { ...c, 'Content-Type': 'text/plain' }); return res.end('Origen no permitido') }
   let reqUrl = null
   try { reqUrl = new URL(req.url, 'http://local') } catch {}
   if (req.method === 'POST' && reqUrl && reqUrl.pathname === '/reporte') {
@@ -125,13 +171,26 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (!(await destinoSeguro(target))) { res.writeHead(403, { ...c, 'Content-Type': 'text/plain' }); return res.end('Destino no permitido') }
+
   const headers = { 'user-agent': req.headers['user-agent'] || UA_CHROME, 'accept': req.headers.accept || '*/*', 'accept-language': 'es-CL,es;q=0.9,en;q=0.8', 'accept-encoding': 'identity' }
   if (req.headers.range) headers.range = req.headers.range
 
   let r
-  try { r = await upstream(target, headers) } catch (e) {
-    res.writeHead(502, { ...c, 'Content-Type': 'text/plain' }); return res.end('Upstream: ' + e.message)
+  if (!req.headers.range && esSegmento(target, '')) {
+    const sg = await segmentoConReintentos(target, headers)
+    if (sg.buf) {
+      res.writeHead(200, { ...c, 'Content-Type': sg.r.headers.get('content-type') || 'video/mp2t', 'Content-Length': sg.buf.length, 'Cache-Control': 'public, max-age=30' })
+      return res.end(sg.buf)
+    }
+    if (sg.fallo) { res.writeHead(502, { ...c, 'Content-Type': 'text/plain' }); return res.end('Upstream: ' + sg.fallo.error) }
+    r = sg.r
+  } else {
+    try { r = await upstream(target, headers) } catch (e) {
+      res.writeHead(502, { ...c, 'Content-Type': 'text/plain' }); return res.end('Upstream: ' + e.message)
+    }
   }
+  try { if (r.url && r.url !== target && !(await destinoSeguro(r.url))) { await r.body?.cancel().catch(() => {}); res.writeHead(403, { ...c, 'Content-Type': 'text/plain' }); return res.end('Redireccion no permitida') } } catch {}
   const ct = (r.headers.get('content-type') || '').toLowerCase()
   const esPlaylist = /mpegurl/i.test(ct) || /\.m3u8?(\?|$)/i.test(target)
   if (esPlaylist && r.status === 200) {
