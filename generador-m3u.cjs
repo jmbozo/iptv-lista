@@ -1018,8 +1018,9 @@ async function run() {
     const arr = porBase.get(baseTitulo(x.title)) || []
     const alt = (x.alt || []).slice()
     for (const u of arr) { if (alt.length >= 10) break; if (u !== x.url && !alt.includes(u)) alt.push(u) }
-    alt.sort((a, b) => (isHttps(b) ? 1 : 0) - (isHttps(a) ? 1 : 0))
-    if (alt.length) x.alt = alt
+    const uniq = [...new Set(alt)]
+    uniq.sort((a, b) => (isHttps(b) ? 1 : 0) - (isHttps(a) ? 1 : 0))
+    if (uniq.length) x.alt = uniq.slice(0, 10)
   }
 
   state.round = (state.round || 0) + 1

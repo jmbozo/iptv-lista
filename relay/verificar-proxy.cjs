@@ -133,8 +133,19 @@ async function publicar(estado, catalogo) {
   } catch {}
 }
 
+async function traerCatalogo() {
+  try {
+    const tok = token()
+    const headers = { Accept: 'application/vnd.github.raw', 'User-Agent': 'GeneradorM3U-verificador' }
+    if (tok) headers.Authorization = 'Bearer ' + tok
+    const r = await fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/catalogo.json', { headers, signal: AbortSignal.timeout(25000) })
+    if (r.ok) { const j = await r.json(); if (Array.isArray(j)) return j }
+  } catch {}
+  try { return await (await fetch(CAT + '?t=' + Date.now(), { signal: AbortSignal.timeout(20000) })).json() } catch { return [] }
+}
+
 async function ronda() {
-  const catalogo = await (await fetch(CAT + '?t=' + Date.now(), { signal: AbortSignal.timeout(20000) })).json()
+  const catalogo = await traerCatalogo()
   if (!Array.isArray(catalogo)) return 0
   const estado = cargar()
   const pend = catalogo.filter(x => {

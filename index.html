@@ -163,6 +163,9 @@ proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
 proxyInput.addEventListener('change',function(){localStorage.setItem('proxyIptv',proxyInput.value.trim())});
 var proxiesRemotos=null,RAW='https://raw.githubusercontent.com/jmbozo/iptv-lista/main/';
 function proxiesList(){var p=(localStorage.getItem('proxyIptv')||'').trim();if(p)return [p];if(proxiesRemotos&&proxiesRemotos.length)return proxiesRemotos.slice();if(Array.isArray(window.IPTV_PROXIES)&&window.IPTV_PROXIES.length)return window.IPTV_PROXIES.slice();return window.IPTV_PROXY?[window.IPTV_PROXY]:[]}
+function fetchCatalogo(){
+ return fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/catalogo.json',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetchFresh('catalogo.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})});
+}
 function fetchFresh(path){
  return fetch(RAW+path+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r}).catch(function(){
   return fetch(path+'?t='+Date.now(),{cache:'no-store'});
@@ -363,9 +366,8 @@ async function cargar(silencioso){
   try{var catCache=JSON.parse(localStorage.getItem('iptv-cat')||'null');if(Array.isArray(catCache)&&catCache.length){datos=catCache;poblarFiltros();render(false)}}catch(e){}
  }
  try{
-  var r=await fetchFresh('catalogo.json');
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  var j=await r.json();if(!Array.isArray(j))throw new Error('Formato inesperado');
+  var j=await fetchCatalogo();
+  if(!Array.isArray(j))throw new Error('Formato inesperado');
   datos=j;poblarFiltros();render(silencioso?false:true);
   try{localStorage.setItem('iptv-cat',JSON.stringify(j))}catch(e){}
  }catch(e){if(!datos.length&&!silencioso)grid.innerHTML='<div class="vacio"><strong>No se pudo cargar la lista</strong>'+esc(e.message)+'. Pulsa «Recargar» para reintentar.</div>'}
