@@ -914,7 +914,8 @@ async function processFeed(feed, items) {
   feed.agregados = (feed.agregados || 0) + added
 }
 
-const esEspanol = x => x.idioma === 'es' || /espa|doblada|latino|castellano|spanish/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
+const esEspanol = x => x.idioma === 'es' || ['Chile', 'Latinoamérica', 'España', 'Español'].includes(x.region) || /espa|doblada|latino|castellano|spanish/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
+const esHispano = x => esEspanol(x) || esLatino(x)
 
 // Prioridad de contenido VOD: latino (+3) > español (+1); estreno reciente (+2/+1); HTTPS (+1).
 const ANIO = new Date().getFullYear()
@@ -985,7 +986,7 @@ function planesSeries(items) {
 function ordenarLive(live) {
   return live.slice().sort((a, b) =>
     (esVod(a) ? 1 : 0) - (esVod(b) ? 1 : 0) ||
-    (esVod(a) ? ((anioDe(b) - anioDe(a)) || (puntaje(b) - puntaje(a))) : 0) ||
+    (esVod(a) ? ((esHispano(b) ? 1 : 0) - (esHispano(a) ? 1 : 0) || (anioDe(b) - anioDe(a)) || (puntaje(b) - puntaje(a))) : 0) ||
     regionIdx(a.region) - regionIdx(b.region) ||
     (a.region || '').localeCompare(b.region || '', 'es') ||
     (a.paisNombre || '').localeCompare(b.paisNombre || '', 'es') ||
@@ -1146,9 +1147,12 @@ async function run() {
         due.push(...cubos.tv.slice(0, quotas.tv))
         continue
       }
-      // 80% por prioridad (latino/actual); 20% reservado a los menos revisados para evitar inanicion.
+      // 80% por prioridad; para peliculas primero las de idioma espanol o latino, luego actualidad.
       const reserva = Math.floor(quotas[k] * 0.2)
-      const top = cubos[k].slice().sort((a, b) => puntaje(b) - puntaje(a) || (a.checked || 0) - (b.checked || 0)).slice(0, quotas[k] - reserva)
+      const top = cubos[k].slice().sort((a, b) => {
+        const his = k === 'peliculas' ? ((esHispano(b) ? 1 : 0) - (esHispano(a) ? 1 : 0)) : 0
+        return his || puntaje(b) - puntaje(a) || (a.checked || 0) - (b.checked || 0)
+      }).slice(0, quotas[k] - reserva)
       const usados = new Set(top)
       const resto = cubos[k].filter(x => !usados.has(x)).slice(0, reserva)
       cubos[k] = [...top, ...resto, ...cubos[k].filter(x => !usados.has(x)).slice(reserva)]
