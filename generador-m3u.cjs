@@ -86,6 +86,20 @@ const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 150, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/comedy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 150, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/family.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/regions/hispam.m3u', origen: 'iptv-org', grupo: 'TV', cap: 600, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/regions/lac.m3u', origen: 'iptv-org', grupo: 'TV', cap: 600, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/cu.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/culture.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/science.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 40, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/travel.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/weather.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/animation.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/relax.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/outdoor.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/education.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/lifestyle.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/business.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/auto.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
   { url: 'https://www.apsattv.com/rakuten_es.m3u', origen: 'apsattv', grupo: 'Películas', cap: 150, confianza: 2 },
   { url: 'https://www.apsattv.com/cineverse.m3u', origen: 'apsattv', grupo: 'Películas', cap: 100, confianza: 2 },
   { url: 'https://www.apsattv.com/xumo.m3u', origen: 'apsattv', grupo: 'TV', cap: 150, confianza: 2 },
@@ -126,13 +140,33 @@ const QUERIES = [
   'canales argentinos m3u in:name,description,readme',
   'canales colombianos peruanos m3u in:name,description,readme',
   'television hispana m3u8 lista in:name,description',
-  'peliculas en espanol m3u in:name,description,readme'
+  'peliculas en espanol m3u in:name,description,readme',
+  'canales chilenos m3u in:name,description,readme',
+  'canales peruanos m3u in:name,description,readme',
+  'canales venezolanos m3u in:name,description,readme',
+  'canales ecuatorianos bolivianos m3u in:name,description,readme',
+  'canales uruguayos paraguayos m3u in:name,description,readme',
+  'canales dominicanos cubanos m3u in:name,description,readme',
+  'canales centroamerica m3u in:name,description,readme',
+  'lista iptv gratis espanol m3u in:name,description pushed:>2025-01-01',
+  'iptv espana canales m3u in:name,description,readme',
+  'series espanol m3u in:name,description,readme',
+  'cine latino m3u in:name,description,readme',
+  'deportes espanol m3u in:name,description,readme',
+  'noticias espanol m3u in:name,description,readme',
+  'infantil espanol m3u in:name,description,readme',
+  'm3u8 en vivo espanol in:name,description',
+  'playlist iptv latinoamerica in:name,description,readme'
 ]
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',
   'https://www.m3u.cl/',
   'https://www.tdtchannels.com/lists/',
-  'https://www.apsattv.com/streams.html'
+  'https://www.apsattv.com/streams.html',
+  'https://www.wirelesshack.org/best-free-m3u-playlist-urls.html',
+  'https://www.androidsis.com/descargar-listas-m3u/',
+  'https://doubo.tv/en/lists/',
+  'https://iptv-search.com/'
 ]
 const PAISES = {
   cl: 'Chile', ar: 'Argentina', bo: 'Bolivia', br: 'Brasil', co: 'Colombia', cr: 'Costa Rica',
@@ -544,7 +578,7 @@ function addFeed(state, feed) {
 }
 
 async function discoverGitHub(state, errors) {
-  if (state.search && now - state.search < 4 * HOUR) return { omitido: true }
+  if (state.search && now - state.search < 2 * HOUR) return { omitido: true }
   state.search = now
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
@@ -593,7 +627,7 @@ async function discoverGitHub(state, errors) {
 }
 
 async function discoverFuentes(state, errors) {
-  if (state.lastSeeds && now - state.lastSeeds < 6 * HOUR) return { omitido: true, nuevos: 0 }
+  if (state.lastSeeds && now - state.lastSeeds < 3 * HOUR) return { omitido: true, nuevos: 0 }
   state.lastSeeds = now
   const links = new Set()
   for (const seed of SEEDS) {
@@ -627,7 +661,7 @@ async function discoverFuentes(state, errors) {
 }
 
 async function discoverApi(state, items, errors) {
-  if (state.lastApi && now - state.lastApi < 6 * HOUR) return { omitido: true, nuevos: 0 }
+  if (state.lastApi && now - state.lastApi < 4 * HOUR) return { omitido: true, nuevos: 0 }
   state.lastApi = now
   let canales = {}
   try {
