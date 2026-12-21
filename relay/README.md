@@ -2,6 +2,22 @@
 
 Segundo proxy para el reproductor: sale por una IP fija en Chile, mantiene sesiones atadas a IP y evita bloqueos a Cloudflare. No evade DRM.
 
+## Opcion GRATIS A: tu PC + tunel Cloudflare (IP residencial chilena)
+1. Copia la carpeta `relay/` a tu PC (o clona el repo).
+2. Doble clic en `pc-iniciar.ps1` (instala `cloudflared` con winget si falta).
+3. Copia la URL `https://xxxx.trycloudflare.com` que imprime el tunel y ponla en `config.js`:
+   `'https://xxxx.trycloudflare.com/?url='`
+4. Deja la ventana abierta mientras ves TV. La URL del tunel rapido cambia al reiniciar; si molesta, crea un tunel con nombre (requiere dominio en Cloudflare).
+Ventaja: IP de tu casa en Chile (pasa geobloqueo y sesiones atadas a IP). Desventaja: el PC debe estar encendido.
+
+## Opcion GRATIS B: Oracle Cloud Always Free (24/7 en la nube)
+1. Cuenta Oracle Cloud -> Compute -> Ampere A1 (hasta 4 CPU / 24 GB gratis) o VM.Standard.E2.1.Micro, region Sao Paulo o Ashburn.
+2. Ubuntu 24.04, abre puertos 80 y 443 en la Security List + `sudo iptables -I INPUT -p tcp --dport 443 -j ACCEPT` (y 80).
+3. Sigue los pasos 2-5 de abajo dentro del VPS. Gratis para siempre, pero la IP no es de Chile: no pasa todos los geobloqueos.
+4. Transcodificacion HEVC/AC-3: el A1 tiene CPU de sobra para `ffmpeg`/go2rtc.
+
+## Opcion de pago (si algun dia quieres IP chilena 24/7): Vultr Santiago US$5/mes
+
 ## 1. Crear el VPS
 - Vultr -> Cloud Compute -> **Santiago (scl)** -> 1 vCPU / 1 GB / 25 GB -> **US$5/mes** (o High Performance $6).
 - Sistema: Ubuntu 24.04. Anota la IP pública `TU_IP`.
