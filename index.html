@@ -165,7 +165,7 @@ function render(){
   html+='<div class="card'+on+'" data-u="'+esc(x.u)+'">'+
    '<div class="logo">'+(x.l?'<img loading="lazy" src="'+esc(x.l)+'" alt="">':esc(letra))+'</div>'+
    '<div class="body"><div class="t">'+esc(x.t)+'</div>'+
-   '<div class="meta">'+(live?'<span class="badge live">En vivo</span>':'')+'<span class="badge">'+esc(x.f||'mp4')+'</span><span class="badge">'+esc(x.g)+'</span></div>'+
+   '<div class="meta">'+(live?'<span class="badge live">En vivo</span>':'')+'<span class="badge">'+esc(x.f||'mp4')+'</span>'+(x.s?'<span class="badge">SUB</span>':'')+'<span class="badge">'+esc(x.g)+'</span></div>'+
    '<div class="meta">'+esc(x.p)+' · '+esc(x.r)+'</div></div></div>';
  }
  grid.innerHTML=html||'<p style="color:#8fa3b9">Sin resultados.</p>';

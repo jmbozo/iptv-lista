@@ -23,9 +23,9 @@ const MAX_VALIDAR = (() => {
   const n = a ? parseInt(a.split('=')[1], 10) : 120
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
-const CONCURRENCIA = 16
-const MAX_FEEDS = 200
-const MAX_ITEMS = 40000
+const CONCURRENCIA = 24
+const MAX_FEEDS = 500
+const MAX_ITEMS = 100000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
@@ -330,10 +330,12 @@ async function validateHls(url, depth = 0) {
   if (depth > 2) throw new Error('HLS demasiado anidado')
   const txt = await getText(url, 15000, { accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain, */*' })
   if (!/^#EXTM3U/.test(txt.trim())) throw new Error('No es HLS')
+  const subs = /#EXT-X-MEDIA:[^\r\n]*TYPE=SUBTITLES/i.test(txt)
   if (/#EXT-X-STREAM-INF/i.test(txt)) {
     const variant = firstUri(txt)
     if (!variant) throw new Error('HLS master sin variantes')
-    return validateHls(new URL(variant, url).href, depth + 1)
+    const inner = await validateHls(new URL(variant, url).href, depth + 1)
+    return { format: 'hls', subs: subs || inner.subs }
   }
   if (!/#EXT-X-(TARGETDURATION|MEDIA-SEQUENCE|INF|ENDLIST|MAP)/i.test(txt)) throw new Error('HLS sin segmentos')
   const seg = firstUri(txt)
@@ -341,7 +343,7 @@ async function validateHls(url, depth = 0) {
   const segUrl = new URL(seg, url).href
   const b = await getBytes(segUrl, 'bytes=0-187', 14000, 377)
   if (!b.body.length || isHtml(b.body, b.ct)) throw new Error('Segmento HTML o vacio')
-  return 'hls'
+  return { format: 'hls', subs }
 }
 
 async function validateDirect(url, ext) {
@@ -349,14 +351,14 @@ async function validateDirect(url, ext) {
   if (b.body.length < 12 || isHtml(b.body, b.ct)) throw new Error('Respuesta HTML o corta')
   const body = b.body
   if (ext === 'ts' || body[0] === 0x47 || body[188] === 0x47) {
-    if (body[0] === 0x47 || body[188] === 0x47) return 'ts'
+    if (body[0] === 0x47 || body[188] === 0x47) return { format: 'ts', subs: false }
     if (ext === 'ts') throw new Error('TS invalido')
   }
   if (ext === 'webm' || ext === 'mkv') {
-    if (body[0] === 0x1a && body[1] === 0x45 && body[2] === 0xdf && body[3] === 0xa3) return ext
+    if (body[0] === 0x1a && body[1] === 0x45 && body[2] === 0xdf && body[3] === 0xa3) return { format: ext, subs: false }
     throw new Error('EBML invalido')
   }
-  if (body.toString('ascii', 4, 8) === 'ftyp') return 'mp4'
+  if (body.toString('ascii', 4, 8) === 'ftyp') return { format: 'mp4', subs: false }
   throw new Error('Sin firma MP4')
 }
 
@@ -498,7 +500,7 @@ async function discoverGitHub(state, errors) {
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
   const queries = []
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     queries.push(QUERIES[(state.queryIndex || 0) % QUERIES.length])
     state.queryIndex = ((state.queryIndex || 0) + 1) % QUERIES.length
   }
@@ -508,15 +510,15 @@ async function discoverGitHub(state, errors) {
     try {
       const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=10'
       const data = await getJson(api, headers)
-      const repos = Array.isArray(data.items) ? data.items.slice(0, 8) : []
+      const repos = Array.isArray(data.items) ? data.items.slice(0, 10) : []
       for (const repo of repos) {
-        if (added >= 45) break
+        if (added >= 80) break
         revisados++
         try {
           const tree = await getJson('https://api.github.com/repos/' + repo.full_name + '/git/trees/' + encodeURIComponent(repo.default_branch || 'main') + '?recursive=1', headers)
           const files = (tree.tree || [])
             .filter(f => f.type === 'blob' && /\.m3u8?$/i.test(f.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(f.path) && (!f.size || f.size < 2000000))
-            .slice(0, 6)
+            .slice(0, 8)
           for (const f of files) {
             const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
             let grupo = 'TV'
@@ -570,7 +572,7 @@ async function discoverFuentes(state, errors) {
     else if (/document|docu/.test(p)) grupo = 'Documentales'
     else if (/noticia|news/.test(p)) grupo = 'Noticias'
     const origen = /m3u\.cl/i.test(u) ? 'm3u.cl' : /tdtchannels/i.test(u) ? 'tdtchannels' : /iptv-org|github\.io|raw\.githubusercontent/i.test(u) ? 'iptv-org' : 'web'
-    if (addFeed(state, { url: u, origen, grupo, cap: 200, confianza: origen === 'web' ? 0 : 1 })) added++
+    if (addFeed(state, { url: u, origen, grupo, cap: 400, confianza: origen === 'web' ? 0 : 1 })) added++
   }
   return { omitido: false, nuevos: added }
 }
@@ -588,7 +590,7 @@ async function discoverApi(state, items, errors) {
   try {
     const streams = await getJson('https://iptv-org.github.io/api/streams.json')
     for (const s of streams) {
-      if (added >= 600) break
+      if (added >= 1500) break
       if (!s.url || !/^https?:\/\//i.test(s.url)) continue
       if (items[s.url]) continue
       const ch = canales[s.channel] || {}
@@ -677,7 +679,8 @@ const esLatino = x => (x.pais !== 'br' && LATAM.has(x.pais)) || /latino|latam|la
 const esVod = x => /^(pel|cin|serie)/i.test(String(x.group || '')) || /series|pel[ií]culas|cine/i.test(String(x.group || ''))
 function puntaje(x) {
   const y = anioDe(x)
-  return (esLatino(x) ? 3 : esEspanol(x) ? 1 : 0) +
+  return (esLatino(x) ? 4 : esEspanol(x) ? 1 : 0) +
+    (x.subtitulos ? 2 : 0) +
     (y >= ANIO - 3 ? 2 : y >= ANIO - 10 ? 1 : 0) +
     (/^https:/i.test(x.url || '') ? 1 : 0)
 }
@@ -729,7 +732,8 @@ function buildCatalog(live, report, now) {
     r: x.region || 'Internacional',
     p: x.paisNombre || 'Internacional',
     l: x.tvg && x.tvg.logo ? x.tvg.logo : '',
-    f: x.formato || ''
+    f: x.formato || '',
+    s: x.subtitulos ? 1 : 0
   }))
   const json = JSON.stringify(datos).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
   const regiones = [...new Set(datos.map(x => x.r))].sort((a, b) => regionIdx(a) - regionIdx(b))
@@ -880,7 +884,9 @@ async function run() {
     it.checked = now
     checked++
     try {
-      it.formato = await validate(it)
+      const res = await validate(it)
+      it.formato = res.format
+      it.subtitulos = !!res.subs
       it.ok = now
       it.fails = 0
       it.motivo = ''
