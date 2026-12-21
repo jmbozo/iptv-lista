@@ -153,6 +153,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
       <button class="tab" role="tab" aria-selected="true" data-nav="vivo">En vivo<small id="c-vivo"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="peliculas">Películas<small id="c-peliculas"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="series">Series<small id="c-series"></small></button>
+      <button class="tab" role="tab" aria-selected="false" data-nav="documentales">Documentales<small id="c-documentales"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="deportes">Deportes<small id="c-deportes"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="infantil">Infantil<small id="c-infantil"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="estrenos">Estrenos<small id="c-estrenos"></small></button>
@@ -268,9 +269,11 @@ function typeOf(x){
  var g=String(x.g||''),t=String(x.t||''),vivoFmt=(x.f==='hls'||x.f==='ts');
  var episodio=/s\d{1,2}\s*e\d{1,3}/i.test(t),anio=(x.y>0)||/\((19|20)\d{2}\)/.test(t);
  if(/^series?$|^serie$/i.test(g)||episodio)return (episodio||!vivoFmt)?'series':'vivo';
- if(/movie|pel[ií]cula|cine|film/i.test(g))return (!vivoFmt||anio)?'peliculas':'vivo';
+ // Videos a demanda de documentales / NASA no son peliculas.
+ var doc=/documental/i.test(g)||x.r==='Norteamérica'&&x.p==='NASA';
+ if(/movie|pel[ií]cula|cine|film/i.test(g))return (!vivoFmt||anio)?(doc?'documentales':'peliculas'):'vivo';
  if(vivoFmt)return 'vivo';
- if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return 'peliculas';
+ if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return doc?'documentales':'peliculas';
  return 'vivo';
 }
 // Genero aproximado por titulo y categoria (el catalogo no trae genero).
@@ -293,14 +296,14 @@ function generoDe(x){
 }
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function poblarFiltros(){
- var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0,deportes:0,infantil:0};
+ var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0,deportes:0,infantil:0,documentales:0};
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x),ge=generoDe(x);
   if(ge==='deportes')cont.deportes++;else if(ge==='infantil')cont.infantil++;
   if(regiones.indexOf(x.r)<0)regiones.push(x.r);
   if(paises.indexOf(x.p)<0)paises.push(x.p);
   if(grupos.indexOf(x.g)<0)grupos.push(x.g);
   cont.todo++;cont[t]++;
-  if(t!=='vivo'&&((x.y&&x.y>=ANIO-2)||(x.n&&Date.now()-x.n<14*86400000)))cont.estrenos++;
+  if(t==='peliculas')cont.estrenos++;
  }
  function fill(sel,arr){var keep=sel.value;while(sel.options.length>1)sel.remove(1);arr.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;sel.add(o)});sel.value=arr.indexOf(keep)>=0?keep:''}
  regiones.sort(function(a,b){var i=ORD_REG.indexOf(a),j=ORD_REG.indexOf(b);return (i<0?99:i)-(j<0?99:j)||String(a).localeCompare(String(b),'es')});
@@ -310,9 +313,9 @@ function poblarFiltros(){
  var esGrupo=function(t){return /(chile|latin|espa[nñ]ol|espa[nñ]a|argentin|m[eé]xic|colomb|per[uú]|venezuel|ecuador|bolivia|paragu|urugu|castellano)/i.test(t)?0:1};
  grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
- $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-deportes').textContent=cont.deportes;$('c-infantil').textContent=cont.infantil;
+ $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-documentales').textContent=cont.documentales;$('c-deportes').textContent=cont.deportes;$('c-infantil').textContent=cont.infantil;
  // Oculta pestañas sin contenido (p. ej. Series mientras todas sean canales).
- ['peliculas','series','deportes','infantil','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
+ ['peliculas','series','documentales','deportes','infantil','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
  var act=document.querySelector('.tab[data-nav="'+nav+'"]');if(act&&act.classList.contains('hidden')){nav='vivo';for(var q2=0;q2<tabs.length;q2++)tabs[q2].setAttribute('aria-selected',tabs[q2].dataset.nav==='vivo'?'true':'false');document.getElementById('generos').classList.remove('hidden')}
 }
 // Orden: primero lo que hablamos (Chile, Latinoamerica, Espana y espanol); peliculas/series de mas nueva a mas antigua; canales en vivo despues.
@@ -342,7 +345,7 @@ function ordenIdioma(a,b){
 function visibles(){
  var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[];
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
-  if(nav==='estrenos'){if(t==='vivo')continue;if(!((x.y&&x.y>=ANIO-2)||(x.n&&Date.now()-x.n<14*86400000)))continue}
+  if(nav==='estrenos'){if(t!=='peliculas')continue}
   else if(nav==='deportes'||nav==='infantil'){if(generoDe(x)!==nav)continue}
   else if(nav!=='todo'&&t!==nav)continue;
   if(nav==='vivo'&&genSel&&generoDe(x)!==genSel)continue;
@@ -352,11 +355,12 @@ function visibles(){
   if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
   if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
  }
- if(nav==='estrenos'){estr.sort(ordenIdioma);return estr.concat(mal)}
+ // Estrenos: peliculas reales, de mas nueva a mas antigua y, a igual año, las recien subidas primero (idioma desempata).
+ if(nav==='estrenos'){estr.sort(function(a,b){return anioItem(b)-anioItem(a)||(b.n||0)-(a.n||0)||rangoIdioma(a)-rangoIdioma(b)});return estr.concat(mal)}
  ok.sort(ordenIdioma);
  return ok.concat(mal);
 }
-var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',deportes:'Deportes',infantil:'Infantil',estrenos:'Estrenos'};
+var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',documentales:'Documentales',deportes:'Deportes',infantil:'Infantil',estrenos:'Estrenos'};
 function render(reset){
  if(reset!==false)limite=PAGINA;
  filtrados=visibles();
