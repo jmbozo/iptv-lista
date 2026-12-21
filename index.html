@@ -238,6 +238,7 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
 .idiomas{display:flex;align-items:center;gap:12px;margin:12px 0 0;font:600 14px system-ui;color:var(--texto)}
 .idiomas select{flex:1;min-width:0;max-width:100%;min-height:44px;border-radius:10px;padding:7px 10px;background:var(--sala);color:var(--texto);border:1px solid var(--borde);font:400 16px system-ui}
 .idiomas select:focus-visible{border-color:var(--acento)}
+.edicion{position:absolute;top:11px;left:11px;background:#17131af5;color:#ffba80;border:1px solid #915433;padding:4px 7px;border-radius:6px;font:700 10px system-ui;letter-spacing:.04em;pointer-events:none}
 </style>
 </head>
 <body>
@@ -262,6 +263,9 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
     <div class="pantalla"><video id="video" controls playsinline preload="auto"></video></div>
     <p class="tt" id="titulo">Sin título</p>
     <span class="sb" id="subtitulo"></span>
+    <label class="idiomas hidden" id="versiones">Versión
+      <select id="version" aria-label="Versión de la película o episodio"></select>
+    </label>
     <label class="idiomas hidden" id="idiomas">Audio
       <select id="pistaAudio" aria-label="Idioma de audio"></select>
     </label>
@@ -295,6 +299,7 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
     <div class="mas"><button type="button" id="mas" class="hidden">Mostrar más</button></div>
   </section>
 </div>
+<script src="versiones.js"></script>
 <script src="config.js"></script>
 <script src="vendor/hls.min.js"></script>
 <script src="vendor/mpegts.min.js"></script>
@@ -335,6 +340,12 @@ function fetchFresh(path){
 // Enlaces señuelo (video fijo que no es el canal): se guardan aqui, se saltan siempre y se reportan.
 function falsosLeer(){try{return JSON.parse(localStorage.getItem('iptv-falsos')||'{}')}catch(e){return {}}}
 function falsosGuardar(m){try{var k=Object.keys(m);if(k.length>400)delete m[k[0]];localStorage.setItem('iptv-falsos',JSON.stringify(m))}catch(e){}}
+var catalogoBase=[], ficha=null, retomar=0;
+function prepararCatalogo(lista){
+ if(lista)catalogoBase=limpiaTitulos(lista);
+ var activos=aplicarFalsos(catalogoBase);
+ datos=typeof Versiones==='undefined'?activos:Versiones.agrupar(activos);
+}
 function aplicarFalsos(a){
  var f=falsosLeer();if(!Object.keys(f).length)return a;
  var out=[];
@@ -530,7 +541,7 @@ function visibles(){
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&!(esCine(x)&&GEN_CINE[sg.value].test(norm(x.g+' '+x.t))))continue;
-  if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r+' '+(NOMBRE_GEN[generoDe(x)]||''));var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
+  if(terms.length){var hay=norm((x.multi?'multiaudio ':'')+(x.versiones?'versiones ':'')+(x.versiones||[]).map(function(v){return v.etiqueta}).join(' ')+' '+x.t+' '+x.g+' '+x.p+' '+x.r+' '+(NOMBRE_GEN[generoDe(x)]||''));var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
   if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
  }
  // Estrenos: peliculas reales, de mas nueva a mas antigua y, a igual año, las recien subidas primero (idioma desempata).
@@ -544,13 +555,14 @@ function visibles(){
 }
 var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',documentales:'Documentales',deportes:'Deportes',infantil:'Infantil',estrenos:'Estrenos'};
 function tarjeta(x){var live=typeOf(x)==='vivo';
-  var on=actual&&actual.u===x.u?' on':'';
+  var on=actual&&ficha.u===x.u?' on':'';
   var letra=(x.t||'?').trim().charAt(0).toUpperCase();
   var h=tono(x.t);
   var tile=x.l?'<img loading="lazy" src="'+esc(x.l)+'" alt="">':'<span style="color:hsl('+h+',70%,78%)">'+esc(letra)+'</span>';
   var fondo=x.l?'':' style="background:hsl('+h+',35%,22%)"';
   return '<button type="button" class="card'+on+'" data-u="'+esc(x.u)+'"'+(on?' aria-current="true"':'')+'>'+
    '<span class="logo" data-l="'+esc(letra)+'" data-h="'+h+'"'+fondo+'>'+tile+'</span>'+
+   (x.versiones?'<span class="edicion">'+(x.multi?'MULTIAUDIO':'VERSIONES')+'</span>':'')+
    '<span class="t">'+esc(x.t)+'</span>'+
    '<span class="m">'+(live?'<span class="vivo">En vivo</span>':'')+(x.s?'<span class="sub">SUB</span>':'')+((x.c||/^http:/i.test(x.u))?'<span class="prx" title="Este canal solo suele abrir con el proxy: el servidor no permite CORS o el enlace es HTTP">PROXY</span>':'')+(verif[x.u]?'<span class="okv" title="Verificado por el relay">✓ '+esc(String(verif[x.u].p||'ok').toUpperCase())+'</span>':'')+(!live&&anioItem(x)?'<span class="anio">'+anioItem(x)+'</span>':'')+'<span>'+esc(x.p)+'</span></span></button>';
 }
@@ -585,7 +597,7 @@ function render(reset){
 }
 function marcarActivo(){
  var cards=grid.querySelectorAll('.card');
- for(var i=0;i<cards.length;i++){var on=!!actual&&cards[i].dataset.u===actual.u;cards[i].classList.toggle('on',on);if(on)cards[i].setAttribute('aria-current','true');else cards[i].removeAttribute('aria-current')}
+ for(var i=0;i<cards.length;i++){var on=!!actual&&cards[i].dataset.u===ficha.u;cards[i].classList.toggle('on',on);if(on)cards[i].setAttribute('aria-current','true');else cards[i].removeAttribute('aria-current')}
 }
 grid.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var lg=im.parentNode,h=lg.dataset.h||0;lg.style.background='hsl('+h+',35%,22%)';lg.innerHTML='<span style="color:hsl('+h+',70%,78%)">'+esc(lg.dataset.l||'?')+'</span>'},true);
 grid.addEventListener('click',function(e){
@@ -599,7 +611,7 @@ function reproducirPorUrl(u){
 }
 // Pistas ofrecidas por el manifiesto HLS o por el navegador. Nunca inferirlas del título.
 function selectorAudio(video, caja, menu, avisar){
- var lector=null, cambios=[], nombres;
+ var lector=null, cambios=[], nombres, elegido=false;
  try{nombres=new Intl.DisplayNames(['es-CL'],{type:'language'})}catch(e){}
  function etiqueta(p,i){
   var codigo=String(p.lang||p.language||'').trim().replace(/_/g,'-');
@@ -625,10 +637,17 @@ function selectorAudio(video, caja, menu, avisar){
    menu.appendChild(op);
   });
   menu.selectedIndex=lector.actual();
+  if(!elegido){
+   var lat=pistas.findIndex(function(p){return /^es[-_](419|MX|CL|AR|PE|CO)$/i.test(p.lang||p.language||'')||/\b(latino|latam|latinoamericano)\b/i.test(p.name||p.label||'')});
+   if(lat>=0){
+    elegido=true;
+    if(lat!==menu.selectedIndex){try{lector.elegir(lat);menu.selectedIndex=lat}catch(e){menu.selectedIndex=lector.actual()}}
+   }
+  }
  }
  function limpiarAudio(){
   cambios.forEach(function(quitar){quitar()});
-  cambios=[];lector=null;mostrar();
+  cambios=[];lector=null;elegido=false;mostrar();
  }
  function conectar(h,eventos){
   limpiarAudio();
@@ -657,6 +676,7 @@ function selectorAudio(video, caja, menu, avisar){
  menu.addEventListener('change',function(){
   var i=menu.selectedIndex;
   if(!lector||i<0||!lector.lista()[i])return mostrar();
+  elegido=true;
   try{lector.elegir(i)}catch(e){mostrar();avisar('No se pudo cambiar el audio.','warn')}
  });
  return {conectar:conectar,limpiar:limpiarAudio};
@@ -750,20 +770,37 @@ function construirCandidatos(x,mirrors){
  if(memo&&vistos[memo]){out.splice(out.indexOf(memo),1);out.unshift(memo)}
  return out.length?out:[x.u];
 }
-function reproducir(x){
- if(!x)return;
- gen++;pass=0;silenciadoAuto=false;video.muted=false;
+var menuVersion=$('version');
+menuVersion.addEventListener('change',function(){
+ if(ficha&&ficha.versiones)reproducir(ficha,menuVersion.selectedIndex);
+});
+video.addEventListener('loadedmetadata',function(){
+ if(!retomar||!actual||!Number.isFinite(video.duration))return;
+ if(retomar<video.duration-1)video.currentTime=retomar;
+ retomar=0;
+});
+function reproducir(item,indice){
+ if(!item)return;
+ var cambio=item===ficha&&indice!=null;
+ retomar=cambio?video.currentTime:0;
+ ficha=item;
+ var opciones=item.versiones||[], x=opciones[indice||0]||item;
+ $('versiones').classList.toggle('hidden',opciones.length<2);
+ menuVersion.replaceChildren();
+ opciones.forEach(function(v,i){menuVersion.add(new Option(v.etiqueta,String(i)))});
+ if(opciones.length)menuVersion.selectedIndex=indice||0;
+ gen++;pass=0;if(!cambio){silenciadoAuto=false;video.muted=false;}
  ultimo=x;
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
  var fl=falsosLeer(),sanos=mirrors.filter(function(m){return !fl[m]});if(sanos.length)mirrors=sanos;
  mirrors=ordenarPorCortes(mirrors);
- if(verif[x.u]&&verif[x.u].u2){mirrors=[verif[x.u].u2].concat(mirrors.filter(function(m){return m!==verif[x.u].u2}))}
+ if(!opciones.length&&verif[x.u]&&verif[x.u].u2){mirrors=[verif[x.u].u2].concat(mirrors.filter(function(m){return m!==verif[x.u].u2}))}
  candidatos=construirCandidatos(x,mirrors);
  inicio=Date.now();
  candIdx=0;
  limpiar();actual=x;player.classList.remove('hidden');app.classList.add('reproduciendo');marcarActivo();
- titulo.textContent=x.t;subtitulo.textContent=[x.r,x.p,x.g,(x.f||'').toUpperCase()].filter(Boolean).join(' · ');
+ titulo.textContent=item.t;subtitulo.textContent=[x.r,x.p,x.g,(x.f||'').toUpperCase()].filter(Boolean).join(' · ');
  arrancar();
  if(window.matchMedia('(min-width:1001px)').matches===false)window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -826,7 +863,7 @@ video.addEventListener('timeupdate',function(){
 video.addEventListener('error',function(){if(!video.error||!video.getAttribute('src'))return;siguienteCandidato()});
 function mover(delta){
  if(!filtrados.length)return;
- var idx=-1;for(var i=0;i<filtrados.length;i++){if(actual&&filtrados[i].u===actual.u){idx=i;break}}
+ var idx=-1;for(var i=0;i<filtrados.length;i++){if(actual&&filtrados[i].u===ficha.u){idx=i;break}}
  var n=filtrados[(idx+delta+filtrados.length)%filtrados.length];reproducir(n);
 }
 $('prev').addEventListener('click',function(){mover(-1)});
@@ -842,13 +879,20 @@ $('falso').addEventListener('click',function(){
  var m=espejoActual(),f=falsosLeer();f[m]=1;falsosGuardar(f);
  reportar({u:m,t:ultimo.t,f:ultimo.f},false,'senuelo');
  olvidarRuta(ultimo.u);
- var x=ultimo,quedan=[x.u].concat(x.a||[]).filter(function(u){return !f[u]});
- if(quedan.length){estado('Servidor marcado como falso. Probando otro…','warn');datos=aplicarFalsos(datos);reproducir(x)}
- else{estado('Marcado como falso. No hay otro servidor por ahora: el sistema lo buscará solo.','err');datos=aplicarFalsos(datos);render(false)}
+ var urls=[ultimo.u].concat(ultimo.a||[]);
+ prepararCatalogo();
+ var alternativa=datos.find(function(item){
+  return (item.versiones||[item]).some(function(v){return urls.includes(v.u)});
+ });
+ if(alternativa){
+  var i=(alternativa.versiones||[]).findIndex(function(v){return urls.includes(v.u)});
+  reproducir(alternativa,Math.max(0,i));render(false);
+ }
+ else{estado('Marcado como falso. No hay otro servidor por ahora: el sistema lo buscará solo.','err');render(false)}
 });
 $('copiar').addEventListener('click',function(){if(!actual)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(actual.u).then(function(){estado('URL copiada.','')}).catch(function(){prompt('Copia la URL:',actual.u)})}else prompt('Copia la URL:',actual.u)});
 $('abrir').addEventListener('click',function(){if(actual)window.open(actual.u,'_blank','noreferrer')});
-$('cerrar').addEventListener('click',function(){limpiar();player.classList.add('hidden');app.classList.remove('reproduciendo');actual=null;marcarActivo()});
+$('cerrar').addEventListener('click',function(){limpiar();player.classList.add('hidden');app.classList.remove('reproduciendo');actual=null;ficha=null;retomar=0;$('versiones').classList.add('hidden');marcarActivo()});
 $('recargar').addEventListener('click',function(){cargar(false)});
 q.oninput=function(){render()};
 grid.addEventListener('click',function(e){if(e.target&&e.target.id==='buscarTodo'){nav='todo';for(var i=0;i<tabs.length;i++)tabs[i].setAttribute('aria-selected',tabs[i].dataset.nav==='todo'?'true':'false');document.getElementById('generos').classList.add('hidden');render()}});
@@ -864,12 +908,12 @@ async function cargar(silencioso){
  cargarProxyOk();
  fetchConfigTexto().then(aplicarConfig).catch(function(){});
  if(!datos.length){
-  try{var catCache=JSON.parse(localStorage.getItem('iptv-cat')||'null');if(Array.isArray(catCache)&&catCache.length){datos=aplicarFalsos(limpiaTitulos(catCache));poblarFiltros();render(false)}}catch(e){}
+  try{var catCache=JSON.parse(localStorage.getItem('iptv-cat')||'null');if(Array.isArray(catCache)&&catCache.length){prepararCatalogo(catCache);poblarFiltros();render(false)}}catch(e){}
  }
  try{
   var j=await fetchCatalogo();
   if(!Array.isArray(j))throw new Error('Formato inesperado');
-  datos=aplicarFalsos(limpiaTitulos(j));poblarFiltros();render(silencioso?false:true);
+  prepararCatalogo(j);poblarFiltros();render(silencioso?false:true);
   try{localStorage.setItem('iptv-cat',JSON.stringify(j))}catch(e){}
  }catch(e){if(!datos.length&&!silencioso)grid.innerHTML='<div class="vacio"><strong>No se pudo cargar la lista</strong>'+esc(e.message)+'. Pulsa «Recargar» para reintentar.</div>'}
  marcarCargando(false);

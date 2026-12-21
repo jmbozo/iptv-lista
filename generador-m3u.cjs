@@ -1,4 +1,5 @@
 'use strict'
+const Versiones = require('./versiones.js')
 // Generador automatico de listas M3U/M3U8 (Node 26, sin dependencias).
 // Fuentes: listas publicas fijas, busqueda en GitHub, Internet Archive, fuentes
 // no verificadas (descubiertas o en generador-fuentes.txt) y enlaces directos.
@@ -251,6 +252,10 @@ const PELI_QUERIES = [
   'peliculas terror accion comedia m3u in:name,description,readme'
 ]
 const CODE_QUERIES = [
+  'extension:m3u "español latino" "castellano"',
+  'extension:m3u8 "latino" "subtitulado"',
+  'extension:m3u "series" "castellano" "latino"',
+  'extension:m3u "peliculas" "latino" "ingles"',
   'extension:m3u movies',
   'extension:m3u series',
   'extension:m3u8 movies',
@@ -761,6 +766,7 @@ function makeItem(it, feed) {
     paisNombre: geo.pais,
     region: geo.region,
     idioma,
+    audio: clean(a['tvg-language'] || '').slice(0,60),
     year: +it.year > 0 ? +it.year : 0,
     first: now,
     ok: 0,
@@ -1213,6 +1219,9 @@ async function processFeed(feed, items) {
   let added = 0
   for (const it of parsed) {
     if (added >= cap) break
+    if (items[it.url] && items[it.url].fuente === feed.url && !items[it.url].audio && it.attrs?.['tvg-language']) {
+      items[it.url].audio = clean(it.attrs['tvg-language']).slice(0,60)
+    }
     if (!/^https?:\/\//i.test(it.url) || items[it.url]) continue
     const nuevo = candidatoDeLista(it, feed)
     if (!nuevo) continue
@@ -1293,6 +1302,12 @@ function planesSeries(items) {
   return out.sort((a, b) => Number(b.gap) - Number(a.gap)).slice(0, 12)
 }
 
+// No usar una edición de otro año o idioma como respaldo automático.
+function claveRespaldo(x) {
+  const vod = Versiones.respaldo({t:x.title,g:x.group,f:x.formato,y:anioDe(x),audio:x.audio})
+  return vod || baseTitulo(x.title) || ('u:' + normUrl(x.url))
+}
+
 function ordenarLive(live) {
   return live.slice().sort((a, b) =>
     (esVod(a) ? 1 : 0) - (esVod(b) ? 1 : 0) ||
@@ -1315,6 +1330,7 @@ function buildCatalog(live, report, now) {
     p: x.paisNombre || 'Internacional',
     l: x.tvg && x.tvg.logo ? x.tvg.logo : '',
     f: x.formato || '',
+    ...(x.audio ? {audio:x.audio} : {}),
     s: x.subtitulos ? 1 : 0,
     c: x.cors === false ? 1 : 0,
     a: x.alt || [],
@@ -1572,7 +1588,7 @@ async function run() {
     const kUrl = normUrl(x.url)
     if (seenUrl.has(kUrl)) continue
     seenUrl.add(kUrl)
-    const kTit = baseTitulo(x.title) || ('u:' + normUrl(x.url))
+    const kTit = claveRespaldo(x)
     if (!porBase.has(kTit)) porBase.set(kTit, [])
     if (!x.fails) porBase.get(kTit).push(x.url)
     if (porTitulo.has(kTit)) continue
@@ -1581,7 +1597,7 @@ async function run() {
   }
   // Reconstruir cada ronda para no conservar espejos vencidos.
   for (const x of live) {
-    const alt = diversificar(x.url, porBase.get(baseTitulo(x.title)) || [], calidad)
+    const alt = diversificar(x.url, porBase.get(claveRespaldo(x)) || [], calidad)
     if (alt.length) x.alt = alt
     else delete x.alt
   }
@@ -1875,7 +1891,7 @@ function actualizarFijados(pin, items, now, baseFn) {
 }
 
 module.exports = {
-  REGIONALES, candidatoDeLista, diversificar,
+  REGIONALES, candidatoDeLista, diversificar, claveRespaldo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
   ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES

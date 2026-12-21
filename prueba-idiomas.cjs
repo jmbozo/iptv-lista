@@ -42,6 +42,14 @@ ui.limpiar()
 video.audioTracks.length=2
 video.audioTracks.dispatchEvent(new Event('addtrack'))
 assert(caja.oculta)
+h.audioTracks=[{lang:'en'},{lang:'es-419'}]
+h.audioTrack=0
+ui.conectar(h,events)
+assert.equal(h.audioTrack,1)
+menu.selectedIndex=0
+menu.dispatchEvent(new Event('change'))
+h.emit('tracks')
+assert.equal(h.audioTrack,0)
 delete video.audioTracks
 ui.conectar()
 assert(caja.oculta)
