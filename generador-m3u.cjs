@@ -524,7 +524,9 @@ async function segmentoCompleto(url) {
   return b
 }
 
-async function validateHls(url, depth = 0) {
+// Validacion sostenida: un canal en vivo debe seguir avanzando unos segundos despues (muchos arrancan y se cortan).
+const SOSTENIDO_MS = 7000
+async function validateHls(url, depth = 0, opt = {}) {
   if (depth > 2) throw new Error('HLS demasiado anidado')
   const txt = await getText(url, 15000, { accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain, */*' })
   if (!/^#EXTM3U/.test(txt.trim())) throw new Error('No es HLS')
@@ -533,7 +535,7 @@ async function validateHls(url, depth = 0) {
   if (/#EXT-X-STREAM-INF/i.test(txt)) {
     const variant = firstUri(txt)
     if (!variant) throw new Error('HLS master sin variantes')
-    const inner = await validateHls(new URL(variant, url).href, depth + 1)
+    const inner = await validateHls(new URL(variant, url).href, depth + 1, opt)
     return { format: 'hls', subs: subs || inner.subs, cors: inner.cors }
   }
   if (!/#EXT-X-(TARGETDURATION|MEDIA-SEQUENCE|INF|ENDLIST|MAP)/i.test(txt)) throw new Error('HLS sin segmentos')
@@ -548,6 +550,16 @@ async function validateHls(url, depth = 0) {
       if (e && (e.status === 404 || e.status === 410)) throw new Error('Segmento siguiente no existe (formato)')
       if (e && /formato|HTML/.test(e.message || '')) throw e
     }
+  }
+  if (opt.sostenido && !/#EXT-X-ENDLIST/i.test(txt) && segs.length) {
+    const seq0 = +((txt.match(/#EXT-X-MEDIA-SEQUENCE:(\d+)/i) || [])[1] || 0)
+    const ultimo0 = segs[segs.length - 1]
+    await new Promise(r => setTimeout(r, opt.esperaMs ?? SOSTENIDO_MS))
+    const txt2 = await getText(url, 15000, { accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain, */*' })
+    const segs2 = txt2.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+    const seq2 = +((txt2.match(/#EXT-X-MEDIA-SEQUENCE:(\d+)/i) || [])[1] || 0)
+    if (!segs2.length || (segs2[segs2.length - 1] === ultimo0 && seq2 <= seq0)) throw new Error('La transmision se detiene (sostenido)')
+    try { await segmentoCompleto(new URL(segs2[segs2.length - 1], url).href) } catch { throw new Error('La transmision se corta (sostenido)') }
   }
   return { format: 'hls', subs, cors: b.cors }
 }
@@ -568,11 +580,11 @@ async function validateDirect(url, ext) {
   throw new Error('Sin firma MP4')
 }
 
-async function validate(item) {
+async function validate(item, opt = {}) {
   const u = item.url
   if (!/^https?:\/\//i.test(u)) throw new Error('Protocolo invalido')
   const ext = extOf(u)
-  if (ext === 'm3u8') return validateHls(u)
+  if (ext === 'm3u8') return validateHls(u, 0, opt)
   const allowed = new Set(['mp4', 'm4v', 'mov', 'webm', 'mkv', 'ts', ''])
   if (!allowed.has(ext)) throw new Error('Formato no soportado .' + ext)
   return validateDirect(u, ext)
@@ -1338,9 +1350,11 @@ async function run() {
 
   let due = []
   let estabilizador = {}
+  let sostenidos = new Set() // enlaces que ademas de validarse deben demostrar que la transmision se sostiene
   {
     const plan = planEstabilizacion(items, state.pin, now, baseTitulo, { rescate: Math.round(MAX_VALIDAR * 0.2), vigilancia: Math.round(MAX_VALIDAR * 0.15), confirmar: Math.round(MAX_VALIDAR * 0.25) })
     estabilizador = plan.resumen
+    sostenidos = new Set([...plan.confirmar, ...plan.vigilancia])
     const prio = new Set(plan.lista)
     due.push(...plan.lista)
     const candidatosDue = Object.values(items)
@@ -1394,7 +1408,7 @@ async function run() {
     it.checked = now
     checked++
     try {
-      const res = await validate(it)
+      const res = await validate(it, { sostenido: sostenidos.has(it) })
       it.formato = res.format
       it.subtitulos = !!res.subs
       it.cors = !!res.cors
@@ -1771,5 +1785,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }

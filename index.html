@@ -526,7 +526,11 @@ function intentarPlay(){
   }
  });
 }
-// Corte durante la reproduccion (solo en vivo): si el video deja de avanzar 15 s, pasa al siguiente servidor.
+// Servidores que se cortaron en pleno video: van al final durante 30 minutos (no se repite el que acaba de fallar).
+function cortesLeer(){try{return JSON.parse(localStorage.getItem('iptv-cortes')||'{}')}catch(e){return {}}}
+function marcarCorte(m){if(!m)return;try{var c=cortesLeer(),ahora=Date.now();Object.keys(c).forEach(function(k){if(ahora-c[k]>1800000)delete c[k]});c[m]=ahora;var k=Object.keys(c);if(k.length>200)delete c[k[0]];localStorage.setItem('iptv-cortes',JSON.stringify(c))}catch(e){}}
+function ordenarPorCortes(ms){var c=cortesLeer(),ahora=Date.now();var bien=[],mal=[];ms.forEach(function(m){(c[m]&&ahora-c[m]<1800000?mal:bien).push(m)});return bien.concat(mal)}
+// Corte durante la reproduccion (solo en vivo): si el video deja de avanzar 10 s, pasa al siguiente servidor.
 var vigT=0,vigCambio=0;
 setInterval(function(){
  if(!ultimo||video.paused||video.ended||!actual)return;
@@ -534,8 +538,8 @@ setInterval(function(){
  if(video.currentTime<=0.5){vigT=0;return}
  var t=video.currentTime,ahora=Date.now();
  if(Math.abs(t-vigT)>0.05){vigT=t;vigCambio=ahora;return}
- if(ahora-vigCambio>15000){
-  vigCambio=ahora;olvidarRuta(ultimo.u);inicio=Date.now();pass=0;
+ if(ahora-vigCambio>10000){
+  vigCambio=ahora;marcarCorte(espejoActual());reportar({u:espejoActual(),t:ultimo.t,f:ultimo.f},false,'corte');olvidarRuta(ultimo.u);inicio=Date.now();pass=0;
   estado('Se cortó la señal. Buscando otro servidor…','warn');
   siguienteCandidato();
  }
@@ -590,6 +594,7 @@ function reproducir(x){
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
  var fl=falsosLeer(),sanos=mirrors.filter(function(m){return !fl[m]});if(sanos.length)mirrors=sanos;
+ mirrors=ordenarPorCortes(mirrors);
  if(verif[x.u]&&verif[x.u].u2){mirrors=[verif[x.u].u2].concat(mirrors.filter(function(m){return m!==verif[x.u].u2}))}
  candidatos=construirCandidatos(x,mirrors);
  inicio=Date.now();

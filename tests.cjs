@@ -177,4 +177,26 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(g.bloqueado('TV', 'TNT', 'x', 'sv', 'http://181.78.73.153:8000/play/a0at/index.m3u8', ''), 'el enlace senuelo conocido de TNT queda bloqueado')
   ok(!g.bloqueado('TV', 'TNT', 'x', 'sv', 'http://190.60.60.114:8000/play/a02n/index.m3u8', ''), 'otro servidor de TNT no se bloquea')
 }
+// Validacion sostenida (servidor local simulado)
+{
+  const http = require('node:http')
+  let n1 = 0
+  const srv = http.createServer((req, res) => {
+    const seg = Buffer.alloc(6000, 1)
+    if (req.url.startsWith('/s')) { res.end(seg); return }
+    const vivo = req.url === '/vivo.m3u8', congelado = req.url === '/congelado.m3u8'
+    const base = vivo ? 100 + n1++ : 100
+    const li = [0, 1, 2].map(i => '#EXTINF:2.0,\n/s' + (base + i) + '.ts').join('\n')
+    res.setHeader('content-type', 'application/vnd.apple.mpegurl')
+    res.end('#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:' + base + '\n' + li + '\n')
+  })
+  srv.listen(0, '127.0.0.1', () => {
+  const port = srv.address().port
+  Promise.all([
+    g.validateHls('http://127.0.0.1:' + port + '/vivo.m3u8', 0, { sostenido: true, esperaMs: 50 }).then(() => true, () => false),
+    g.validateHls('http://127.0.0.1:' + port + '/congelado.m3u8', 0, { sostenido: true, esperaMs: 50 }).then(() => true, e => /sostenido/.test(e.message)),
+    g.validateHls('http://127.0.0.1:' + port + '/congelado.m3u8', 0, {}).then(() => true, () => false)
+  ]).then(r => { srv.close(); ok(r[0], 'sostenido: un vivo que avanza pasa'); ok(r[1], 'sostenido: uno congelado se rechaza'); ok(r[2], 'sin sostenido el congelado pasa (validacion normal)'); console.log('Pruebas sostenido OK') })
+  })
+}
 console.log('Pruebas OK:', n)
