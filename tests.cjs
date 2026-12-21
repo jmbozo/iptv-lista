@@ -245,4 +245,12 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   const q2 = g.podarItems(items, now, 3)
   ok(q2 === 1 && !items.nunca && items.vivo && items.reciente, 'poda: cerca del tope tambien quita los que nunca funcionaron')
 }
+// Estabilizador: peliculas por anio de mas nuevo a mas viejo
+{
+  const now = Date.now(), H = 3600000, base = x => String(x).toLowerCase()
+  const mk = (t, y) => ({ title: t, year: y, ok: now - 2 * H, fails: 0, okN: 1, checked: now - 3 * H })
+  const items = { a: mk('Vieja', 2019), b: mk('Nueva', 2026), c: mk('Media', 2023) }
+  const plan = g.planEstabilizacion(items, {}, now, base, { anioFn: x => x.year })
+  ok(plan.confirmar.map(x => x.title).join() === 'Nueva,Media,Vieja', 'estabilizador: peliculas del anio nuevo al viejo')
+}
 console.log('Pruebas OK:', n)

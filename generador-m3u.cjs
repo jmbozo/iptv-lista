@@ -1540,7 +1540,7 @@ async function run() {
   let estabilizador = {}
   let sostenidos = new Set() // enlaces que ademas de validarse deben demostrar que la transmision se sostiene
   {
-    const plan = planEstabilizacion(items, state.pin, now, baseTitulo, { rescate: Math.round(MAX_VALIDAR * 0.2), vigilancia: Math.round(MAX_VALIDAR * 0.15), confirmar: Math.round(MAX_VALIDAR * 0.25) })
+    const plan = planEstabilizacion(items, state.pin, now, baseTitulo, { anioFn: x => (tipoCandidato(x) === 'peliculas' ? anioDe(x) : 0), rescate: Math.round(MAX_VALIDAR * 0.2), vigilancia: Math.round(MAX_VALIDAR * 0.15), confirmar: Math.round(MAX_VALIDAR * 0.25) })
     estabilizador = plan.resumen
     sostenidos = new Set([...plan.confirmar, ...plan.vigilancia])
     const prio = new Set(plan.lista)
@@ -1910,6 +1910,9 @@ function planEstabilizacion(items, pin, now, baseFn, opt) {
   const maxRescate = opt.rescate ?? 400, maxVigilancia = opt.vigilancia ?? 300, maxConfirmar = opt.confirmar ?? 500
   const MIN = 60000
   const list = Object.values(items)
+  // Peliculas: primero las del anio mas nuevo, luego bajando de anio (opt.anioFn devuelve 0 si no es pelicula).
+  const an = opt.anioFn || (() => 0)
+  const porAnio = (a, b) => an(b) - an(a)
   const vivo = x => x.ok && !(x.fails || 0) && now - x.ok <= 12 * HOUR
   const conOk = new Set(), vivos = new Set()
   for (const x of list) {
@@ -1934,16 +1937,16 @@ function planEstabilizacion(items, pin, now, baseFn, opt) {
     enRiesgo.add(k)
     cand.push(x)
   }
-  cand.sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0) || (a.fails || 0) - (b.fails || 0) || (b.ok || 0) - (a.ok || 0))
+  cand.sort((a, b) => porAnio(a, b) || (a.checked ? 1 : 0) - (b.checked ? 1 : 0) || (a.fails || 0) - (b.fails || 0) || (b.ok || 0) - (a.ok || 0))
   const rescate = tomar(cand, maxRescate)
   // Vigilancia de los fijados
   const fijados = Object.values(pin || {}).map(u => items[u]).filter(x => x && (!x.checked || now - x.checked >= 30 * MIN))
-  fijados.sort((a, b) => (a.checked || 0) - (b.checked || 0))
+  fijados.sort((a, b) => porAnio(a, b) || (a.checked || 0) - (b.checked || 0))
   const vigilancia = tomar(fijados, maxVigilancia)
   // Confirmar los que aun no son estables
   const conf = list.filter(x => vivo(x) && (x.okN || 0) < 3 && now - (x.checked || 0) >= 20 * MIN)
   const sinPin = x => (pin && pin[baseFn(x.title)] ? 1 : 0)
-  conf.sort((a, b) => sinPin(a) - sinPin(b) || (b.okN || 0) - (a.okN || 0) || (a.checked || 0) - (b.checked || 0))
+  conf.sort((a, b) => sinPin(a) - sinPin(b) || porAnio(a, b) || (b.okN || 0) - (a.okN || 0) || (a.checked || 0) - (b.checked || 0))
   const confirmar = tomar(conf, maxConfirmar)
   return { rescate, vigilancia, confirmar, lista: [...rescate, ...vigilancia, ...confirmar], resumen: { rescate: rescate.length, vigilancia: vigilancia.length, confirmar: confirmar.length, titulosEnRiesgo: enRiesgo.size } }
 }
