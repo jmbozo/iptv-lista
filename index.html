@@ -338,8 +338,8 @@ function siguienteCandidato(){
  reportar(ultimo,false,'sin-solucion');
 }
 var inicio=0;
-// Cloudflare Workers rechazan IP crudas (error 1003) salvo por nombre DNS: IP-con-guiones.sslip.io resuelve a esa IP. No sirve el puerto 80.
-function aSslip(u){var m=String(u).match(/^http:\/\/(\d+)\.(\d+)\.(\d+)\.(\d+):(\d+)(\/.*)?$/i);return(!m||m[5]==='80')?null:'http://'+m[1]+'-'+m[2]+'-'+m[3]+'-'+m[4]+'.sslip.io:'+m[5]+(m[6]||'')}
+// Cloudflare Workers rechazan IP crudas (error 1003) salvo por nombre DNS: IP-con-guiones.sslip.io resuelve a esa IP. Sirve en cualquier puerto (80 incluido).
+function aSslip(u){var m=String(u).match(/^http:\/\/(\d+)\.(\d+)\.(\d+)\.(\d+)(?::(\d+))?(\/.*)?$/i);return m?'http://'+m[1]+'-'+m[2]+'-'+m[3]+'-'+m[4]+'.sslip.io'+(m[5]?':'+m[5]:'')+(m[6]||''):null}
 function esIP(u){return /^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u)}
 function rutaGuardada(u){try{return (JSON.parse(localStorage.getItem('iptv-ruta')||'{}'))[u]||null}catch(e){return null}}
 function guardarRuta(u,ruta){try{var m=JSON.parse(localStorage.getItem('iptv-ruta')||'{}');m[u]=ruta;var k=Object.keys(m);if(k.length>300)delete m[k[0]];localStorage.setItem('iptv-ruta',JSON.stringify(m))}catch(e){}}
