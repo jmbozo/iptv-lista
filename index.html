@@ -181,7 +181,11 @@ function fetchCatalogo(){
  return fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/catalogo.json',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetchFresh('catalogo.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})});
 }
 function fetchProxyOk(){
- return fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/proxy-ok.json',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetchFresh('proxy-ok.json').then(function(r){return r.ok?r.json():null})});
+ return fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/proxy-ok.json?ref=datos',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){
+  return fetch('https://raw.githubusercontent.com/jmbozo/iptv-lista/datos/proxy-ok.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){
+   return fetchFresh('proxy-ok.json').then(function(r){return r.ok?r.json():null});
+  });
+ });
 }
 function fetchFresh(path){
  return fetch(RAW+path+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r}).catch(function(){
@@ -230,14 +234,17 @@ try{
   aplicarProxyOk({canales:Object.keys(vc).map(function(k){return vc[k]}),failUrls:poCache.fail||[]});
  }
 }catch(e){}
-fetchProxyOk().then(function(j){
- if(!j)return;
- aplicarProxyOk(j);
- try{
-  var okc=[];if(Array.isArray(j.canales))j.canales.forEach(function(c){if(c.ok)okc.push([c.u,c.p||'',c.u2||''])});
-  localStorage.setItem('iptv-proxyok',JSON.stringify({ok:okc,fail:j.failUrls||[]}));
- }catch(e){}
-}).catch(function(){});
+function cargarProxyOk(){
+ fetchProxyOk().then(function(j){
+  if(!j)return;
+  aplicarProxyOk(j);
+  try{
+   var okc=[];if(Array.isArray(j.canales))j.canales.forEach(function(c){if(c.ok)okc.push([c.u,c.p||'',c.u2||''])});
+   localStorage.setItem('iptv-proxyok',JSON.stringify({ok:okc,fail:j.failUrls||[]}));
+  }catch(e){}
+ }).catch(function(){});
+}
+cargarProxyOk();
 function proxifyCon(u,p){if(!p)return u;if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));return p+encodeURIComponent(u)}
 function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
 function typeOf(x){
@@ -413,6 +420,8 @@ for(var b=0;b<tabs.length;b++){tabs[b].addEventListener('click',function(){nav=t
 async function cargar(silencioso){
  marcarCargando(true);
  actualizarCiclo();
+ cargarProxyOk();
+ fetchConfigTexto().then(aplicarConfig).catch(function(){});
  if(!datos.length){
   try{var catCache=JSON.parse(localStorage.getItem('iptv-cat')||'null');if(Array.isArray(catCache)&&catCache.length){datos=catCache;poblarFiltros();render(false)}}catch(e){}
  }

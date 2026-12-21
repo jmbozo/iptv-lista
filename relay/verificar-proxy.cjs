@@ -101,6 +101,24 @@ function token() {
 
 let ultimaPub = 0
 let reportesProcesados = 0
+let ramaDatosOk = false
+async function asegurarRamaDatos(tok) {
+  if (ramaDatosOk) return true
+  const headers = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
+  try {
+    const r = await fetch('https://api.github.com/repos/jmbozo/iptv-lista/git/ref/heads/datos', { headers, signal: AbortSignal.timeout(10000) })
+    if (r.ok) { ramaDatosOk = true; return true }
+    const m = await fetch('https://api.github.com/repos/jmbozo/iptv-lista/git/ref/heads/main', { headers, signal: AbortSignal.timeout(10000) })
+    if (!m.ok) return false
+    const sha = (await m.json()).object.sha
+    const c = await fetch('https://api.github.com/repos/jmbozo/iptv-lista/git/refs', {
+      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ ref: 'refs/heads/datos', sha })
+    })
+    ramaDatosOk = c.ok || c.status === 422
+    return ramaDatosOk
+  } catch { return false }
+}
 async function publicar(estado, catalogo) {
   if (Date.now() - ultimaPub < 120000) return
   ultimaPub = Date.now()
@@ -123,7 +141,10 @@ async function publicar(estado, catalogo) {
   let resueltos = 0
   for (const c of canales) if (c.ok && c.u2) resueltos++
   const body = JSON.stringify({ fecha: new Date().toISOString(), ok: ok.length, fail: fail.length, resueltos, resumen, failMotivos, okUrls: ok, failUrls: fail, canales })
-  const api = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/proxy-ok.json'
+  await asegurarRamaDatos(tok)
+  const rama = ramaDatosOk ? 'datos' : 'main'
+  const base = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/proxy-ok.json'
+  const api = rama === 'main' ? base : base + '?ref=' + rama
   const headers = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
   let sha
   try {
@@ -131,11 +152,11 @@ async function publicar(estado, catalogo) {
     if (cur.ok) sha = (await cur.json()).sha
   } catch {}
   try {
-    await fetch(api, {
+    await fetch(base, {
       method: 'PUT',
       headers: { ...headers, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ message: 'Auto: verificacion y soluciones por canal', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: 'main' })
+      body: JSON.stringify({ message: 'Auto: verificacion y soluciones por canal', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: rama })
     })
   } catch {}
 }
@@ -208,15 +229,18 @@ async function publicarReportes() {
     const tok = token(); if (!tok) return
     const arr = JSON.parse(txt)
     const body = JSON.stringify({ fecha: new Date().toISOString(), total: arr.length, reportes: arr.slice(-400) })
-    const api = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/reportes.json'
+    await asegurarRamaDatos(tok)
+    const rama = ramaDatosOk ? 'datos' : 'main'
+    const base = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/reportes.json'
+    const api = rama === 'main' ? base : base + '?ref=' + rama
     const headers = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
     let sha
     try { const cur = await fetch(api, { headers, signal: AbortSignal.timeout(10000) }); if (cur.ok) sha = (await cur.json()).sha } catch {}
-    const r = await fetch(api, {
+    const r = await fetch(base, {
       method: 'PUT',
       headers: { ...headers, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ message: 'Auto: reportes de prueba del usuario', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: 'main' })
+      body: JSON.stringify({ message: 'Auto: reportes de prueba del usuario', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: rama })
     })
     if (r.ok) ultimoRep = txt
   } catch {}
