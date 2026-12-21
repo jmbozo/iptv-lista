@@ -282,13 +282,13 @@ function arrancar(){
  try{new URL(url)}catch(e){siguienteCandidato();return}
  if(location.protocol==='https:'&&/^http:\/\//i.test(url)){siguienteCandidato();return}
  if(f==='hls'){
-  if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Reproduciendo (HLS nativo).')}
-  else if(window.Hls&&window.Hls.isSupported()){
+  if(window.Hls&&window.Hls.isSupported()){
    hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:6000,levelLoadingTimeOut:6000,fragLoadingTimeOut:15000,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:1});
    hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Reproduciendo.');video.play().catch(function(){})});
    hls.on(Hls.Events.ERROR,function(ev,data){if(myGen!==gen)return;if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
    hls.loadSource(url);hls.attachMedia(video);
-  } else estado('Este navegador no soporta HLS.','err');
+  } else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Reproduciendo (HLS nativo).')}
+  else estado('Este navegador no soporta HLS.','err');
  } else if(f==='ts'&&window.mpegts&&window.mpegts.isSupported()){
   try{
    mp=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableWorker:true,liveBufferLatencyChasing:true});
