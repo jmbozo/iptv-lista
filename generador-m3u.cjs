@@ -1733,6 +1733,23 @@ async function run() {
     else delete x.alt
   }
 
+  // Contador diario: peliculas validas hoy y cuantas se sumaron (primera vez vistas hoy). Se conservan 30 dias.
+  const dia = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
+  const inicioDia = new Date(dia + 'T00:00:00-03:00').getTime()
+  const porTipoHoy = { peliculas: 0, series: 0, tv: 0 }
+  let nuevasPeliculas = 0
+  for (const x of live) {
+    const k = tipoCandidato(x)
+    porTipoHoy[k] = (porTipoHoy[k] || 0) + 1
+    if (k === 'peliculas' && x.first >= inicioDia) nuevasPeliculas++
+  }
+  const diario = state.diario || (state.diario = {})
+  diario[dia] = { peliculas: porTipoHoy.peliculas, series: porTipoHoy.series, tv: porTipoHoy.tv, nuevasPeliculas, ronda: (state.round || 0) + 1 }
+  for (const d of Object.keys(diario).sort().slice(0, -30)) delete diario[d]
+  const dias = Object.keys(diario).sort()
+  const ayer = dias.length > 1 ? diario[dias[dias.length - 2]] : null
+  const porDia = { hoy: dia, peliculas: porTipoHoy.peliculas, nuevasHoy: nuevasPeliculas, cambioVsAyer: ayer ? porTipoHoy.peliculas - ayer.peliculas : null, historial: dias.slice(-14).map(d => ({ dia: d, ...diario[d] })) }
+
   state.round = (state.round || 0) + 1
   const report = {
     fecha: new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
@@ -1740,6 +1757,7 @@ async function run() {
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
+    peliculasPorDia: porDia,
     inteligencia: { servidores: Object.keys(SALUD).length, servidoresMuertos: muertos.size, enCuarentenaOmitidos: cuarentena.omitidos(), vecindario, reparacion },
     estabilizador: { podados, senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
