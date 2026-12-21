@@ -115,4 +115,5 @@ ok(g.bloqueado('News', 'CNN International', '', 'us', '', 'Norteamérica') && g.
   ok(r2.mejoras === 0, 'no cambia si no hay mejora')
 }
 
+ok(g.repararTitulo('180 (2026) (2026)') === '180 (2026)' && g.repararTitulo('Peli (2019)') === 'Peli (2019)' && g.repararTitulo('A (2020) (2021)') === 'A (2020) (2021)', 'limpia el año repetido sin tocar otros')
 console.log('Pruebas OK:', n)

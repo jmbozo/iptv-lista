@@ -624,7 +624,7 @@ function parseM3U(text, baseUrl) {
 
 // Titulos guardados antes de corregir el analizador: 'like Gecko) Chrome/.. Safari/.." group-title="X",Nombre' -> 'Nombre'.
 function repararTitulo(t) {
-  const s = String(t || '')
+  const s = String(t || '').replace(/\((\d{4})\)(\s*\(\1\))+/g, '($1)') // 'Peli (2026) (2026)' -> 'Peli (2026)'
   if (!/like Gecko|Chrome\/\d|Safari\/\d|group-title=|tvg-[a-z]+=/i.test(s)) return s
   const m = s.match(/"\s*,\s*([^",][^"]*)$/)
   return m ? clean(m[1]) || s : s
