@@ -205,6 +205,31 @@ const QUERIES = [
   'tv abierta latinoamerica m3u in:name,description,readme',
   'canales culturales m3u espanol in:name,description,readme'
 ]
+// Busqueda dedicada a peliculas (prioridad maxima): cada ejecucion revisa varias consultas y agrega todas las listas halladas como 'Películas'.
+const PELI_QUERIES = [
+  'peliculas latino m3u in:name,description,readme',
+  'peliculas completas m3u8 in:name,description,readme',
+  'movies vod m3u in:name,description,readme pushed:>2025-06-01',
+  'cine gratis m3u8 peliculas en español in:name,description,readme',
+  'vod peliculas series m3u8 xtream in:name,description,readme',
+  'películas estreno 2026 lista m3u in:name,description,readme',
+  'peliculas en espanol m3u in:name,description,readme',
+  'peliculas 2026 m3u in:name,description,readme',
+  'peliculas 2025 m3u8 in:name,description,readme',
+  'cine latino m3u in:name,description,readme',
+  'estrenos cine m3u in:name,description,readme',
+  'movies spanish latino m3u in:name,description,readme',
+  'movies m3u8 playlist vod in:name,description pushed:>2025-01-01',
+  'peliculas dobladas m3u in:name,description,readme',
+  'peliculas subtituladas m3u in:name,description,readme',
+  'cuevana pelisplus peliculas m3u in:name,description,readme',
+  'peliculas hd m3u8 lista in:name,description,readme',
+  'pelis m3u in:name,description',
+  'cartelera peliculas m3u in:name,description,readme',
+  'peliculas clasicas m3u in:name,description,readme',
+  'peliculas infantiles animadas m3u in:name,description,readme',
+  'peliculas terror accion comedia m3u in:name,description,readme'
+]
 const CODE_QUERIES = [
   'extension:m3u movies',
   'extension:m3u series',
@@ -665,6 +690,7 @@ function githubToken() {
 
 function addFeed(state, feed) {
   if (state.feeds[feed.url]) return false
+  if (/jmbozo\/iptv-lista/i.test(String(feed.url))) return false // nunca realimentarse con la propia lista
   if (Object.keys(state.feeds).length >= MAX_FEEDS) return false
   state.feeds[feed.url] = {
     url: feed.url,
@@ -732,6 +758,44 @@ async function discoverGitHub(state, errors) {
   return { ok: true, consultas: queries, repos: revisados, nuevos: added }
 }
 
+async function discoverPeliculas(state, errors) {
+  const token = githubToken()
+  const headers = token ? { authorization: 'Bearer ' + token } : {}
+  const porRonda = Math.min(PELI_QUERIES.length, LIMITES.peliConsultas || 6)
+  const queries = []
+  for (let i = 0; i < porRonda; i++) {
+    queries.push(PELI_QUERIES[(state.peliIndex || 0) % PELI_QUERIES.length])
+    state.peliIndex = ((state.peliIndex || 0) + 1) % PELI_QUERIES.length
+  }
+  let added = 0, revisados = 0
+  for (const q of queries) {
+    try {
+      const data = await getJson('https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=20', headers)
+      const repos = Array.isArray(data.items) ? data.items.slice(0, 15) : []
+      for (const repo of repos) {
+        revisados++
+        try {
+          const tree = await getJson('https://api.github.com/repos/' + repo.full_name + '/git/trees/' + encodeURIComponent(repo.default_branch || 'main') + '?recursive=1', headers)
+          const files = (tree.tree || [])
+            .filter(f => f.type === 'blob' && /\.m3u8?$/i.test(f.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(f.path) && (!f.size || f.size < 8000000))
+            .slice(0, 15)
+          for (const f of files) {
+            const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
+            if (addFeed(state, { url: raw, origen: 'github:' + repo.full_name, grupo: 'Películas', cap: 1500, confianza: 0 })) added++
+          }
+        } catch (e) {
+          if (e && (e.status === 403 || e.status === 429)) { errors.push('GitHub limite (peliculas) en ' + repo.full_name); break }
+        }
+      }
+    } catch (e) {
+      const lim = e && (e.status === 403 || e.status === 429)
+      errors.push('GitHub peliculas: ' + (lim ? 'limite de API' : e.message))
+      if (lim) break
+    }
+  }
+  state.peliculasBusqueda = { consultas: queries, repos: revisados, nuevos: added, fecha: now }
+  return { ok: true, consultas: queries, repos: revisados, nuevos: added }
+}
 async function discoverCode(state, errors) {
   const token = githubToken()
   if (!token) return { omitido: true, nuevos: 0 }
@@ -1239,6 +1303,7 @@ async function run() {
   const github = await discoverGitHub(state, errors)
   const fuentes = await discoverFuentes(state, errors)
   const code = await discoverCode(state, errors)
+  const peliculasDesc = await discoverPeliculas(state, errors)
   const api = await discoverApi(state, items, errors)
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
@@ -1467,5 +1532,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
