@@ -1441,7 +1441,11 @@ async function run() {
   }
   const candidatos = Object.values(items)
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
-    .sort((a, b) => (calidad(b.url) + (state.pin[baseTitulo(b.title)] === b.url ? 100 : 0)) - (calidad(a.url) + (state.pin[baseTitulo(a.title)] === a.url ? 100 : 0)))
+    // Un enlace sano siempre va antes que uno con fallos: si aparece una copia estable, pasa a ser la principal.
+    .sort((a, b) => {
+      const pt = x => calidad(x.url) + (state.pin[baseTitulo(x.title)] === x.url ? 100 : 0) - ((x.fails || 0) > 0 ? 1000 : 0)
+      return pt(b) - pt(a)
+    })
   for (const x of candidatos) {
     asegurarGeo(x)
     if (bloqueado(x.group, x.title, x.fuente, x.pais, x.url, x.region)) continue

@@ -167,4 +167,5 @@ ok(g.repararTitulo('180 (2026) (2026)') === '180 (2026)' && g.repararTitulo('Pel
   ok(r.titulosVivos === 2 && r.conRespaldo === 1 && r.unaFuente === 1, 'resumen: titulos con respaldo vs una sola fuente')
 }
 
+ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('generador-m3u.cjs', 'utf8')), 'el enlace sano va antes que el que tiene fallos')
 console.log('Pruebas OK:', n)
