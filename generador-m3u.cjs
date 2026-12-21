@@ -884,7 +884,7 @@ async function ingestDirectorio(state, items, errors) {
   if (state.lastDir && now - state.lastDir < 2 * HOUR) return 0
   state.lastDir = now
   let added = 0
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 8; k++) {
     const [slug, code] = DIRECTORIOS[(state.dirIdx || 0) % DIRECTORIOS.length]
     state.dirIdx = ((state.dirIdx || 0) + 1) % DIRECTORIOS.length
     try {
