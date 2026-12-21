@@ -91,12 +91,15 @@ ok(orden[0].title === lat.title && orden[2].title === ing.title, 'orden VOD por 
 ok(g.bloqueado('🎥Asil TV Kino🎥', 'Pelicula', ''), 'bloquea grupo Asil TV')
 ok(g.bloqueado('Movies', 'Farz (Qazoq film)', ''), 'bloquea titulo (Qazoq film)')
 ok(g.bloqueado('Movies', 'Peli', 'https://raw.githubusercontent.com/uuu916501-star/Asil_TV/main/AsilTV.m3u8'), 'bloquea fuente Asil_TV')
-ok(!g.bloqueado('Outdoor', 'AgroBrasil TV (720p)', 'https://iptv-org.github.io/iptv/x.m3u') && !g.bloqueado('Movies', 'Cine.Ar', ''), 'no bloquea Brasil TV ni canales normales')
+ok(!g.bloqueado('Outdoor', 'AgroBrasil TV [ES]', 'https://iptv-org.github.io/iptv/x.m3u') && !g.bloqueado('Movies', 'Cine.Ar [ES]', ''), 'la regla Asil no bloquea Brasil TV ni canales normales')
 
 ok(g.bloqueado('General', 'القناة', '', 'es'), 'bloquea escritura arabe')
 ok(g.bloqueado('General', 'Canal', '', 'ru') && g.bloqueado('General', 'Canal', '', 'IN'), 'bloquea paises de idioma raro')
-ok(!g.bloqueado('General', 'Canal 13', '', 'cl') && !g.bloqueado('Movies', 'Cine', '', 'us') && !g.bloqueado('General', 'Canal', '', 'br') && !g.bloqueado('General', 'Canal', '', 'fr') && !g.bloqueado('General', 'Canal', '', ''), 'conserva español, ingles, portugues, frances y sin pais')
+ok(!g.bloqueado('General', 'Canal 13', '', 'cl') && !g.bloqueado('General', 'Canal [ES]', '', 'us') && !g.bloqueado('General', 'Canal', '', ''  , '', 'Chile'), 'conserva hispano y marcado como español')
 
 ok(g.bloqueado('Pelicula', 'Avatar (2009)', '', '', 'https://dl.dropboxusercontent.com/s/x/a.mp4?dl=0') && g.bloqueado('General', 'Taylor Swift: The Eras Tour (2023)', '', ''), 'bloquea archivos en Dropbox y Eras Tour')
+
+ok(!g.bloqueado('News', 'Canal 13', '', 'cl', '', 'Chile') && !g.bloqueado('Sports', 'DW Español', '', '', '', '') && !g.bloqueado('Movies', 'CSI en Español', '', 'us', '', 'Norteamérica') && !g.bloqueado('TV', 'Telemundo Deportes', '', '', '', ''), 'solo español: conserva hispano, Español y marcas')
+ok(g.bloqueado('News', 'CNN International', '', 'us', '', 'Norteamérica') && g.bloqueado('General', 'Globo', '', 'br', '', 'Latinoamérica') && g.bloqueado('General', 'Gulli', '', 'fr', '', 'Europa'), 'solo español: bloquea ingles, portugues y frances')
 
 console.log('Pruebas OK:', n)
