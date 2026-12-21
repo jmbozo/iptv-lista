@@ -102,4 +102,17 @@ ok(!g.bloqueado('Película', 'Avatar 3 (2025)', 'https://raw.githubusercontent.c
 ok(!g.bloqueado('News', 'Canal 13', '', 'cl', '', 'Chile') && !g.bloqueado('Sports', 'DW Español', '', '', '', '') && !g.bloqueado('Movies', 'CSI en Español', '', 'us', '', 'Norteamérica') && !g.bloqueado('TV', 'Telemundo Deportes', '', '', '', ''), 'solo español: conserva hispano, Español y marcas')
 ok(g.bloqueado('News', 'CNN International', '', 'us', '', 'Norteamérica') && g.bloqueado('General', 'Globo', '', 'br', '', 'Latinoamérica') && g.bloqueado('General', 'Gulli', '', 'fr', '', 'Europa'), 'solo español: bloquea ingles, portugues y frances')
 
+// Mejora automatica del servidor fijado
+{
+  const H = 3600000, now = Date.now(), base = t => t.toLowerCase()
+  const it = (title, url, o) => ({ title, url, ok: now - H, fails: 0, okN: 5, ...o })
+  const items = {}
+  for (const x of [it('A', 'http://1.2.3.4/a.m3u8', { cors: false }), it('A', 'https://buen.example.com/a.m3u8')]) items[x.url] = x
+  const pin = { a: 'http://1.2.3.4/a.m3u8' }
+  const r = g.actualizarFijados(pin, items, now, base)
+  ok(pin.a === 'https://buen.example.com/a.m3u8' && r.mejoras === 1, 'reemplaza el fijado por uno claramente mejor')
+  const r2 = g.actualizarFijados(pin, items, now, base)
+  ok(r2.mejoras === 0, 'no cambia si no hay mejora')
+}
+
 console.log('Pruebas OK:', n)

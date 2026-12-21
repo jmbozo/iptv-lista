@@ -1258,7 +1258,7 @@ async function run() {
         if (!x.checked) return true
         if (x.fails) return now - x.checked >= Math.min(24, Math.pow(2, x.fails - 1)) * HOUR
         if (x.motivo === 'requiere_credenciales' || x.motivo === 'geobloqueado') return now - x.checked >= 24 * HOUR
-        if (x.ok) return now - x.checked >= 6 * HOUR
+        if (x.ok) return now - x.checked >= (tipoCandidato(x) === 'peliculas' || x.cors === false ? 3 : 6) * HOUR
         return true
       })
     const cubos = { tv: [], peliculas: [], series: [] }
@@ -1269,7 +1269,8 @@ async function run() {
       if (k === 'tv') {
         // Busqueda activa: entre igual prioridad, primero los canales que aun no tienen servidor fijado.
         const sinPin = x => (state.pin[baseTitulo(x.title)] ? 0 : 1)
-        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || sinPin(b) - sinPin(a) || (a.checked || 0) - (b.checked || 0))
+        const prox = x => (x.cors === false || /^http:/i.test(x.url) ? 1 : 0)
+        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || sinPin(b) - sinPin(a) || prox(b) - prox(a) || (a.checked || 0) - (b.checked || 0))
         due.push(...cubos.tv.slice(0, quotas.tv))
         continue
       }
@@ -1433,9 +1434,14 @@ if (require.main === module) {
 }
 
 // Servidor fijado por canal: el primero que valida bien 2 veces seguidas; se conserva mientras siga vivo (sin cambiar por uno "mejor").
+// Calidad de un enlace como fuente: HTTPS, dominio (no IP cruda), CORS y validado recientemente; resta fallos.
+function calidadEnlace(it, u) {
+  return (/^https:\/\//i.test(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
+    (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5
+}
 function actualizarFijados(pin, items, now, baseFn) {
   const vivo = it => it && it.ok && now - it.ok <= 120 * HOUR && (it.fails || 0) < 3
-  let nuevos = 0, caidos = 0
+  let nuevos = 0, caidos = 0, mejoras = 0
   for (const k of Object.keys(pin)) if (!vivo(items[pin[k]])) { delete pin[k]; caidos++ }
   const mejor = {}
   for (const it of Object.values(items)) {
@@ -1445,7 +1451,14 @@ function actualizarFijados(pin, items, now, baseFn) {
     if (!mejor[k] || (it.okN || 0) > (mejor[k].okN || 0)) mejor[k] = it
   }
   for (const [k, it] of Object.entries(mejor)) { pin[k] = it.url; nuevos++ }
-  return { nuevos, caidos, total: Object.keys(pin).length }
+  // Mejora automatica: si aparece un servidor claramente mejor (>= 2 puntos de calidad, estable y sin fallos), reemplaza al fijado.
+  for (const it of Object.values(items)) {
+    if (!it.ok || (it.fails || 0) || (it.okN || 0) < 3 || now - it.ok > 24 * HOUR) continue
+    const k = baseFn(it.title), actual = k && pin[k] && items[pin[k]]
+    if (!actual || actual === it) continue
+    if (calidadEnlace(it, it.url) >= calidadEnlace(actual, actual.url) + 2) { pin[k] = it.url; mejoras++ }
+  }
+  return { nuevos, caidos, mejoras, total: Object.keys(pin).length }
 }
 
 module.exports = {
