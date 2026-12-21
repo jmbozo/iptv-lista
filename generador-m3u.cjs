@@ -420,6 +420,19 @@ function reasonOf(e) {
   return 'sin_respuesta'
 }
 
+// Descarga el segmento completo (tope 1 MB) y rechaza los vacios o cortados a mitad: son los que "arrancan" y luego se cortan.
+const SEG_MIN = 2000
+async function segmentoCompleto(url) {
+  let b
+  try { b = await getBytes(url, null, 14000, 1048576, true) } catch (e) {
+    if (e && (e.status || e.name === 'TimeoutError')) throw e
+    throw new Error('Segmento truncado (formato)')
+  }
+  if (isHtml(b.body, b.ct)) throw new Error('Segmento HTML o vacio')
+  if (b.body.length < SEG_MIN) throw new Error('Segmento vacio o muy corto (formato)')
+  return b
+}
+
 async function validateHls(url, depth = 0) {
   if (depth > 2) throw new Error('HLS demasiado anidado')
   const txt = await getText(url, 15000, { accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain, */*' })
@@ -436,13 +449,13 @@ async function validateHls(url, depth = 0) {
   const seg = firstUri(txt)
   if (!seg) throw new Error('HLS sin segmento')
   const segUrl = new URL(seg, url).href
-  const b = await getBytes(segUrl, 'bytes=0-187', 14000, 377, true)
-  if (!b.body.length || isHtml(b.body, b.ct)) throw new Error('Segmento HTML o vacio')
-  // Segunda pieza: descarta canales cuyo primer segmento responde y el siguiente ya no existe.
   const segs = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  // Primer segmento completo (con Origin para medir CORS) y el ultimo (el mas nuevo en un vivo): ambos deben bajar enteros.
+  const b = await segmentoCompleto(segUrl)
   if (segs.length > 1) {
-    try { await getBytes(new URL(segs[1], url).href, 'bytes=0-187', 14000, 377) } catch (e) {
+    try { await segmentoCompleto(new URL(segs[segs.length - 1], url).href) } catch (e) {
       if (e && (e.status === 404 || e.status === 410)) throw new Error('Segmento siguiente no existe (formato)')
+      if (e && /formato|HTML/.test(e.message || '')) throw e
     }
   }
   return { format: 'hls', subs, cors: b.cors }
@@ -1201,5 +1214,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
