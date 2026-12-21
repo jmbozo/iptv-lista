@@ -86,7 +86,13 @@ async function resolver(x) {
     const r = await conHost(u, () => check({ ...x, u, f: /\.m3u8(\?|$)/i.test(u) ? 'hls' : x.f }, RELAY, 6000))
     if (r.ok) return { ok: true, proto: r.proto, motivo: '', via: 'espejo', u2: u, motivoPrincipal: principal.motivo }
   }
-  return { ok: false, proto: principal.proto, motivo: principal.motivo, via: '', u2: '', intentos: 1 + alt.length }
+  const w = await conHost(x.u, () => check(x, WORKER, 8000))
+  if (w.ok) return { ok: true, proto: w.proto, motivo: '', via: 'worker', u2: '', motivoPrincipal: principal.motivo }
+  for (const u of alt) {
+    const r = await check({ ...x, u, f: /\.m3u8(\?|$)/i.test(u) ? 'hls' : x.f }, WORKER, 6000)
+    if (r.ok) return { ok: true, proto: r.proto, motivo: '', via: 'worker-espejo', u2: u, motivoPrincipal: principal.motivo }
+  }
+  return { ok: false, proto: principal.proto, motivo: principal.motivo, via: '', u2: '', intentos: 2 + alt.length * 2 }
 }
 
 function token() {

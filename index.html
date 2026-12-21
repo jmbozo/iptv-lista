@@ -161,8 +161,14 @@ var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
 proxyInput.addEventListener('change',function(){localStorage.setItem('proxyIptv',proxyInput.value.trim())});
-var proxiesRemotos=null,RAW='https://raw.githubusercontent.com/jmbozo/iptv-lista/main/';
-function proxiesList(){var p=(localStorage.getItem('proxyIptv')||'').trim();if(p)return [p];if(proxiesRemotos&&proxiesRemotos.length)return proxiesRemotos.slice();if(Array.isArray(window.IPTV_PROXIES)&&window.IPTV_PROXIES.length)return window.IPTV_PROXIES.slice();return window.IPTV_PROXY?[window.IPTV_PROXY]:[]}
+var proxiesRemotos=null,proxiesPorRegion=null,RAW='https://raw.githubusercontent.com/jmbozo/iptv-lista/main/';
+function proxiesList(x){
+ var p=(localStorage.getItem('proxyIptv')||'').trim();if(p)return [p];
+ var base=(proxiesRemotos&&proxiesRemotos.length)?proxiesRemotos.slice():(Array.isArray(window.IPTV_PROXIES)?window.IPTV_PROXIES.slice():(window.IPTV_PROXY?[window.IPTV_PROXY]:[]));
+ var src=proxiesPorRegion||window.IPTV_PROXIES_POR_REGION||{};
+ var reg=(x&&x.r&&Array.isArray(src[x.r]))?src[x.r].filter(function(u){return base.indexOf(u)<0}):[];
+ return reg.concat(base);
+}
 function fetchCatalogo(){
  return fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/catalogo.json',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetchFresh('catalogo.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})});
 }
@@ -182,6 +188,7 @@ function reportar(x,ok,motivo){
  }catch(e){}
 }
 function aplicarConfig(t){
+ var mr=t.match(/IPTV_PROXIES_POR_REGION\s*=\s*(\{[\s\S]*?\});/);if(mr){try{proxiesPorRegion=JSON.parse(mr[1])}catch(e){}}
  var m=t.match(/IPTV_PROXIES\s*=\s*\[([\s\S]*?)\]/);if(!m)return;
  var arr=[],re=/'([^']+)'|"([^"]+)"/g,mm;while((mm=re.exec(m[1])))arr.push(mm[1]||mm[2]);
  if(arr.length){proxiesRemotos=arr;calentarProxy()}
@@ -315,7 +322,7 @@ function reproducir(x){
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
  if(verif[x.u]&&verif[x.u].u2){mirrors=[verif[x.u].u2].concat(mirrors.filter(function(m){return m!==verif[x.u].u2}))}
- var proxies=proxiesList(),vistos={};
+ var proxies=proxiesList(x),vistos={};
  mirrors.forEach(function(m){
   if(/^https:/i.test(m)&&proxies.length===0&&!vistos[m]){vistos[m]=1;candidatos.push(m)}
   proxies.forEach(function(p){var q=proxifyCon(m,p);if(!vistos[q]){vistos[q]=1;candidatos.push(q)}});

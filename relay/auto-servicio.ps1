@@ -29,6 +29,9 @@ function ActualizarConfig([string]$url) {
     $headers = @{ Authorization = "Bearer $tok"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
     $api = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/config.js'
     $cur = Invoke-RestMethod -Uri $api -Headers $headers -Method Get
+    $reg = '{}'
+    $regF = Join-Path $PSScriptRoot 'regiones.json'
+    if (Test-Path $regF) { try { $reg = ((Get-Content $regF -Raw) -replace "`r?`n", ' ').Trim() } catch {} }
     $lineas = @(
       '// Configuracion del reproductor (actualizada automaticamente por relay/auto-servicio.ps1).',
       "window.IPTV_PROXY = 'https://iptv-proxy.jmbacevedo.workers.dev/?url=';",
@@ -36,6 +39,7 @@ function ActualizarConfig([string]$url) {
       "  '${url}/?url=',",
       "  'https://iptv-proxy.jmbacevedo.workers.dev/?url='",
       '];',
+      "window.IPTV_PROXIES_POR_REGION = $reg;",
       ''
     )
     $content = ($lineas -join "`n")
