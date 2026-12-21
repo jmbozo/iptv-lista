@@ -31,6 +31,7 @@ Tambien puedes escribirlo a mano en el reproductor, en la seccion "Proxy CORS/HT
 - `actualizar-epg.cjs`: descarga las guias XMLTV a `epg/`.
 - `.github/workflows/actualizar.yml`: se ejecuta cada 15 minutos y en cada push; valida 60 enlaces por ronda, reescribe la unica `lista.m3u` y hace commit de `lista.m3u`, `generador-estado.json`, `generador-informe.json` y `epg/`.
 - `generador-fuentes.txt`: agrega tus propias listas M3U/M3U8 con `Grupo|URL` o solo la URL.
+- `prioridades.json`: define que se prioriza (orden de regiones, grupos de pelicula, pesos de latino/espanol/subtitulos/anio/https y cuotas TV/peliculas/series por ronda). El generador y el dashboard lo leen automaticamente.
 - `generador-secretos.json` (ignorado por git): solo si quieres un `GITHUB_TOKEN` propio u otras credenciales; en Actions se usa el token automatico.
 
 ## Limites

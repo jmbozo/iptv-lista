@@ -138,6 +138,11 @@ details summary{cursor:pointer;font:700 15px var(--display)}
     <div><h2>De dónde viene</h2><p class="nota">Enlaces válidos por región.</p><div class="panel"><ul class="rank" id="regiones"></ul></div></div>
   </section>
 
+  <section class="dos">
+    <div><h2>Prioridades activas</h2><p class="nota">Se leen de <code>prioridades.json</code> en cada ronda.</p><div class="panel"><p class="nota" id="prioRegiones">—</p><p class="nota" id="prioPesos">—</p></div></div>
+    <div><h2>Reparto de la validación</h2><p class="nota">Cuotas y grupos de película.</p><div class="panel"><p class="nota" id="prioCuotas">—</p><p class="nota" id="prioGrupos">—</p></div></div>
+  </section>
+
   <section aria-labelledby="t-fuentes">
     <h2 id="t-fuentes">Fuentes</h2>
     <p class="nota">Ordenadas por enlaces probados. Una fuente nueva se retira sola si menos del 15 % de sus enlaces funciona, dos rondas seguidas.</p>
@@ -252,6 +257,17 @@ async function cargar(forzar){
 
     lista('grupos',inf.porGrupo);
     lista('regiones',inf.porRegion);
+
+    try{
+      var rp=await fetch('prioridades.json?t='+Date.now(),{cache:'no-store'});
+      if(rp.ok){
+        var pr=await rp.json();
+        $('prioRegiones').textContent='Regiones: '+(pr.regiones||[]).join(' → ');
+        $('prioPesos').textContent='Pesos: '+Object.keys(pr.pesos||{}).map(function(k){return k+' '+pr.pesos[k]}).join(' · ');
+        $('prioCuotas').textContent=Object.keys(pr.cuotas||{}).map(function(k){return k+' '+Math.round(100*pr.cuotas[k])+'%'}).join(' · ');
+        $('prioGrupos').textContent='Grupos de película: '+(pr.gruposPelicula||'');
+      }
+    }catch(e){}
 
     var feeds=(s&&s.feeds)?Object.keys(s.feeds).map(function(k){return s.feeds[k]}):[];
     feeds.sort(function(a,b){return (b.probados||0)-(a.probados||0)});

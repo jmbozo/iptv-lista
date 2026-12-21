@@ -29,6 +29,19 @@ const MAX_ITEMS = 100000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
+const PRIORIDADES = (() => {
+  const def = {
+    regiones: ['Chile', 'Latinoamérica', 'España', 'Español', 'Norteamérica', 'Europa', 'Internacional'],
+    gruposPelicula: 'movie|pel[ií]cula|cine|film',
+    pesos: { latino: 4, espanol: 1, peliculaCanal: 3, subtitulos: 2, https: 1, anioActual: 6, anio1: 5, anio2: 4, anio3: 3, anio5: 2, anio10: 1, antiguo: -2 },
+    cuotas: { tv: 0.28, peliculas: 0.42, series: 0.30 }
+  }
+  try {
+    const j = JSON.parse(fs.readFileSync('prioridades.json', 'utf8'))
+    return { ...def, ...j, pesos: { ...def.pesos, ...(j.pesos || {}) }, cuotas: { ...def.cuotas, ...(j.cuotas || {}) } }
+  } catch { return def }
+})()
+
 const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/countries/cl.m3u', origen: 'iptv-org', grupo: 'TV', cap: 220, confianza: 2 },
   { url: 'https://broadcastatlas.com/official.m3u', origen: 'broadcastatlas', grupo: 'TV', cap: 160, confianza: 2 },
@@ -117,7 +130,7 @@ const PAISES = {
 }
 const LATAM = new Set(['ar', 'bo', 'br', 'cl', 'co', 'cr', 'cu', 'do', 'ec', 'sv', 'gt', 'hn', 'mx', 'ni', 'pa', 'py', 'pe', 'pr', 'uy', 've'])
 const EUROPA = new Set(['es', 'gb', 'uk', 'fr', 'de', 'it', 'pt', 'nl', 'be', 'ch', 'at', 'se', 'no', 'dk', 'fi', 'pl', 'ro', 'gr', 'ie', 'cz', 'hu', 'ru', 'ua', 'tr'])
-const REGION_ORDEN = ['Chile', 'Latinoamérica', 'España', 'Español', 'Norteamérica', 'Europa', 'Internacional']
+const REGION_ORDEN = PRIORIDADES.regiones
 
 const GRUPO_DE = {
   movies: 'Películas', series: 'Series', sports: 'Deportes', news: 'Noticias', music: 'Música',
@@ -678,27 +691,30 @@ const anioDe = x => {
 const esLatino = x => (x.pais !== 'br' && LATAM.has(x.pais)) || /latino|latam|latinoam|mexic|argentin|chilen|colomb|peruan|venezol/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
 const esVod = x => /^(pel|cin|serie)/i.test(String(x.group || '')) || /series|pel[ií]culas|cine/i.test(String(x.group || ''))
 function puntaje(x) {
+  const p = PRIORIDADES.pesos
   const y = anioDe(x)
   let r = 0
   if (y) {
-    if (y >= ANIO) r = 6
-    else if (y >= ANIO - 1) r = 5
-    else if (y >= ANIO - 2) r = 4
-    else if (y >= ANIO - 3) r = 3
-    else if (y >= ANIO - 5) r = 2
-    else if (y >= ANIO - 10) r = 1
-    else r = -2
+    if (y >= ANIO) r = p.anioActual
+    else if (y >= ANIO - 1) r = p.anio1
+    else if (y >= ANIO - 2) r = p.anio2
+    else if (y >= ANIO - 3) r = p.anio3
+    else if (y >= ANIO - 5) r = p.anio5
+    else if (y >= ANIO - 10) r = p.anio10
+    else r = p.antiguo
   }
-  return (esLatino(x) ? 4 : esEspanol(x) ? 1 : 0) +
-    (x.subtitulos ? 2 : 0) + r +
-    (/^https:/i.test(x.url || '') ? 1 : 0)
+  return (esLatino(x) ? p.latino : esEspanol(x) ? p.espanol : 0) +
+    (x.subtitulos ? p.subtitulos : 0) + r +
+    (/^https:/i.test(x.url || '') ? p.https : 0)
 }
 
-const esCanalPelicula = x => /movie|pel[ií]cula|cine|film/i.test(x.group || '')
+const RE_PELICULA = new RegExp(PRIORIDADES.gruposPelicula || 'movie|pel[ií]cula|cine|film', 'i')
+const esCanalPelicula = x => RE_PELICULA.test(x.group || '')
 function prioridadCanal(x) {
+  const p = PRIORIDADES.pesos
   let s = 0
-  if (x.region === 'Chile' || x.region === 'Latinoamérica' || esLatino(x)) s += 4
-  if (esCanalPelicula(x)) s += 3
+  if (x.region === REGION_ORDEN[0] || x.region === REGION_ORDEN[1] || esLatino(x)) s += p.latino
+  if (esCanalPelicula(x)) s += p.peliculaCanal
   return s
 }
 
@@ -876,7 +892,7 @@ async function run() {
     const cubos = { tv: [], peliculas: [], series: [] }
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
-    const quotas = { tv: Math.round(MAX_VALIDAR * 0.28), peliculas: Math.round(MAX_VALIDAR * 0.42), series: Math.round(MAX_VALIDAR * 0.30) }
+    const quotas = { tv: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.tv), peliculas: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.peliculas), series: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.series) }
     for (const k of ['tv', 'peliculas', 'series']) {
       if (k === 'tv') {
         cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || (a.checked || 0) - (b.checked || 0))
