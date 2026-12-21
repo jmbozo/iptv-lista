@@ -200,6 +200,10 @@ const regionIdx = r => { const i = REGION_ORDEN.indexOf(r); return i < 0 ? REGIO
 const clean = x => String(x ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180)
 const attr = x => clean(x).replace(/"/g, "'")
 const key = x => clean(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '')
+const baseTitulo = t => key(String(t || '')
+  .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+  .replace(/[✪★☆]/g, ' ')
+  .replace(/\b(HD|FHD|UHD|SD|4K|1080[pi]?|720[pi]?|576[pi]?|480[pi]?|chile|mexico|argentina|peru|colombia|latinoamerica|latam|espana|internacional|international)\b/gi, ' '))
 const episode = t => {
   const m = clean(t).match(/^(.+?)\s*[-._ ]*s(\d{1,2})e(\d{1,3})\b/i)
   return m ? { name: m[1].trim(), s: +m[2], e: +m[3] } : null
@@ -990,7 +994,7 @@ async function run() {
     const kUrl = normUrl(x.url)
     if (seenUrl.has(kUrl)) continue
     seenUrl.add(kUrl)
-    const kTit = key(x.title) + '|' + (x.group || '') + '|' + (x.region || '')
+    const kTit = baseTitulo(x.title) || ('u:' + normUrl(x.url))
     if (porTitulo.has(kTit)) {
       const p = porTitulo.get(kTit)
       if (!p.alt) p.alt = []
