@@ -853,7 +853,16 @@ function intentarPlay(){
 // Servidores que se cortaron en pleno video: van al final durante 30 minutos (no se repite el que acaba de fallar).
 function cortesLeer(){try{return JSON.parse(localStorage.getItem('iptv-cortes')||'{}')}catch(e){return {}}}
 function marcarCorte(m){if(!m)return;try{var c=cortesLeer(),ahora=Date.now();Object.keys(c).forEach(function(k){if(ahora-c[k]>1800000)delete c[k]});c[m]=ahora;var k=Object.keys(c);if(k.length>200)delete c[k[0]];localStorage.setItem('iptv-cortes',JSON.stringify(c))}catch(e){}}
-function ordenarPorCortes(ms){var c=cortesLeer(),ahora=Date.now();var bien=[],mal=[];ms.forEach(function(m){(c[m]&&ahora-c[m]<1800000?mal:bien).push(m)});return bien.concat(mal)}
+// Memoria de aprendizaje: servidores que no arrancaron tras probar todas sus rutas (6 h al final de la fila) y que tipo de ruta sirvio en cada host.
+function malasLeer(){try{return JSON.parse(localStorage.getItem('iptv-malas')||'{}')}catch(e){return {}}}
+function malasGuardar(c){try{var k=Object.keys(c);while(k.length>400){delete c[k.shift()]}localStorage.setItem('iptv-malas',JSON.stringify(c))}catch(e){}}
+function marcarMala(m){if(!m)return;var c=malasLeer(),a=Date.now();Object.keys(c).forEach(function(k){if(a-c[k]>21600000)delete c[k]});c[m]=a;malasGuardar(c)}
+function quitarMala(m){var c=malasLeer();if(m&&c[m]){delete c[m];malasGuardar(c)}}
+function hostDe(u){try{return new URL(u).host}catch(e){return ''}}
+function hostRutaLeer(){try{return JSON.parse(localStorage.getItem('iptv-hostruta')||'{}')}catch(e){return {}}}
+function guardarHostRuta(m,proxy){var h=hostDe(m);if(!h)return;try{var c=hostRutaLeer();c[h]=proxy?'p':'d';var k=Object.keys(c);while(k.length>500){delete c[k.shift()]}localStorage.setItem('iptv-hostruta',JSON.stringify(c))}catch(e){}}
+function ordenarPorCortes(ms){var c=cortesLeer(),ml=malasLeer(),ahora=Date.now();var bien=[],mal=[];ms.forEach(function(m){((c[m]&&ahora-c[m]<1800000)||(ml[m]&&ahora-ml[m]<21600000)?mal:bien).push(m)});return bien.concat(mal)}
+var intentosEsp={};
 // Corte durante la reproduccion (solo en vivo): si el video deja de avanzar 10 s, pasa al siguiente servidor.
 var vigT=0,vigCambio=0,negroDesde=0;
 // Pantalla negra: suena pero no hay imagen (codec sin soporte o solo audio). Tras 6 s se pasa al siguiente servidor y ese queda al final 30 min.
@@ -879,6 +888,7 @@ setInterval(function(){
 function siguienteCandidato(){
  if(cambiando||!actual)return;
  cambiando=true;
+ if(!confirmado){var me=espejoActual();if(me){intentosEsp[me]=(intentosEsp[me]||0)+1;var nr=candidatos.filter(function(c){return espejoDe(c)===me}).length;if(intentosEsp[me]>=Math.max(1,nr))marcarMala(me)}}
  limpiar();
  if(ultimo&&rutaGuardada(ultimo.u)===candidatos[candIdx])olvidarRuta(ultimo.u);
  if(inicio&&Date.now()-inicio>90000){estado('No se encontró un servidor que funcione ahora. Prueba más tarde o copia la URL para VLC.','err');reportar(ultimo,false,'sin-solucion');return}
@@ -912,6 +922,9 @@ function construirCandidatos(x,mirrors){
    if(esIP(m)&&/workers\.dev/i.test(p)){var sl=aSslip(m);if(sl)r.push(proxifyCon(sl,p));return}
    r.push(proxifyCon(m,p))});
   if(puedeDirecto&&x.c&&m===x.u)r.push(m);
+  var memo=hostRutaLeer()[hostDe(m)],i0=r.indexOf(m);
+  if(memo==='p'&&i0===0&&r.length>1)r.push(r.shift());
+  else if(memo==='d'&&i0>0)r.unshift(r.splice(i0,1)[0]);
   rutas.push(r);
  });
  // Rondas: la mejor ruta de cada servidor primero, despues las siguientes (un servidor muerto no bloquea a los demas).
@@ -939,7 +952,7 @@ function reproducir(item,indice){
  menuVersion.replaceChildren();
  opciones.forEach(function(v,i){menuVersion.add(new Option(v.etiqueta,String(i)))});
  if(opciones.length)menuVersion.selectedIndex=indice||0;
- gen++;pass=0;if(!cambio){silenciadoAuto=false;video.muted=false;}
+ gen++;pass=0;intentosEsp={};if(!cambio){silenciadoAuto=false;video.muted=false;}
  ultimo=x;
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
@@ -1022,6 +1035,7 @@ video.addEventListener('timeupdate',function(){
  if(video.currentTime-desdePlay<2||video.readyState<2||!video.videoWidth||!video.videoHeight)return;
  confirmado=true;inicio=Date.now();pass=0;
  guardarRuta(ultimo.u,candidatos[candIdx]);
+ quitarMala(espejoActual());guardarHostRuta(espejoActual(),/[?=]https?%3A%2F%2F/i.test(candidatos[candIdx]||''));
  reportar({u:espejoActual(),t:ultimo.t,f:ultimo.f},true,'');
  var mudo=silenciadoAuto&&video.muted;
  estado(mudo?'Reproduciendo sin sonido. Pulsa el altavoz para activarlo.':'Reproduciendo.',mudo?'warn':'');
@@ -1035,8 +1049,9 @@ function mover(delta){
 $('prev').addEventListener('click',function(){mover(-1)});
 $('next').addEventListener('click',function(){mover(1)});
 // Servidor en uso ahora: el espejo cuya ruta (directa, proxy o sslip) coincide con el candidato que suena.
-function espejoActual(){
- if(!ultimo)return null;var c=candidatos[candIdx]||'',ms=[ultimo.u].concat(ultimo.a||[]);
+function espejoActual(){return ultimo?espejoDe(candidatos[candIdx]||''):null}
+function espejoDe(c){
+ if(!ultimo)return null;c=c||'';var ms=[ultimo.u].concat(ultimo.a||[]);
  for(var i=0;i<ms.length;i++){var m=ms[i],sl=aSslip(m);if(c===m||c.indexOf(m)>=0||c.indexOf(encodeURIComponent(m))>=0||(sl&&(c.indexOf(sl)>=0||c.indexOf(encodeURIComponent(sl))>=0)))return m}
  return ultimo.u;
 }
