@@ -2,7 +2,9 @@
 const Versiones = require('./versiones.js')
 const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura de archive.org
 let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
+const Canales = require('./canales.cjs') // identidad de canal y respaldos
 const Cerebro = require('./cerebro.cjs') // memoria, aprendizaje de busquedas, autoajuste, prediccion y decisiones
+let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
 let SALUD = {} // salud de cada servidor, recalculada en cada ronda
@@ -1461,7 +1463,7 @@ function planesSeries(items) {
 // No usar una edición de otro año o idioma como respaldo automático.
 function claveRespaldo(x) {
   const vod = Versiones.respaldo({t:x.title,g:x.group,f:x.formato,y:anioDe(x),audio:x.audio})
-  return vod || baseTitulo(x.title) || ('u:' + normUrl(x.url))
+  return vod || Canales.claveCanal(x.title, baseTitulo) || ('u:' + normUrl(x.url))
 }
 
 function ordenarLive(live) {
@@ -1773,17 +1775,22 @@ async function run() {
     seenUrl.add(kUrl)
     const kTit = claveRespaldo(x)
     if (!porBase.has(kTit)) porBase.set(kTit, [])
-    if (!x.fails) porBase.get(kTit).push(x.url)
+    porBase.get(kTit).push(x) // todas las copias; Canales.respaldos decide cuales sirven
     if (porTitulo.has(kTit)) continue
     porTitulo.add(kTit)
     live.push(x)
   }
   // Reconstruir cada ronda para no conservar espejos vencidos.
   for (const x of live) {
-    const alt = diversificar(x.url, porBase.get(claveRespaldo(x)) || [], calidad)
+    const alt = Canales.respaldos(x.url, porBase.get(claveRespaldo(x)) || [], calidad, now)
     if (alt.length) x.alt = alt
     else delete x.alt
   }
+
+  try {
+    const enVivo = live.filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
+    CANALES_INFO = Canales.resumen(enVivo)
+  } catch { CANALES_INFO = null }
 
   // Portadas: completa las que faltan (cartel de IMDb por titulo y año; archive.org como respaldo). Un fallo aqui nunca detiene la ronda.
   let portadasInfo = { consultados: 0, hallados: 0, limite: false, enCache: 0 }
@@ -1858,6 +1865,7 @@ async function run() {
     errores: errors.slice(0, 40)
   }
 
+  if (CANALES_INFO) report.canales = CANALES_INFO
   try {
     report.cerebro = Cerebro.pensar(Cerebro.memoria(state), {
       ahora: now, ronda: report.ronda, validos: report.validos, nuevos: report.nuevos, comprobados: report.comprobados, duracionSeg: report.duracionSeg,

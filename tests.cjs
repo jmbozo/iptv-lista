@@ -273,6 +273,23 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
   ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
 }
+// Canales: identidad y respaldos
+{
+  const K = require('./canales.cjs'), t0 = Date.now(), H = 3600000
+  const base = t => String(t || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\b(hd|sd|opc\.?\s*\d+|chile)\b/g, ' ').replace(/[^a-z0-9]/g, '')
+  ok(K.claveCanal('CL | TNT Sports', base) === K.claveCanal('TNT Sports (Opc. 2)', base), 'canales: el prefijo de pais no separa el mismo canal')
+  ok(K.claveCanal('UK | Sky Sports', base) !== K.claveCanal('ES | Sky Sports', base), 'canales: un prefijo no hispano no se une con el espanol')
+  ok(K.claveCanal('TNT Sports Premium', base) !== K.claveCanal('TNT Sports', base), 'canales: Premium es otro canal')
+  const g = [
+    { url: 'http://a.com/1', ok: t0, fails: 0 }, { url: 'http://b.com/1', ok: t0 - 2 * H, fails: 3 }, { url: 'http://c.com/1', ok: t0 - 30 * H, fails: 4 },
+    { url: 'http://d.com/1', ok: t0, fails: 0 }, { url: 'http://d.com/2', ok: t0, fails: 0 }, { url: 'http://principal.com/1', ok: t0, fails: 0 }
+  ]
+  const r = K.respaldos('http://principal.com/1', g, () => 0, t0)
+  ok(r.length === 4 && !r.includes('http://principal.com/1') && !r.includes('http://c.com/1'), 'canales: respaldos sin la principal ni los muertos hace mas de 12 h')
+  ok(r.indexOf('http://a.com/1') < r.indexOf('http://b.com/1') && r[2] === 'http://b.com/1' && r[3] === 'http://d.com/2', 'canales: sanos primero, servidores distintos antes que repetidos')
+  const s = K.resumen([{ alt: [] }, { alt: ['x'] }, { alt: ['x', 'y', 'z'] }])
+  ok(s.total === 3 && s.sinRespaldo === 1 && s.unRespaldo === 1 && s.respaldoMedio === 1.33, 'canales: resumen de cobertura')
+}
 // Cerebro: aprendizaje de busquedas, autoajuste, caidas y prediccion
 {
   const C = require('./cerebro.cjs'), t0 = Date.now()

@@ -909,7 +909,7 @@ function siguienteCandidato(){
  if(!confirmado){var me=espejoActual();if(me){intentosEsp[me]=(intentosEsp[me]||0)+1;var nr=candidatos.filter(function(c){return espejoDe(c)===me}).length;if(intentosEsp[me]>=Math.max(1,nr))marcarMala(me)}}
  limpiar();
  if(ultimo&&rutaGuardada(ultimo.u)===candidatos[candIdx])olvidarRuta(ultimo.u);
- if(inicio&&Date.now()-inicio>90000){estado('No se encontró un servidor que funcione ahora. Prueba más tarde o copia la URL para VLC.','err');reportar(ultimo,false,'sin-solucion');return}
+ if(inicio&&Date.now()-inicio>90000){rendirse('No se encontró un servidor que funcione ahora. Prueba más tarde o copia la URL para VLC.');return}
  if(candIdx+1<candidatos.length){
   candIdx++;
   estado('Buscando otro servidor… ('+(candIdx+1)+' de '+candidatos.length+')','warn');
@@ -921,10 +921,38 @@ function siguienteCandidato(){
   estado('Reintentando en un momento… ('+pass+'/3)','warn');
   var g=gen;setTimeout(function(){if(g===gen)arrancar()},espera);return;
  }
- estado('No se pudo cargar tras varios intentos. Vuelve a seleccionarlo en unos segundos.','err');
- reportar(ultimo,false,'sin-solucion');
+ rendirse('No se pudo cargar tras varios intentos. Vuelve a seleccionarlo en unos segundos.');
 }
 var inicio=0;
+// Estabilizador: un canal en vivo caido NO se abandona. Reintenta solo con pausas crecientes (6, 12, 20, 30, 45, 60 s; 12 intentos, unos 8 min), olvidando los servidores marcados como malos.
+var recInt=0,recT=0;
+function olvidarMemoriaCanal(x){
+ var ms=[x.u].concat(x.a||[]),c=cortesLeer(),cambio=false;
+ ms.forEach(function(m){quitarMala(m);if(c[m]){delete c[m];cambio=true}});
+ if(cambio){try{localStorage.setItem('iptv-cortes',JSON.stringify(c))}catch(e){}}
+}
+function rendirse(msgFinal){
+ if(ultimo&&typeOf(ultimo)==='vivo'&&ficha&&recInt<12){
+  var esp=[6,12,20,30,45,60][Math.min(recInt,5)];recInt++;
+  var g=gen,n=recInt;clearTimeout(recT);
+  estado('Canal caído. Recuperándolo automáticamente… (intento '+n+' de 12, en '+esp+' s)','warn');
+  recT=setTimeout(function(){if(g!==gen)return;olvidarMemoriaCanal(ultimo);reproducir(ficha,menuVersion.selectedIndex<0?0:menuVersion.selectedIndex,true)},esp*1000);
+  return;
+ }
+ estado(msgFinal,'err');reportar(ultimo,false,'sin-solucion');
+}
+// Sondeo en paralelo: pide el manifiesto de varias rutas a la vez y empieza por la primera que responde (en vez de esperar 9-12 s por cada servidor muerto).
+function sondear(url,ms){
+ return new Promise(function(res){
+  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();res(false)},ms);
+  try{fetch(url,{signal:ctl?ctl.signal:undefined,cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(tx){clearTimeout(t);res(/^\s*#EXTM3U/.test(tx||''))}).catch(function(){clearTimeout(t);res(false)})}catch(e){clearTimeout(t);res(false)}
+ });
+}
+function carrera(lista,ms,fin){
+ var n=lista.length,hecho=false,mal=0;
+ if(!n){fin(null);return}
+ lista.forEach(function(u){sondear(u,ms).then(function(v){if(hecho)return;if(v){hecho=true;fin(u)}else if(++mal===n){hecho=true;fin(null)}})});
+}
 // Cloudflare Workers rechazan IP crudas (error 1003) salvo por nombre DNS: IP-con-guiones.sslip.io resuelve a esa IP. Sirve en cualquier puerto (80 incluido).
 function aSslip(u){var m=String(u).match(/^http:\/\/(\d+)\.(\d+)\.(\d+)\.(\d+)(?::(\d+))?(\/.*)?$/i);return m?'http://'+m[1]+'-'+m[2]+'-'+m[3]+'-'+m[4]+'.sslip.io'+(m[5]?':'+m[5]:'')+(m[6]||''):null}
 function esIP(u){return /^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u)}
@@ -960,8 +988,9 @@ video.addEventListener('loadedmetadata',function(){
  if(retomar<video.duration-1)video.currentTime=retomar;
  retomar=0;
 });
-function reproducir(item,indice){
+function reproducir(item,indice,auto){
  if(!item)return;
+ if(!auto){recInt=0;clearTimeout(recT)}
  var cambio=item===ficha&&indice!=null;
  retomar=cambio?video.currentTime:0;
  ficha=item;
@@ -982,7 +1011,18 @@ function reproducir(item,indice){
  candIdx=0;
  limpiar();actual=x;player.classList.remove('hidden');app.classList.add('reproduciendo');marcarActivo();
  titulo.textContent=item.t;subtitulo.textContent=[x.r,x.p,x.g,(x.f||'').toUpperCase()].filter(Boolean).join(' · ');
- arrancar();
+ var sond=[];
+ if(!opciones.length&&x.f==='hls'&&typeOf(x)==='vivo'&&candidatos.length>1){
+  candidatos.forEach(function(c){if(sond.length<4&&/^https?:/i.test(c)&&(/[?=]https?%3A%2F%2F/i.test(c)||/^https:/i.test(c)))sond.push(c)});
+ }
+ if(sond.length>1){
+  var g0=gen;estado('Buscando el servidor que responde…');
+  carrera(sond,6000,function(w){
+   if(g0!==gen)return;
+   if(w){var i=candidatos.indexOf(w);if(i>0){candidatos.splice(i,1);candidatos.unshift(w)}}
+   arrancar();
+  });
+ }else arrancar();
  if(window.matchMedia('(min-width:1001px)').matches===false)window.scrollTo({top:0,behavior:'smooth'});
 }
 function arrancar(){

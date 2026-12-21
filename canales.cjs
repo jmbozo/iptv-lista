@@ -1,0 +1,49 @@
+// Estabilizador de canales en vivo: identidad del canal y respaldos. Funciones puras, sin red ni disco.
+//  - claveCanal: "CL | TNT Sports", "TNT Sports (Opc. 2)" y "TNT Sports HD" son el mismo canal (se une la señal de todos).
+//  - respaldos: elige las mejores copias alternativas (sanas primero, luego las con fallos recientes pero vivas hace poco), de servidores distintos.
+//  - resumen: cuantos canales tienen respaldo, para el panel.
+'use strict'
+const HORA = 3600000
+// Prefijo de pais solo para paises de habla hispana: "UK | Sky Sports" NO se une con "ES | Sky Sports".
+const PREFIJO = /^\s*(?:cl|ar|mx|pe|co|uy|bo|ec|py|ve|es|latam|la|cr|pa|gt|hn|sv|ni|do|cu|pr)\s*(?:\||:|»|›|>|-|–|—|\/)\s+/i
+
+function claveCanal(titulo, baseTitulo) {
+  const limpio = String(titulo || '').replace(PREFIJO, '')
+  return baseTitulo(limpio)
+}
+
+// grupo: [{url, ok, fails, ...}] copias del mismo canal (la principal ya excluida por el llamador).
+// Salud: sana = 0 fallos y validada hace menos de 72 h. Flaca = viva en las ultimas 12 h con hasta 4 fallos seguidos (sirve de ultimo recurso).
+function respaldos(principal, grupo, calidad, ahora, max = 10) {
+  const host = u => { try { return new URL(u).hostname } catch { return '' } }
+  const vistos = new Set([principal])
+  const sanas = [], flacas = []
+  for (const x of grupo) {
+    if (!x || !x.url || vistos.has(x.url)) continue
+    vistos.add(x.url)
+    const edad = ahora - (x.ok || 0)
+    if (!x.fails && edad <= 72 * HORA) sanas.push(x)
+    else if (x.ok && (x.fails || 0) <= 4 && edad <= 12 * HORA) flacas.push(x)
+  }
+  const orden = l => l.sort((a, b) => calidad(b.url) - calidad(a.url))
+  const usados = new Set([host(principal)])
+  const distintos = [], repetidos = []
+  for (const x of [...orden(sanas), ...orden(flacas)]) {
+    const h = host(x.url)
+    if (!h) continue
+    ;(usados.has(h) ? repetidos : distintos).push(x.url)
+    usados.add(h)
+  }
+  return distintos.concat(repetidos).slice(0, max)
+}
+
+function resumen(canales) {
+  // canales: [{alt:[...]}] solo canales en vivo
+  const total = canales.length
+  const sin = canales.filter(c => !(c.alt || []).length).length
+  const uno = canales.filter(c => (c.alt || []).length === 1).length
+  const medio = total ? +(canales.reduce((a, c) => a + (c.alt || []).length, 0) / total).toFixed(2) : 0
+  return { total, sinRespaldo: sin, unRespaldo: uno, conRespaldo: total - sin, respaldoMedio: medio }
+}
+
+module.exports = { claveCanal, respaldos, resumen, PREFIJO }
