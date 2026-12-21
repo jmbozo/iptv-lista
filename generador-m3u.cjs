@@ -66,7 +66,7 @@ const FIXED_FEEDS = [
   { url: 'https://www.m3u.cl/lista/religiosos.m3u', origen: 'm3u.cl', grupo: 'Religiosos', cap: 60, confianza: 2 },
   { url: 'https://www.m3u.cl/lista/infantil.m3u', origen: 'm3u.cl', grupo: 'Infantil', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/regions/latam.m3u', origen: 'iptv-org', grupo: 'TV', cap: 300, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', origen: 'iptv-org', grupo: 'TV', cap: 300, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', origen: 'iptv-org', grupo: 'TV', cap: 800, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/uy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/do.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/ec.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
@@ -119,7 +119,14 @@ const QUERIES = [
   'tv en vivo m3u8 lista in:name,description pushed:>2025-01-01',
   'vod peliculas m3u publico in:name,description,readme',
   'radios tv streaming m3u in:name,description',
-  'public domain films m3u archive in:name,description,readme'
+  'public domain films m3u archive in:name,description,readme',
+  'canales espanoles m3u in:name,description,readme',
+  'canales latinos m3u in:name,description,readme',
+  'canales mexicanos m3u in:name,description,readme',
+  'canales argentinos m3u in:name,description,readme',
+  'canales colombianos peruanos m3u in:name,description,readme',
+  'television hispana m3u8 lista in:name,description',
+  'peliculas en espanol m3u in:name,description,readme'
 ]
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',
@@ -743,6 +750,7 @@ function prioridadCanal(x) {
   const p = PRIORIDADES.pesos
   let s = 0
   if (x.region === REGION_ORDEN[0] || x.region === REGION_ORDEN[1] || esLatino(x)) s += p.latino
+  else if (x.region === REGION_ORDEN[2] || x.region === REGION_ORDEN[3] || esEspanol(x)) s += (p.espanol || 1) * 3
   if (esCanalPelicula(x)) s += p.peliculaCanal
   return s
 }
