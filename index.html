@@ -319,9 +319,37 @@ function reproducirPorUrl(u){
 }
 var vig=null;
 function limpiar(){clearTimeout(vig);if(hls){try{hls.destroy()}catch(e){}hls=null}if(mp){try{mp.destroy()}catch(e){}mp=null}try{video.pause()}catch(e){}video.removeAttribute('src');video.load()}
+function olvidarRuta(u){try{var m=JSON.parse(localStorage.getItem('iptv-ruta')||'{}');if(m[u]){delete m[u];localStorage.setItem('iptv-ruta',JSON.stringify(m))}}catch(e){}}
+// Reproduccion automatica bloqueada (Safari, iPhone, Firefox estricto): reintenta sin sonido y, si tampoco, pide pulsar play sin cambiar de servidor.
+var silenciadoAuto=false;
+function intentarPlay(){
+ var p;try{p=video.play()}catch(e){return}
+ if(p&&p.catch)p.catch(function(e){
+  if(e&&e.name==='NotAllowedError'){
+   clearTimeout(vig);video.muted=true;silenciadoAuto=true;
+   var q;try{q=video.play()}catch(e2){return}
+   if(q&&q.then)q.then(function(){estado('Reproduciendo sin sonido. Pulsa el altavoz del reproductor para activarlo.','warn')}).catch(function(){estado('Pulsa ▶ para iniciar.','warn')});
+  }
+ });
+}
+// Corte durante la reproduccion (solo en vivo): si el video deja de avanzar 15 s, pasa al siguiente servidor.
+var vigT=0,vigCambio=0;
+setInterval(function(){
+ if(!ultimo||video.paused||video.ended||!actual)return;
+ if(typeOf(ultimo)!=='vivo')return;
+ if(video.currentTime<=0.5){vigT=0;return}
+ var t=video.currentTime,ahora=Date.now();
+ if(Math.abs(t-vigT)>0.05){vigT=t;vigCambio=ahora;return}
+ if(ahora-vigCambio>15000){
+  vigCambio=ahora;olvidarRuta(ultimo.u);inicio=Date.now();pass=0;
+  estado('Se cortó la señal. Buscando otro servidor…','warn');
+  siguienteCandidato();
+ }
+},2000);
 function siguienteCandidato(){
  if(cambiando)return;
  cambiando=true;setTimeout(function(){cambiando=false},600);
+ if(ultimo&&rutaGuardada(ultimo.u)===candidatos[candIdx])olvidarRuta(ultimo.u);
  if(inicio&&Date.now()-inicio>90000){estado('No se encontró un servidor que funcione ahora. Prueba más tarde o copia la URL para VLC.','err');reportar(ultimo,false,'sin-solucion');return}
  if(candIdx+1<candidatos.length){
   candIdx++;
@@ -363,7 +391,7 @@ function construirCandidatos(x,mirrors){
 }
 function reproducir(x){
  if(!x)return;
- gen++;pass=0;
+ gen++;pass=0;silenciadoAuto=false;video.muted=false;
  ultimo=x;
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
@@ -388,20 +416,30 @@ function arrancar(){
  if(f==='hls'){
   if(window.Hls&&window.Hls.isSupported()){
    hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:viaProxy?9000:6000,levelLoadingTimeOut:viaProxy?9000:6000,fragLoadingTimeOut:viaProxy?25000:15000,manifestLoadingMaxRetry:otros?0:1,levelLoadingMaxRetry:otros?0:1,fragLoadingMaxRetry:otros?1:3});
-   hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Conectando con el canal…');reportar(ultimo,true,'');video.play().catch(function(){})});
-   hls.on(Hls.Events.ERROR,function(ev,data){if(myGen!==gen)return;if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
+   hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Conectando con el canal…');reportar(ultimo,true,'');intentarPlay()});
+   var recMedia=0,recRed=0,arrancado=false;
+   hls.on(Hls.Events.FRAG_LOADED,function(){arrancado=true});
+   hls.on(Hls.Events.ERROR,function(ev,data){
+    if(myGen!==gen)return;if(!data||!data.fatal)return;
+    var det=String(data.details||'');
+    // Codec que este navegador no puede reproducir (p. ej. HEVC o AC-3): no tiene arreglo en este servidor, pasa al siguiente.
+    var codec=/IncompatibleCodecs|bufferAddCodecError|bufferIncompatibleCodecs/i.test(det);
+    if(!codec&&data.type===Hls.ErrorTypes.MEDIA_ERROR&&recMedia<2&&hls){recMedia++;if(recMedia===2){try{hls.swapAudioCodec()}catch(e){}}try{hls.recoverMediaError();return}catch(e){}}
+    if(!codec&&data.type===Hls.ErrorTypes.NETWORK_ERROR&&arrancado&&recRed<2&&hls){recRed++;try{hls.startLoad();return}catch(e){}}
+    if(codec)estado('Este navegador no reproduce el formato de este servidor. Probando otro…','warn');
+    if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
    hls.loadSource(url);hls.attachMedia(video);
-  } else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Conectando con el canal…')}
+  } else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;intentarPlay();estado('Conectando con el canal…')}
   else estado('Este navegador no soporta HLS.','err');
  } else if(f==='ts'&&window.mpegts&&window.mpegts.isSupported()){
   try{
    mp=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableWorker:true,liveBufferLatencyChasing:true});
    mp.on(mpegts.Events.ERROR,function(t,d){if(myGen!==gen)return;if(mp){try{mp.destroy()}catch(e){}mp=null}siguienteCandidato()});
-   mp.attachMediaElement(video);mp.load();video.play().catch(function(){});estado('Conectando con el canal…');
+   mp.attachMediaElement(video);mp.load();intentarPlay();estado('Conectando con el canal…');
   }catch(e){siguienteCandidato()}
- } else {video.src=url;video.play().then(function(){if(myGen!==gen)return;estado('Reproduciendo.')}).catch(function(){estado('Pulsa play para iniciar.','warn')})}
+ } else {video.src=url;intentarPlay()}
 }
-video.addEventListener('playing',function(){clearTimeout(vig);estado('Reproduciendo.');if(ultimo){guardarRuta(ultimo.u,candidatos[candIdx]);reportar(ultimo,true,'')}});
+video.addEventListener('playing',function(){clearTimeout(vig);inicio=Date.now();pass=0;vigT=video.currentTime;vigCambio=Date.now();estado(silenciadoAuto&&video.muted?'Reproduciendo sin sonido. Pulsa el altavoz del reproductor para activarlo.':'Reproduciendo.',silenciadoAuto&&video.muted?'warn':'');if(ultimo){guardarRuta(ultimo.u,candidatos[candIdx]);reportar(ultimo,true,'')}});
 video.addEventListener('error',function(){if(!video.getAttribute('src'))return;siguienteCandidato()});
 function mover(delta){
  if(!filtrados.length)return;
