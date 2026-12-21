@@ -116,4 +116,26 @@ ok(g.bloqueado('News', 'CNN International', '', 'us', '', 'Norteamérica') && g.
 }
 
 ok(g.repararTitulo('180 (2026) (2026)') === '180 (2026)' && g.repararTitulo('Peli (2019)') === 'Peli (2019)' && g.repararTitulo('A (2020) (2021)') === 'A (2020) (2021)', 'limpia el año repetido sin tocar otros')
+// Estabilizador
+{
+  const H = 3600000, MIN = 60000, now = Date.now(), base = x => x.toLowerCase()
+  const it = (title, url, o) => ({ title, url, ok: now - H, fails: 0, okN: 1, checked: now - H, ...o })
+  const items = {}
+  const add = x => { items[x.url] = x; return x }
+  // A: tuvo fuente buena y ahora caida -> sus dos copias entran a rescate (la sin probar primero)
+  const a1 = add(it('A', 'a1', { ok: now - 30 * H, fails: 2, checked: now - 2 * H }))
+  const a2 = add(it('A', 'a2', { ok: 0, checked: 0, fails: 0 }))
+  // B: titulo vivo con okN bajo -> confirmar; C: fijado hace mas de 30 min -> vigilancia; D: titulo nunca bueno -> no es rescate
+  const b1 = add(it('B', 'b1', { okN: 1 }))
+  const c1 = add(it('C', 'c1', { okN: 5, checked: now - 40 * MIN }))
+  const d1 = add(it('D', 'd1', { ok: 0, fails: 3, checked: now - 2 * H }))
+  const plan = g.planEstabilizacion(items, { c: 'c1' }, now, base)
+  ok(plan.rescate[0] === a2 && plan.rescate.includes(a1) && !plan.rescate.includes(d1), 'rescate: copias de un titulo que perdio su fuente, sin tocar los nunca buenos')
+  ok(plan.vigilancia.includes(c1), 'vigilancia: servidor fijado se repasa a menudo')
+  ok(plan.confirmar.includes(b1) && plan.resumen.titulosEnRiesgo === 1, 'confirmar: servidor aun no estable; cuenta titulos en riesgo')
+  // estabilidad historica baja la calidad
+  const bueno = { ok: 1, fails: 0, tot: 10, bad: 0 }, malo = { ok: 1, fails: 0, tot: 10, bad: 6 }
+  ok(g.calidadEnlace(bueno, 'https://x.com/a') > g.calidadEnlace(malo, 'https://x.com/a'), 'un enlace que falla a menudo vale menos')
+}
+
 console.log('Pruebas OK:', n)

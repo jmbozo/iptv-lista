@@ -1320,8 +1320,14 @@ async function run() {
   await pool(feedsRonda, LIMITES.feedsPool, async f => { await processFeed(f, items) })
 
   let due = []
+  let estabilizador = {}
   {
+    const plan = planEstabilizacion(items, state.pin, now, baseTitulo, { rescate: Math.round(MAX_VALIDAR * 0.2), vigilancia: Math.round(MAX_VALIDAR * 0.15), confirmar: Math.round(MAX_VALIDAR * 0.25) })
+    estabilizador = plan.resumen
+    const prio = new Set(plan.lista)
+    due.push(...plan.lista)
     const candidatosDue = Object.values(items)
+      .filter(x => !prio.has(x))
       .filter(x => (x.fails || 0) < 8)
       .filter(x => {
         if (!x.checked) return true
@@ -1333,7 +1339,8 @@ async function run() {
     const cubos = { tv: [], peliculas: [], series: [] }
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
-    const quotas = { tv: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.tv), peliculas: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.peliculas), series: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.series) }
+    const cupo = Math.max(0, MAX_VALIDAR - due.length)
+    const quotas = { tv: Math.round(cupo * PRIORIDADES.cuotas.tv), peliculas: Math.round(cupo * PRIORIDADES.cuotas.peliculas), series: Math.round(cupo * PRIORIDADES.cuotas.series) }
     for (const k of ['tv', 'peliculas', 'series']) {
       if (k === 'tv') {
         // Busqueda activa: entre igual prioridad, primero los canales que aun no tienen servidor fijado.
@@ -1375,10 +1382,13 @@ async function run() {
       it.cors = !!res.cors
       it.ok = now
       it.fails = 0
+      it.tot = (it.tot || 0) + 1
       it.okN = (it.okN || 0) + 1
       it.motivo = ''
     } catch (e) {
       it.fails = (it.fails || 0) + 1
+      it.tot = (it.tot || 0) + 1
+      it.bad = (it.bad || 0) + 1
       it.okN = 0
       it.motivo = reasonOf(e)
       roundReasons[it.motivo] = (roundReasons[it.motivo] || 0) + 1
@@ -1456,6 +1466,7 @@ async function run() {
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
+    estabilizador,
     fuentes: {
       total: Object.keys(state.feeds).length,
       activas: Object.values(state.feeds).filter(f => !f.retirada).length,
@@ -1506,7 +1517,55 @@ if (require.main === module) {
 // Calidad de un enlace como fuente: HTTPS, dominio (no IP cruda), CORS y validado recientemente; resta fallos.
 function calidadEnlace(it, u) {
   return (/^https:\/\//i.test(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
-    (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5
+    (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5 -
+    (it && it.tot >= 3 ? ((it.bad || 0) / it.tot) * 2 : 0) // estabilidad historica: penaliza enlaces que fallan a menudo
+}
+
+// Estabilizador: reparte parte de cada ronda de validacion en tres tareas, antes de las cuotas normales.
+//  - rescate: titulos que ya tuvieron una fuente buena y ahora no tienen ninguna viva; se prueban TODAS sus copias (sin esperar el retroceso).
+//  - vigilancia: servidores fijados, repasados a menudo para detectar un error enseguida.
+//  - confirmar: servidores recien validados que aun no son estables (okN < 3), para fijarlos pronto.
+function planEstabilizacion(items, pin, now, baseFn, opt) {
+  opt = opt || {}
+  const maxRescate = opt.rescate ?? 400, maxVigilancia = opt.vigilancia ?? 300, maxConfirmar = opt.confirmar ?? 500
+  const MIN = 60000
+  const list = Object.values(items)
+  const vivo = x => x.ok && !(x.fails || 0) && now - x.ok <= 12 * HOUR
+  const conOk = new Set(), vivos = new Set()
+  for (const x of list) {
+    const k = baseFn(x.title)
+    if (!k) continue
+    if (x.ok && now - x.ok <= 7 * 24 * HOUR) conOk.add(k)
+    if (vivo(x)) vivos.add(k)
+  }
+  const usados = new Set()
+  const tomar = (arr, max) => {
+    const out = []
+    for (const x of arr) { if (out.length >= max) break; if (!usados.has(x)) { usados.add(x); out.push(x) } }
+    return out
+  }
+  // Rescate
+  const enRiesgo = new Set()
+  const cand = []
+  for (const x of list) {
+    const k = baseFn(x.title)
+    if (!k || !conOk.has(k) || vivos.has(k) || (x.fails || 0) >= 8) continue
+    if (x.checked && now - x.checked < 15 * MIN) continue
+    enRiesgo.add(k)
+    cand.push(x)
+  }
+  cand.sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0) || (a.fails || 0) - (b.fails || 0) || (b.ok || 0) - (a.ok || 0))
+  const rescate = tomar(cand, maxRescate)
+  // Vigilancia de los fijados
+  const fijados = Object.values(pin || {}).map(u => items[u]).filter(x => x && (!x.checked || now - x.checked >= 30 * MIN))
+  fijados.sort((a, b) => (a.checked || 0) - (b.checked || 0))
+  const vigilancia = tomar(fijados, maxVigilancia)
+  // Confirmar los que aun no son estables
+  const conf = list.filter(x => vivo(x) && (x.okN || 0) < 3 && now - (x.checked || 0) >= 20 * MIN)
+  const sinPin = x => (pin && pin[baseFn(x.title)] ? 1 : 0)
+  conf.sort((a, b) => sinPin(a) - sinPin(b) || (b.okN || 0) - (a.okN || 0) || (a.checked || 0) - (b.checked || 0))
+  const confirmar = tomar(conf, maxConfirmar)
+  return { rescate, vigilancia, confirmar, lista: [...rescate, ...vigilancia, ...confirmar], resumen: { rescate: rescate.length, vigilancia: vigilancia.length, confirmar: confirmar.length, titulosEnRiesgo: enRiesgo.size } }
 }
 function actualizarFijados(pin, items, now, baseFn) {
   const vivo = it => it && it.ok && now - it.ok <= 120 * HOUR && (it.fails || 0) < 3
@@ -1532,5 +1591,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, planEstabilizacion, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
