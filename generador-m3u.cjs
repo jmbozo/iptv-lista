@@ -346,6 +346,7 @@ function reasonOf(e) {
   if (e && e.status === 429) return 'limite'
   if (e && (e.name === 'TimeoutError' || /timeout|abort/i.test(e.message || ''))) return 'tiempo_agotado'
   if (/HTML/i.test(e && e.message || '')) return 'respuesta_html'
+  if (/DRM/i.test(e && e.message || '')) return 'drm'
   if (/No es HLS|HLS sin|Sin firma|TS inv|EBML|formato/i.test(e && e.message || '')) return 'formato_invalido'
   return 'sin_respuesta'
 }
@@ -354,6 +355,7 @@ async function validateHls(url, depth = 0) {
   if (depth > 2) throw new Error('HLS demasiado anidado')
   const txt = await getText(url, 15000, { accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain, */*' })
   if (!/^#EXTM3U/.test(txt.trim())) throw new Error('No es HLS')
+  if (/#EXT-X-KEY:[^\r\n]*(METHOD=SAMPLE-AES|KEYFORMAT="(?:com\.apple\.streamingkeydelivery|edef8ba9|com\.microsoft\.playready))/i.test(txt)) throw new Error('DRM no soportado')
   const subs = /#EXT-X-MEDIA:[^\r\n]*TYPE=SUBTITLES/i.test(txt)
   if (/#EXT-X-STREAM-INF/i.test(txt)) {
     const variant = firstUri(txt)
@@ -770,7 +772,9 @@ function ordenarLive(live) {
 }
 
 function buildCatalog(live, report, now) {
-  const datos = live.map(x => ({
+  const datos = live
+    .filter(x => !(/\[Geo-blocked\]/i.test(x.title || '') && !['Chile', 'Latinoamérica'].includes(x.region)))
+    .map(x => ({
     t: x.title,
     u: x.url,
     g: x.group || 'General',
