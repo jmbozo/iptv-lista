@@ -633,6 +633,19 @@ function vistaSerie(c){
   h+='<button type="button" class="ep'+on+mal+'" data-u="'+esc(e.x.u)+'"><b>'+e.cap+'</b><span>'+esc(e.tit||('Capítulo '+e.cap))+'</span></button>'});
  return h+'</div></div>';
 }
+// Al terminar un capitulo pasa al siguiente de la misma serie (por temporada y numero); si era el ultimo de la temporada, salta a la siguiente.
+function claveSerie(a){return norm(a.serie).replace(/[^a-z0-9]+/g,' ').trim()}
+function siguienteCapitulo(){
+ if(!ficha||typeOf(ficha)!=='series')return;
+ var a=epDe(ficha);if(!a)return;
+ var k=claveSerie(a),lista=[],vistos={};
+ for(var i=0;i<datos.length;i++){var d=datos[i];if(typeOf(d)!=='series')continue;var e=epDe(d);if(!e||claveSerie(e)!==k)continue;var kk=e.temp+'x'+e.cap;if(vistos[kk])continue;vistos[kk]=1;lista.push({x:d,temp:e.temp,cap:e.cap})}
+ lista.sort(function(p,q){return p.temp-q.temp||p.cap-q.cap});
+ for(var j=0;j<lista.length;j++){if(lista[j].temp===a.temp&&lista[j].cap===a.cap){
+  var sig=lista[j+1];while(sig&&fallidos[sig.x.u]){j++;sig=lista[j+1]}
+  if(sig){if(serieAbierta===k){serieTemp=sig.temp;render(false)}reproducir(sig.x)}
+  return}}
+}
 function abrirSerie(k){serieAbierta=k;serieTemp=0;render(false)}
 var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',documentales:'Documentales',deportes:'Deportes',infantil:'Infantil',estrenos:'Estrenos'};
 function tarjeta(x){if(x._carpeta)return tarjetaSerie(x);var live=typeOf(x)==='vivo';
@@ -690,6 +703,7 @@ grid.addEventListener('click',function(e){
  var tb=e.target.closest('.temp-btn');if(tb){serieTemp=+tb.dataset.t;render(false);return}
  var c=e.target.closest('.card,.destacado,.ep');if(c)reproducirPorUrl(c.dataset.u)});
 masBtn.addEventListener('click',function(){limite+=PAGINA;render(false)});
+video.addEventListener('ended',function(){siguienteCapitulo()});
 function reproducirPorUrl(u){
  var x=null;for(var i=0;i<datos.length;i++){if(datos[i].u===u){x=datos[i];break}}
  if(x)reproducir(x);
