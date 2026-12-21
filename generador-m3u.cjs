@@ -283,7 +283,17 @@ const PELI_QUERIES = [
   'cartelera peliculas m3u in:name,description,readme',
   'peliculas clasicas m3u in:name,description,readme',
   'peliculas infantiles animadas m3u in:name,description,readme',
-  'peliculas terror accion comedia m3u in:name,description,readme'
+  'peliculas terror accion comedia m3u in:name,description,readme',
+  'peliculas 2024 m3u in:name,description,readme',
+  'peliculas 2023 m3u in:name,description,readme',
+  'estrenos 2026 peliculas latino in:name,description,readme',
+  'peliculas ciencia ficcion m3u in:name,description,readme',
+  'peliculas romance drama m3u in:name,description,readme',
+  'peliculas animacion familia m3u in:name,description,readme',
+  'peliculas en castellano m3u in:name,description,readme',
+  'movies spanish subtitles m3u8 in:name,description,readme',
+  'pelis gratis lista m3u8 in:name,description,readme',
+  'vod latino m3u8 in:name,description,readme pushed:>2025-09-01'
 ]
 const CODE_QUERIES = [
   'extension:m3u "español latino" "castellano"',
@@ -331,7 +341,26 @@ const CODE_QUERIES = [
   'extension:m3u radio',
   'extension:m3u cultura',
   'extension:m3u8 latino',
-  'extension:m3u canales chilenos'
+  'extension:m3u canales chilenos',
+  'extension:m3u "HBO" "Cinemax" "latino"',
+  'extension:m3u8 "Warner" "AMC" "Star" "cine"',
+  'extension:m3u "TNT" "Space" "Studio Universal"',
+  'extension:m3u8 "Cine Latino" "Cine Canal"',
+  'extension:m3u8 "tvg-id" ".cl" "Chile"',
+  'extension:m3u "TVN" "Mega" "Chilevision" "Canal 13"',
+  'extension:m3u8 "Mexico" "Azteca" "Canal 5"',
+  'extension:m3u "Espana" "La 1" "Antena 3" "Telecinco"',
+  'extension:m3u8 "Uruguay" "TV" "HD"',
+  'extension:m3u8 "Ecuador" "TV" "HD"',
+  'extension:m3u "Bolivia" "TV" "HD"',
+  'extension:m3u8 "Pluto" "latino"',
+  'extension:m3u "Disney" "Nickelodeon" "Cartoon" "latino"',
+  'extension:m3u8 "ESPN" "Fox Sports" "latino"',
+  'extension:m3u "peliculas" "2026"',
+  'extension:m3u8 "peliculas" "2025" "latino"',
+  'extension:m3u "serie" "T01" "E01"',
+  'extension:m3u8 "temporada" "capitulo"',
+  'extension:m3u "tvg-logo" "pelicula" "mp4"'
 ]
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',
@@ -923,7 +952,7 @@ async function discoverGitHub(state, errors) {
 async function discoverPeliculas(state, errors) {
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
-  const porRonda = Math.min(PELI_QUERIES.length, LIMITES.peliConsultas || 8)
+  const porRonda = Math.min(PELI_QUERIES.length, LIMITES.peliConsultas || 12)
   const queries = []
   for (let i = 0; i < porRonda; i++) {
     queries.push(PELI_QUERIES[(state.peliIndex || 0) % PELI_QUERIES.length])
@@ -965,7 +994,7 @@ async function discoverCode(state, errors) {
   state.lastCode = now
   const headers = { authorization: 'Bearer ' + token }
   let added = 0
-  const nCons = LIMITES.codeConsultas || 6
+  const nCons = LIMITES.codeConsultas || 8
   for (let k = 0; k < nCons; k++) {
     const q = CODE_QUERIES[(state.codeIndex || 0) % CODE_QUERIES.length]
     state.codeIndex = ((state.codeIndex || 0) + 1) % CODE_QUERIES.length
@@ -1888,7 +1917,7 @@ async function buscarServidores(state, items, errors) {
 }
 
 // Busqueda fuera de GitHub (sin clave): GitLab y Codeberg (listas M3U en repos publicos) e Internet Archive (peliculas por titulo).
-const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u', '24/7', 'canales 24/7', 'tv 24/7', 'series 24/7', 'caricaturas 24/7', 'peliculas 24/7', 'anime 24/7', 'fast channels', 'canales tematicos', 'simpsons']
+const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u', '24/7', 'canales 24/7', 'tv 24/7', 'iptv hbo', 'iptv cine premium', 'iptv warner amc', 'iptv deportes latino', 'iptv chile tvn mega', 'iptv mexico azteca', 'iptv espana tdt', 'peliculas 2026', 'peliculas 2025', 'estrenos 2026', 'peliculas terror latino', 'peliculas animadas latino', 'series completas latino', 'telenovelas latino', 'pluto tv latino', 'samsung tv plus latino', 'canales fast latino', 'series 24/7', 'caricaturas 24/7', 'peliculas 24/7', 'anime 24/7', 'fast channels', 'canales tematicos', 'simpsons']
 async function listaForja(base, state, errors, q, nombre) {
   let nuevos = 0
   const host = nombre === 'gitea' ? 'gitea.com' : 'codeberg.org' // Codeberg y Gitea.com comparten la misma API
