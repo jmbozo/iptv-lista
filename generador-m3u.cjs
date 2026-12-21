@@ -185,7 +185,11 @@ const SEEDS = [
   'https://www.wirelesshack.org/best-free-m3u-playlist-urls.html',
   'https://www.androidsis.com/descargar-listas-m3u/',
   'https://doubo.tv/en/lists/',
-  'https://iptv-search.com/'
+  'https://iptv-search.com/',
+  'https://www.free-codecs.com/app/iptv-finder/playlist/',
+  'https://channelpeek.com/browse',
+  'https://tubez.org/guide',
+  'https://iptvplayerhq.com/'
 ]
 const PAISES = {
   cl: 'Chile', ar: 'Argentina', bo: 'Bolivia', br: 'Brasil', co: 'Colombia', cr: 'Costa Rica',
@@ -702,6 +706,11 @@ async function discoverFuentes(state, errors) {
       const txt = await getRawText(seed)
       const re = /https?:\/\/[^\s"'<>()]+\.m3u8?(?:\?[^\s"'<>)]*)?/gi
       for (const m of txt.match(re) || []) links.add(m.replace(/[.,;]+$/, ''))
+      const reRel = /(?:href|src|data-url)\s*=\s*["']([^"']+\.m3u8?(?:\?[^"']*)?)["']/gi
+      let mr
+      while ((mr = reRel.exec(txt))) {
+        try { links.add(new URL(mr[1].replace(/&amp;/g, '&'), seed).href) } catch {}
+      }
     } catch (e) {
       errors.push('Seed ' + seed + ': ' + e.message)
     }
@@ -808,6 +817,49 @@ async function ingestPluto(state, items, errors) {
     item.idioma = 'es'
     items[url] = item
     added++
+  }
+  return added
+}
+
+// Directorios web (sin GitHub): iptvplaylist.app incrusta canales {name, group, url} por pais.
+const DIRECTORIOS = [
+  ['chile', 'cl'], ['mexico', 'mx'], ['argentina', 'ar'], ['spain', 'es'], ['colombia', 'co'], ['peru', 'pe'],
+  ['venezuela', 've'], ['ecuador', 'ec'], ['uruguay', 'uy'], ['paraguay', 'py'], ['bolivia', 'bo'],
+  ['costa-rica', 'cr'], ['guatemala', 'gt'], ['dominican-republic', 'do'], ['cuba', 'cu']
+]
+const GRUPO_EN = { news: 'Noticias', sports: 'Deportes', movies: 'Películas', series: 'Series', kids: 'Infantil', music: 'Música', documentary: 'Documentales', comedy: 'TV', entertainment: 'TV', general: 'TV', public: 'TV', classic: 'Series', culture: 'TV', family: 'Infantil', religious: 'Religiosos', science: 'Documentales', travel: 'TV', weather: 'TV', lifestyle: 'TV', education: 'TV' }
+async function ingestDirectorio(state, items, errors) {
+  if (state.lastDir && now - state.lastDir < 2 * HOUR) return 0
+  state.lastDir = now
+  let added = 0
+  for (let k = 0; k < 4; k++) {
+    const [slug, code] = DIRECTORIOS[(state.dirIdx || 0) % DIRECTORIOS.length]
+    state.dirIdx = ((state.dirIdx || 0) + 1) % DIRECTORIOS.length
+    try {
+      const raw = await getRawText('https://iptvplaylist.app/playlists/' + slug, 20000, 4000000)
+      const txt = raw.replace(/\\"/g, '"').replace(/\\u0026/g, '&').replace(/\\\//g, '/')
+      const re = /\{[^{}]*"name"\s*:\s*"([^"]{2,150})"[^{}]*"url"\s*:\s*"(https?:\/\/[^"]+)"[^{}]*\}/g
+      let m
+      while ((m = re.exec(txt)) && added < 500) {
+        const name = clean(m[1])
+        const url = m[2].replace(/&amp;/g, '&')
+        if (!/^https?:\/\//i.test(url) || items[url]) continue
+        const gm = m[0].match(/"group"\s*:\s*"([^"]*)"/)
+        const gs = gm ? gm[1].split(';').map(s => s.trim().toLowerCase()) : []
+        let grupo = 'TV'
+        for (const g of gs) { if (GRUPO_EN[g]) { grupo = GRUPO_EN[g]; break } }
+        const item = makeItem({ url, title: name, attrs: { 'tvg-name': name }, group: '', groupOverride: grupo }, { url: 'https://iptvplaylist.app/playlists/' + slug, origen: 'directorio', grupo })
+        item.group = grupo
+        item.pais = code
+        item.paisNombre = PAISES[code] || code.toUpperCase()
+        item.region = regionDe(code, grupo)
+        item.idioma = 'es'
+        items[url] = item
+        added++
+      }
+    } catch (e) {
+      errors.push('Directorio ' + slug + ': ' + e.message)
+    }
   }
   return added
 }
@@ -1061,6 +1113,7 @@ async function run() {
   const code = await discoverCode(state, errors)
   const api = await discoverApi(state, items, errors)
   const pluto = await ingestPluto(state, items, errors)
+  const directorio = await ingestDirectorio(state, items, errors)
   // Fuera Internet Archive (cine antiguo con licencia CC).
   for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
   const archiveAdded = 0
@@ -1210,6 +1263,7 @@ async function run() {
       apiNuevas: api && api.nuevos ? api.nuevos : 0,
       codeNuevas: code && code.nuevos ? code.nuevos : 0,
       plutoNuevas: pluto || 0,
+      directorioNuevas: directorio || 0,
       retiradas: Object.values(state.feeds).filter(f => f.retirada).map(f => f.origen)
     },
     github,
