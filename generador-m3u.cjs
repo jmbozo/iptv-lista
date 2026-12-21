@@ -977,7 +977,7 @@ async function run() {
     if (porTitulo.has(kTit)) {
       const p = porTitulo.get(kTit)
       if (!p.alt) p.alt = []
-      if (p.alt.length < 3) p.alt.push(x.url)
+      if (p.alt.length < 6) p.alt.push(x.url)
       continue
     }
     porTitulo.set(kTit, x)

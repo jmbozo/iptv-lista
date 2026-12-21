@@ -159,7 +159,13 @@ var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
 proxyInput.addEventListener('change',function(){localStorage.setItem('proxyIptv',proxyInput.value.trim())});
-function proxiesList(){var p=(localStorage.getItem('proxyIptv')||'').trim();if(p)return [p];if(Array.isArray(window.IPTV_PROXIES)&&window.IPTV_PROXIES.length)return window.IPTV_PROXIES.slice();return window.IPTV_PROXY?[window.IPTV_PROXY]:[]}
+var proxiesRemotos=null;
+function proxiesList(){var p=(localStorage.getItem('proxyIptv')||'').trim();if(p)return [p];if(proxiesRemotos&&proxiesRemotos.length)return proxiesRemotos.slice();if(Array.isArray(window.IPTV_PROXIES)&&window.IPTV_PROXIES.length)return window.IPTV_PROXIES.slice();return window.IPTV_PROXY?[window.IPTV_PROXY]:[]}
+fetch('config.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+ var m=t.match(/IPTV_PROXIES\s*=\s*\[([\s\S]*?)\]/);if(!m)return;
+ var arr=[],re=/'([^']+)'|"([^"]+)"/g,mm;while((mm=re.exec(m[1])))arr.push(mm[1]||mm[2]);
+ if(arr.length)proxiesRemotos=arr;
+}).catch(function(){});
 function proxifyCon(u,p){if(!p)return u;if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));return p+encodeURIComponent(u)}
 function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
 function typeOf(x){
