@@ -556,6 +556,22 @@ function anioItem(x){
  if(!a){var m=String(x.t||'').match(/\((19|20)\d{2}\)/);if(m)a=+m[0].slice(1,5)}
  x._a=a;return a;
 }
+// Canales de cine: primero las marcas premium (HBO, Cinemax, Paramount, Warner, AMC, Star, Cinecanal, Studio Universal, Sony, TNT, Space, Golden...),
+// luego los canales de cine en español y al final el resto. Suma el español/latino y la calidad; resta lo que dice "Not 24/7" o "Geo-blocked".
+var RE_PREMIUM1=/\b(hbo|cinemax|paramount|warner|amc|star channel|star life|cinecanal|studio universal|sony movies|sony channel|tnt|space|golden|canal hollywood|fox movies|fx|universal|de pelicula|cine premiere|tcm|mgm|lionsgate|starz|showtime|epix|filmin|film&arts)\b/;
+var RE_PREMIUM2=/\b(filmex|cine latino|cine mexicano|cine argentino|cine clasico|cine de oro|atrescine|cinelife|cinear|runtime|wow peliculas|rakuten|pluto tv|next hd)\b/;
+function premiumCine(x){
+ if(x._pc!==undefined)return x._pc;
+ var t=norm(x.t),p=0;
+ if(RE_PREMIUM1.test(t)&&!/\b(sports?|deportes|series|kids|junior)\b/.test(t))p=100;else if(RE_PREMIUM1.test(t))p=60;else if(RE_PREMIUM2.test(t))p=40;
+ var r=rangoIdioma(x);if(r<=3)p+=(4-r)*4;
+ else if(/\b(latin|latam|latino|latina|latinoamerica|espanol|spanish|castellano)\b/.test(t))p+=10;
+ if(/\b(fhd|1080|uhd|4k)\b/.test(t))p+=6;else if(/\b720\b|\bhd\b/.test(t))p+=3;
+ if(/not 24\/7|no 24\/7/.test(t))p-=30;
+ if(/geo-?blocked/.test(t))p-=20;
+ x._pc=p;return p;
+}
+function ordenarCine(arr){return arr.map(function(x,i){return[x,i]}).sort(function(a,b){return premiumCine(b[0])-premiumCine(a[0])||a[1]-b[1]}).map(function(p){return p[0]})}
 function ordenIdioma(a,b){
  var ra=rangoIdioma(a),rb=rangoIdioma(b);if(ra!==rb)return ra-rb;
  var va=typeOf(a)==='vivo'?1:0,vb=typeOf(b)==='vivo'?1:0;if(va!==vb)return va-vb;
@@ -579,6 +595,7 @@ function visibles(){
  // Peliculas: por fecha, de la mas nueva a la mas antigua (sin año al final, las recien subidas primero); el idioma solo desempata.
  if(nav==='peliculas'&&!terms.length){ok.sort(function(a,b){var ya=anioItem(a)||0,yb=anioItem(b)||0;return (yb-ya)||((b.n||0)-(a.n||0))||(rangoIdioma(a)-rangoIdioma(b))});return ok.concat(mal)}
  ok.sort(ordenIdioma);
+ if(nav==='vivo'&&genSel==='cine'&&!terms.length)ok=ordenarCine(ok);
  // Con busqueda: primero los que empiezan por lo escrito, luego los que lo contienen en el titulo, luego el resto.
  if(terms.length){var t0=terms[0];var pt=function(x){var n=norm(x.t);return n.indexOf(t0)===0?0:(n.indexOf(t0)>0?1:2)};ok=ok.map(function(x,i){return[x,i]}).sort(function(a,b){return pt(a[0])-pt(b[0])||a[1]-b[1]}).map(function(p){return p[0]})}
  return nav==='series'?agruparSeries(ok).concat(agruparSeries(mal)):ok.concat(mal);
@@ -668,6 +685,7 @@ function filasInicio(){
  var por={},h='';
  for(var i=0;i<filtrados.length;i++){var x=filtrados[i];if(fallidos[x.u])continue;var g=generoDe(x);(por[g]=por[g]||[]).push(x)}
  ORDEN_FILAS.forEach(function(g){var a=por[g];if(!a||!a.length)return;
+  if(g==='cine')a=ordenarCine(a);
   h+='<section class="fila"><div class="fila-cab"><h3>'+esc(NOMBRE_GEN[g]||g)+'</h3><span>'+a.length+'</span><button type="button" class="ver" data-gen="'+g+'">Ver todo ›</button></div>'+
    '<div class="fila-wrap"><button type="button" class="flecha izq" aria-label="Anterior">‹</button><div class="carril">'+a.slice(0,24).map(tarjeta).join('')+'</div><button type="button" class="flecha der" aria-label="Siguiente">›</button></div></section>'});
  return h;
