@@ -266,8 +266,38 @@ function poblarFiltros(){
   if(t!=='vivo'&&((x.y&&x.y>=ANIO-2)||(x.n&&Date.now()-x.n<14*86400000)))cont.estrenos++;
  }
  function fill(sel,arr){var keep=sel.value;while(sel.options.length>1)sel.remove(1);arr.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;sel.add(o)});sel.value=arr.indexOf(keep)>=0?keep:''}
+ regiones.sort(function(a,b){var i=ORD_REG.indexOf(a),j=ORD_REG.indexOf(b);return (i<0?99:i)-(j<0?99:j)||String(a).localeCompare(String(b),'es')});
+ paises.sort(function(a,b){var i=PAISES_ES.indexOf(a),j=PAISES_ES.indexOf(b);return (i<0?99:i)-(j<0?99:j)||String(a).localeCompare(String(b),'es')});
+ // Categorias: por texto, ignorando banderas/emoji al inicio; las que mencionan espanol/latino/paises hispanos primero.
+ var limpio=function(t){return String(t).replace(/^[^A-Za-zÀ-ÿ0-9]+/,'')};
+ var esGrupo=function(t){return /(chile|latin|espa[nñ]ol|espa[nñ]a|argentin|m[eé]xic|colomb|per[uú]|venezuel|ecuador|bolivia|paragu|urugu|castellano)/i.test(t)?0:1};
+ grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;
+}
+// Orden: primero lo que hablamos (Chile, Latinoamerica, Espana y espanol); peliculas/series de mas nueva a mas antigua; canales en vivo despues.
+var ORD_REG=['Chile','Latinoamérica','España','Español','Norteamérica','Europa','Internacional'];
+var PAISES_ES=['Chile','Argentina','México','Colombia','Perú','Venezuela','Ecuador','Bolivia','Paraguay','Uruguay','Costa Rica','Panamá','Guatemala','Honduras','El Salvador','Nicaragua','República Dominicana','Puerto Rico','Cuba','España'];
+function rangoIdioma(x){
+ if(x._r!==undefined)return x._r;var r,reg=x.r,p=x.p;
+ if(p==='Brasil'||p==='Portugal')r=6;
+ else if(reg==='Chile'||p==='Chile')r=0;
+ else if(reg==='Latinoamérica'||(PAISES_ES.indexOf(p)>=0&&p!=='España'))r=1;
+ else if(reg==='España'||reg==='Español'||p==='España')r=2;
+ else if(/(latino|latina|espanol|castellano|doblad|spanish|\blat\b)/.test(norm(x.t+' '+x.g)))r=3;
+ else r=5;
+ x._r=r;return r;
+}
+function anioItem(x){
+ if(x._a!==undefined)return x._a;var a=x.y>0?x.y:0;
+ if(!a){var m=String(x.t||'').match(/\((19|20)\d{2}\)/);if(m)a=+m[0].slice(1,5)}
+ x._a=a;return a;
+}
+function ordenIdioma(a,b){
+ var ra=rangoIdioma(a),rb=rangoIdioma(b);if(ra!==rb)return ra-rb;
+ var va=typeOf(a)==='vivo'?1:0,vb=typeOf(b)==='vivo'?1:0;if(va!==vb)return va-vb;
+ if(!va){var ya=anioItem(a),yb=anioItem(b);if(ya!==yb)return yb-ya;if((b.n||0)!==(a.n||0))return (b.n||0)-(a.n||0)}
+ return 0;
 }
 function visibles(){
  var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[];
@@ -280,7 +310,8 @@ function visibles(){
   if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
   if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
  }
- if(nav==='estrenos'){estr.sort(function(a,b){return (b.y||0)-(a.y||0)||(b.n||0)-(a.n||0)});return estr.concat(mal)}
+ if(nav==='estrenos'){estr.sort(ordenIdioma);return estr.concat(mal)}
+ ok.sort(ordenIdioma);
  return ok.concat(mal);
 }
 var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',estrenos:'Estrenos'};
