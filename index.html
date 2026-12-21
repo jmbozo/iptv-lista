@@ -137,7 +137,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
   <input id="q" type="search" placeholder="Buscar canal, película o categoría  ( / )" aria-label="Buscar">
   <select id="sr" aria-label="Región"><option value="">Todas las regiones</option></select>
   <select id="sp" aria-label="País"><option value="">Todos los países</option></select>
-  <select id="sg" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+  <select id="sg" aria-label="Género de cine"><option value="">Género de cine</option></select>
   <div class="acciones">
     <span class="ciclo" id="ciclo">Cargando ciclo…</span>
     <button type="button" id="recargar">Recargar</button>
@@ -307,6 +307,30 @@ function generoDe(x){
  x._g=r;return r;
 }
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+// Generos de cine: el desplegable solo lista estos (y solo los que tienen contenido).
+var GEN_CINE={
+ 'Acción':/\b(accion|action|artes marciales|kung fu|belico|guerra)\b/,
+ 'Aventura':/\b(aventura|aventuras|adventure)\b/,
+ 'Animación':/\b(animacion|animada|animacao|animation|animated|anime|cartoon)\b/,
+ 'Ciencia ficción':/\b(ciencia ficcion|sci-?fi|science fiction|fantasia|fantasy)\b/,
+ 'Comedia':/\b(comedia|comedy|humor|comico)\b/,
+ 'Crimen y misterio':/\b(crimen|crime|misterio|mystery|policial|policiaca|detective)\b/,
+ 'Drama':/\b(drama|dramas)\b/,
+ 'Familiar':/\b(familiar|familia|family|infantil|kids)\b/,
+ 'Romance':/\b(romance|romantica|romantico|amor)\b/,
+ 'Suspenso':/\b(suspenso|suspense|thriller|intriga)\b/,
+ 'Terror':/\b(terror|horror|miedo|zombie|zombi)\b/,
+ 'Western':/\b(western|oeste|vaquero)\b/,
+ 'Clásicos':/\b(clasico|clasicos|classic|classics|retro|cine antiguo|mudo)\b/
+};
+function esCine(x){return typeOf(x)==='peliculas'||generoDe(x)==='cine'}
+function pintarGeneros(){
+ var cnt={},keep=sg.value;
+ for(var i=0;i<datos.length;i++){var x=datos[i];if(!esCine(x))continue;var t=norm(x.g+' '+x.t);for(var k in GEN_CINE)if(GEN_CINE[k].test(t))cnt[k]=(cnt[k]||0)+1}
+ while(sg.options.length>1)sg.remove(1);
+ Object.keys(GEN_CINE).forEach(function(k){if(!cnt[k])return;var o=document.createElement('option');o.value=k;o.textContent=k+' ('+cnt[k]+')';sg.add(o)});
+ sg.value=cnt[keep]?keep:'';
+}
 var CATEGORIAS=[['','Todos'],['noticias','Noticias'],['deportes','Deportes'],['infantil','Infantil'],['musica','Música'],['documentales','Documentales'],['novelas','Novelas'],['cocina','Cocina y estilo de vida'],['religion','Religión'],['cine','Cine'],['series','Series'],['otro','Variedades']];
 var NOMBRE_GEN={};CATEGORIAS.forEach(function(c){NOMBRE_GEN[c[0]]=c[1]});
 function pintarChips(gc,total){
@@ -331,7 +355,7 @@ function poblarFiltros(){
  var limpio=function(t){return String(t).replace(/^[^A-Za-zÀ-ÿ0-9]+/,'')};
  var esGrupo=function(t){return /(chile|latin|espa[nñ]ol|espa[nñ]a|argentin|m[eé]xic|colomb|per[uú]|venezuel|ecuador|bolivia|paragu|urugu|castellano)/i.test(t)?0:1};
  grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
- fill(sr,regiones);fill(sp,paises);fill(sg,grupos);pintarChips(gc,nVivo);
+ fill(sr,regiones);fill(sp,paises);pintarGeneros();pintarChips(gc,nVivo);
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-documentales').textContent=cont.documentales;
  // Oculta pestañas sin contenido (p. ej. Series mientras todas sean canales).
  ['peliculas','series','documentales','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
@@ -369,7 +393,7 @@ function visibles(){
   if(nav==='vivo'&&genSel&&generoDe(x)!==genSel)continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
-  if(sg.value&&x.g!==sg.value)continue;
+  if(sg.value&&!(esCine(x)&&GEN_CINE[sg.value].test(norm(x.g+' '+x.t))))continue;
   if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r+' '+(NOMBRE_GEN[generoDe(x)]||''));var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
   if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
  }
