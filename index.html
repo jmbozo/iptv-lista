@@ -47,6 +47,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tab small{font:400 12px var(--cuerpo);margin-left:6px;color:var(--tenue)}
 .generos{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}
 .generos .gen{background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 14px;color:var(--tenue);font:600 13px var(--cuerpo);cursor:pointer}
+.generos .gen small{margin-left:6px;opacity:.6;font-weight:500}
+.vacio .gen{margin-top:12px;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 14px;color:var(--texto);font:600 13px var(--cuerpo,inherit);cursor:pointer}
 .generos .gen:hover{color:var(--texto)}
 .generos .gen[aria-pressed=true]{color:var(--texto);border-color:var(--acento);background:var(--panel2)}
 .generos.hidden{display:none}
@@ -116,7 +118,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
 <div class="barra-carga" id="barraCarga" aria-hidden="true"></div>
 <header class="top">
   <span class="marca">IPTV<i>.</i></span>
-  <input id="q" type="search" placeholder="Buscar canal, película o serie" aria-label="Buscar">
+  <input id="q" type="search" placeholder="Buscar canal, película o categoría  ( / )" aria-label="Buscar">
   <select id="sr" aria-label="Región"><option value="">Todas las regiones</option></select>
   <select id="sp" aria-label="País"><option value="">Todos los países</option></select>
   <select id="sg" aria-label="Categoría"><option value="">Todas las categorías</option></select>
@@ -159,15 +161,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
       <button class="tab" role="tab" aria-selected="false" data-nav="estrenos">Estrenos<small id="c-estrenos"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="todo">Todos<small id="c-todo"></small></button>
     </div>
-    <div class="generos" id="generos" role="group" aria-label="Género de canales en vivo">
-      <button type="button" class="gen" data-gen="" aria-pressed="true">Todos</button>
-      <button type="button" class="gen" data-gen="noticias" aria-pressed="false">Noticias</button>
-      <button type="button" class="gen" data-gen="musica" aria-pressed="false">Música</button>
-      <button type="button" class="gen" data-gen="documentales" aria-pressed="false">Documentales</button>
-      <button type="button" class="gen" data-gen="cine" aria-pressed="false">Cine</button>
-      <button type="button" class="gen" data-gen="series" aria-pressed="false">Series</button>
-      <button type="button" class="gen" data-gen="otro" aria-pressed="false">Variedades</button>
-    </div>
+    <div class="generos" id="generos" role="group" aria-label="Categoría de canales en vivo"></div>
     <div id="grid" class="grid"><p class="vacio">Cargando la lista…</p></div>
     <div class="mas"><button type="button" id="mas" class="hidden">Mostrar más</button></div>
   </section>
@@ -283,11 +277,14 @@ var GEN_RE={
  infantil:/\b(infantil|kids|kid|ninos|nino|cartoon|cartoons|disney|nick|nickelodeon|boomerang|baby|junior|anime|toon|pocoyo|clan|dibujos|peque|tooncast|cartoonito|dreamworks|paka paka|zoo moo|duck tv|babytv)\b/,
  noticias:/\b(noticia|noticias|news|cnn|24h|24 horas|ntn24|telesur|dw|euronews|al jazeera|bbc world|france 24|tn|c5n|a24|canal 24|informacion|informativo)\b/,
  musica:/\b(music|musica|mtv|vevo|radio|hits|reggaeton|salsa|pop|rock|fm|cumbia|tropical|videos|clip|concert|karaoke|stingray|vallenato|bachata)\b/,
+ novelas:/\b(novela|novelas|telenovela|telenovelas|tlnovelas|estrellas|romance|melodrama)\b/,
+ religion:/\b(dios|cristian[oa]s?|catolic[oa]s?|iglesia|biblia|evangel\w*|ewtn|gospel|cristo|jesus|vaticano|religios[oa]s?|alabanza|adoracion|tbn|enlace|yeshua|rosario)\b/,
+ cocina:/\b(cocina|cook|cooking|food|gourmet|receta|recetas|chef|sabor|sabores|lifestyle|estilo de vida|hogar|decoracion|moda|fashion|salud|belleza|turismo|bienestar)\b/,
  documentales:/\b(documental|documentales|documentary|discovery|history|historia|nat geo|national geographic|animal planet|nasa|science|ciencia|naturaleza|nature|viajes|travel|investigation|smithsonian|curiosity)\b/
 };
 function generoDe(x){
  if(x._g!==undefined)return x._g;
- var gn=norm(x.g),t=norm(x.t+' '+x.g),r='otro',ks=['deportes','infantil','noticias','musica','documentales'];
+ var gn=norm(x.g),t=norm(x.t+' '+x.g),r='otro',ks=['deportes','infantil','noticias','musica','documentales','novelas','religion','cocina'];
  if(typeOf(x)==='vivo'){
   if(/movie|pelicula|cine|film/.test(gn)){x._g='cine';return 'cine'}
   if(/^series?$|^serie$/.test(gn)){x._g='series';return 'series'}
@@ -296,10 +293,17 @@ function generoDe(x){
  x._g=r;return r;
 }
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+var CATEGORIAS=[['','Todos'],['noticias','Noticias'],['deportes','Deportes'],['infantil','Infantil'],['musica','Música'],['documentales','Documentales'],['novelas','Novelas'],['cocina','Cocina y estilo de vida'],['religion','Religión'],['cine','Cine'],['series','Series'],['otro','Variedades']];
+var NOMBRE_GEN={};CATEGORIAS.forEach(function(c){NOMBRE_GEN[c[0]]=c[1]});
+function pintarChips(gc,total){
+ var h='';CATEGORIAS.forEach(function(c){var n=c[0]===''?total:(gc[c[0]]||0);if(c[0]!==''&&!n)return;h+='<button type="button" class="gen" data-gen="'+c[0]+'" aria-pressed="'+(genSel===c[0])+'">'+c[1]+'<small>'+n+'</small></button>'});
+ chipsBox.innerHTML=h;
+}
 function poblarFiltros(){
- var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0,deportes:0,infantil:0,documentales:0};
+ var gc={},nVivo=0,regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0,deportes:0,infantil:0,documentales:0};
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x),ge=generoDe(x);
   if(ge==='deportes')cont.deportes++;else if(ge==='infantil')cont.infantil++;
+  if(t==='vivo'){nVivo++;gc[ge]=(gc[ge]||0)+1}
   if(regiones.indexOf(x.r)<0)regiones.push(x.r);
   if(paises.indexOf(x.p)<0)paises.push(x.p);
   if(grupos.indexOf(x.g)<0)grupos.push(x.g);
@@ -313,7 +317,7 @@ function poblarFiltros(){
  var limpio=function(t){return String(t).replace(/^[^A-Za-zÀ-ÿ0-9]+/,'')};
  var esGrupo=function(t){return /(chile|latin|espa[nñ]ol|espa[nñ]a|argentin|m[eé]xic|colomb|per[uú]|venezuel|ecuador|bolivia|paragu|urugu|castellano)/i.test(t)?0:1};
  grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
- fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
+ fill(sr,regiones);fill(sp,paises);fill(sg,grupos);pintarChips(gc,nVivo);
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-documentales').textContent=cont.documentales;$('c-deportes').textContent=cont.deportes;$('c-infantil').textContent=cont.infantil;
  // Oculta pestañas sin contenido (p. ej. Series mientras todas sean canales).
  ['peliculas','series','documentales','deportes','infantil','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
@@ -353,12 +357,14 @@ function visibles(){
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&x.g!==sg.value)continue;
-  if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
+  if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r+' '+(NOMBRE_GEN[generoDe(x)]||''));var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
   if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
  }
  // Estrenos: peliculas reales, de mas nueva a mas antigua y, a igual año, las recien subidas primero (idioma desempata).
  if(nav==='estrenos'){estr.sort(function(a,b){return anioItem(b)-anioItem(a)||(b.n||0)-(a.n||0)||rangoIdioma(a)-rangoIdioma(b)});return estr.concat(mal)}
  ok.sort(ordenIdioma);
+ // Con busqueda: primero los que empiezan por lo escrito, luego los que lo contienen en el titulo, luego el resto.
+ if(terms.length){var t0=terms[0];var pt=function(x){var n=norm(x.t);return n.indexOf(t0)===0?0:(n.indexOf(t0)>0?1:2)};ok=ok.map(function(x,i){return[x,i]}).sort(function(a,b){return pt(a[0])-pt(b[0])||a[1]-b[1]}).map(function(p){return p[0]})}
  return ok.concat(mal);
 }
 var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',documentales:'Documentales',deportes:'Deportes',infantil:'Infantil',estrenos:'Estrenos'};
@@ -379,7 +385,7 @@ function render(reset){
    '<span class="t">'+esc(x.t)+'</span>'+
    '<span class="m">'+(live?'<span class="vivo">En vivo</span>':'')+(x.s?'<span class="sub">SUB</span>':'')+((x.c||/^http:/i.test(x.u))?'<span class="prx" title="Este canal solo suele abrir con el proxy: el servidor no permite CORS o el enlace es HTTP">PROXY</span>':'')+(verif[x.u]?'<span class="okv" title="Verificado por el relay">✓ '+esc(String(verif[x.u].p||'ok').toUpperCase())+'</span>':'')+'<span>'+esc(x.p)+'</span></span></button>';
  }
- grid.innerHTML=html||'<div class="vacio"><strong>No hay resultados</strong>Prueba con otra palabra o quita algún filtro de la barra superior.</div>';
+ grid.innerHTML=html||('<div class="vacio"><strong>No hay resultados'+(q.value?' para «'+esc(q.value)+'»':'')+'</strong>Prueba con otra palabra o quita algún filtro.'+((q.value&&nav!=='todo')?'<br><button type="button" class="gen" id="buscarTodo">Buscar en Todos</button>':'')+'</div>');
  var resto=filtrados.length-n;
  masBtn.classList.toggle('hidden',resto<=0);
  if(resto>0)masBtn.textContent='Mostrar '+Math.min(PAGINA,resto)+' más ('+resto+' restantes)';
@@ -530,11 +536,14 @@ $('copiar').addEventListener('click',function(){if(!actual)return;if(navigator.c
 $('abrir').addEventListener('click',function(){if(actual)window.open(actual.u,'_blank','noreferrer')});
 $('cerrar').addEventListener('click',function(){limpiar();player.classList.add('hidden');app.classList.remove('reproduciendo');actual=null;marcarActivo()});
 $('recargar').addEventListener('click',function(){cargar(false)});
-q.oninput=function(){render()};sr.onchange=sp.onchange=sg.onchange=function(){render()};
+q.oninput=function(){render()};
+grid.addEventListener('click',function(e){if(e.target&&e.target.id==='buscarTodo'){nav='todo';for(var i=0;i<tabs.length;i++)tabs[i].setAttribute('aria-selected',tabs[i].dataset.nav==='todo'?'true':'false');document.getElementById('generos').classList.add('hidden');render()}});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();q.focus();q.select()}});sr.onchange=sp.onchange=sg.onchange=function(){render()};
 var tabs=document.querySelectorAll('.tab');
 for(var b=0;b<tabs.length;b++){tabs[b].addEventListener('click',function(){nav=this.dataset.nav;for(var k=0;k<tabs.length;k++)tabs[k].setAttribute('aria-selected',tabs[k].dataset.nav===nav?'true':'false');document.getElementById('generos').classList.toggle('hidden',nav!=='vivo');render()})}
-var chips=document.querySelectorAll('.gen');
-for(var cI=0;cI<chips.length;cI++){chips[cI].addEventListener('click',function(){genSel=this.dataset.gen;for(var k=0;k<chips.length;k++)chips[k].setAttribute('aria-pressed',chips[k].dataset.gen===genSel?'true':'false');render()})}
+var chipsBox=document.getElementById('generos');
+chipsBox.addEventListener('click',function(e){var b=e.target.closest('.gen');if(!b)return;genSel=b.dataset.gen;marcarChips();render()});
+function marcarChips(){var cs=chipsBox.querySelectorAll('.gen');for(var k=0;k<cs.length;k++)cs[k].setAttribute('aria-pressed',cs[k].dataset.gen===genSel?'true':'false')}
 async function cargar(silencioso){
  marcarCargando(true);
  actualizarCiclo();
