@@ -37,8 +37,18 @@ function rewrite(text, base, pub) {
   }).join('\n')
 }
 
+async function fetchOnce(target, headers) {
+  return fetch(target, { headers, redirect: 'follow', signal: AbortSignal.timeout(12000) })
+}
+
 async function upstream(target, headers) {
-  let r = await fetch(target, { headers, redirect: 'follow', signal: AbortSignal.timeout(25000) })
+  const intento = async h => {
+    try { return await fetchOnce(target, h) } catch {
+      await new Promise(r => setTimeout(r, 400))
+      return await fetchOnce(target, h)
+    }
+  }
+  let r = await intento(headers)
   if (r.status === 401 || r.status === 403) {
     const t = new URL(target)
     const h2 = new Headers(headers)
@@ -47,12 +57,12 @@ async function upstream(target, headers) {
     h2.set('referer', t.origin + '/')
     h2.set('origin', t.origin)
     await r.body?.cancel().catch(() => {})
-    r = await fetch(target, { headers: h2, redirect: 'follow', signal: AbortSignal.timeout(25000) })
+    r = await intento(h2)
     if (r.status === 401 || r.status === 403) {
       h2.set('user-agent', UA_VLC)
       h2.delete('origin')
       await r.body?.cancel().catch(() => {})
-      r = await fetch(target, { headers: h2, redirect: 'follow', signal: AbortSignal.timeout(25000) })
+      r = await intento(h2)
     }
   }
   return r
@@ -94,6 +104,16 @@ const server = http.createServer(async (req, res) => {
   }
   res.writeHead(r.status, h)
   if (!r.body) return res.end()
-  Readable.fromWeb(r.body).pipe(res)
+  const stream = Readable.fromWeb(r.body)
+  let cerrado = false
+  const liberar = () => {
+    if (cerrado) return
+    cerrado = true
+    try { stream.destroy() } catch {}
+    try { r.body.cancel().catch(() => {}) } catch {}
+  }
+  res.on('close', liberar)
+  stream.on('error', () => { liberar(); try { res.destroy() } catch {} })
+  stream.pipe(res)
 })
 server.listen(PORT, () => console.log('Relay escuchando en ' + PORT))
