@@ -2,7 +2,7 @@ name: Actualizar lista M3U y EPG
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
     paths:
@@ -40,7 +40,7 @@ jobs:
       - name: Generar lista M3U
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node generador-m3u.cjs --max=400
+        run: node generador-m3u.cjs --max=500
 
       - name: Actualizar EPG
         run: node actualizar-epg.cjs

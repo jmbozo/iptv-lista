@@ -23,9 +23,9 @@ const MAX_VALIDAR = (() => {
   const n = a ? parseInt(a.split('=')[1], 10) : 120
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
-const CONCURRENCIA = 24
-const MAX_FEEDS = 500
-const MAX_ITEMS = 100000
+const CONCURRENCIA = 32
+const MAX_FEEDS = 1000
+const MAX_ITEMS = 200000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
@@ -590,13 +590,13 @@ async function discoverFuentes(state, errors) {
     else if (/document|docu/.test(p)) grupo = 'Documentales'
     else if (/noticia|news/.test(p)) grupo = 'Noticias'
     const origen = /m3u\.cl/i.test(u) ? 'm3u.cl' : /tdtchannels/i.test(u) ? 'tdtchannels' : /iptv-org|github\.io|raw\.githubusercontent/i.test(u) ? 'iptv-org' : 'web'
-    if (addFeed(state, { url: u, origen, grupo, cap: 400, confianza: origen === 'web' ? 0 : 1 })) added++
+    if (addFeed(state, { url: u, origen, grupo, cap: 600, confianza: origen === 'web' ? 0 : 1 })) added++
   }
   return { omitido: false, nuevos: added }
 }
 
 async function discoverApi(state, items, errors) {
-  if (state.lastApi && now - state.lastApi < 12 * HOUR) return { omitido: true, nuevos: 0 }
+  if (state.lastApi && now - state.lastApi < 6 * HOUR) return { omitido: true, nuevos: 0 }
   state.lastApi = now
   let canales = {}
   try {
@@ -608,7 +608,7 @@ async function discoverApi(state, items, errors) {
   try {
     const streams = await getJson('https://iptv-org.github.io/api/streams.json')
     for (const s of streams) {
-      if (added >= 1500) break
+      if (added >= 3000) break
       if (!s.url || !/^https?:\/\//i.test(s.url)) continue
       if (items[s.url]) continue
       const ch = canales[s.channel] || {}
