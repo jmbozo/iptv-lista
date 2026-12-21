@@ -308,7 +308,8 @@ function typeOf(x){
  var doc=/documental/i.test(g)||(x.r==='Norteamérica'&&x.p==='NASA')||GEN_RE.documentales.test(norm(t+' '+g));
  if(/^series?\b|^serie\b/i.test(g)||episodio)return 'series';
  if(doc)return 'documentales';
- if(/movie|pel[ií]cula|cine|film/i.test(g))return 'peliculas';
+ // Solo peliculas reales (archivo a demanda o con año). Un canal de cine 24 h es un canal: va a En vivo > Cine.
+ if(/movie|pel[ií]cula|cine|film/i.test(g))return (!vivoFmt||anio)?'peliculas':'vivo';
  if(vivoFmt)return 'vivo';
  if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return anio?'peliculas':'vivo';
  return 'vivo';
