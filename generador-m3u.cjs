@@ -85,7 +85,7 @@ const bloqueado = (group, title, fuente, pais, url, region) =>
 
 const LIMITES = {
   concurrencia: 48, maxFeeds: 2000, maxItems: 250000, feedsPorRonda: 40, feedsPool: 10,
-  githubConsultas: 6, githubRepos: 15, githubArchivos: 10, githubNuevas: 150,
+  githubConsultas: 10, githubRepos: 20, githubArchivos: 10, githubNuevas: 150,
   apiNuevas: 5000, seedsCap: 1000, ...(PRIORIDADES.limites || {})
 }
 const CONCURRENCIA = LIMITES.concurrencia
@@ -198,6 +198,28 @@ const QUERIES = [
   'peliculas en espanol m3u in:name,description,readme',
   'canales chilenos m3u in:name,description,readme',
   'canales peruanos m3u in:name,description,readme',
+  'canales uruguayos m3u in:name,description,readme',
+  'canales paraguayos m3u in:name,description,readme',
+  'canales bolivianos m3u in:name,description,readme',
+  'canales ecuatorianos m3u in:name,description,readme',
+  'canales venezolanos m3u in:name,description,readme',
+  'canales centroamericanos m3u in:name,description,readme',
+  'canales dominicanos m3u in:name,description,readme',
+  'canales costarricenses m3u in:name,description,readme',
+  'canales panamenos m3u in:name,description,readme',
+  'canales guatemaltecos m3u in:name,description,readme',
+  'canales salvadorenos m3u in:name,description,readme',
+  'canales hondurenos m3u in:name,description,readme',
+  'canales cubanos m3u in:name,description,readme',
+  'canales puertorriquenos m3u in:name,description,readme',
+  'iptv latam m3u8 in:name,description,readme pushed:>2025-06-01',
+  'series latino m3u in:name,description,readme',
+  'peliculas latino m3u8 in:name,description,readme pushed:>2025-01-01',
+  'cine en espanol m3u in:name,description,readme',
+  'deportes en vivo m3u espanol in:name,description,readme',
+  'canales infantiles espanol m3u in:name,description,readme',
+  'noticias latinoamerica m3u8 in:name,description,readme',
+  'tdt canales espana m3u8 in:name,description,readme',
   'canales venezolanos m3u in:name,description,readme',
   'canales ecuatorianos bolivianos m3u in:name,description,readme',
   'canales uruguayos paraguayos m3u in:name,description,readme',
@@ -260,6 +282,16 @@ const CODE_QUERIES = [
   'extension:m3u series',
   'extension:m3u8 movies',
   'extension:m3u peliculas',
+  'extension:m3u8 "tvg-language" "Spanish"',
+  'extension:m3u "group-title" "Peliculas" "Latino"',
+  'extension:m3u8 "tvg-country" "MX"',
+  'extension:m3u "series" "temporada" "latino"',
+  'extension:m3u8 "cine" "HD" "espanol"',
+  'extension:m3u "Colombia" "TV" "HD"',
+  'extension:m3u "Argentina" "TV" "HD"',
+  'extension:m3u8 "Chile" "TV" "HD"',
+  'extension:m3u8 "Peru" "TV" "HD"',
+  'extension:m3u8 "Venezuela" "TV"',
   'extension:m3u canales',
   'extension:m3u8 en vivo',
   'extension:m3u latino',
@@ -818,7 +850,7 @@ function addFeed(state, feed) {
 }
 
 async function discoverGitHub(state, errors) {
-  if (state.search && now - state.search < 2 * HOUR) return { omitido: true }
+  if (state.search && now - state.search < 40 * 60000) return { omitido: true }
   state.search = now
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
@@ -869,7 +901,7 @@ async function discoverGitHub(state, errors) {
 async function discoverPeliculas(state, errors) {
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
-  const porRonda = Math.min(PELI_QUERIES.length, LIMITES.peliConsultas || 6)
+  const porRonda = Math.min(PELI_QUERIES.length, LIMITES.peliConsultas || 8)
   const queries = []
   for (let i = 0; i < porRonda; i++) {
     queries.push(PELI_QUERIES[(state.peliIndex || 0) % PELI_QUERIES.length])
@@ -907,11 +939,11 @@ async function discoverPeliculas(state, errors) {
 async function discoverCode(state, errors) {
   const token = githubToken()
   if (!token) return { omitido: true, nuevos: 0 }
-  if (state.lastCode && now - state.lastCode < 2 * HOUR) return { omitido: true, nuevos: 0 }
+  if (state.lastCode && now - state.lastCode < 30 * 60000) return { omitido: true, nuevos: 0 }
   state.lastCode = now
   const headers = { authorization: 'Bearer ' + token }
   let added = 0
-  const nCons = LIMITES.codeConsultas || 4
+  const nCons = LIMITES.codeConsultas || 6
   for (let k = 0; k < nCons; k++) {
     const q = CODE_QUERIES[(state.codeIndex || 0) % CODE_QUERIES.length]
     state.codeIndex = ((state.codeIndex || 0) + 1) % CODE_QUERIES.length
@@ -1736,21 +1768,23 @@ async function buscarServidores(state, items, errors) {
 }
 
 // Busqueda fuera de GitHub (sin clave): GitLab y Codeberg (listas M3U en repos publicos) e Internet Archive (peliculas por titulo).
-const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u']
+const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u']
 async function listaForja(base, state, errors, q, nombre) {
   let nuevos = 0
+  const host = nombre === 'gitea' ? 'gitea.com' : 'codeberg.org' // Codeberg y Gitea.com comparten la misma API
+  const pag = 1 + (Math.floor((state.webIdx || 0) / WEB_QUERIES.length) % 3) // cada vuelta completa de consultas lee la pagina siguiente
   const repos = nombre === 'gitlab'
-    ? ((await getJson('https://gitlab.com/api/v4/projects?search=' + encodeURIComponent(q) + '&order_by=last_activity_at&per_page=12')) || []).map(r => ({ id: r.id, full: r.path_with_namespace, rama: r.default_branch || 'main' }))
-    : (((await getJson('https://codeberg.org/api/v1/repos/search?q=' + encodeURIComponent(q) + '&sort=updated&limit=12')).data) || []).map(r => ({ id: r.full_name, full: r.full_name, rama: r.default_branch || 'main' }))
+    ? ((await getJson('https://gitlab.com/api/v4/projects?search=' + encodeURIComponent(q) + '&order_by=last_activity_at&per_page=20&page=' + pag)) || []).map(r => ({ id: r.id, full: r.path_with_namespace, rama: r.default_branch || 'main' }))
+    : (((await getJson('https://' + host + '/api/v1/repos/search?q=' + encodeURIComponent(q) + '&sort=updated&limit=15&page=' + pag)).data) || []).map(r => ({ id: r.full_name, full: r.full_name, rama: r.default_branch || 'main' }))
   for (const r of repos) {
     try {
       const archivos = nombre === 'gitlab'
         ? (await getJson('https://gitlab.com/api/v4/projects/' + r.id + '/repository/tree?recursive=true&per_page=100&ref=' + encodeURIComponent(r.rama))).map(f => ({ path: f.path, tipo: f.type === 'blob' ? 'file' : 'dir' }))
-        : ((await getJson('https://codeberg.org/api/v1/repos/' + r.full + '/git/trees/' + encodeURIComponent(r.rama) + '?recursive=true&per_page=200')).tree || []).map(f => ({ path: f.path, tipo: f.type === 'blob' ? 'file' : 'dir', size: f.size }))
+        : ((await getJson('https://' + host + '/api/v1/repos/' + r.full + '/git/trees/' + encodeURIComponent(r.rama) + '?recursive=true&per_page=200')).tree || []).map(f => ({ path: f.path, tipo: f.type === 'blob' ? 'file' : 'dir', size: f.size }))
       for (const f of archivos.filter(x => x.tipo === 'file' && /\.m3u8?$/i.test(x.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(x.path) && (!x.size || x.size < 8000000)).slice(0, 10)) {
         const raw = nombre === 'gitlab'
           ? 'https://gitlab.com/' + r.full + '/-/raw/' + r.rama + '/' + f.path.split('/').map(encodeURIComponent).join('/')
-          : 'https://codeberg.org/' + r.full + '/raw/branch/' + r.rama + '/' + f.path.split('/').map(encodeURIComponent).join('/')
+          : 'https://' + host + '/' + r.full + '/raw/branch/' + r.rama + '/' + f.path.split('/').map(encodeURIComponent).join('/')
         const lp = (f.path + ' ' + r.full).toLowerCase()
         const grupo = /movie|pelicula|película|cine|film|estreno/.test(lp) ? 'Películas' : /serie|tvshow/.test(lp) ? 'Series' : 'TV'
         if (addFeed(state, { url: raw, origen: nombre + ':' + r.full, grupo, cap: grupo === 'TV' ? 200 : 1500, confianza: 0 })) nuevos++
@@ -1785,18 +1819,24 @@ async function archivePorTitulo(state, items, errors, objetivos) {
 }
 
 async function buscarServidoresWeb(state, items, errors) {
-  if (state.lastWeb && now - state.lastWeb < 30 * 60000) return { omitido: true, nuevos: 0 }
+  if (state.lastWeb && now - state.lastWeb < 8 * 60000) return { omitido: true, nuevos: 0 }
   state.lastWeb = now
-  const q = WEB_QUERIES[(state.webIdx || 0) % WEB_QUERIES.length]
-  state.webIdx = ((state.webIdx || 0) + 1) % WEB_QUERIES.length
-  let gitlab = 0, codeberg = 0, archive = 0
-  try { gitlab = await listaForja('gitlab', state, errors, q, 'gitlab') } catch (e) { errors.push('GitLab: ' + (e && e.message || 'error')) }
-  try { codeberg = await listaForja('codeberg', state, errors, q, 'codeberg') } catch (e) { errors.push('Codeberg: ' + (e && e.message || 'error')) }
+  let gitlab = 0, codeberg = 0, gitea = 0, archive = 0
+  const consultas = []
+  for (let k = 0; k < 2; k++) {
+    const q = WEB_QUERIES[(state.webIdx || 0) % WEB_QUERIES.length]
+    state.webIdx = (state.webIdx || 0) + 1
+    consultas.push(q)
+    try { gitlab += await listaForja('gitlab', state, errors, q, 'gitlab') } catch (e) { errors.push('GitLab: ' + (e && e.message || 'error')) }
+    try { codeberg += await listaForja('codeberg', state, errors, q, 'codeberg') } catch (e) { errors.push('Codeberg: ' + (e && e.message || 'error')) }
+    try { gitea += await listaForja('gitea', state, errors, q, 'gitea') } catch (e) { errors.push('Gitea: ' + (e && e.message || 'error')) }
+    await new Promise(r => setTimeout(r, 1500))
+  }
   const objetivos = titulosObjetivo(items, state.pin || {}, now, baseTitulo, tipoCandidato, state.buscadosWeb || (state.buscadosWeb = {}), 3)
   for (const o of objetivos) state.buscadosWeb[o.k] = now
   try { archive = await archivePorTitulo(state, items, errors, objetivos) } catch (e) { errors.push('Archive: ' + (e && e.message || 'error')) }
-  state.busquedaWeb = { consulta: q, gitlab, codeberg, archive, fecha: now }
-  return { omitido: false, nuevos: gitlab + codeberg + archive, gitlab, codeberg, archive }
+  state.busquedaWeb = { consultas, gitlab, codeberg, gitea, archive, fecha: now }
+  return { omitido: false, nuevos: gitlab + codeberg + gitea + archive, gitlab, codeberg, gitea, archive }
 }
 
 // Un enlace que fallo 8 veces no se abandona: se reintenta cada 3 dias (un servidor caido suele volver).
