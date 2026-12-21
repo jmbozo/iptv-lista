@@ -846,7 +846,8 @@ function buildCatalog(live, report, now) {
     s: x.subtitulos ? 1 : 0,
     c: x.cors === false ? 1 : 0,
     a: x.alt || [],
-    y: anioDe(x)
+    y: anioDe(x),
+    n: x.first || 0
   }))
   const json = JSON.stringify(datos).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
   const regiones = [...new Set(datos.map(x => x.r))].sort((a, b) => regionIdx(a) - regionIdx(b))

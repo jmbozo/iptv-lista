@@ -238,7 +238,7 @@ function typeOf(x){
  if(/movie|pel[ií]cula|cine|film/i.test(g))return 'peliculas';
  if(x.f==='hls'||x.f==='ts')return 'vivo';
  if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return 'peliculas';
- return 'peliculas';
+ return 'vivo';
 }
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function poblarFiltros(){
@@ -248,23 +248,24 @@ function poblarFiltros(){
   if(paises.indexOf(x.p)<0)paises.push(x.p);
   if(grupos.indexOf(x.g)<0)grupos.push(x.g);
   cont.todo++;cont[t]++;
-  if(t!=='vivo'&&x.y&&x.y>=ANIO-2)cont.estrenos++;
+  if(t!=='vivo'&&((x.y&&x.y>=ANIO-2)||(x.n&&Date.now()-x.n<14*86400000)))cont.estrenos++;
  }
  function fill(sel,arr){var keep=sel.value;while(sel.options.length>1)sel.remove(1);arr.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;sel.add(o)});sel.value=arr.indexOf(keep)>=0?keep:''}
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;
 }
 function visibles(){
- var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[];
+ var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[];
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
-  if(nav==='estrenos'){if(t==='vivo'||!(x.y&&x.y>=ANIO-2))continue}
+  if(nav==='estrenos'){if(t==='vivo')continue;if(!((x.y&&x.y>=ANIO-2)||(x.n&&Date.now()-x.n<14*86400000)))continue}
   else if(nav!=='todo'&&t!==nav)continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&x.g!==sg.value)continue;
   if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
-  if(fallidos[x.u])mal.push(x);else ok.push(x);
+  if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
  }
+ if(nav==='estrenos'){estr.sort(function(a,b){return (b.y||0)-(a.y||0)||(b.n||0)-(a.n||0)});return estr.concat(mal)}
  return ok.concat(mal);
 }
 var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',estrenos:'Estrenos'};
