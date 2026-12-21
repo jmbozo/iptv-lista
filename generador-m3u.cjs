@@ -1375,8 +1375,15 @@ const ANIO = new Date().getFullYear()
 const anioDe = x => {
   const y = +x.year
   if (y >= 1900 && y <= ANIO + 1) return y
-  const m = String(x.title || '').match(/\b(19\d{2}|20\d{2})\b/)
-  return m ? +m[1] : 0
+  const t = String(x.title || '')
+  const p = t.match(/\((19\d{2}|20\d{2})\)/)
+  if (p && +p[1] <= ANIO + 1) return +p[1]
+  for (const m of t.matchAll(/\b(19\d{2}|20\d{2})\b/g)) {
+    if (+m[1] > ANIO + 1) continue // 2049 de "Blade Runner 2049" o un numero de canal
+    if (m.index === 0 && /^\s*[-–]/.test(t.slice(4))) continue // "2081 - Canal"
+    return +m[1]
+  }
+  return 0
 }
 const esLatino = x => (x.pais !== 'br' && LATAM.has(x.pais)) || /latino|latam|latinoam|mexic|argentin|chilen|colomb|peruan|venezol/i.test(((x.group || '') + ' ' + (x.title || '')).toLowerCase())
 const esVod = x => /^(pel|cin|serie)/i.test(String(x.group || '')) || /series|pel[ií]culas|cine/i.test(String(x.group || ''))

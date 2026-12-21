@@ -564,7 +564,7 @@ function rangoIdioma(x){
  x._r=r;return r;
 }
 function anioItem(x){
- if(x._a!==undefined)return x._a;var a=x.y>0?x.y:0;
+ if(x._a!==undefined)return x._a;var a=x.y>0&&x.y<=new Date().getFullYear()+1?x.y:0;
  if(!a){var m=String(x.t||'').match(/\((19|20)\d{2}\)/);if(m)a=+m[0].slice(1,5)}
  x._a=a;return a;
 }
