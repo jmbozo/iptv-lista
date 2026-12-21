@@ -1,10 +1,11 @@
 {
   "_nota": "Contenido que no se quiere en el catalogo. fuentes: texto en la URL u origen de una lista (la retira y borra sus enlaces). grupos/titulos: expresiones regulares. escrituras: alfabetos no latinos a excluir. paises: codigos ISO a excluir (se dejan espanol, ingles, portugues, frances, italiano y aleman).",
   "fuentes": [
-    "uuu916501-star/asil_tv"
+    "uuu916501-star/asil_tv",
+    "finnexusgroup-cyber/iptv/main/docs/peliculas.m3u"
   ],
   "grupos": "\\basil tv\\b|ajoyib|\\bkulgu\\b",
-  "titulos": "\\((qazoq|qirg'?iz|o'?zbek|uzbek|kazakh)[^)]*\\)|\\bqazoq film\\b|\\bqirg'?iz film\\b",
+  "titulos": "\\((qazoq|qirg'?iz|o'?zbek|uzbek|kazakh)[^)]*\\)|\\bqazoq film\\b|\\bqirg'?iz film\\b|eras tour",
   "escrituras": [
     "Arabic",
     "Cyrillic",
@@ -154,5 +155,6 @@
     "td",
     "cf",
     "mt"
-  ]
+  ],
+  "urls": "dropboxusercontent\\.com|dropbox\\.com/s/|objectstorage\\..*oraclecloud|customer-oci\\.com"
 }

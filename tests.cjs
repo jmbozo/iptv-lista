@@ -97,4 +97,6 @@ ok(g.bloqueado('General', 'القناة', '', 'es'), 'bloquea escritura arabe')
 ok(g.bloqueado('General', 'Canal', '', 'ru') && g.bloqueado('General', 'Canal', '', 'IN'), 'bloquea paises de idioma raro')
 ok(!g.bloqueado('General', 'Canal 13', '', 'cl') && !g.bloqueado('Movies', 'Cine', '', 'us') && !g.bloqueado('General', 'Canal', '', 'br') && !g.bloqueado('General', 'Canal', '', 'fr') && !g.bloqueado('General', 'Canal', '', ''), 'conserva español, ingles, portugues, frances y sin pais')
 
+ok(g.bloqueado('Pelicula', 'Avatar (2009)', '', '', 'https://dl.dropboxusercontent.com/s/x/a.mp4?dl=0') && g.bloqueado('General', 'Taylor Swift: The Eras Tour (2023)', '', ''), 'bloquea archivos en Dropbox y Eras Tour')
+
 console.log('Pruebas OK:', n)

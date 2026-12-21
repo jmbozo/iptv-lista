@@ -48,14 +48,14 @@ const BLOQUEO = (() => {
     try { const e = (j.escrituras || []).filter(x => /^[A-Za-z_]+$/.test(x)); if (e.length) escr = new RegExp('[' + e.map(x => '\\p{Script=' + x + '}').join('') + ']', 'u') } catch {}
     return {
       fuentes: (j.fuentes || []).map(x => String(x).toLowerCase()).filter(Boolean),
-      grupos: rx(j.grupos), titulos: rx(j.titulos), escrituras: escr,
+      grupos: rx(j.grupos), titulos: rx(j.titulos), urls: rx(j.urls), escrituras: escr,
       paises: new Set((j.paises || []).map(x => String(x).toLowerCase()).filter(Boolean))
     }
-  } catch { return { fuentes: [], grupos: null, titulos: null, escrituras: null, paises: new Set() } }
+  } catch { return { fuentes: [], grupos: null, titulos: null, urls: null, escrituras: null, paises: new Set() } }
 })()
 const fuenteBloqueada = u => { const t = String(u || '').toLowerCase(); return !!t && BLOQUEO.fuentes.some(f => t.includes(f)) }
-const bloqueado = (group, title, fuente, pais) =>
-  fuenteBloqueada(fuente) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || ''))) ||
+const bloqueado = (group, title, fuente, pais, url) =>
+  fuenteBloqueada(fuente) || !!(url && BLOQUEO.urls && BLOQUEO.urls.test(String(url))) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || ''))) ||
   !!(BLOQUEO.escrituras && BLOQUEO.escrituras.test(String(title || '') + ' ' + String(group || ''))) || !!(pais && BLOQUEO.paises.has(String(pais).toLowerCase()))
 
 const LIMITES = {
@@ -1008,7 +1008,7 @@ async function processFeed(feed, items) {
     if (bloqueado(it.group || (it.attrs && it.attrs['group-title']), it.title, feed.url)) continue
     if (items && Object.keys(items).length >= MAX_ITEMS) break
     const nuevo = makeItem(it, feed)
-    if (bloqueado(nuevo.group, nuevo.title, nuevo.fuente, nuevo.pais)) continue
+    if (bloqueado(nuevo.group, nuevo.title, nuevo.fuente, nuevo.pais, it.url)) continue
     items[it.url] = nuevo
     added++
   }
@@ -1208,7 +1208,7 @@ async function run() {
   // Aplica las exclusiones a lo ya guardado: retira listas bloqueadas y borra sus enlaces.
   for (const f of Object.values(state.feeds || {})) if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
   let bloqueados = 0
-  for (const [u, it] of Object.entries(state.items || {})) if (bloqueado(it.group, it.title, it.fuente, it.pais)) { delete state.items[u]; bloqueados++ }
+  for (const [u, it] of Object.entries(state.items || {})) if (bloqueado(it.group, it.title, it.fuente, it.pais, u)) { delete state.items[u]; bloqueados++ }
   if (bloqueados) console.log('Exclusiones: ' + bloqueados + ' enlaces borrados')
   for (const it of Object.values(state.items || {})) { const t = repararTitulo(it.title); if (t !== it.title) it.title = t }
   const items = state.items
@@ -1338,7 +1338,7 @@ async function run() {
     .sort((a, b) => (calidad(b.url) + (state.pin[baseTitulo(b.title)] === b.url ? 100 : 0)) - (calidad(a.url) + (state.pin[baseTitulo(a.title)] === a.url ? 100 : 0)))
   for (const x of candidatos) {
     asegurarGeo(x)
-    if (bloqueado(x.group, x.title, x.fuente, x.pais)) continue
+    if (bloqueado(x.group, x.title, x.fuente, x.pais, x.url)) continue
     const kUrl = normUrl(x.url)
     if (seenUrl.has(kUrl)) continue
     seenUrl.add(kUrl)
