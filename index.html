@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vivo{display:inline-flex;align-items:center;gap:5px;color:var(--vivo);font-weight:600;flex:none}
 .vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vivo)}
 .sub{border:1px solid var(--borde);border-radius:3px;padding:0 4px;font-size:10px;flex:none}
+.okv{border:1px solid #2f7d5b;color:#79e4c5;border-radius:3px;padding:0 4px;font-size:10px;flex:none}
 .card.on .t{color:var(--acento)}
 .mas{display:flex;justify-content:center;margin-top:24px}
 .mas button{background:var(--panel);border:1px solid var(--borde);border-radius:6px;padding:10px 20px}
@@ -154,7 +155,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var q=$('q'),sr=$('sr'),sp=$('sp'),sg=$('sg'),grid=$('grid'),vista=$('vista'),cuenta=$('cuenta'),video=$('video'),player=$('player'),app=$('app'),titulo=$('titulo'),subtitulo=$('subtitulo'),estadoEl=$('estado'),proxyInput=$('proxy'),masBtn=$('mas');
-var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={};
+var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={};
 var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
@@ -174,9 +175,10 @@ function calentarProxy(){
  }catch(e){}
 }
 fetch('proxy-ok.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
- if(!j||!Array.isArray(j.failUrls))return;
- j.failUrls.forEach(function(u){fallidos[u]=1});
- if(actual){}else render(false);
+ if(!j)return;
+ if(Array.isArray(j.canales)){j.canales.forEach(function(c){if(c.ok)verif[c.u]=c.p||'ok'})}
+ if(Array.isArray(j.failUrls)){j.failUrls.forEach(function(u){fallidos[u]=1})}
+ if(!actual)render(false);
 }).catch(function(){});
 function proxifyCon(u,p){if(!p)return u;if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));return p+encodeURIComponent(u)}
 function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
@@ -227,7 +229,7 @@ function render(reset){
   html+='<button type="button" class="card'+on+'" data-u="'+esc(x.u)+'"'+(on?' aria-current="true"':'')+'>'+
    '<span class="logo" data-l="'+esc(letra)+'" data-h="'+h+'"'+fondo+'>'+tile+'</span>'+
    '<span class="t">'+esc(x.t)+'</span>'+
-   '<span class="m">'+(live?'<span class="vivo">En vivo</span>':'')+(x.s?'<span class="sub">SUB</span>':'')+'<span>'+esc(x.p)+'</span></span></button>';
+   '<span class="m">'+(live?'<span class="vivo">En vivo</span>':'')+(x.s?'<span class="sub">SUB</span>':'')+(verif[x.u]?'<span class="okv" title="Verificado por el relay">✓ '+esc(String(verif[x.u]).toUpperCase())+'</span>':'')+'<span>'+esc(x.p)+'</span></span></button>';
  }
  grid.innerHTML=html||'<div class="vacio"><strong>No hay resultados</strong>Prueba con otra palabra o quita algún filtro de la barra superior.</div>';
  var resto=filtrados.length-n;
