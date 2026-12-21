@@ -5,12 +5,14 @@ const fs = require('node:fs')
 const ANIO = new Date().getFullYear()
 // ---- BLOQUE COPIADO DE index.html ----
 var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+// Piezas que viven en listas de peliculas pero no lo son: detras de camaras, entrevistas, reportajes, clases, videos de bienestar.
+var RE_NO_PELI=/\b(making of|the making of|detras de camaras|detrás de cámaras|behind the scenes|entrevista a|seguimiento al|tutorial|clase magistral|relaja tu mente|sermon|sermón|prédica|predica)\b/i;
 function typeOf(x){
  var g=String(x.g||''),t=String(x.t||''),vivoFmt=(x.f==='hls'||x.f==='ts');
- var episodio=/s\d{1,2}\s*e\d{1,3}/i.test(t)||/\bcap(\.|itulo|ítulo)?\s*\d+\b/i.test(t)||/\b(?!24x7\b)\d{1,2}x\d{1,2}\b/i.test(t),anio=(x.y>0)||/\((19|20)\d{2}\)/.test(t);
- var doc=/documental/i.test(g)||(x.r==='Norteamérica'&&x.p==='NASA')||GEN_RE.documentales.test(norm(t+' '+g));
+ var episodio=/s\d{1,2}\s*e\d{1,3}/i.test(t)||/\bcap(\.|itulo|ítulo)?\s*\d+\b/i.test(t)||/\b(?!24x7\b)\d{1,2}x\d{1,2}\b/i.test(t)||/\b(episodio|episode|capitulo|capítulo|temporada|season)\s*\d+[a-z]?\b/i.test(t)||/\bt\d{1,2}\s*e\d{1,3}\b/i.test(t),anio=(x.y>0)||/\((19|20)\d{2}\)/.test(t);
+ var doc=/documental/i.test(g)||RE_NO_PELI.test(t)||(x.r==='Norteamérica'&&x.p==='NASA')||GEN_RE.documentales.test(norm(t+' '+g));
  if(episodio)return 'series';
- if(/^series?\b|^serie\b/i.test(g)){if(vivoFmt)return 'vivo';if(anio)return 'peliculas';return 'series'}
+ if(/^series?\b|^serie\b/i.test(g)){if(vivoFmt)return 'vivo';if(anio&&/\b(480|720|1080)p\b|latino|castellano|dual|pel[ií]cula|\bhd\b/i.test(t))return 'peliculas';return 'series'}
  if(doc)return 'documentales';
  // Solo peliculas reales (archivo a demanda o con año). Un canal de cine 24 h es un canal: va a En vivo > Cine.
  if(/movie|pel[ií]cula|cine|film/i.test(g))return (!vivoFmt||anio)?'peliculas':'vivo';
