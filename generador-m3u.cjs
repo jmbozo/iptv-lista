@@ -119,6 +119,14 @@ const LATAM = new Set(['ar', 'bo', 'br', 'cl', 'co', 'cr', 'cu', 'do', 'ec', 'sv
 const EUROPA = new Set(['es', 'gb', 'uk', 'fr', 'de', 'it', 'pt', 'nl', 'be', 'ch', 'at', 'se', 'no', 'dk', 'fi', 'pl', 'ro', 'gr', 'ie', 'cz', 'hu', 'ru', 'ua', 'tr'])
 const REGION_ORDEN = ['Chile', 'Latinoamérica', 'España', 'Español', 'Norteamérica', 'Europa', 'Internacional']
 
+const GRUPO_DE = {
+  movies: 'Películas', series: 'Series', sports: 'Deportes', news: 'Noticias', music: 'Música',
+  kids: 'Infantil', documentary: 'Documentales', comedy: 'Comedia', entertainment: 'Entretenimiento',
+  general: 'TV', religious: 'Religiosos', culture: 'TV', lifestyle: 'TV', education: 'Educación',
+  family: 'Infantil', classic: 'Series', auto: 'TV', science: 'Documentales', weather: 'TV',
+  legislative: 'TV', business: 'TV', shop: 'TV', outdoor: 'TV', travel: 'TV', undefined: 'TV'
+}
+
 function regionDe(code, group) {
   if (code === 'cl') return 'Chile'
   if (LATAM.has(code)) return 'Latinoamérica'
@@ -567,6 +575,44 @@ async function discoverFuentes(state, errors) {
   return { omitido: false, nuevos: added }
 }
 
+async function discoverApi(state, items, errors) {
+  if (state.lastApi && now - state.lastApi < 12 * HOUR) return { omitido: true, nuevos: 0 }
+  state.lastApi = now
+  let canales = {}
+  try {
+    for (const c of await getJson('https://iptv-org.github.io/api/channels.json')) canales[c.id] = c
+  } catch (e) {
+    errors.push('API canales: ' + e.message)
+  }
+  let added = 0
+  try {
+    const streams = await getJson('https://iptv-org.github.io/api/streams.json')
+    for (const s of streams) {
+      if (added >= 600) break
+      if (!s.url || !/^https?:\/\//i.test(s.url)) continue
+      if (items[s.url]) continue
+      const ch = canales[s.channel] || {}
+      const title = clean(s.title || ch.name || '')
+      if (!title) continue
+      const cat = (ch.categories && ch.categories[0]) || ''
+      const group = GRUPO_DE[cat] || 'TV'
+      const item = makeItem(
+        { url: s.url, title, attrs: { 'tvg-id': s.channel || '', 'tvg-name': title }, group: '', groupOverride: group },
+        { url: 'https://iptv-org.github.io/api/streams.json', origen: 'api-iptvorg', grupo: group }
+      )
+      const code = (ch.country || '').toLowerCase()
+      item.pais = code
+      item.paisNombre = PAISES[code] || (code ? code.toUpperCase() : '')
+      item.region = regionDe(code, group)
+      items[s.url] = item
+      added++
+    }
+  } catch (e) {
+    errors.push('API streams: ' + e.message)
+  }
+  return { omitido: false, nuevos: added }
+}
+
 function loadExtraFeeds(state) {
   let n = 0
   try {
@@ -784,6 +830,7 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   const fuentes = await discoverFuentes(state, errors)
+  const api = await discoverApi(state, items, errors)
   // Fuera Internet Archive (cine antiguo con licencia CC).
   for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
   const archiveAdded = 0
@@ -887,6 +934,7 @@ async function run() {
       procesadas: feedsRonda.length,
       personales,
       descubiertas: fuentes && fuentes.nuevos ? fuentes.nuevos : 0,
+      apiNuevas: api && api.nuevos ? api.nuevos : 0,
       retiradas: Object.values(state.feeds).filter(f => f.retirada).map(f => f.origen)
     },
     github,
