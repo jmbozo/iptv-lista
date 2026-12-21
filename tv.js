@@ -79,6 +79,9 @@
     return false
   }
 
+  // La app Android llama a esto con el boton Atras del control: devuelve true si la pagina lo uso.
+  window.iptvAtras = function () { return atras() }
+
   document.addEventListener('keydown', function (e) {
     if (!activo || e.altKey || e.ctrlKey || e.metaKey) return
     var k = e.key, el = document.activeElement, video = document.getElementById('video')
