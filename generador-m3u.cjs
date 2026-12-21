@@ -527,9 +527,12 @@ async function segmentoCompleto(url) {
 // Codecs de un segmento MPEG-TS (tabla PMT). Devuelve { video, h264, audio } o null si no es TS / no trae PMT.
 const TS_TIPOS = { 0x01: 'mpeg1v', 0x02: 'mpeg2v', 0x1b: 'h264', 0x24: 'hevc', 0x10: 'mpeg4v', 0x03: 'mpeg1a', 0x04: 'mpeg2a', 0x0f: 'aac', 0x11: 'aac', 0x81: 'ac3', 0x87: 'eac3' }
 function codecsTS(buf) {
-  if (!buf || buf.length < 376 || buf[0] !== 0x47) return null
+  if (!buf || buf.length < 376) return null
+  let o0 = -1 // un flujo directo puede empezar a mitad de paquete: se busca el primer 0x47 repetido cada 188 bytes
+  for (let i = 0; i < Math.min(buf.length - 188, 4000); i++) if (buf[i] === 0x47 && buf[i + 188] === 0x47 && (i + 376 >= buf.length || buf[i + 376] === 0x47)) { o0 = i; break }
+  if (o0 < 0) return null
   let pmt = -1
-  for (let o = 0; o + 188 <= buf.length; o += 188) {
+  for (let o = o0; o + 188 <= buf.length; o += 188) {
     if (buf[o] !== 0x47) return null
     if (!(buf[o + 1] & 0x40)) continue
     const pid = ((buf[o + 1] & 0x1f) << 8) | buf[o + 2]
@@ -545,7 +548,7 @@ function codecsTS(buf) {
       const tipos = []
       while (q + 5 <= fin) { tipos.push(TS_TIPOS[buf[q]] || 'otro'); q += 5 + (((buf[q + 3] & 0x0f) << 8) | buf[q + 4]) }
       const vid = tipos.find(t => /v$|^h264$|^hevc$/.test(t)) || null
-      return { video: vid, h264: tipos.includes('h264'), hevc: tipos.includes('hevc'), audio: tipos.some(t => /a$|aac|ac3/.test(t)) }
+      return { video: vid, h264: tipos.includes('h264'), hevc: tipos.includes('hevc'), aac: tipos.includes('aac'), audio: tipos.some(t => /a$|aac|ac3/.test(t)) }
     }
   }
   return null
@@ -626,7 +629,17 @@ async function validateDirect(url, ext) {
   if (b.body.length < 12 || isHtml(b.body, b.ct)) throw new Error('Respuesta HTML o corta')
   const body = b.body
   if (ext === 'ts' || body[0] === 0x47 || body[188] === 0x47) {
-    if (body[0] === 0x47 || body[188] === 0x47) return { format: 'ts', subs: false, cors: b.cors }
+    if (body[0] === 0x47 || body[188] === 0x47) {
+      // TS directo (mpegts.js en el navegador): solo se ve con video H.264 y audio AAC. MPEG-2 suena sin imagen; audio MPEG-1/AC-3 no carga.
+      const grande = await getBytes(url, null, 14000, 400000, true).catch(() => null)
+      const cod = grande ? codecsTS(grande.body) : null
+      if (cod) {
+        if (!cod.video) throw new Error('Sin video (solo audio)')
+        if (!cod.h264) throw new Error('Codec de video no compatible (' + cod.video + ')')
+        if (!cod.aac) throw new Error('Audio no compatible con TS directo')
+      }
+      return { format: 'ts', subs: false, cors: b.cors, codec: cod ? 'h264' : '' }
+    }
     if (ext === 'ts') throw new Error('TS invalido')
   }
   if (ext === 'webm' || ext === 'mkv') {
@@ -1845,6 +1858,7 @@ function actualizarFijados(pin, items, now, baseFn) {
 }
 
 module.exports = {
+  validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
   ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }

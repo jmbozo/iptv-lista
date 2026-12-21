@@ -209,6 +209,8 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(g.codecsTS(Buffer.concat([pat, pmt([0x0f])])).video === null, 'codec: solo audio se detecta')
   ok(g.codecsTS(Buffer.concat([pat, pmt([0x24, 0x0f])])).hevc === true, 'codec: HEVC se detecta')
   ok(g.codecsTS(Buffer.from('hola')) === null, 'codec: lo que no es TS devuelve null')
+  ok(g.codecsTS(Buffer.concat([pat, pmt([0x1b, 0x0f])])).aac === true && g.codecsTS(Buffer.concat([pat, pmt([0x1b, 0x03])])).aac === false, 'codec: distingue audio AAC de MPEG-1')
+  ok(g.codecsTS(Buffer.concat([Buffer.alloc(77, 0x11), pat, pmt([0x02, 0x03])])).video === 'mpeg2v', 'codec: lee un flujo que empieza a mitad de paquete')
   const now = Date.now(), items = {}
   const nombres = ['Todo Noticias', 'A24 senal', 'El Trece', 'TV Publica', 'RCN senal', 'Canal Futbol']
   nombres.forEach((n, i) => { items['u' + i] = { title: n, ok: now, fails: 0, okN: 2, huella: 'ts2.x.com/videos/magma_playstore/_#.ts' } })
