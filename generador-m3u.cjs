@@ -67,6 +67,14 @@ const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/comedy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/family.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
+  { url: 'https://www.apsattv.com/rakuten_es.m3u', origen: 'apsattv', grupo: 'Películas', cap: 150, confianza: 2 },
+  { url: 'https://www.apsattv.com/cineverse.m3u', origen: 'apsattv', grupo: 'Películas', cap: 100, confianza: 2 },
+  { url: 'https://www.apsattv.com/xumo.m3u', origen: 'apsattv', grupo: 'TV', cap: 150, confianza: 2 },
+  { url: 'https://www.apsattv.com/localnow.m3u', origen: 'apsattv', grupo: 'TV', cap: 150, confianza: 2 },
+  { url: 'https://www.apsattv.com/whaletvplus_all.m3u', origen: 'apsattv', grupo: 'TV', cap: 100, confianza: 2 },
+  { url: 'https://www.apsattv.com/tclplus.m3u', origen: 'apsattv', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://www.apsattv.com/vizio.m3u', origen: 'apsattv', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://www.apsattv.com/firetv.m3u', origen: 'apsattv', grupo: 'TV', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/series.m3u', origen: 'iptv-org', grupo: 'Series', cap: 120, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/classic.m3u', origen: 'iptv-org', grupo: 'Películas', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/entertainment.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
@@ -134,6 +142,10 @@ function inferirGeo(tvgId, feedUrl, group) {
     if (f) code = f[1].toLowerCase()
   }
   if (!code && /tdtchannels/i.test(String(feedUrl || ''))) code = 'es'
+  if (!code) {
+    const f = String(feedUrl || '').match(/rakuten_([a-z]{2})\.m3u/i)
+    if (f) code = f[1].toLowerCase()
+  }
   if (code && !PAISES[code] && !LATAM.has(code) && !EUROPA.has(code)) code = code
   return {
     code,
