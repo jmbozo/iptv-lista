@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Sistema IPTV</title>
+<title>Panel IPTV</title>
 <style>
 :root{
   --fondo:#e6ecf0; --papel:#fbfcfd; --tinta:#13202c; --tinta2:#4a5b69; --linea:#cbd5dd;
@@ -86,6 +86,21 @@ td a:hover{text-decoration:underline}
 .est .punto{width:9px;height:9px;box-shadow:none}
 .err{display:block;color:var(--mal);font-size:12px;margin-top:2px}
 
+/* Panel de control: alertas, peliculas por dia, portadas e inteligencia */
+.alertas{list-style:none;margin:0;padding:0}
+.alertas li{display:grid;grid-template-columns:14px minmax(150px,230px) 1fr;gap:6px 12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--linea)}
+.alertas li:last-child{border-bottom:0}
+.alertas .punto{width:11px;height:11px;align-self:center;box-shadow:none}
+.alertas b{font-family:var(--display);font-size:14px}
+.alertas span.d{color:var(--tinta2);font-size:13px}
+.dias{display:grid;gap:6px;margin-top:10px}
+.dias div{display:grid;grid-template-columns:78px 1fr 58px;gap:10px;align-items:center;font-size:12px;color:var(--tinta2)}
+.dias i{display:block;height:10px;background:var(--azul);border-radius:2px}
+.dias strong{text-align:right;color:var(--tinta);font-variant-numeric:tabular-nums}
+.grande{display:flex;gap:26px;flex-wrap:wrap}
+.grande div b{display:block;font:700 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.grande div span{font-size:12px;color:var(--tinta2)}
+@media(max-width:860px){.alertas li{grid-template-columns:14px 1fr}.alertas span.d{grid-column:2}}
 details.panel{margin-top:26px}
 details summary{cursor:pointer;font:700 15px var(--display)}
 #errores{white-space:pre-wrap;font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--mal);margin:10px 0 0}
@@ -104,7 +119,7 @@ details summary{cursor:pointer;font:700 15px var(--display)}
 </head>
 <body>
 <header class="top">
-  <h1>Sistema IPTV</h1>
+  <h1>Panel IPTV</h1>
   <nav aria-label="Acciones">
     <button type="button" id="recargar">Actualizar ahora</button>
     <a href="./">Reproductor</a>
@@ -117,6 +132,23 @@ details summary{cursor:pointer;font:700 15px var(--display)}
     <h2 class="frase" id="frase">Cargando el informe de la última ronda…</h2>
     <div class="cifras" id="cifras"></div>
   </div>
+
+  <section aria-labelledby="t-alertas">
+    <h2 id="t-alertas">Alertas</h2>
+    <p class="nota" id="nota-alertas"></p>
+    <div class="panel"><ul class="alertas" id="alertas"></ul></div>
+  </section>
+
+  <section class="dos">
+    <div><h2>Películas por día</h2><p class="nota" id="nota-peli"></p><div class="panel" id="peliDia"></div></div>
+    <div><h2>Portadas y calidad</h2><p class="nota">Carteles de IMDb y revisión automática de lo publicado como película.</p><div class="panel" id="portCal"></div></div>
+  </section>
+
+  <section aria-labelledby="t-intel">
+    <h2 id="t-intel">Inteligencia de fuentes</h2>
+    <p class="nota">El sistema mide qué servidores responden, aparta los muertos para no gastar rondas en ellos y repara enlaces caídos.</p>
+    <div class="panel"><ul class="leyenda" id="intel"></ul></div>
+  </section>
 
   <section aria-labelledby="t-cand">
     <h2 id="t-cand">Qué pasó con cada enlace</h2>
@@ -204,6 +236,28 @@ function pintarBarra(c,pub){
   })});
   $('nota-cand').textContent=fmt(c.total)+' enlaces conocidos. '+(c.espera>c.validos?'Más de la mitad todavía espera su primera comprobación; el sistema valida un lote por ronda.':'La mayoría ya fue comprobada.');
 }
+function pintarPanel(inf,edad,conservada){
+  var cc=inf.controlCalidad||{},po=inf.portadas||{},pd=inf.peliculasPorDia||{},it=inf.inteligencia||{},fu=inf.fuentes||{};
+  var errs=(inf.errores||[]).length,sinPor=po.peliculas?po.sinPortada/po.peliculas:0,cambio=pd.cambioVsAyer;
+  var al=[];
+  al.push([edad===null?'espera':(edad>35*60000?'mal':'ok'),'Ciclo automático',edad===null?'Sin dato de la última ronda.':'Última ronda '+hace(edad)+' (ronda #'+fmt(inf.ronda)+', '+fmt(inf.duracionSeg)+' s).']);
+  al.push([conservada?'aviso':'ok','Publicación',conservada?'Se conservó la lista anterior: cayeron demasiados enlaces válidos.':'La lista se actualizó en la última ronda.']);
+  al.push([cc.alerta?'mal':'ok','Calidad de películas',cc.alerta?fmt(cc.sospechosos)+' sospechosas: '+(cc.ejemplos||[]).slice(0,3).join(' · '):'0 sospechosas en '+fmt(cc.peliculas)+' películas (relleno, trailers, canales numerados).']);
+  al.push([!po.peliculas?'espera':(sinPor>0.15?'mal':(sinPor>0.05?'aviso':'ok')),'Portadas',po.peliculas?fmt(po.peliculas-po.sinPortada)+' de '+fmt(po.peliculas)+' con portada ('+Math.round(100*(1-sinPor))+'%).':'Sin dato todavía.']);
+  al.push([errs>20?'mal':(errs>5?'aviso':'ok'),'Errores de la ronda',errs?fmt(errs)+' errores, la mayoría límites de servidores externos.':'Sin errores.']);
+  al.push([cambio==null?'espera':(cambio<0?'aviso':'ok'),'Crecimiento de películas',cambio==null?'Primer día medido: la comparación con ayer aparece mañana.':(cambio>=0?'+':'')+fmt(cambio)+' películas frente a ayer.']);
+  al.push([(it.servidoresMuertos||0)>0?'ok':'espera','Servidores muertos apartados',fmt(it.servidoresMuertos||0)+' de '+fmt(it.servidores||0)+' servidores; '+fmt(it.enCuarentenaOmitidos||0)+' reintentos inútiles evitados en la ronda.']);
+  var malas=al.filter(function(a){return a[0]==='mal'}).length,avisos=al.filter(function(a){return a[0]==='aviso'}).length;
+  $('nota-alertas').textContent=malas?malas+' alerta'+(malas>1?'s':'')+' que requiere'+(malas>1?'n':'')+' atención.':(avisos?avisos+' aviso'+(avisos>1?'s':'')+', nada crítico.':'Todo en orden.');
+  $('alertas').innerHTML=al.map(function(a){return '<li><span class="punto '+a[0]+'" aria-hidden="true"></span><b>'+esc(a[1])+'</b><span class="d">'+esc(a[2])+'</span></li>'}).join('');
+  var h=pd.historial||[],mx=1;h.forEach(function(d){if(d.peliculas>mx)mx=d.peliculas});
+  $('nota-peli').textContent='Películas válidas por día. Las "nuevas" de hoy aún no son un ritmo real: el sistema empezó a medir hoy.';
+  $('peliDia').innerHTML='<div class="grande"><div><b>'+fmt(pd.peliculas)+'</b><span>válidas hoy</span></div><div><b>'+fmt(pd.nuevasHoy)+'</b><span>vistas por primera vez hoy</span></div><div><b>'+(cambio==null?'–':(cambio>=0?'+':'')+fmt(cambio))+'</b><span>frente a ayer</span></div></div><div class="dias">'+h.map(function(d){return '<div><span>'+esc(d.dia.slice(5))+'</span><i style="width:'+Math.max(2,Math.round(100*d.peliculas/mx))+'%"></i><strong>'+fmt(d.peliculas)+'</strong></div>'}).join('')+'</div>';
+  if(!po.peliculas){$('portCal').innerHTML='<p class="vacio">Disponible desde la próxima ronda: el informe publicado todavía no trae datos de portadas.</p>'}else $('portCal').innerHTML='<div class="grande"><div><b>'+fmt(po.hallados||0)+'</b><span>carteles hallados en la ronda</span></div><div><b>'+fmt(po.sinPortada||0)+'</b><span>sin portada</span></div><div><b>'+fmt(po.rotas||0)+'</b><span>rotas reemplazadas</span></div></div><p class="nota" style="margin-top:12px">Se consultaron '+fmt(po.consultados||0)+' títulos y se revisaron '+fmt(po.revisadas||0)+' portadas existentes. '+(po.limite?'IMDb pidió pausa: se retoma en la próxima ronda. ':'')+'La caché guarda '+fmt(po.enCache||0)+' resultados.</p>';
+  var v=it.vecindario||{},r=it.reparacion||{};
+  var cs=[['var(--azul)','Servidores vigilados',fmt(it.servidores||0),'Cada uno con su tasa de éxito medida.'],['var(--mal)','Servidores muertos',fmt(it.servidoresMuertos||0),'No responde ninguno de sus enlaces; solo se sondean 3 por ronda.'],['var(--aviso)','Reintentos evitados',fmt(it.enCuarentenaOmitidos||0),'Validaciones que no se gastaron en servidores muertos.'],['var(--ok)','Enlaces reparados',fmt(r.reparados||0)+' de '+fmt(r.candidatos||0),'Variantes (https, playlist) probadas en enlaces caídos.'],['var(--azul)','Búsqueda por vecindario',v.omitido?'en pausa':fmt(v.nuevos||0)+' fuentes','Listas nuevas que usan servidores que sí funcionan.'],['var(--espera)','Fuentes activas',fmt(fu.activas||0)+' de '+fmt(fu.total||0),'Retiradas las que rinden menos del 10%.']];
+  $('intel').innerHTML=cs.map(function(c){return '<li><span class="sw" style="background:'+c[0]+'"></span><span>'+esc(c[1])+'</span><strong>'+esc(c[2])+'</strong><em>'+esc(c[3])+'</em></li>'}).join('');
+}
 async function leerEstado(forzar){
   if(!forzar&&estadoCache&&Date.now()-estadoAt<300000)return estadoCache;
   try{
@@ -255,6 +309,7 @@ async function cargar(forzar){
       return '<li><h3>'+esc(p[0])+'</h3>'+ls+'</li>';
     }).join('');
 
+    pintarPanel(inf,edad,conservada);
     lista('grupos',inf.porGrupo);
     lista('regiones',inf.porRegion);
 

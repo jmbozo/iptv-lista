@@ -1521,7 +1521,7 @@ mark{background:#254a45;color:#fff;border-radius:3px;padding:0 2px}
 </style></head><body>
 <header><h1>Mi lista IPTV</h1>
 <p>Actualizada: ${fecha} &middot; ${datos.length} titulos validos &middot; ordenada por region y pais</p>
-<div class="links"><a href="./">Reproductor</a><a href="sistema.html">Sistema en vivo</a><a href="lista.m3u">Descargar lista.m3u</a><a href="lista-tivimate.m3u">Lista TiviMate</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
+<div class="links"><a href="./">Reproductor</a><a href="sistema.html">Panel</a><a href="lista.m3u">Descargar lista.m3u</a><a href="lista-tivimate.m3u">Lista TiviMate</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
 <main><section class="filtros"><input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar"><select id="r" aria-label="Region"><option value="">Todas las regiones</option>${opt(regiones)}</select><select id="p" aria-label="Pais"><option value="">Todos los paises</option>${opt(paises)}</select><select id="g" aria-label="Grupo"><option value="">Todos los grupos</option>${opt(grupos)}</select></section>
 <output id="resumen"></output><div id="lista"></div></main>
 <script id="datos" type="application/json">${json}</script>
