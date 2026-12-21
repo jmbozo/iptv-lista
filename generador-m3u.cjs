@@ -79,21 +79,22 @@ const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/countries/py.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/ve.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/es.m3u', origen: 'iptv-org', grupo: 'TV', cap: 160, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/news.m3u', origen: 'iptv-org', grupo: 'Noticias', cap: 60, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', origen: 'iptv-org', grupo: 'Deportes', cap: 60, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/music.m3u', origen: 'iptv-org', grupo: 'Música', cap: 60, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 150, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/comedy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 150, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/family.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/news.m3u', origen: 'iptv-org', grupo: 'Noticias', cap: 220, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', origen: 'iptv-org', grupo: 'Deportes', cap: 220, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/music.m3u', origen: 'iptv-org', grupo: 'Música', cap: 160, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 160, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 250, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/comedy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 200, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/family.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 120, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/religious.m3u', origen: 'iptv-org', grupo: 'Religiosos', cap: 150, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/regions/hispam.m3u', origen: 'iptv-org', grupo: 'TV', cap: 600, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/regions/lac.m3u', origen: 'iptv-org', grupo: 'TV', cap: 600, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/cu.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/culture.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/culture.m3u', origen: 'iptv-org', grupo: 'TV', cap: 150, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/science.m3u', origen: 'iptv-org', grupo: 'Documentales', cap: 40, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/travel.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/weather.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/categories/animation.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 80, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/categories/animation.m3u', origen: 'iptv-org', grupo: 'Infantil', cap: 150, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/relax.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/outdoor.m3u', origen: 'iptv-org', grupo: 'TV', cap: 40, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/education.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
@@ -994,6 +995,7 @@ function prioridadCanal(x) {
   if (x.region === REGION_ORDEN[0] || x.region === REGION_ORDEN[1] || esLatino(x)) s += p.latino
   else if (x.region === REGION_ORDEN[2] || x.region === REGION_ORDEN[3] || esEspanol(x)) s += (p.espanol || 1) * 3
   if (esCanalPelicula(x)) s += p.peliculaCanal
+  else if (/deport|sport|notici|news|infantil|kids|document|music|música|cultur|comedia|comedy|religio|animaci|educaci|education|viaje|travel/i.test(x.group || '')) s += 2
   return s
 }
 
