@@ -220,6 +220,16 @@ const QUERIES = [
   'canales infantiles espanol m3u in:name,description,readme',
   'noticias latinoamerica m3u8 in:name,description,readme',
   'tdt canales espana m3u8 in:name,description,readme',
+  '24/7 channels m3u in:name,description,readme',
+  'canales 24/7 m3u in:name,description,readme',
+  'canales 24 horas series caricaturas m3u in:name,description,readme',
+  'pluto tv fast channels m3u in:name,description,readme',
+  'fast channels playlist m3u8 in:name,description,readme',
+  'simpsons 24/7 m3u in:name,description,readme',
+  'cartoon 24/7 m3u8 in:name,description,readme',
+  'canales tematicos 24/7 m3u in:name,description,readme',
+  'anime 24/7 m3u in:name,description,readme',
+  'peliculas 24/7 m3u8 in:name,description,readme',
   'canales venezolanos m3u in:name,description,readme',
   'canales ecuatorianos bolivianos m3u in:name,description,readme',
   'canales uruguayos paraguayos m3u in:name,description,readme',
@@ -292,6 +302,16 @@ const CODE_QUERIES = [
   'extension:m3u8 "Chile" "TV" "HD"',
   'extension:m3u8 "Peru" "TV" "HD"',
   'extension:m3u8 "Venezuela" "TV"',
+  'extension:m3u "24/7" "latino"',
+  'extension:m3u8 "24/7" "espanol"',
+  'extension:m3u "24/7" "serie"',
+  'extension:m3u8 "24/7" "caricaturas"',
+  'extension:m3u "24/7" "peliculas"',
+  'extension:m3u8 "24/7" "anime"',
+  'extension:m3u "Los Simpson"',
+  'extension:m3u8 "Chespirito"',
+  'extension:m3u "Bob Esponja"',
+  'extension:m3u8 "Mr Bean"',
   'extension:m3u canales',
   'extension:m3u8 en vivo',
   'extension:m3u latino',
@@ -1787,7 +1807,7 @@ async function buscarServidores(state, items, errors) {
 }
 
 // Busqueda fuera de GitHub (sin clave): GitLab y Codeberg (listas M3U en repos publicos) e Internet Archive (peliculas por titulo).
-const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u']
+const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u', '24/7', 'canales 24/7', 'tv 24/7', 'series 24/7', 'caricaturas 24/7', 'peliculas 24/7', 'anime 24/7', 'fast channels', 'canales tematicos', 'simpsons']
 async function listaForja(base, state, errors, q, nombre) {
   let nuevos = 0
   const host = nombre === 'gitea' ? 'gitea.com' : 'codeberg.org' // Codeberg y Gitea.com comparten la misma API

@@ -446,6 +446,15 @@ var GEN_RE={
  cocina:/\b(cocina|cook|cooking|food|gourmet|receta|recetas|chef|sabor|sabores|lifestyle|estilo de vida|hogar|decoracion|moda|fashion|salud|belleza|turismo|bienestar)\b/,
  documentales:/\b(documental|documentales|documentary|discovery|history|historia|nat geo|national geographic|animal planet|nasa|science|ciencia|naturaleza|nature|viajes|travel|investigation|smithsonian|curiosity)\b/
 };
+// Canales 24/7: los que lo dicen en el nombre (sin contar la etiqueta "[Not 24/7]") y los tematicos de un solo programa en bucle.
+var RE_NO247=/\[\s*(not|no)\s*24\s*\/\s*7\s*\]/ig,RE_247=/(^|[^0-9a-z])24\s*[\/x-]\s*7([^0-9]|$)/i;
+var RE_TEMA247=/\b(simpson|simpsons|bob esponja|spongebob|south park|padre de familia|family guy|chespirito|chavo|chapulin|mr\.? bean|dragon ?ball|naruto|pokemon|rick and morty|futurama|american dad|big bang|friends|seinfeld|csi|ncis|law & order|top gear|baywatch|bonanza|columbo|macgyver|star trek|doctor who|bluey|peppa|paw patrol|pocoyo|masha|tom y jerry|tom & jerry|looney|scooby|garfield|pitufos|mazinger|caballeros del zodiaco|anime|xtrema|stand up)\b/;
+function es247(x){
+ if(x._247!==undefined)return x._247;
+ var t=String(x.t||'').replace(RE_NO247,' '),r=false;
+ if(typeOf(x)==='vivo')r=RE_247.test(t)||RE_TEMA247.test(norm(t+' '+(x.g||'')));
+ x._247=r;return r;
+}
 function generoDe(x){
  if(x._g!==undefined)return x._g;
  var gn=norm(x.g),t=norm(x.t+' '+x.g),r='otro',ks=['deportes','infantil','noticias','musica','documentales','novelas','religion','cocina'];
@@ -481,7 +490,7 @@ function pintarGeneros(){
  Object.keys(GEN_CINE).forEach(function(k){if(!cnt[k])return;var o=document.createElement('option');o.value=k;o.textContent=k+' ('+cnt[k]+')';sg.add(o)});
  sg.value=cnt[keep]?keep:'';
 }
-var CATEGORIAS=[['','Todos'],['noticias','Noticias'],['deportes','Deportes'],['infantil','Infantil'],['musica','Música'],['documentales','Documentales'],['novelas','Novelas'],['cocina','Cocina y estilo de vida'],['religion','Religión'],['cine','Cine'],['series','Series'],['otro','Variedades']];
+var CATEGORIAS=[['','Todos'],['noticias','Noticias'],['deportes','Deportes'],['infantil','Infantil'],['musica','Música'],['documentales','Documentales'],['novelas','Novelas'],['cocina','Cocina y estilo de vida'],['religion','Religión'],['cine','Cine'],['series','Series'],['247','24/7 temáticos'],['otro','Variedades']];
 var NOMBRE_GEN={};CATEGORIAS.forEach(function(c){NOMBRE_GEN[c[0]]=c[1]});
 function pintarChips(gc,total){
  var h='';CATEGORIAS.forEach(function(c){var n=c[0]===''?total:(gc[c[0]]||0);if(c[0]!==''&&!n)return;h+='<button type="button" class="gen" data-gen="'+c[0]+'" aria-pressed="'+(genSel===c[0])+'">'+c[1]+'<small>'+n+'</small></button>'});
@@ -491,7 +500,7 @@ function poblarFiltros(){
  var gc={},nVivo=0,regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0,deportes:0,infantil:0,documentales:0};
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x),ge=generoDe(x);
   if(ge==='deportes')cont.deportes++;else if(ge==='infantil')cont.infantil++;
-  if(t==='vivo'){nVivo++;gc[ge]=(gc[ge]||0)+1}
+  if(t==='vivo'){nVivo++;gc[ge]=(gc[ge]||0)+1;if(es247(x))gc['247']=(gc['247']||0)+1}
   if(regiones.indexOf(x.r)<0)regiones.push(x.r);
   if(paises.indexOf(x.p)<0)paises.push(x.p);
   if(grupos.indexOf(x.g)<0)grupos.push(x.g);
@@ -540,7 +549,7 @@ function visibles(){
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
   if(nav==='estrenos'){if(!esEstreno(x))continue}
   else if(nav!=='todo'&&t!==nav)continue;
-  if(nav==='vivo'&&genSel&&generoDe(x)!==genSel)continue;
+  if(nav==='vivo'&&genSel&&(genSel==='247'?!es247(x):generoDe(x)!==genSel))continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&!(esCine(x)&&GEN_CINE[sg.value].test(norm(x.g+' '+x.t))))continue;
