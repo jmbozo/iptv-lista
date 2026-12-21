@@ -323,6 +323,8 @@ function siguienteCandidato(){
  reportar(ultimo,false,'sin-solucion');
 }
 var inicio=0;
+// Cloudflare Workers rechazan IP crudas (error 1003) salvo por nombre DNS: IP-con-guiones.sslip.io resuelve a esa IP. No sirve el puerto 80.
+function aSslip(u){var m=String(u).match(/^http:\/\/(\d+)\.(\d+)\.(\d+)\.(\d+):(\d+)(\/.*)?$/i);return(!m||m[5]==='80')?null:'http://'+m[1]+'-'+m[2]+'-'+m[3]+'-'+m[4]+'.sslip.io:'+m[5]+(m[6]||'')}
 function esIP(u){return /^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u)}
 function rutaGuardada(u){try{return (JSON.parse(localStorage.getItem('iptv-ruta')||'{}'))[u]||null}catch(e){return null}}
 function guardarRuta(u,ruta){try{var m=JSON.parse(localStorage.getItem('iptv-ruta')||'{}');m[u]=ruta;var k=Object.keys(m);if(k.length>300)delete m[k[0]];localStorage.setItem('iptv-ruta',JSON.stringify(m))}catch(e){}}
@@ -331,9 +333,10 @@ function construirCandidatos(x,mirrors){
  var proxies=proxiesList(x),out=[],vistos={},seguro=location.protocol==='https:',rutas=[];
  mirrors.forEach(function(m){
   var puedeDirecto=/^https:/i.test(m)||!seguro,r=[];
-  var ps=proxies.filter(function(p){return !(esIP(m)&&/workers\.dev/i.test(p))});
   if(puedeDirecto&&!(x.c&&m===x.u))r.push(m);
-  ps.forEach(function(p){r.push(proxifyCon(m,p))});
+  proxies.forEach(function(p){
+   if(esIP(m)&&/workers\.dev/i.test(p)){var sl=aSslip(m);if(sl)r.push(proxifyCon(sl,p));return}
+   r.push(proxifyCon(m,p))});
   if(puedeDirecto&&x.c&&m===x.u)r.push(m);
   rutas.push(r);
  });
