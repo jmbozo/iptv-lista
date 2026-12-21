@@ -1,5 +1,7 @@
 'use strict'
 const Versiones = require('./versiones.js')
+const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
+let SALUD = {} // salud de cada servidor, recalculada en cada ronda
 // Generador automatico de listas M3U/M3U8 (Node 26, sin dependencias).
 // Fuentes: listas publicas fijas, busqueda en GitHub, Internet Archive, fuentes
 // no verificadas (descubiertas o en generador-fuentes.txt) y enlaces directos.
@@ -991,6 +993,58 @@ async function discoverCode(state, errors) {
   return { omitido: false, nuevos: added }
 }
 
+// Vecindario: desde los servidores que mejor funcionan, busca en GitHub otras listas que usan ese mismo servidor.
+async function descubrirVecindario(state, errors) {
+  const token = githubToken()
+  if (!token) return { omitido: true, nuevos: 0, consultas: 0 }
+  if (state.lastVecindario && now - state.lastVecindario < 20 * 60000) return { omitido: true, nuevos: 0, consultas: 0 }
+  state.lastVecindario = now
+  const hist = state.vecindario || (state.vecindario = {})
+  const consultas = Intel.consultasVecindario(SALUD, hist, now, 2)
+  let nuevos = 0
+  for (const c of consultas) {
+    hist[c.host] = now
+    try {
+      const data = await getJson('https://api.github.com/search/code?q=' + encodeURIComponent(c.q) + '&per_page=30', { authorization: 'Bearer ' + token })
+      for (const it of (data.items || [])) {
+        const repo = it.repository && it.repository.full_name, p = it.path || ''
+        if (!repo || !/\.m3u8?$/i.test(p) || /(^|\/)(node_modules|\.git|test|tests)\//i.test(p)) continue
+        const raw = 'https://raw.githubusercontent.com/' + repo + '/HEAD/' + p.split('/').map(encodeURIComponent).join('/')
+        if (addFeed(state, { url: raw, origen: 'vecino:' + c.host, grupo: 'TV', cap: 200, confianza: 0 })) nuevos++
+      }
+    } catch (e) {
+      const lim = e && (e.status === 403 || e.status === 429)
+      errors.push('Vecindario: ' + (lim ? 'limite' : (e && e.message || 'error')))
+      if (lim) break
+    }
+  }
+  for (const h of Object.keys(hist)) if (now - hist[h] > 14 * 24 * HOUR) delete hist[h]
+  return { omitido: false, nuevos, consultas: consultas.length }
+}
+
+// Autocorreccion: prueba variantes (https, nombre de lista, sufijos) de enlaces que funcionaban y dejaron de funcionar.
+async function repararEnlaces(items, state) {
+  const est = state.reparados || (state.reparados = {})
+  const cands = Intel.candidatosReparar(items, est, now, 30)
+  let probados = 0, reparados = 0
+  await pool(cands, CONCURRENCIA, async it => {
+    est[it.url] = now
+    for (const v of Intel.variantesEnlace(it.url)) {
+      if (items[v]) continue
+      probados++
+      const nuevo = { ...it, url: v, fuente: 'autocorreccion', first: now, ok: 0, checked: now, fails: 0, tot: 0, bad: 0, okN: 0, motivo: '', reparado: undefined, reparadoDe: it.url }
+      try {
+        const res = await validate(nuevo)
+        Object.assign(nuevo, { formato: res.format, huella: res.huella || '', codec: res.codec || '', subtitulos: !!res.subs, cors: !!res.cors, ok: now, fails: 0, tot: 1, okN: 1 })
+        items[v] = nuevo; it.reparado = v; reparados++
+        break
+      } catch {}
+    }
+  })
+  for (const k of Object.keys(est)) if (now - est[k] > 7 * 24 * HOUR) delete est[k]
+  return { candidatos: cands.length, probados, reparados }
+}
+
 async function discoverFuentes(state, errors) {
   if (state.lastSeeds && now - state.lastSeeds < 3 * HOUR) return { omitido: true, nuevos: 0 }
   state.lastSeeds = now
@@ -1517,7 +1571,11 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   const fuentes = await discoverFuentes(state, errors)
+  SALUD = Intel.saludServidores(items, now)
+  const muertos = Intel.servidoresMuertos(SALUD)
+  const cuarentena = Intel.crearCuarentena(muertos, 3)
   const code = await discoverCode(state, errors)
+  const vecindario = await descubrirVecindario(state, errors)
   const peliculasDesc = await discoverPeliculas(state, errors)
   const servidores = await buscarServidores(state, items, errors)
   const servidoresWeb = await buscarServidoresWeb(state, items, errors)
@@ -1547,6 +1605,7 @@ async function run() {
     due.push(...plan.lista)
     const candidatosDue = Object.values(items)
       .filter(x => !prio.has(x))
+      .filter(x => cuarentena.permite(x)) // servidores muertos: solo un sondeo, el cupo va a los que si responden
       .filter(x => (x.fails || 0) < 8 || now - (x.checked || 0) >= REVIVIR_ENLACE)
       .filter(x => {
         if (!x.checked) return true
@@ -1617,6 +1676,7 @@ async function run() {
     }
   })
 
+  const reparacion = await repararEnlaces(items, state)
   const senuelosMarcados = detectarSenuelos(items, state, baseTitulo, now)
   const fijados = actualizarFijados(state.pin, items, now, baseTitulo)
 
@@ -1680,6 +1740,7 @@ async function run() {
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
+    inteligencia: { servidores: Object.keys(SALUD).length, servidoresMuertos: muertos.size, enCuarentenaOmitidos: cuarentena.omitidos(), vecindario, reparacion },
     estabilizador: { podados, senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
     fuentes: {
@@ -1735,7 +1796,8 @@ function calidadEnlace(it, u) {
   return (/^https:\/\//i.test(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
     (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5 -
     (it && it.tot >= 3 ? ((it.bad || 0) / it.tot) * 2 : 0) - // estabilidad historica: penaliza enlaces que fallan a menudo
-    (it && it.codec === 'hevc' ? 2 : 0) // HEVC no lo reproduce todo navegador: mejor otra copia en H.264
+    (it && it.codec === 'hevc' ? 2 : 0) + // HEVC no lo reproduce todo navegador: mejor otra copia en H.264
+    Intel.ajusteServidor(SALUD, Intel.hostDe(u)) // un servidor que casi siempre falla pesa menos; uno sano, mas
 }
 
 // Estabilizador: reparte parte de cada ronda de validacion en tres tareas, antes de las cuotas normales.
@@ -1977,5 +2039,5 @@ module.exports = {
   REGIONALES, candidatoDeLista, diversificar, claveRespaldo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, podarItems, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }

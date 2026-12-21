@@ -273,4 +273,33 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
   ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
 }
+// Inteligencia: salud por servidor, cuarentena, vecindario y autocorreccion
+{
+  const I = require('./inteligencia.cjs')
+  const now2 = Date.now()
+  const it = (url, extra) => ({ url, checked: now2 - 1000, ok: 0, fails: 0, ...extra })
+  const items2 = {}
+  for (let i = 0; i < 14; i++) items2['http://muerto.tv/' + i] = it('http://muerto.tv/' + i, { fails: 4 })
+  for (let i = 0; i < 9; i++) items2['https://sano.tv/' + i] = it('https://sano.tv/' + i, { ok: now2 - 1000 })
+  items2['https://sano.tv/x'] = it('https://sano.tv/x', { fails: 3 })
+  const salud = I.saludServidores(items2, now2)
+  ok(salud['muerto.tv'].vivos === 0 && salud['muerto.tv'].caidos === 14, 'salud: servidor muerto contado')
+  ok(salud['sano.tv'].vivos === 9 && salud['sano.tv'].tasa > 0.8, 'salud: servidor sano contado')
+  const muertos = I.servidoresMuertos(salud)
+  ok(muertos.has('muerto.tv') && !muertos.has('sano.tv'), 'muertos: solo el que no responde nada')
+  const cuar = I.crearCuarentena(muertos, 3)
+  const pasan = Object.values(items2).filter(x => cuar.permite(x))
+  ok(pasan.filter(x => /muerto/.test(x.url)).length === 3 && pasan.filter(x => /sano/.test(x.url)).length === 10, 'cuarentena: 3 sondeos del muerto, todos los sanos')
+  ok(cuar.omitidos() === 11, 'cuarentena: cuenta lo omitido')
+  ok(I.ajusteServidor(salud, 'muerto.tv') === -2 && I.ajusteServidor(salud, 'sano.tv') === 1 && I.ajusteServidor(salud, 'nuevo.tv') === 0, 'ajuste por servidor')
+  const q = I.consultasVecindario({ 'a.tv': { vivos: 9, caidos: 1, tasa: 0.9 }, 'raw.githubusercontent.com': { vivos: 99, caidos: 0, tasa: 1 } }, {}, now2, 2)
+  ok(q.length === 1 && q[0].host === 'a.tv' && /a\.tv/.test(q[0].q), 'vecindario: ignora hosts genericos')
+  ok(I.consultasVecindario({ 'a.tv': { vivos: 9, caidos: 1, tasa: 0.9 } }, { 'a.tv': now2 - 1000 }, now2, 2).length === 0, 'vecindario: no repite en 24 h')
+  const v = I.variantesEnlace('http://canal.example.com/live/index.m3u8')
+  ok(v.includes('https://canal.example.com/live/index.m3u8') && v.includes('http://canal.example.com/live/playlist.m3u8'), 'variantes: https y playlist')
+  ok(!I.variantesEnlace('http://1.2.3.4:8000/a/index.m3u8').some(x => x.startsWith('https://')), 'variantes: IP cruda no pasa a https')
+  ok(I.variantesEnlace('https://x.tv/a.m3u8?token=abc').length === 0, 'variantes: no toca enlaces con token')
+  const rep = I.candidatosReparar({ a: it('http://c.tv/index.m3u8', { fails: 3, ok: 5 }), b: it('https://c.tv/otro.ts', { fails: 3, ok: 5 }), c: it('http://d.tv/index.m3u8', { fails: 1, ok: 5 }), d: it('http://e.tv/index.m3u8', { fails: 3, ok: 5, reparado: 'x' }) }, {}, now2, 10)
+  ok(rep.length === 1 && rep[0].url === 'http://c.tv/index.m3u8', 'reparar: solo caidos reales con variante y sin reparar')
+}
 console.log('Pruebas OK:', n)
