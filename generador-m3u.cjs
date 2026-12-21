@@ -1248,7 +1248,10 @@ async function run() {
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
-  const feedsRonda = activeFeeds.slice(0, LIMITES.feedsPorRonda)
+  // Las listas de peliculas se procesan en cada ejecucion (prioridad maxima); el resto por turnos.
+  const esFeedPelis = f => /pel[ií]cula|movie|cine|film/i.test(String(f.grupo || '') + ' ' + String(f.url || ''))
+  const feedsPelis = activeFeeds.filter(esFeedPelis).slice(0, 40)
+  const feedsRonda = [...feedsPelis, ...activeFeeds.filter(f => !feedsPelis.includes(f)).slice(0, LIMITES.feedsPorRonda)]
   await pool(feedsRonda, LIMITES.feedsPool, async f => { await processFeed(f, items) })
 
   let due = []
