@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-21T05:06:10.037Z",
+  "fecha": "2026-12-21T05:19:35.731Z",
   "fuentes": [
     {
       "nombre": "Chile",
@@ -9,17 +9,18 @@
       "bytes": 767066,
       "formato": "xml.gz",
       "ok": true,
-      "fecha": "2026-12-21T05:06:08.036Z"
+      "fecha": "2026-12-21T05:19:33.844Z"
     },
     {
       "nombre": "Mundo",
       "url": "https://broadcastatlas.com/guide.xml.gz",
-      "archivo": "epg/mundo.xml.gz",
       "zona": "UTC",
+      "ok": false,
+      "error": "terminated",
+      "fecha": "2026-12-21T05:19:35.731Z",
+      "archivo": "epg/mundo.xml.gz",
       "bytes": 924317,
-      "formato": "xml.gz",
-      "ok": true,
-      "fecha": "2026-12-21T05:06:10.037Z"
+      "conservado": true
     }
   ],
   "uso": "Cargar epg/chile.xml.gz o epg/mundo.xml.gz como guia XMLTV en el reproductor (x-tvg-url)."
