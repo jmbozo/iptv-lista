@@ -234,6 +234,10 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
  .carril .card{flex-basis:145px}
  .fila{margin-bottom:12px}
 }
+
+.idiomas{display:flex;align-items:center;gap:12px;margin:12px 0 0;font:600 14px system-ui;color:var(--texto)}
+.idiomas select{flex:1;min-width:0;max-width:100%;min-height:44px;border-radius:10px;padding:7px 10px;background:var(--sala);color:var(--texto);border:1px solid var(--borde);font:400 16px system-ui}
+.idiomas select:focus-visible{border-color:var(--acento)}
 </style>
 </head>
 <body>
@@ -258,6 +262,9 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
     <div class="pantalla"><video id="video" controls playsinline preload="auto"></video></div>
     <p class="tt" id="titulo">Sin título</p>
     <span class="sb" id="subtitulo"></span>
+    <label class="idiomas hidden" id="idiomas">Audio
+      <select id="pistaAudio" aria-label="Idioma de audio"></select>
+    </label>
     <div id="estado" role="status"></div>
     <div class="controles">
       <button type="button" id="prev">Anterior</button>
@@ -590,9 +597,74 @@ function reproducirPorUrl(u){
  var x=null;for(var i=0;i<datos.length;i++){if(datos[i].u===u){x=datos[i];break}}
  if(x)reproducir(x);
 }
+// Pistas ofrecidas por el manifiesto HLS o por el navegador. Nunca inferirlas del título.
+function selectorAudio(video, caja, menu, avisar){
+ var lector=null, cambios=[], nombres;
+ try{nombres=new Intl.DisplayNames(['es-CL'],{type:'language'})}catch(e){}
+ function etiqueta(p,i){
+  var codigo=String(p.lang||p.language||'').trim().replace(/_/g,'-');
+  var nombre=String(p.name||p.label||'').trim(), idioma='';
+  if(codigo&&!/^(und|zxx|mis)$/i.test(codigo)){
+   try{idioma=nombres.of(codigo)||''}catch(e){}
+  }
+  if(idioma)idioma=idioma.charAt(0).toUpperCase()+idioma.slice(1);
+  if(/^(audio|track|pista)[ _-]*[0-9]+$/i.test(nombre))nombre='';
+  if(!idioma)return nombre||'Pista '+(i+1);
+  if(!nombre||[codigo,idioma].some(function(s){return s.toLowerCase()===nombre.toLowerCase()}))return idioma;
+  return idioma+' · '+nombre;
+ }
+ function mostrar(){
+  var pistas=lector?Array.from(lector.lista()||[]):[];
+  caja.classList.toggle('hidden',pistas.length<2);
+  menu.replaceChildren();
+  if(pistas.length<2)return;
+  var etiquetas=pistas.map(etiqueta);
+  etiquetas.forEach(function(t,i){
+   var op=document.createElement('option');
+   op.value=String(i);op.textContent=etiquetas.indexOf(t)===etiquetas.lastIndexOf(t)?t:t+' ('+(i+1)+')';
+   menu.appendChild(op);
+  });
+  menu.selectedIndex=lector.actual();
+ }
+ function limpiarAudio(){
+  cambios.forEach(function(quitar){quitar()});
+  cambios=[];lector=null;mostrar();
+ }
+ function conectar(h,eventos){
+  limpiarAudio();
+  if(h){
+   lector={lista:function(){return h.audioTracks},actual:function(){return h.audioTrack},
+    elegir:function(i){h.audioTrack=i}};
+   [eventos.AUDIO_TRACKS_UPDATED,eventos.AUDIO_TRACK_SWITCHED,eventos.MANIFEST_PARSED].forEach(function(ev){
+    h.on(ev,mostrar);cambios.push(function(){h.off(ev,mostrar)});
+   });
+  }else{
+   var pistas=video.audioTracks;
+   if(!pistas)return;
+   lector={lista:function(){return pistas},actual:function(){return Array.from(pistas).findIndex(function(p){return p.enabled})},
+    elegir:function(i){
+     pistas[i].enabled=true;
+     Array.from(pistas).forEach(function(p,j){if(i!==j&&p.enabled)p.enabled=false});
+    }};
+   ['addtrack','removetrack','change'].forEach(function(ev){
+    pistas.addEventListener(ev,mostrar);cambios.push(function(){pistas.removeEventListener(ev,mostrar)});
+   });
+   video.addEventListener('loadedmetadata',mostrar);
+   cambios.push(function(){video.removeEventListener('loadedmetadata',mostrar)});
+  }
+  mostrar();
+ }
+ menu.addEventListener('change',function(){
+  var i=menu.selectedIndex;
+  if(!lector||i<0||!lector.lista()[i])return mostrar();
+  try{lector.elegir(i)}catch(e){mostrar();avisar('No se pudo cambiar el audio.','warn')}
+ });
+ return {conectar:conectar,limpiar:limpiarAudio};
+}
+var audioUI=selectorAudio(video,$('idiomas'),$('pistaAudio'),estado);
 var vig=null;
 function limpiar(){
- gen++;clearTimeout(vig);confirmado=false;desdePlay=null;negroDesde=0;vigT=0;vigCambio=Date.now();
+ audioUI.limpiar();gen++;clearTimeout(vig);confirmado=false;desdePlay=null;negroDesde=0;vigT=0;vigCambio=Date.now();
  if(hls){try{hls.destroy()}catch(e){}hls=null}if(mp){try{mp.destroy()}catch(e){}mp=null}try{video.pause()}catch(e){}video.removeAttribute('src');video.load()}
 function olvidarRuta(u){try{var m=JSON.parse(localStorage.getItem('iptv-ruta')||'{}');if(m[u]){delete m[u];localStorage.setItem('iptv-ruta',JSON.stringify(m))}}catch(e){}}
 // Reproduccion automatica bloqueada (Safari, iPhone, Firefox estricto): reintenta sin sonido y, si tampoco, pide pulsar play sin cambiar de servidor.
@@ -704,9 +776,13 @@ function arrancar(){
  vig=setTimeout(function(){if(myGen!==gen)return;if(desdePlay!==null)return;estado('Sin respuesta, probando otra ruta…','warn');siguienteCandidato()},viaProxy?12000:9000);
  try{new URL(url)}catch(e){siguienteCandidato();return}
  if(location.protocol==='https:'&&/^http:\/\//i.test(url)){siguienteCandidato();return}
+ var admiteAudio=['peliculas','series','documentales'].includes(typeOf(ultimo));
+ var usaHls=f==='hls'&&window.Hls&&window.Hls.isSupported();
+ if(admiteAudio&&!usaHls)audioUI.conectar();
  if(f==='hls'){
-  if(window.Hls&&window.Hls.isSupported()){
+  if(usaHls){
    hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:viaProxy?9000:6000,levelLoadingTimeOut:viaProxy?9000:6000,fragLoadingTimeOut:viaProxy?25000:15000,manifestLoadingMaxRetry:otros?0:1,levelLoadingMaxRetry:otros?0:1,fragLoadingMaxRetry:otros?1:3});
+   if(admiteAudio)audioUI.conectar(hls,Hls.Events);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Conectando con el canal…');intentarPlay()});
    var recMedia=0,recRed=0,arrancado=false;
    hls.on(Hls.Events.FRAG_LOADED,function(){arrancado=true});
@@ -718,7 +794,7 @@ function arrancar(){
     if(!codec&&data.type===Hls.ErrorTypes.MEDIA_ERROR&&recMedia<2&&hls){recMedia++;if(recMedia===2){try{hls.swapAudioCodec()}catch(e){}}try{hls.recoverMediaError();return}catch(e){}}
     if(!codec&&data.type===Hls.ErrorTypes.NETWORK_ERROR&&arrancado&&recRed<2&&hls){recRed++;try{hls.startLoad();return}catch(e){}}
     if(codec)estado('Este navegador no reproduce el formato de este servidor. Probando otro…','warn');
-    if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
+    siguienteCandidato()});
    hls.loadSource(url);hls.attachMedia(video);
   } else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;intentarPlay();estado('Conectando con el canal…')}
   else estado('Este navegador no soporta HLS.','err');

@@ -1,0 +1,48 @@
+const fs = require('node:fs')
+const vm = require('node:vm')
+const assert = require('node:assert/strict')
+const { EventEmitter } = require('node:events')
+const html = fs.readFileSync(__dirname + '/index.html','utf8')
+const fragment = html.slice(html.indexOf('function selectorAudio('), html.indexOf('var audioUI='))
+const selectorAudio = vm.runInNewContext('('+fragment.trim()+')', {document:{createElement:()=>({})}})
+const video = new EventTarget()
+const menu = Object.assign(new EventTarget(),{
+  opciones:[],replaceChildren(){this.opciones=[]}, appendChild(op){this.opciones.push(op.textContent)}
+})
+const caja = {classList:{toggle(k,v){assert.equal(k,'hidden');caja.oculta=v}}}
+const ui = selectorAudio(video,caja,menu,assert.fail)
+const h = Object.assign(new EventEmitter(), {audioTrack:0,audioTracks:[]})
+const events = {AUDIO_TRACKS_UPDATED:'tracks',AUDIO_TRACK_SWITCHED:'switched',MANIFEST_PARSED:'manifest'}
+ui.conectar(h,events)
+assert(caja.oculta)
+h.audioTracks = [{lang:'es',name:'Latino'}]
+h.emit('manifest')
+assert(caja.oculta)
+h.audioTracks.push({lang:'en',name:'Original'})
+h.emit('tracks')
+assert(!caja.oculta)
+assert.deepEqual(menu.opciones,['Español · Latino','Inglés · Original'])
+menu.selectedIndex=1
+menu.dispatchEvent(new Event('change'))
+assert.equal(h.audioTrack,1)
+h.audioTrack=0
+h.emit('switched')
+assert.equal(menu.selectedIndex,0)
+video.audioTracks = Object.assign(new EventTarget(),{length:2,0:{language:'es',enabled:true},1:{language:'es',enabled:false}})
+ui.conectar()
+assert.equal(h.listenerCount('tracks'),0)
+assert.deepEqual(menu.opciones,['Español (1)','Español (2)'])
+menu.selectedIndex=1
+menu.dispatchEvent(new Event('change'))
+assert(!video.audioTracks[0].enabled && video.audioTracks[1].enabled)
+video.audioTracks.length=1
+video.audioTracks.dispatchEvent(new Event('removetrack'))
+assert(caja.oculta)
+ui.limpiar()
+video.audioTracks.length=2
+video.audioTracks.dispatchEvent(new Event('addtrack'))
+assert(caja.oculta)
+delete video.audioTracks
+ui.conectar()
+assert(caja.oculta)
+console.log('OK: HLS, audio nativo, cambios de fuente y pistas únicas')

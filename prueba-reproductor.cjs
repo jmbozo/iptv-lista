@@ -3,7 +3,7 @@ const html=fs.readFileSync('index.html','utf8')
 const events={},timers=[],intervals=[],reports=[],storage={}
 const video={addEventListener:(k,f)=>events[k]=f,pause(){this.paused=true},removeAttribute(){},load(){},currentTime:0,readyState:3}
 const x={u:'https://example.invalid/a',t:'Test',f:'ts'}
-const c={video,ultimo:x,actual:x,candidatos:[x.u],candIdx:0,pass:0,gen:0,hls:null,mp:null,cambiando:false,silenciadoAuto:false,
+const c={audioUI:{limpiar(){}},video,ultimo:x,actual:x,candidatos:[x.u],candIdx:0,pass:0,gen:0,hls:null,mp:null,cambiando:false,silenciadoAuto:false,
 localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},estado(){},reportar:(x,ok)=>reports.push(ok),espejoActual:()=>x.u,
 typeOf:()=>'vivo',setTimeout:f=>timers.push(f),clearTimeout(){},setInterval:f=>intervals.push(f)}
 vm.runInNewContext(html.slice(html.indexOf('var vig=null'),html.indexOf('function mover(delta)')),c)
