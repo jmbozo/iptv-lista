@@ -633,7 +633,42 @@ async function segmentoCompleto(url) {
 const TS_TIPOS = { 0x01: 'mpeg1v', 0x02: 'mpeg2v', 0x1b: 'h264', 0x24: 'hevc', 0x10: 'mpeg4v', 0x03: 'mpeg1a', 0x04: 'mpeg2a', 0x0f: 'aac', 0x11: 'aac', 0x81: 'ac3', 0x87: 'eac3' }
 // Cuadros de video H.264 de un segmento TS: un flujo conforme empieza cada segmento en un cuadro IDR (NAL 5). Los que solo traen
 // cuadros intermedios (refresco intra con SEI) no los puede decodificar un navegador, aunque VLC o TiviMate si.
-function idrTS(buf) {
+// Solo cuenta bytes del PID de video (PAT -> PMT -> stream_type 0x1b): en bruto aparecian falsos IDR dentro de otros paquetes.
+function videoPidTS(buf) {
+  let pmt = -1
+  const lim = Math.min(buf.length, 188 * 400)
+  for (let i = 0; i + 188 <= lim; i += 188) {
+    if (buf[i] !== 0x47) return -1
+    const pid = ((buf[i + 1] & 0x1f) << 8) | buf[i + 2], pusi = buf[i + 1] & 0x40, afc = (buf[i + 3] >> 4) & 3
+    let off = i + 4
+    if (afc & 2) off += 1 + buf[off]
+    if (!(afc & 1) || !pusi) continue
+    const p = off + 1 + buf[off]
+    if (pid === 0 && pmt < 0) pmt = ((buf[p + 10] & 0x1f) << 8) | buf[p + 11]
+    else if (pid === pmt) {
+      const fin = Math.min(p + 3 + (((buf[p + 1] & 0x0f) << 8) | buf[p + 2]) - 4, i + 188)
+      for (let q = p + 12 + (((buf[p + 10] & 0x0f) << 8) | buf[p + 11]); q + 5 <= fin; q += 5 + (((buf[q + 3] & 0x0f) << 8) | buf[q + 4])) {
+        if (buf[q] === 0x1b) return ((buf[q + 1] & 0x1f) << 8) | buf[q + 2]
+      }
+    }
+  }
+  return -1
+}
+function soloVideoTS(buf) {
+  const vpid = videoPidTS(buf)
+  if (vpid < 0) return buf
+  const partes = []
+  for (let i = 0; i + 188 <= buf.length; i += 188) {
+    if (buf[i] !== 0x47 || (((buf[i + 1] & 0x1f) << 8) | buf[i + 2]) !== vpid) continue
+    const afc = (buf[i + 3] >> 4) & 3
+    let off = i + 4
+    if (afc & 2) off += 1 + buf[off]
+    if (afc & 1 && off < i + 188) partes.push(buf.subarray(off, i + 188))
+  }
+  return Buffer.concat(partes)
+}
+function idrTS(raw) {
+  const buf = soloVideoTS(raw)
   let idr = 0, otros = 0
   for (let i = 0; i + 4 < buf.length; i++) {
     if (buf[i] === 0 && buf[i + 1] === 0 && buf[i + 2] === 1 && !(buf[i + 3] & 0x80)) {

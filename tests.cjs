@@ -282,6 +282,17 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(!G2.idrTS(conIdr).sinIdr && G2.idrTS(conIdr).idr === 3, 'idr: un segmento con cuadros IDR es valido')
   ok(G2.idrTS(sinIdr).sinIdr, 'idr: un segmento con 100 cuadros y sin IDR se marca')
   ok(!G2.idrTS(nal(0x41, 20)).sinIdr, 'idr: un fragmento corto no se marca (poca evidencia)')
+  // TS real: un falso IDR dentro del audio no cuenta; solo el PID de video
+  const pk = (pid, pusi, payload) => { const b = Buffer.alloc(188, 0xff); b[0] = 0x47; b[1] = (pusi ? 0x40 : 0) | (pid >> 8); b[2] = pid & 0xff; b[3] = 0x10; payload.copy(b, 4); return b }
+  const pat = pk(0, 1, Buffer.from([0, 0, 0xb0, 0x0d, 0, 1, 0xc1, 0, 0, 0, 1, 0xe0, 0x20, 0, 0, 0, 0]))
+  const pmt = pk(0x20, 1, Buffer.from([0, 2, 0xb0, 0x17, 0, 1, 0xc1, 0, 0, 0xe1, 0, 0xf0, 0, 0x1b, 0xe1, 0, 0xf0, 0, 0x0f, 0xe1, 0x01, 0xf0, 0, 0, 0, 0, 0]))
+  const falsoAudio = pk(0x101, 0, Buffer.from([0, 0, 1, 0x65, 1, 2, 3]))
+  const videoP = []
+  for (let k = 0; k < 70; k++) videoP.push(pk(0x100, k === 0, Buffer.concat([Buffer.from([0, 0, 1, 0x41, 9, 9, 9]), Buffer.alloc(100, 7)])))
+  const ts = Buffer.concat([pat, pmt, falsoAudio, ...videoP])
+  ok(G2.idrTS(ts).idr === 0 && G2.idrTS(ts).sinIdr, 'idr: un falso IDR en el audio no cuenta (solo el PID de video)')
+  const tsConIdr = Buffer.concat([pat, pmt, pk(0x100, 1, Buffer.from([0, 0, 1, 0x65, 1, 2, 3])), ...videoP])
+  ok(G2.idrTS(tsConIdr).idr === 1 && !G2.idrTS(tsConIdr).sinIdr, 'idr: un IDR en el PID de video si cuenta')
 }
 // Canales: identidad y respaldos
 {
