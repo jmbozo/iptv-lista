@@ -75,6 +75,8 @@ async function upstream(target, headers) {
   return r
 }
 
+const plCache = new Map()
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || ''
   const c = cors(origin)
@@ -87,6 +89,17 @@ const server = http.createServer(async (req, res) => {
   } catch {}
   if (!/^https?:\/\//i.test(target)) { res.writeHead(400, { ...c, 'Content-Type': 'text/plain' }); return res.end('Falta ?url=') }
 
+  const proto0 = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')
+  const pub0 = PUBLIC_URL || (proto0 + '://' + (req.headers.host || 'localhost'))
+  const ck = pub0 + '|' + target
+  if (/\.m3u8?(\?|$)/i.test(target)) {
+    const hit = plCache.get(ck)
+    if (hit && Date.now() - hit.t < 8000) {
+      res.writeHead(200, { ...c, 'Content-Type': 'application/vnd.apple.mpegurl; charset=utf-8', 'Cache-Control': 'no-store', 'X-Proxy-Cache': 'hit' })
+      return res.end(hit.body)
+    }
+  }
+
   const headers = { 'user-agent': req.headers['user-agent'] || UA_CHROME, 'accept': req.headers.accept || '*/*', 'accept-language': 'es-CL,es;q=0.9,en;q=0.8', 'accept-encoding': 'identity' }
   if (req.headers.range) headers.range = req.headers.range
 
@@ -98,9 +111,11 @@ const server = http.createServer(async (req, res) => {
   const esPlaylist = /mpegurl/i.test(ct) || /\.m3u8?(\?|$)/i.test(target)
   if (esPlaylist && r.status === 200) {
     const txt = await r.text()
-    const proto = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')
-    const pub = PUBLIC_URL || (proto + '://' + (req.headers.host || 'localhost'))
-    const body = rewrite(txt, r.url || target, pub)
+    const body = rewrite(txt, r.url || target, pub0)
+    if (/#EXT-X-STREAM-INF|#EXT-X-ENDLIST/i.test(body) && !headers.range) {
+      plCache.set(ck, { t: Date.now(), body })
+      if (plCache.size > 100) plCache.delete(plCache.keys().next().value)
+    }
     res.writeHead(200, { ...c, 'Content-Type': 'application/vnd.apple.mpegurl; charset=utf-8', 'Cache-Control': 'no-store' })
     return res.end(body)
   }
