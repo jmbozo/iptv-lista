@@ -1310,6 +1310,7 @@ async function run() {
   const code = await discoverCode(state, errors)
   const peliculasDesc = await discoverPeliculas(state, errors)
   const servidores = await buscarServidores(state, items, errors)
+  const servidoresWeb = await buscarServidoresWeb(state, items, errors)
   const api = await discoverApi(state, items, errors)
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
@@ -1473,6 +1474,7 @@ async function run() {
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
     estabilizador,
+    servidoresWeb,
     fuentes: {
       total: Object.keys(state.feeds).length,
       activas: Object.values(state.feeds).filter(f => !f.retirada).length,
@@ -1594,6 +1596,70 @@ async function buscarServidores(state, items, errors) {
   }
   state.busquedaServidores = { titulos: objetivos.map(o => o.titulo), nuevos, fecha: now }
   return { omitido: false, nuevos, titulos: objetivos.length }
+}
+
+// Busqueda fuera de GitHub (sin clave): GitLab y Codeberg (listas M3U en repos publicos) e Internet Archive (peliculas por titulo).
+const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u']
+async function listaForja(base, state, errors, q, nombre) {
+  let nuevos = 0
+  const repos = nombre === 'gitlab'
+    ? ((await getJson('https://gitlab.com/api/v4/projects?search=' + encodeURIComponent(q) + '&order_by=last_activity_at&per_page=12')) || []).map(r => ({ id: r.id, full: r.path_with_namespace, rama: r.default_branch || 'main' }))
+    : (((await getJson('https://codeberg.org/api/v1/repos/search?q=' + encodeURIComponent(q) + '&sort=updated&limit=12')).data) || []).map(r => ({ id: r.full_name, full: r.full_name, rama: r.default_branch || 'main' }))
+  for (const r of repos) {
+    try {
+      const archivos = nombre === 'gitlab'
+        ? (await getJson('https://gitlab.com/api/v4/projects/' + r.id + '/repository/tree?recursive=true&per_page=100&ref=' + encodeURIComponent(r.rama))).map(f => ({ path: f.path, tipo: f.type === 'blob' ? 'file' : 'dir' }))
+        : ((await getJson('https://codeberg.org/api/v1/repos/' + r.full + '/git/trees/' + encodeURIComponent(r.rama) + '?recursive=true&per_page=200')).tree || []).map(f => ({ path: f.path, tipo: f.type === 'blob' ? 'file' : 'dir', size: f.size }))
+      for (const f of archivos.filter(x => x.tipo === 'file' && /\.m3u8?$/i.test(x.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(x.path) && (!x.size || x.size < 8000000)).slice(0, 10)) {
+        const raw = nombre === 'gitlab'
+          ? 'https://gitlab.com/' + r.full + '/-/raw/' + r.rama + '/' + f.path.split('/').map(encodeURIComponent).join('/')
+          : 'https://codeberg.org/' + r.full + '/raw/branch/' + r.rama + '/' + f.path.split('/').map(encodeURIComponent).join('/')
+        const lp = (f.path + ' ' + r.full).toLowerCase()
+        const grupo = /movie|pelicula|película|cine|film|estreno/.test(lp) ? 'Películas' : /serie|tvshow/.test(lp) ? 'Series' : 'TV'
+        if (addFeed(state, { url: raw, origen: nombre + ':' + r.full, grupo, cap: grupo === 'TV' ? 200 : 1500, confianza: 0 })) nuevos++
+      }
+    } catch (e) { if (e && (e.status === 429 || e.status === 403)) { errors.push(nombre + ' limite'); break } }
+  }
+  return nuevos
+}
+
+async function archivePorTitulo(state, items, errors, objetivos) {
+  let nuevos = 0
+  for (const o of objetivos.filter(x => x.tipo === 'peliculas').slice(0, 3)) {
+    try {
+      const q = 'title:("' + o.titulo.replace(/["()]/g, '') + '") AND mediatype:movies AND (language:(spa OR es OR Spanish) OR subject:(latino OR espanol OR castellano))'
+      const d = await getJson('https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q) + '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&rows=3&output=json')
+      for (const doc of (d.response && d.response.docs) || []) {
+        const meta = await getJson('https://archive.org/metadata/' + encodeURIComponent(doc.identifier))
+        const f = (meta.files || []).filter(x => /\.(mp4|mkv|webm)$/i.test(x.name) && +x.size > 5e7 && +x.size < 4e9).sort((a, b) => (+a.size) - (+b.size))[0]
+        if (!f) continue
+        const url = 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + f.name.split('/').map(encodeURIComponent).join('/')
+        if (items[url]) continue
+        const anio = String(doc.year || '').slice(0, 4)
+        const t = clean(doc.title || o.titulo)
+        const item = makeItem({ url, title: anio && !/\(\d{4}\)/.test(t) ? t + ' (' + anio + ')' : t, attrs: { 'tvg-name': t }, group: '', groupOverride: 'Películas' }, { url: 'https://archive.org', origen: 'archive-titulo', grupo: 'Películas' })
+        item.group = 'Películas'
+        items[url] = item
+        nuevos++
+      }
+    } catch (e) { errors.push('Archive titulo: ' + (e && e.message || 'error')) }
+  }
+  return nuevos
+}
+
+async function buscarServidoresWeb(state, items, errors) {
+  if (state.lastWeb && now - state.lastWeb < 30 * 60000) return { omitido: true, nuevos: 0 }
+  state.lastWeb = now
+  const q = WEB_QUERIES[(state.webIdx || 0) % WEB_QUERIES.length]
+  state.webIdx = ((state.webIdx || 0) + 1) % WEB_QUERIES.length
+  let gitlab = 0, codeberg = 0, archive = 0
+  try { gitlab = await listaForja('gitlab', state, errors, q, 'gitlab') } catch (e) { errors.push('GitLab: ' + (e && e.message || 'error')) }
+  try { codeberg = await listaForja('codeberg', state, errors, q, 'codeberg') } catch (e) { errors.push('Codeberg: ' + (e && e.message || 'error')) }
+  const objetivos = titulosObjetivo(items, state.pin || {}, now, baseTitulo, tipoCandidato, state.buscadosWeb || (state.buscadosWeb = {}), 3)
+  for (const o of objetivos) state.buscadosWeb[o.k] = now
+  try { archive = await archivePorTitulo(state, items, errors, objetivos) } catch (e) { errors.push('Archive: ' + (e && e.message || 'error')) }
+  state.busquedaWeb = { consulta: q, gitlab, codeberg, archive, fecha: now }
+  return { omitido: false, nuevos: gitlab + codeberg + archive, gitlab, codeberg, archive }
 }
 
 function planEstabilizacion(items, pin, now, baseFn, opt) {
