@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src https: http: data:; connect-src https: http:; media-src https: http: blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src https: http: data:; connect-src https: http:; media-src https: http: blob: data:; base-uri 'none'; form-action 'none'">
 <title>IPTV</title>
+<link rel="stylesheet" href="tv.css">
 <style>
 :root{
   --sala:#060a1c; --panel:#0e1530; --panel2:#17214a; --borde:#222d5c;
@@ -318,6 +319,7 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
 </div>
 <script src="versiones.js"></script>
 <script src="audio-archivo.js"></script>
+<script src="tv.js"></script>
 <script src="config.js"></script>
 <script src="vendor/hls.min.js"></script>
 <script src="vendor/mpegts.min.js"></script>

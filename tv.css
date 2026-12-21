@@ -1,0 +1,15 @@
+/* Modo TV: pantalla grande, control remoto (flechas + OK + Atras). Se activa con ?tv=1, en Android TV/Smart TV, o desde el menu ••• */
+html.tv body{zoom:1.35}
+html.tv #sr,html.tv #sp,html.tv #sg,html.tv details,html.tv #copiar,html.tv #abrir,html.tv .menu~.acciones .ciclo{display:none!important}
+html.tv .card,html.tv .tab,html.tv .gen,html.tv .ep,html.tv .temp-btn,html.tv .volver-serie,html.tv .controles button,html.tv .flecha,html.tv #mas,html.tv .ver,html.tv .menu,html.tv .acciones a,html.tv .acciones button{transition:transform .12s ease,box-shadow .12s ease}
+html.tv :focus,html.tv :focus-visible{outline:4px solid #fff!important;outline-offset:3px;border-radius:10px}
+html.tv .card:focus,html.tv .tab:focus,html.tv .gen:focus,html.tv .ep:focus{transform:scale(1.07);box-shadow:0 0 0 4px #3d8bff,0 14px 40px #000a;z-index:5}
+html.tv .tab,html.tv .gen,html.tv .temp-btn{font-size:16px;padding:10px 18px}
+html.tv .ep{font-size:17px;padding:14px 16px}
+html.tv .card .t{font-size:16px}
+html.tv video{outline:none!important}
+html.tv .controles button{font-size:17px;padding:12px 20px}
+html.tv #tvAyuda{display:flex}
+#tvAyuda{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);gap:18px;background:#0b1130ee;border:1px solid #2a3770;color:#b9c4ee;font:13px/1 system-ui,sans-serif;padding:8px 16px;border-radius:999px;z-index:50;pointer-events:none}
+#tvAyuda b{color:#fff}
+html.tv.reproduciendo #tvAyuda,html.tv .app.reproduciendo~#tvAyuda{opacity:.0}
