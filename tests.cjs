@@ -273,6 +273,30 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
   ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
 }
+// Cerebro: aprendizaje de busquedas, autoajuste, caidas y prediccion
+{
+  const C = require('./cerebro.cjs'), t0 = Date.now()
+  const reg = {}
+  C.registrar(reg, 'buena', 6, t0); C.registrar(reg, 'buena', 5, t0); C.registrar(reg, 'mala', 0, t0); C.registrar(reg, 'mala', 0, t0)
+  ok(C.elegir(['mala', 'buena', 'nueva'], reg, 2, t0, () => 0.99, 0.25).join() === 'nueva,buena', 'cerebro: prueba lo nuevo y repite lo que rinde')
+  ok(C.elegir(['mala', 'buena', 'nueva'], reg, 3, t0, () => 0.99, 0.25).length === 3, 'cerebro: no repite consultas')
+  const m = C.nuevaMemoria()
+  const o1 = C.pensar(m, { ahora: t0, ronda: 1, validos: 7000, comprobados: 2000, duracionSeg: 700, errores: [], rechazos: {}, fuentesNuevas: 1 })
+  ok(m.carga === 0.9 && o1.decisionesAhora.length === 1, 'cerebro: ronda lenta baja la carga un 10 %')
+  const o2 = C.pensar(m, { ahora: t0 + 6e5, ronda: 2, validos: 7000, comprobados: 2000, duracionSeg: 300, errores: [], rechazos: {}, fuentesNuevas: 1 })
+  ok(m.carga === 0.99, 'cerebro: ronda rapida sin limites sube la carga')
+  C.pensar(m, { ahora: t0 + 12e5, ronda: 3, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: ['GitHub code: limite', 'Codeberg: HTTP 429', 'x: 403'], rechazos: {}, fuentesNuevas: 0 })
+  ok(m.busqueda === 0.75, 'cerebro: limites de servidores externos reducen las consultas')
+  for (let i = 4; i < 9; i++) C.pensar(m, { ahora: t0 + i * 6e5, ronda: i, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
+  const caida = C.pensar(m, { ahora: t0 + 9e6, ronda: 20, validos: 5000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
+  ok(caida.diagnostico.some(d => d.nivel === 'alto' && /Caída/.test(d.texto)) && m.carga === 1, 'cerebro: detecta la caida y vuelve a carga normal')
+  const m2 = C.nuevaMemoria()
+  for (let i = 0; i < 12; i++) C.pensar(m2, { ahora: t0 + i * 36e5, ronda: i, validos: 6000 + i * 100, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 0 })
+  ok(m2.explora === 0.5, 'cerebro: sin fuentes nuevas explora mas')
+  const pr = C.prediccion(m2, 7100)
+  ok(pr.estado === 'crece' && pr.porHora > 90 && pr.porHora < 110 && pr.dias > 0, 'cerebro: predice el ritmo de crecimiento')
+  ok(C.prediccion(C.nuevaMemoria(), 100).estado === 'midiendo', 'cerebro: sin datos no predice')
+}
 // Portadas: titulo limpio, archive.org, eleccion confiable y cache
 {
   const Pt = require('./portadas.cjs')

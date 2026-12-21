@@ -2,6 +2,8 @@
 const Versiones = require('./versiones.js')
 const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura de archive.org
 let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
+const Cerebro = require('./cerebro.cjs') // memoria, aprendizaje de busquedas, autoajuste, prediccion y decisiones
+let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
 let SALUD = {} // salud de cada servidor, recalculada en cada ronda
 // Generador automatico de listas M3U/M3U8 (Node 26, sin dependencias).
@@ -23,11 +25,12 @@ const FILES = {
   extra: 'generador-fuentes.txt',
   secret: 'generador-secretos.json'
 }
-const MAX_VALIDAR = (() => {
+const MAX_VALIDAR_BASE = (() => {
   const a = process.argv.find(x => x.startsWith('--max='))
   const n = a ? parseInt(a.split('=')[1], 10) : 120
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
+let MAX_VALIDAR = MAX_VALIDAR_BASE // el cerebro lo escala segun la carga que decide cada ronda
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
@@ -954,14 +957,12 @@ async function discoverGitHub(state, errors) {
 async function discoverPeliculas(state, errors) {
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
-  const porRonda = Math.min(PELI_QUERIES.length, LIMITES.peliConsultas || 12)
-  const queries = []
-  for (let i = 0; i < porRonda; i++) {
-    queries.push(PELI_QUERIES[(state.peliIndex || 0) % PELI_QUERIES.length])
-    state.peliIndex = ((state.peliIndex || 0) + 1) % PELI_QUERIES.length
-  }
+  const mem = Cerebro.memoria(state)
+  const porRonda = Math.min(PELI_QUERIES.length, Math.max(1, Math.round((LIMITES.peliConsultas || 12) * mem.busqueda)))
+  const queries = Cerebro.elegir(PELI_QUERIES, mem.consultas.peli, porRonda, now, Math.random, mem.explora)
   let added = 0, revisados = 0
   for (const q of queries) {
+    const antes = added
     try {
       const data = await getJson('https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=20', headers)
       const repos = Array.isArray(data.items) ? data.items.slice(0, 15) : []
@@ -984,7 +985,7 @@ async function discoverPeliculas(state, errors) {
       const lim = e && (e.status === 403 || e.status === 429)
       errors.push('GitHub peliculas: ' + (lim ? 'limite de API' : e.message))
       if (lim) break
-    }
+    } finally { Cerebro.registrar(mem.consultas.peli, q, added - antes, now); NUEVAS_RONDA += added - antes }
   }
   state.peliculasBusqueda = { consultas: queries, repos: revisados, nuevos: added, fecha: now }
   return { ok: true, consultas: queries, repos: revisados, nuevos: added }
@@ -996,10 +997,10 @@ async function discoverCode(state, errors) {
   state.lastCode = now
   const headers = { authorization: 'Bearer ' + token }
   let added = 0
-  const nCons = LIMITES.codeConsultas || 8
-  for (let k = 0; k < nCons; k++) {
-    const q = CODE_QUERIES[(state.codeIndex || 0) % CODE_QUERIES.length]
-    state.codeIndex = ((state.codeIndex || 0) + 1) % CODE_QUERIES.length
+  const mem = Cerebro.memoria(state)
+  const nCons = Math.max(1, Math.round((LIMITES.codeConsultas || 8) * mem.busqueda))
+  for (const q of Cerebro.elegir(CODE_QUERIES, mem.consultas.code, nCons, now, Math.random, mem.explora)) {
+    const antes = added
     try {
       const data = await getJson('https://api.github.com/search/code?q=' + encodeURIComponent(q) + '&per_page=30', headers)
       for (const it of (data.items || [])) {
@@ -1019,7 +1020,7 @@ async function discoverCode(state, errors) {
       const lim = e && (e.status === 403 || e.status === 429)
       errors.push('GitHub code: ' + (lim ? 'limite' : (e && e.message || 'error')))
       if (lim) break
-    }
+    } finally { Cerebro.registrar(mem.consultas.code, q, added - antes, now); NUEVAS_RONDA += added - antes }
   }
   return { omitido: false, nuevos: added }
 }
@@ -1620,6 +1621,8 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   const fuentes = await discoverFuentes(state, errors)
+  NUEVAS_RONDA = 0
+  MAX_VALIDAR = Math.max(60, Math.round(MAX_VALIDAR_BASE * Cerebro.memoria(state).carga)) // el cerebro decide cuanto validar
   SALUD = Intel.saludServidores(items, now)
   const muertos = Intel.servidoresMuertos(SALUD)
   const cuarentena = Intel.crearCuarentena(muertos, 3)
@@ -1855,6 +1858,14 @@ async function run() {
     errores: errors.slice(0, 40)
   }
 
+  try {
+    report.cerebro = Cerebro.pensar(Cerebro.memoria(state), {
+      ahora: now, ronda: report.ronda, validos: report.validos, nuevos: report.nuevos, comprobados: report.comprobados, duracionSeg: report.duracionSeg,
+      errores: report.errores, rechazos: roundReasons, peliculas: report.peliculasPorDia && report.peliculasPorDia.peliculas,
+      alertaCalidad: !!(report.controlCalidad && report.controlCalidad.alerta), fuentesNuevas: NUEVAS_RONDA
+    })
+    report.cerebro.cargaValidar = MAX_VALIDAR
+  } catch (e) { errors.push('Cerebro: ' + (e && e.message || 'error')) }
   const ok = publish(live, state, report)
   const catalog = buildCatalog(ordenarLive(live), report, now)
   save('catalogo.html', catalog.html)
@@ -2009,13 +2020,15 @@ async function buscarServidoresWeb(state, items, errors) {
   state.lastWeb = now
   let gitlab = 0, codeberg = 0, gitea = 0, archive = 0
   const consultas = []
-  for (let k = 0; k < 2; k++) {
-    const q = WEB_QUERIES[(state.webIdx || 0) % WEB_QUERIES.length]
+  const mem = Cerebro.memoria(state)
+  for (const q of Cerebro.elegir(WEB_QUERIES, mem.consultas.web, Math.max(1, Math.round(2 * mem.busqueda)), now, Math.random, mem.explora)) {
     state.webIdx = (state.webIdx || 0) + 1
+    const antes = gitlab + codeberg + gitea
     consultas.push(q)
     try { gitlab += await listaForja('gitlab', state, errors, q, 'gitlab') } catch (e) { errors.push('GitLab: ' + (e && e.message || 'error')) }
     try { codeberg += await listaForja('codeberg', state, errors, q, 'codeberg') } catch (e) { errors.push('Codeberg: ' + (e && e.message || 'error')) }
     try { gitea += await listaForja('gitea', state, errors, q, 'gitea') } catch (e) { errors.push('Gitea: ' + (e && e.message || 'error')) }
+    Cerebro.registrar(mem.consultas.web, q, gitlab + codeberg + gitea - antes, now); NUEVAS_RONDA += gitlab + codeberg + gitea - antes
     await new Promise(r => setTimeout(r, 1500))
   }
   const objetivos = titulosObjetivo(items, state.pin || {}, now, baseTitulo, tipoCandidato, state.buscadosWeb || (state.buscadosWeb = {}), 3)

@@ -87,6 +87,15 @@ td a:hover{text-decoration:underline}
 .err{display:block;color:var(--mal);font-size:12px;margin-top:2px}
 
 /* Panel de control: alertas, peliculas por dia, portadas e inteligencia */
+.cer{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px}
+.cer h3{font:700 13px var(--display);margin:0 0 6px;color:var(--tinta2)}
+.cer ul{list-style:none;margin:0;padding:0;font-size:13px}
+.cer li{padding:5px 0;border-bottom:1px solid var(--linea);display:grid;grid-template-columns:12px 1fr;gap:8px;align-items:baseline}
+.cer li:last-child{border-bottom:0}
+.cer li .punto{width:9px;height:9px;box-shadow:none;align-self:center}
+.cer .pred{grid-column:1/-1;font:700 clamp(17px,2.4vw,22px)/1.25 var(--display);margin:0 0 4px}
+.cer small{color:var(--tinta2)}
+@media(max-width:860px){.cer{grid-template-columns:1fr}}
 .alertas{list-style:none;margin:0;padding:0}
 .alertas li{display:grid;grid-template-columns:14px minmax(150px,230px) 1fr;gap:6px 12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--linea)}
 .alertas li:last-child{border-bottom:0}
@@ -137,6 +146,12 @@ details summary{cursor:pointer;font:700 15px var(--display)}
     <h2 id="t-alertas">Alertas</h2>
     <p class="nota" id="nota-alertas"></p>
     <div class="panel"><ul class="alertas" id="alertas"></ul></div>
+  </section>
+
+  <section aria-labelledby="t-cerebro">
+    <h2 id="t-cerebro">Cerebro</h2>
+    <p class="nota" id="nota-cerebro">Observa cada ronda, diagnostica, ajusta su propia carga, aprende qué búsquedas rinden y explica lo que decide.</p>
+    <div class="panel" id="cerebro"><p class="vacio">Disponible desde la próxima ronda.</p></div>
   </section>
 
   <section class="dos">
@@ -258,6 +273,19 @@ function pintarPanel(inf,edad,conservada){
   var cs=[['var(--azul)','Servidores vigilados',fmt(it.servidores||0),'Cada uno con su tasa de éxito medida.'],['var(--mal)','Servidores muertos',fmt(it.servidoresMuertos||0),'No responde ninguno de sus enlaces; solo se sondean 3 por ronda.'],['var(--aviso)','Reintentos evitados',fmt(it.enCuarentenaOmitidos||0),'Validaciones que no se gastaron en servidores muertos.'],['var(--ok)','Enlaces reparados',fmt(r.reparados||0)+' de '+fmt(r.candidatos||0),'Variantes (https, playlist) probadas en enlaces caídos.'],['var(--azul)','Búsqueda por vecindario',v.omitido?'en pausa':fmt(v.nuevos||0)+' fuentes','Listas nuevas que usan servidores que sí funcionan.'],['var(--espera)','Fuentes activas',fmt(fu.activas||0)+' de '+fmt(fu.total||0),'Retiradas las que rinden menos del 10%.']];
   $('intel').innerHTML=cs.map(function(c){return '<li><span class="sw" style="background:'+c[0]+'"></span><span>'+esc(c[1])+'</span><strong>'+esc(c[2])+'</strong><em>'+esc(c[3])+'</em></li>'}).join('');
 }
+function pintarCerebro(c){
+  if(!c){return}
+  var niv={alto:'mal',medio:'aviso',ok:'ok'};
+  var dg=(c.diagnostico||[]).map(function(d){return '<li><span class="punto '+(niv[d.nivel]||'espera')+'"></span><span>'+esc(d.texto)+'</span></li>'}).join('')||'<li><span class="punto ok"></span><span>Sin hallazgos: todo normal.</span></li>';
+  var dc=(c.decisionesRecientes||[]).map(function(d){return '<li><span class="punto espera"></span><span><b>Ronda '+fmt(d.ronda)+':</b> '+esc(d.por)+' <small>('+esc(d.que)+' '+esc(d.de)+' → '+esc(d.a)+')</small></span></li>'}).join('')||'<li><span class="punto ok"></span><span>Aún no ha tenido que ajustar nada.</span></li>';
+  var ap=c.aprendizaje||{},mj=(ap.mejores||[]).map(function(f){return '<li><span class="punto ok"></span><span>'+esc(f.q)+' <small>'+esc(f.tipo)+' · '+f.rend+' fuentes/uso en '+f.usos+' usos</small></span></li>'}).join('')||'<li><span class="punto espera"></span><span>Aprendiendo: necesita varias rondas para saber qué búsquedas rinden.</span></li>';
+  var pr=c.prediccion||{};
+  $('cerebro').innerHTML='<div class="cer"><p class="pred">'+esc(pr.texto||'')+'</p>'+
+    '<div><h3>Qué piensa ahora</h3><ul>'+dg+'</ul></div>'+
+    '<div><h3>Cómo está calibrado</h3><ul><li><span class="punto ok"></span><span>Valida <b>'+fmt(c.cargaValidar||0)+'</b> enlaces por ronda <small>(carga ×'+esc(c.carga)+')</small></span></li><li><span class="punto ok"></span><span>Búsqueda externa al <b>'+Math.round((c.busqueda||1)*100)+' %</b> <small>(baja si GitHub pide pausa)</small></span></li><li><span class="punto ok"></span><span>Exploración de consultas nuevas: <b>'+Math.round((c.explora||0)*100)+' %</b></span></li><li><span class="punto ok"></span><span>Éxito de la validación: <b>'+(c.exito==null?'–':c.exito+' %')+'</b> <small>(meta de '+fmt(c.meta)+' enlaces válidos)</small></span></li></ul></div>'+
+    '<div><h3>Decisiones recientes</h3><ul>'+dc+'</ul></div>'+
+    '<div><h3>Qué ha aprendido</h3><ul>'+mj+'</ul></div></div>';
+}
 async function leerEstado(forzar){
   if(!forzar&&estadoCache&&Date.now()-estadoAt<300000)return estadoCache;
   try{
@@ -310,6 +338,7 @@ async function cargar(forzar){
     }).join('');
 
     pintarPanel(inf,edad,conservada);
+    pintarCerebro(inf.cerebro);
     lista('grupos',inf.porGrupo);
     lista('regiones',inf.porRegion);
 
