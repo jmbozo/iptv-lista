@@ -117,7 +117,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
 </header>
 <div class="app" id="app">
   <aside id="player" class="player hidden" aria-label="Reproductor">
-    <div class="pantalla"><video id="video" controls playsinline preload="none"></video></div>
+    <div class="pantalla"><video id="video" controls playsinline preload="auto"></video></div>
     <p class="tt" id="titulo">Sin título</p>
     <span class="sb" id="subtitulo"></span>
     <div id="estado" role="status"></div>
@@ -164,8 +164,15 @@ function proxiesList(){var p=(localStorage.getItem('proxyIptv')||'').trim();if(p
 fetch('config.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
  var m=t.match(/IPTV_PROXIES\s*=\s*\[([\s\S]*?)\]/);if(!m)return;
  var arr=[],re=/'([^']+)'|"([^"]+)"/g,mm;while((mm=re.exec(m[1])))arr.push(mm[1]||mm[2]);
- if(arr.length)proxiesRemotos=arr;
+ if(arr.length){proxiesRemotos=arr;calentarProxy()}
 }).catch(function(){});
+function calentarProxy(){
+ try{var ps=proxiesList();if(!ps.length)return;
+  var base=ps[0].split('/?url')[0];
+  var l=document.createElement('link');l.rel='preconnect';l.href=base;document.head.appendChild(l);
+  fetch(proxifyCon('https://iptv-org.github.io/iptv/countries/cl.m3u',ps[0]),{cache:'no-store'}).then(function(r){return r.arrayBuffer()}).catch(function(){});
+ }catch(e){}
+}
 function proxifyCon(u,p){if(!p)return u;if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));return p+encodeURIComponent(u)}
 function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
 function typeOf(x){
@@ -276,7 +283,7 @@ function arrancar(){
  if(f==='hls'){
   if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Reproduciendo (HLS nativo).')}
   else if(window.Hls&&window.Hls.isSupported()){
-   hls=new Hls({maxBufferLength:30,manifestLoadingTimeOut:10000,levelLoadingTimeOut:10000,fragLoadingTimeOut:15000,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:1});
+   hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:30,liveSyncDurationCount:2,liveMaxLatencyDurationCount:6,manifestLoadingTimeOut:6000,levelLoadingTimeOut:6000,fragLoadingTimeOut:15000,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:1});
    hls.on(Hls.Events.MANIFEST_PARSED,function(){if(myGen!==gen)return;estado('Reproduciendo.');video.play().catch(function(){})});
    hls.on(Hls.Events.ERROR,function(ev,data){if(myGen!==gen)return;if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteCandidato()});
    hls.loadSource(url);hls.attachMedia(video);
@@ -313,6 +320,7 @@ async function cargar(silencioso){
  }catch(e){if(!silencioso)grid.innerHTML='<div class="vacio"><strong>No se pudo cargar la lista</strong>'+esc(e.message)+'. Pulsa «Recargar» para reintentar.</div>'}
 }
 setInterval(function(){cargar(true)},300000);
+calentarProxy();
 cargar(false);
 })();
 </script>
