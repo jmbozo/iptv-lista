@@ -224,9 +224,12 @@ fetchProxyOk().then(function(j){
 function proxifyCon(u,p){if(!p)return u;if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));return p+encodeURIComponent(u)}
 function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
 function typeOf(x){
+ var g=String(x.g||'');
+ if(/^series?$|^serie$/i.test(g)||/s\d{1,2}\s*e\d{1,3}/i.test(x.t||''))return 'series';
+ if(/movie|pel[ií]cula|cine|film/i.test(g))return 'peliculas';
  if(x.f==='hls'||x.f==='ts')return 'vivo';
- if(x.f==='mp4'||x.f==='webm'||x.f==='mov'){if(/s\d{1,2}\s*e\d{1,3}/i.test(x.t)||/^series?$/i.test(x.g))return 'series';return 'peliculas'}
- return /s\d{1,2}\s*e\d{1,3}/i.test(x.t)?'series':'peliculas';
+ if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return 'peliculas';
+ return 'peliculas';
 }
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function poblarFiltros(){
