@@ -358,7 +358,7 @@ function poblarFiltros(){
  fill(sr,regiones);fill(sp,paises);pintarGeneros();pintarChips(gc,nVivo);
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-documentales').textContent=cont.documentales;
  // Oculta pestañas sin contenido (p. ej. Series mientras todas sean canales).
- ['peliculas','series','documentales','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
+ ['series','documentales','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
  var act=document.querySelector('.tab[data-nav="'+nav+'"]');if(act&&act.classList.contains('hidden')){nav='vivo';for(var q2=0;q2<tabs.length;q2++)tabs[q2].setAttribute('aria-selected',tabs[q2].dataset.nav==='vivo'?'true':'false');document.getElementById('generos').classList.remove('hidden')}
 }
 // Orden: primero lo que hablamos (Chile, Latinoamerica, Espana y espanol); peliculas/series de mas nueva a mas antigua; canales en vivo despues.
@@ -436,7 +436,7 @@ function render(reset){
  grid.classList.toggle('inicio',inicio);
  if(inicio){html=filasInicio();n=filtrados.length}
  else for(var i=0;i<n;i++)html+=tarjeta(filtrados[i]);
- grid.innerHTML=html||('<div class="vacio"><strong>No hay resultados'+(q.value?' para «'+esc(q.value)+'»':'')+'</strong>Prueba con otra palabra o quita algún filtro.'+((q.value&&nav!=='todo')?'<br><button type="button" class="gen" id="buscarTodo">Buscar en Todos</button>':'')+'</div>');
+ grid.innerHTML=html||((nav==='peliculas'&&!q.value&&!sr.value&&!sp.value&&!sg.value)?'<div class="vacio"><strong>Aún no hay películas</strong>El catálogo no tiene películas a demanda que cumplan: en español o latino, o con subtítulos, y de una fuente permitida. Para añadirlas, agrega una lista M3U de películas en <code>generador-fuentes.txt</code>. Mientras tanto, los canales de cine en vivo están en <b>En vivo › Cine</b>.</div>':'<div class="vacio"><strong>No hay resultados'+(q.value?' para «'+esc(q.value)+'»':'')+'</strong>Prueba con otra palabra o quita algún filtro.'+((q.value&&nav!=='todo')?'<br><button type="button" class="gen" id="buscarTodo">Buscar en Todos</button>':'')+'</div>');
  var resto=filtrados.length-n;
  masBtn.classList.toggle('hidden',resto<=0);
  if(resto>0)masBtn.textContent='Mostrar '+Math.min(PAGINA,resto)+' más ('+resto+' restantes)';
