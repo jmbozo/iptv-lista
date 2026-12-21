@@ -273,6 +273,25 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
   ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
 }
+// Regresion: relleno "sin señal", canales numerados dentro de Peliculas y años imposibles (21-12-2026)
+{
+  ok(g.bloqueado('Paraguay', '2224 - Miranda Radio TV — SIN SEÑAL', 'x', 'py', 'https://a.io/Mi-IPTV/sin_senal/a.mp4', ''), 'bloqueo: relleno sin señal por titulo y URL')
+  ok(g.bloqueado('Canal', 'Canal 5', 'x', 'cl', 'https://a.io/live/no_signal.mp4', ''), 'bloqueo: URL no_signal')
+  ok(g.bloqueado('Canal', 'Canal 7 OFFLINE', 'x', 'cl', 'https://a.io/c.m3u8', ''), 'bloqueo: titulo offline')
+  ok(!g.bloqueado('Peliculas', 'Apex (2026) [Dual]', 'x', 'mx', 'https://archive.org/a.mp4', ''), 'bloqueo: una pelicula normal pasa')
+  ok(!g.bloqueado('Peliculas', 'Entrevista con el Vampiro (1994)', 'x', 'mx', 'https://archive.org/b.mp4', ''), 'bloqueo: "Entrevista con el Vampiro" pasa')
+  ok(g.anioDe({ title: 'Blade Runner 2049 (2017)' }) === 2017, 'año: prefiere el de los parentesis')
+  ok(g.anioDe({ title: '2081 - Urbana TV' }) === 0, 'año: un numero de canal futuro no es año')
+  ok(g.anioDe({ title: 'Dune 2021' }) === 2021, 'año: año suelto valido')
+  ok(g.tipoCandidato({ title: '2035 - Fiera TV', group: 'Peliculas', url: 'https://a.io/x.mp4' }) === 'tv', 'tipo: "2035 - Canal" no es pelicula aunque este en el grupo Peliculas')
+  ok(g.tipoCandidato({ title: 'Apex (2026)', group: 'Peliculas', url: 'https://a.io/x.mp4' }) === 'peliculas', 'tipo: una pelicula sigue siendo pelicula')
+  ok(g.tipoCandidato({ title: 'Bubblegum Crisis Tokyo 2040 Capítulo 01 Latino.mp4', group: 'Peliculas', url: 'https://a.io/x.mp4' }) === 'series', 'tipo: "Capítulo 01" es serie')
+  ok(g.tipoCandidato({ title: 'Resident Evil: 6 Capítulo final (2016)', group: 'Peliculas', url: 'https://a.io/x.mp4' }) === 'peliculas', 'tipo: "Capítulo final" sigue siendo pelicula')
+  ok(g.tipoCandidato({ title: '007 - Skyfall (2012)', group: 'Peliculas', url: 'https://a.io/x.mp4' }) === 'peliculas', 'tipo: "007 - Skyfall (2012)" es pelicula')
+  ok(g.tipoCandidato({ title: 'Videozone: The Making of "Puppet Master III" (1991)', group: 'Peliculas', url: 'https://a.io/x.mp4' }) === 'tv', 'tipo: un making of no es pelicula')
+  const cc = g.controlCalidad([{ title: 'Apex (2026)', group: 'Peliculas', url: 'https://a.io/a.mp4' }, { title: 'Trailer de algo', group: 'Peliculas', url: 'https://a.io/b.mp4' }])
+  ok(cc.peliculas === 2 && cc.sospechosos === 1 && cc.alerta === true, 'control de calidad: detecta sospechosos')
+}
 // Inteligencia: salud por servidor, cuarentena, vecindario y autocorreccion
 {
   const I = require('./inteligencia.cjs')

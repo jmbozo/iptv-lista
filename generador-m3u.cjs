@@ -1417,9 +1417,20 @@ function prioridadCanal(x) {
   return s
 }
 
+// Revisa lo publicado como pelicula y avisa de lo sospechoso (relleno, trailers, numeros de canal, años imposibles, titulos repetidos).
+const RE_SOSPECHOSO = /\b(sin se[ñn]al|no signal|offline|stand ?by|placeholder|test pattern|trailer|teaser|making of|tutorial|samples?)\b/i
+function controlCalidad(live) {
+  const peli = live.filter(x => tipoCandidato(x) === 'peliculas')
+  const cuenta = {}
+  for (const x of peli) { const k = String(x.title || '').toLowerCase().replace(/[^a-z0-9]/g, ''); cuenta[k] = (cuenta[k] || 0) + 1 }
+  const sosp = peli.filter(x => RE_SOSPECHOSO.test(x.title || '') || (/^\s*\d{1,4}\s*[-–—]\s+\S/.test(x.title || '') && !/\((19|20)\d{2}\)/.test(x.title || '')) || +x.year > ANIO + 1 || cuenta[String(x.title || '').toLowerCase().replace(/[^a-z0-9]/g, '')] > 4)
+  return { peliculas: peli.length, sospechosos: sosp.length, alerta: sosp.length > 0, ejemplos: sosp.slice(0, 6).map(x => String(x.title || '').slice(0, 60)) }
+}
 function tipoCandidato(x) {
   const g = (x.group || '').toLowerCase()
-  if (/series|serie/.test(g) || episode(x.title)) return 'series'
+  if (/^\s*\d{1,4}\s*[-–—]\s+\S/.test(x.title || '') && !/\((19|20)\d{2}\)/.test(x.title || '')) return 'tv'
+  if (/\b(making of|detr[aá]s de c[aá]maras|behind the scenes|entrevista a|relaja tu mente|tutorial)\b/i.test(x.title || '')) return 'tv' // extras y videos que no son peliculas // "2081 - Canal X": numero de canal, no pelicula
+  if (/series|serie/.test(g) || episode(x.title) || /\b(episodio|episode|capitulo|capítulo|temporada|season)\s*\d+[a-z]?\b/i.test(x.title || '') || /\bt\d{1,2}\s*e\d{1,3}\b/i.test(x.title || '')) return 'series'
   if (/pel|cin|movie|film/.test(g) || /pel|cin|movie|film/.test((x.title || '').toLowerCase())) return 'peliculas'
   if (/\.(mp4|mkv|webm|m4v|mov)$/i.test(x.url)) return 'peliculas'
   return 'tv'
@@ -1794,6 +1805,7 @@ async function run() {
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
     peliculasPorDia: porDia,
+    controlCalidad: controlCalidad(live),
     inteligencia: { servidores: Object.keys(SALUD).length, servidoresMuertos: muertos.size, enCuarentenaOmitidos: cuarentena.omitidos(), vecindario, reparacion },
     estabilizador: { podados, senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
@@ -2093,5 +2105,5 @@ module.exports = {
   REGIONALES, candidatoDeLista, diversificar, claveRespaldo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, anioDe, controlCalidad, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }

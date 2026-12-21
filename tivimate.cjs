@@ -12,6 +12,7 @@ function typeOf(x){
  var episodio=/s\d{1,2}\s*e\d{1,3}/i.test(t)||/\bcap(\.|itulo|ítulo)?\s*\d+\b/i.test(t)||/\b(?!24x7\b)\d{1,2}x\d{1,2}\b/i.test(t)||/\b(episodio|episode|capitulo|capítulo|temporada|season)\s*\d+[a-z]?\b/i.test(t)||/\bt\d{1,2}\s*e\d{1,3}\b/i.test(t),anio=(x.y>0)||/\((19|20)\d{2}\)/.test(t);
  var doc=/documental/i.test(g)||RE_NO_PELI.test(t)||(x.r==='Norteamérica'&&x.p==='NASA')||GEN_RE.documentales.test(norm(t+' '+g));
  if(episodio)return 'series';
+ if(/^\s*\d{1,4}\s*[-–—]\s+\S/.test(t)&&!/\((19|20)\d{2}\)/.test(t))return 'vivo';
  if(/^series?\b|^serie\b/i.test(g)){if(vivoFmt)return 'vivo';if(anio&&/\b(480|720|1080)p\b|latino|castellano|dual|pel[ií]cula|\bhd\b/i.test(t))return 'peliculas';return 'series'}
  if(doc)return 'documentales';
  // Solo peliculas reales (archivo a demanda o con año). Un canal de cine 24 h es un canal: va a En vivo > Cine.

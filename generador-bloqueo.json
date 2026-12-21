@@ -4,7 +4,7 @@
     "uuu916501-star/asil_tv"
   ],
   "grupos": "\\basil tv\\b|ajoyib|\\bkulgu\\b",
-  "titulos": "\\((qazoq|qirg'?iz|o'?zbek|uzbek|kazakh)[^)]*\\)|\\bqazoq film\\b|\\bqirg'?iz film\\b|\\bsin se[ñn]al\\b|\\bno signal\\b|\\bsin transmisi[oó]n\\b",
+  "titulos": "\\((qazoq|qirg'?iz|o'?zbek|uzbek|kazakh)[^)]*\\)|\\bqazoq film\\b|\\bqirg'?iz film\\b|\\b(sin se[ñn]al|no signal|no hay se[ñn]al|sin transmisi[oó]n|fuera del aire|fuera de servicio|off[- ]?air|offline|stand ?by|placeholder|test pattern|carta de ajuste)\\b",
   "escrituras": [
     "Arabic",
     "Cyrillic",
@@ -184,5 +184,5 @@
     "finnexusgroup-cyber/iptv/main/docs/peliculas.m3u",
     "finnexusgroup-cyber/iptv/main/docs/tv-en-espanol.m3u"
   ],
-  "urls": "181\\.78\\.73\\.153:8000/play/a0at/|tvcluboficial\\.com|/sin_se[ñn]al/"
+  "urls": "181\\.78\\.73\\.153:8000/play/a0at/|tvcluboficial\\.com|/(sin_?se[ñn]al|no_?signal|nosignal|offline|off_?air|standby|placeholder|test_?pattern)[/._-]"
 }
