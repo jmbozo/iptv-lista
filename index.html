@@ -187,6 +187,7 @@ body{background:var(--sala)}
     <div class="controles">
       <button type="button" id="prev">Anterior</button>
       <button type="button" id="next">Siguiente</button>
+      <button type="button" id="falso">No es el canal</button>
       <button type="button" id="copiar">Copiar URL</button>
       <button type="button" id="abrir">Abrir enlace</button>
       <button type="button" id="cerrar">Cerrar reproductor</button>
@@ -248,6 +249,20 @@ function fetchFresh(path){
  return fetch(RAW+path+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r}).catch(function(){
   return fetch(path+'?t='+Date.now(),{cache:'no-store'});
  });
+}
+// Enlaces señuelo (video fijo que no es el canal): se guardan aqui, se saltan siempre y se reportan.
+function falsosLeer(){try{return JSON.parse(localStorage.getItem('iptv-falsos')||'{}')}catch(e){return {}}}
+function falsosGuardar(m){try{var k=Object.keys(m);if(k.length>400)delete m[k[0]];localStorage.setItem('iptv-falsos',JSON.stringify(m))}catch(e){}}
+function aplicarFalsos(a){
+ var f=falsosLeer();if(!Object.keys(f).length)return a;
+ var out=[];
+ a.forEach(function(x){
+  var todos=[x.u].concat(x.a||[]).filter(function(u){return !f[u]});
+  if(!todos.length)return;
+  if(todos[0]!==x.u){x.u=todos[0];x.c=false;x.v=0}
+  x.a=todos.slice(1);out.push(x);
+ });
+ return out;
 }
 function reportar(x,ok,motivo){
  try{
@@ -574,6 +589,7 @@ function reproducir(x){
  ultimo=x;
  candidatos=[];
  var mirrors=[x.u].concat(x.a||[]);
+ var fl=falsosLeer(),sanos=mirrors.filter(function(m){return !fl[m]});if(sanos.length)mirrors=sanos;
  if(verif[x.u]&&verif[x.u].u2){mirrors=[verif[x.u].u2].concat(mirrors.filter(function(m){return m!==verif[x.u].u2}))}
  candidatos=construirCandidatos(x,mirrors);
  inicio=Date.now();
@@ -627,6 +643,21 @@ function mover(delta){
 }
 $('prev').addEventListener('click',function(){mover(-1)});
 $('next').addEventListener('click',function(){mover(1)});
+// Servidor en uso ahora: el espejo cuya ruta (directa, proxy o sslip) coincide con el candidato que suena.
+function espejoActual(){
+ if(!ultimo)return null;var c=candidatos[candIdx]||'',ms=[ultimo.u].concat(ultimo.a||[]);
+ for(var i=0;i<ms.length;i++){var m=ms[i],sl=aSslip(m);if(c===m||c.indexOf(m)>=0||c.indexOf(encodeURIComponent(m))>=0||(sl&&(c.indexOf(sl)>=0||c.indexOf(encodeURIComponent(sl))>=0)))return m}
+ return ultimo.u;
+}
+$('falso').addEventListener('click',function(){
+ if(!ultimo)return;
+ var m=espejoActual(),f=falsosLeer();f[m]=1;falsosGuardar(f);
+ reportar({u:m,t:ultimo.t,f:ultimo.f},false,'senuelo');
+ olvidarRuta(ultimo.u);
+ var x=ultimo,quedan=[x.u].concat(x.a||[]).filter(function(u){return !f[u]});
+ if(quedan.length){estado('Servidor marcado como falso. Probando otro…','warn');datos=aplicarFalsos(datos);reproducir(x)}
+ else{estado('Marcado como falso. No hay otro servidor por ahora: el sistema lo buscará solo.','err');datos=aplicarFalsos(datos);render(false)}
+});
 $('copiar').addEventListener('click',function(){if(!actual)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(actual.u).then(function(){estado('URL copiada.','')}).catch(function(){prompt('Copia la URL:',actual.u)})}else prompt('Copia la URL:',actual.u)});
 $('abrir').addEventListener('click',function(){if(actual)window.open(actual.u,'_blank','noreferrer')});
 $('cerrar').addEventListener('click',function(){limpiar();player.classList.add('hidden');app.classList.remove('reproduciendo');actual=null;marcarActivo()});
@@ -645,12 +676,12 @@ async function cargar(silencioso){
  cargarProxyOk();
  fetchConfigTexto().then(aplicarConfig).catch(function(){});
  if(!datos.length){
-  try{var catCache=JSON.parse(localStorage.getItem('iptv-cat')||'null');if(Array.isArray(catCache)&&catCache.length){datos=limpiaTitulos(catCache);poblarFiltros();render(false)}}catch(e){}
+  try{var catCache=JSON.parse(localStorage.getItem('iptv-cat')||'null');if(Array.isArray(catCache)&&catCache.length){datos=aplicarFalsos(limpiaTitulos(catCache));poblarFiltros();render(false)}}catch(e){}
  }
  try{
   var j=await fetchCatalogo();
   if(!Array.isArray(j))throw new Error('Formato inesperado');
-  datos=limpiaTitulos(j);poblarFiltros();render(silencioso?false:true);
+  datos=aplicarFalsos(limpiaTitulos(j));poblarFiltros();render(silencioso?false:true);
   try{localStorage.setItem('iptv-cat',JSON.stringify(j))}catch(e){}
  }catch(e){if(!datos.length&&!silencioso)grid.innerHTML='<div class="vacio"><strong>No se pudo cargar la lista</strong>'+esc(e.message)+'. Pulsa «Recargar» para reintentar.</div>'}
  marcarCargando(false);

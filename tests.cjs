@@ -168,4 +168,13 @@ ok(g.repararTitulo('180 (2026) (2026)') === '180 (2026)' && g.repararTitulo('Pel
 }
 
 ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('generador-m3u.cjs', 'utf8')), 'el enlace sano va antes que el que tiene fallos')
+// Senuelos
+{
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), f = path.join(os.tmpdir(), 'rep-test.json')
+  fs.writeFileSync(f, JSON.stringify({ reportes: [{ u: 'http://1.2.3.4:80/play/x/index.m3u8', ok: false, m: 'senuelo' }, { u: 'http://5.6.7.8/a.m3u8', ok: false, m: 'sin-solucion' }, { u: 'http://9.9.9.9/b.m3u8', ok: true, m: 'senuelo' }] }))
+  const r = g.senuelosReportados(f)
+  ok(r.length === 1 && r[0].includes('1.2.3.4'), 'solo los reportes de senuelo (con ok=false) cuentan')
+  ok(g.bloqueado('TV', 'TNT', 'x', 'sv', 'http://181.78.73.153:8000/play/a0at/index.m3u8', ''), 'el enlace senuelo conocido de TNT queda bloqueado')
+  ok(!g.bloqueado('TV', 'TNT', 'x', 'sv', 'http://190.60.60.114:8000/play/a02n/index.m3u8', ''), 'otro servidor de TNT no se bloquea')
+}
 console.log('Pruebas OK:', n)

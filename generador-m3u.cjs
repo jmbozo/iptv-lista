@@ -39,6 +39,16 @@ const PRIORIDADES = (() => {
   } catch { return def }
 })()
 
+// Enlaces senuelo (video fijo tipo "actualiza la app" que si es HLS valido): los reporta la pagina con motivo 'senuelo'.
+function senuelosReportados(archivo) {
+  try {
+    const j = JSON.parse(fs.readFileSync(archivo || 'reportes.json', 'utf8'))
+    const urls = new Set()
+    for (const r of (j.reportes || [])) if (r && r.m === 'senuelo' && r.ok === false && /^https?:\/\//i.test(r.u || '')) urls.add(r.u)
+    return [...urls]
+  } catch { return [] }
+}
+const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // Exclusiones definidas por el usuario (generador-bloqueo.json): fuentes, grupos y titulos que no deben publicarse.
 const BLOQUEO = (() => {
   try {
@@ -48,7 +58,7 @@ const BLOQUEO = (() => {
     try { const e = (j.escrituras || []).filter(x => /^[A-Za-z_]+$/.test(x)); if (e.length) escr = new RegExp('[' + e.map(x => '\\p{Script=' + x + '}').join('') + ']', 'u') } catch {}
     return {
       fuentes: (j.fuentes || []).map(x => String(x).toLowerCase()).filter(Boolean),
-      grupos: rx(j.grupos), titulos: rx(j.titulos), urls: rx(j.urls), escrituras: escr,
+      grupos: rx(j.grupos), titulos: rx(j.titulos), urls: rx([j.urls, ...senuelosReportados().map(escRx)].filter(Boolean).join('|')), escrituras: escr,
       paises: new Set((j.paises || []).map(x => String(x).toLowerCase()).filter(Boolean)),
       soloEspanol: !!j.soloEspanol,
       fuentesEs: (j.fuentesEspanol || []).map(x => String(x).toLowerCase()).filter(Boolean),
@@ -1761,5 +1771,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
