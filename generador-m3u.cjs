@@ -694,6 +694,14 @@ function puntaje(x) {
     (/^https:/i.test(x.url || '') ? 1 : 0)
 }
 
+const esCanalPelicula = x => /movie|pel[ií]cula|cine|film/i.test(x.group || '')
+function prioridadCanal(x) {
+  let s = 0
+  if (x.region === 'Chile' || x.region === 'Latinoamérica' || esLatino(x)) s += 4
+  if (esCanalPelicula(x)) s += 3
+  return s
+}
+
 function tipoCandidato(x) {
   const g = (x.group || '').toLowerCase()
   if (/series|serie/.test(g) || episode(x.title)) return 'series'
@@ -728,6 +736,7 @@ function ordenarLive(live) {
     regionIdx(a.region) - regionIdx(b.region) ||
     (a.region || '').localeCompare(b.region || '', 'es') ||
     (a.paisNombre || '').localeCompare(b.paisNombre || '', 'es') ||
+    (esCanalPelicula(a) ? 0 : 1) - (esCanalPelicula(b) ? 0 : 1) ||
     (a.group || '').localeCompare(b.group || '', 'es') ||
     b.first - a.first ||
     a.title.localeCompare(b.title, 'es', { numeric: true }))
@@ -869,7 +878,11 @@ async function run() {
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
     const quotas = { tv: Math.round(MAX_VALIDAR * 0.28), peliculas: Math.round(MAX_VALIDAR * 0.42), series: Math.round(MAX_VALIDAR * 0.30) }
     for (const k of ['tv', 'peliculas', 'series']) {
-      if (k === 'tv') { due.push(...cubos[k].slice(0, quotas[k])); continue }
+      if (k === 'tv') {
+        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || (a.checked || 0) - (b.checked || 0))
+        due.push(...cubos.tv.slice(0, quotas.tv))
+        continue
+      }
       // 80% por prioridad (latino/actual); 20% reservado a los menos revisados para evitar inanicion.
       const reserva = Math.floor(quotas[k] * 0.2)
       const top = cubos[k].slice().sort((a, b) => puntaje(b) - puntaje(a) || (a.checked || 0) - (b.checked || 0)).slice(0, quotas[k] - reserva)
