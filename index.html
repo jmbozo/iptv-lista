@@ -237,6 +237,8 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
 
 .idiomas{display:flex;align-items:center;gap:12px;margin:12px 0 0;font:600 14px system-ui;color:var(--texto)}
 .idiomas select{flex:1;min-width:0;max-width:100%;min-height:44px;border-radius:10px;padding:7px 10px;background:var(--sala);color:var(--texto);border:1px solid var(--borde);font:400 16px system-ui}
+.idiomas select:disabled{opacity:1;appearance:none;color:var(--tenue);-webkit-text-fill-color:var(--tenue);font-size:14px}
+.idiomas select:enabled{border-color:var(--acento)}
 .idiomas select:focus-visible{border-color:var(--acento)}
 .edicion{position:absolute;top:11px;left:11px;background:#17131af5;color:#ffba80;border:1px solid #915433;padding:4px 7px;border-radius:6px;font:700 10px system-ui;letter-spacing:.04em;pointer-events:none}
 </style>
@@ -627,9 +629,17 @@ function selectorAudio(video, caja, menu, avisar){
  }
  function mostrar(){
   var pistas=lector?Array.from(lector.lista()||[]):[];
-  caja.classList.toggle('hidden',pistas.length<2);
+  caja.classList.toggle('hidden',!lector);
   menu.replaceChildren();
-  if(pistas.length<2)return;
+  menu.disabled=pistas.length<2;
+  if(!lector)return;
+  if(menu.disabled){
+   var unica=document.createElement('option');
+   unica.textContent=pistas.length?etiqueta(pistas[0],0)+' · única pista':
+    (lector.sinSoporte?'Sin selector en este navegador':video.readyState?'Sin pistas alternativas':'Buscando pistas…');
+   menu.appendChild(unica);
+   return;
+  }
   var etiquetas=pistas.map(etiqueta);
   etiquetas.forEach(function(t,i){
    var op=document.createElement('option');
@@ -651,6 +661,8 @@ function selectorAudio(video, caja, menu, avisar){
  }
  function conectar(h,eventos){
   limpiarAudio();
+  video.addEventListener('loadedmetadata',mostrar);
+  cambios.push(function(){video.removeEventListener('loadedmetadata',mostrar)});
   if(h){
    lector={lista:function(){return h.audioTracks},actual:function(){return h.audioTrack},
     elegir:function(i){h.audioTrack=i}};
@@ -659,7 +671,7 @@ function selectorAudio(video, caja, menu, avisar){
    });
   }else{
    var pistas=video.audioTracks;
-   if(!pistas)return;
+   if(!pistas){lector={lista:function(){return []},sinSoporte:true};mostrar();return}
    lector={lista:function(){return pistas},actual:function(){return Array.from(pistas).findIndex(function(p){return p.enabled})},
     elegir:function(i){
      pistas[i].enabled=true;
@@ -668,14 +680,12 @@ function selectorAudio(video, caja, menu, avisar){
    ['addtrack','removetrack','change'].forEach(function(ev){
     pistas.addEventListener(ev,mostrar);cambios.push(function(){pistas.removeEventListener(ev,mostrar)});
    });
-   video.addEventListener('loadedmetadata',mostrar);
-   cambios.push(function(){video.removeEventListener('loadedmetadata',mostrar)});
   }
   mostrar();
  }
  menu.addEventListener('change',function(){
   var i=menu.selectedIndex;
-  if(!lector||i<0||!lector.lista()[i])return mostrar();
+  if(menu.disabled||!lector||i<0||!lector.lista()[i])return mostrar();
   elegido=true;
   try{lector.elegir(i)}catch(e){mostrar();avisar('No se pudo cambiar el audio.','warn')}
  });

@@ -14,13 +14,18 @@ const ui = selectorAudio(video,caja,menu,assert.fail)
 const h = Object.assign(new EventEmitter(), {audioTrack:0,audioTracks:[]})
 const events = {AUDIO_TRACKS_UPDATED:'tracks',AUDIO_TRACK_SWITCHED:'switched',MANIFEST_PARSED:'manifest'}
 ui.conectar(h,events)
-assert(caja.oculta)
+assert(!caja.oculta && menu.disabled)
+assert.deepEqual(menu.opciones,['Buscando pistas…'])
+video.readyState=1
+video.dispatchEvent(new Event('loadedmetadata'))
+assert.deepEqual(menu.opciones,['Sin pistas alternativas'])
 h.audioTracks = [{lang:'es',name:'Latino'}]
 h.emit('manifest')
-assert(caja.oculta)
+assert(!caja.oculta && menu.disabled)
+assert.deepEqual(menu.opciones,['Español · Latino · única pista'])
 h.audioTracks.push({lang:'en',name:'Original'})
 h.emit('tracks')
-assert(!caja.oculta)
+assert(!caja.oculta && !menu.disabled)
 assert.deepEqual(menu.opciones,['Español · Latino','Inglés · Original'])
 menu.selectedIndex=1
 menu.dispatchEvent(new Event('change'))
@@ -37,7 +42,7 @@ menu.dispatchEvent(new Event('change'))
 assert(!video.audioTracks[0].enabled && video.audioTracks[1].enabled)
 video.audioTracks.length=1
 video.audioTracks.dispatchEvent(new Event('removetrack'))
-assert(caja.oculta)
+assert(!caja.oculta && menu.disabled)
 ui.limpiar()
 video.audioTracks.length=2
 video.audioTracks.dispatchEvent(new Event('addtrack'))
@@ -52,5 +57,6 @@ h.emit('tracks')
 assert.equal(h.audioTrack,0)
 delete video.audioTracks
 ui.conectar()
-assert(caja.oculta)
+assert(!caja.oculta && menu.disabled)
+assert.deepEqual(menu.opciones,['Sin selector en este navegador'])
 console.log('OK: HLS, audio nativo, cambios de fuente y pistas únicas')
