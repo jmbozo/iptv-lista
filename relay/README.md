@@ -21,6 +21,14 @@ Notas:
 - Actualizar: `cd /opt/iptv && sudo git pull && cd relay && sudo docker compose up -d --build`.
 - Probar: `curl https://TU-HOST/health` -> `ok`.
 
+## Alternativa sin tarjeta: Render (plan gratuito)
+1. Entra a https://render.com con tu cuenta de GitHub (el plan gratuito no pide tarjeta segun su pagina; si te la pide, usa otra opcion).
+2. Dashboard -> **New** -> **Blueprint** -> elige `jmbozo/iptv-lista`. Lee `render.yaml` solo; pulsa **Apply**.
+3. Al terminar el despliegue copia la URL del servicio (`https://iptv-relay-XXXX.onrender.com`) y pasasela a Claude, o agregala primera en `IPTV_PROXIES` de `config.js` como `'https://iptv-relay-XXXX.onrender.com/?url='`.
+4. Probar: `curl https://iptv-relay-XXXX.onrender.com/health` -> `ok`.
+
+Limites: se duerme tras 15 min sin uso y despertar tarda unos 30-60 s (el reproductor lo despierta al abrir la pagina). IP de EE. UU./Europa: no pasa geobloqueos de Chile. Cuota gratuita ~750 h al mes.
+
 ## Opcion GRATIS A: tu PC + tunel Cloudflare (IP residencial chilena)
 1. Copia la carpeta `relay/` a tu PC (o clona el repo).
 2. Doble clic en `pc-iniciar.ps1` (instala `cloudflared` con winget si falta).

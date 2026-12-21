@@ -1,0 +1,11 @@
+# Despliegue del relay en Render (plan gratuito). Dashboard -> New -> Blueprint -> elige este repositorio.
+# El plan gratuito se duerme tras 15 min sin uso: el reproductor lo despierta al abrir la pagina.
+services:
+  - type: web
+    name: iptv-relay
+    runtime: docker
+    plan: free
+    dockerfilePath: ./relay/Dockerfile
+    dockerContext: ./relay
+    healthCheckPath: /health
+    autoDeploy: true

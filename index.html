@@ -213,6 +213,8 @@ function calentarProxy(){
   var base=ps[0].split('/?url')[0];
   var l=document.createElement('link');l.rel='preconnect';l.href=base;document.head.appendChild(l);
   fetch(proxifyCon('https://iptv-org.github.io/iptv/countries/cl.m3u',ps[0]),{cache:'no-store'}).then(function(r){return r.arrayBuffer()}).catch(function(){});
+  // Relays gratuitos que se duermen (Render, Koyeb): un ping a /health los despierta mientras eliges canal.
+  ps.forEach(function(p){if(/onrender\.com|koyeb\.app/i.test(p)){try{fetch(p.split('/?url')[0]+'/health',{mode:'no-cors',cache:'no-store'}).catch(function(){})}catch(e){}}});
  }catch(e){}
 }
 function aplicarProxyOk(j){
