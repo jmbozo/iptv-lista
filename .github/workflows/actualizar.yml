@@ -56,6 +56,12 @@ jobs:
             git commit -m "Actualizar lista M3U y EPG $(date -u +%FT%TZ)"
           fi
           git push || {
-            git pull --rebase origin main
+            git fetch origin main
+            git rebase origin/main || {
+              for f in lista.m3u generador-estado.json generador-informe.json catalogo.html catalogo.json epg/indice.json; do
+                git checkout --theirs -- "$f" 2>/dev/null && git add "$f" 2>/dev/null || true
+              done
+              GIT_EDITOR=true git rebase --continue || git rebase --abort
+            }
             git push
           }
