@@ -679,9 +679,18 @@ const esLatino = x => (x.pais !== 'br' && LATAM.has(x.pais)) || /latino|latam|la
 const esVod = x => /^(pel|cin|serie)/i.test(String(x.group || '')) || /series|pel[ií]culas|cine/i.test(String(x.group || ''))
 function puntaje(x) {
   const y = anioDe(x)
+  let r = 0
+  if (y) {
+    if (y >= ANIO) r = 6
+    else if (y >= ANIO - 1) r = 5
+    else if (y >= ANIO - 2) r = 4
+    else if (y >= ANIO - 3) r = 3
+    else if (y >= ANIO - 5) r = 2
+    else if (y >= ANIO - 10) r = 1
+    else r = -2
+  }
   return (esLatino(x) ? 4 : esEspanol(x) ? 1 : 0) +
-    (x.subtitulos ? 2 : 0) +
-    (y >= ANIO - 3 ? 2 : y >= ANIO - 10 ? 1 : 0) +
+    (x.subtitulos ? 2 : 0) + r +
     (/^https:/i.test(x.url || '') ? 1 : 0)
 }
 
