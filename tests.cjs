@@ -87,4 +87,10 @@ ok(orden[0].title === lat.title && orden[2].title === ing.title, 'orden VOD por 
   ok(g.repararTitulo('Canal 13 (720p)') === 'Canal 13 (720p)', 'no toca titulos normales')
 }
 
+// Lista de exclusion
+ok(g.bloqueado('🎥Asil TV Kino🎥', 'Pelicula', ''), 'bloquea grupo Asil TV')
+ok(g.bloqueado('Movies', 'Farz (Qazoq film)', ''), 'bloquea titulo (Qazoq film)')
+ok(g.bloqueado('Movies', 'Peli', 'https://raw.githubusercontent.com/uuu916501-star/Asil_TV/main/AsilTV.m3u8'), 'bloquea fuente Asil_TV')
+ok(!g.bloqueado('Outdoor', 'AgroBrasil TV (720p)', 'https://iptv-org.github.io/iptv/x.m3u') && !g.bloqueado('Movies', 'Cine.Ar', ''), 'no bloquea Brasil TV ni canales normales')
+
 console.log('Pruebas OK:', n)

@@ -39,6 +39,18 @@ const PRIORIDADES = (() => {
   } catch { return def }
 })()
 
+// Exclusiones definidas por el usuario (generador-bloqueo.json): fuentes, grupos y titulos que no deben publicarse.
+const BLOQUEO = (() => {
+  try {
+    const j = JSON.parse(fs.readFileSync('generador-bloqueo.json', 'utf8'))
+    const rx = t => { try { return t ? new RegExp(t, 'i') : null } catch { return null } }
+    return { fuentes: (j.fuentes || []).map(x => String(x).toLowerCase()).filter(Boolean), grupos: rx(j.grupos), titulos: rx(j.titulos) }
+  } catch { return { fuentes: [], grupos: null, titulos: null } }
+})()
+const fuenteBloqueada = u => { const t = String(u || '').toLowerCase(); return !!t && BLOQUEO.fuentes.some(f => t.includes(f)) }
+const bloqueado = (group, title, fuente) =>
+  fuenteBloqueada(fuente) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || '')))
+
 const LIMITES = {
   concurrencia: 48, maxFeeds: 2000, maxItems: 250000, feedsPorRonda: 40, feedsPool: 10,
   githubConsultas: 6, githubRepos: 15, githubArchivos: 10, githubNuevas: 150,
@@ -941,6 +953,7 @@ function loadExtraFeeds(state) {
 }
 
 async function processFeed(feed, items) {
+  if (fuenteBloqueada(feed.url) || fuenteBloqueada(feed.origen)) { feed.retirada = true; feed.bloqueada = true; return }
   feed.last = now
   feed.rondas = (feed.rondas || 0) + 1
   if (items && Object.keys(items).length >= MAX_ITEMS) { feed.error = 'tope de items'; return }
@@ -967,6 +980,7 @@ async function processFeed(feed, items) {
   for (const it of parsed) {
     if (added >= cap) break
     if (!/^https?:\/\//i.test(it.url) || items[it.url]) continue
+    if (bloqueado(it.group || (it.attrs && it.attrs['group-title']), it.title, feed.url)) continue
     if (items && Object.keys(items).length >= MAX_ITEMS) break
     items[it.url] = makeItem(it, feed)
     added++
@@ -1164,6 +1178,11 @@ async function run() {
   const t0 = Date.now()
   const state = loadState()
   if (!state.pin) state.pin = {}
+  // Aplica las exclusiones a lo ya guardado: retira listas bloqueadas y borra sus enlaces.
+  for (const f of Object.values(state.feeds || {})) if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
+  let bloqueados = 0
+  for (const [u, it] of Object.entries(state.items || {})) if (bloqueado(it.group, it.title, it.fuente)) { delete state.items[u]; bloqueados++ }
+  if (bloqueados) console.log('Exclusiones: ' + bloqueados + ' enlaces borrados')
   for (const it of Object.values(state.items || {})) { const t = repararTitulo(it.title); if (t !== it.title) it.title = t }
   const items = state.items
   const errors = []
@@ -1386,5 +1405,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
