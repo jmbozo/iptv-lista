@@ -222,4 +222,14 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(m === 6 && items.u0.ok === 0 && items.u0.motivo === 'senuelo' && items.legit1.ok === now && items.dup1.ok === now, 'senuelo: 6 canales distintos con el mismo video se marcan; un canal repetido 2 veces no')
   ok(g.huellaSegmento('http://ts2.x.com/videos/magma_playstore/_975354.ts?fr') === 'ts2.x.com/videos/magma_playstore/_#.ts', 'huella: sin numeros ni query')
 }
+{
+  const f = g.REGIONALES.find(x => x.url.endsWith('/EC.m3u'))
+  const canal = { title:'Canela TV', group:'TV', attrs:{}, url:'https://a.example/live' }
+  ok(g.candidatoDeLista(canal,f)?.pais === 'ec', 'Inferir país antes del filtro de idioma')
+  ok(g.inferirGeo('', 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cl.m3u','TV').code === 'cl', 'Lista chilena por país')
+  const a = 'https://a.example/2', b = 'https://b.example/1', c = 'https://b.example/2', d = 'https://d.example/1'
+  const alt = g.diversificar(canal.url,[canal.url,a,b,b,c,d],u => u===c ? 5 : 1)
+  ok(alt.join() === [c,d,a,b].join(), 'Priorizar hosts distintos, sin repetir el principal ni duplicar enlaces')
+  ok(g.diversificar(a,Array.from({length:15},(_,i)=>b+i),()=>1).length===10,'Máximo diez respaldos')
+}
 console.log('Pruebas OK:', n)

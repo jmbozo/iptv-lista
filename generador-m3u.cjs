@@ -91,7 +91,17 @@ const CONCURRENCIA = LIMITES.concurrencia
 const MAX_FEEDS = LIMITES.maxFeeds
 const MAX_ITEMS = LIMITES.maxItems
 
+const REGIONALES = [
+  ...['EC','PY','BO','CR','DO','VE','ES'].map(cc => ({
+    url: 'https://www.m3u.cl/lista/' + cc + '.m3u', origen: 'm3u.cl', grupo: 'TV', cap: 120, confianza: 2
+  })),
+  ...['cl','ar','pe','mx','co'].map(cc => ({
+    url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/' + cc + '.m3u',
+    origen: 'iptv-org', grupo: 'TV', cap: 220, confianza: 2
+  }))
+]
 const FIXED_FEEDS = [
+  ...REGIONALES,
   { url: 'https://iptv-org.github.io/iptv/countries/cl.m3u', origen: 'iptv-org', grupo: 'TV', cap: 220, confianza: 2 },
   { url: 'https://broadcastatlas.com/official.m3u', origen: 'broadcastatlas', grupo: 'TV', cap: 160, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/categories/movies.m3u', origen: 'iptv-org', grupo: 'Películas', cap: 300, confianza: 2 },
@@ -318,7 +328,7 @@ function inferirGeo(tvgId, feedUrl, group) {
   const m = String(tvgId || '').match(/\.([a-zA-Z]{2})(?:@|$)/)
   if (m) code = m[1].toLowerCase()
   if (!code) {
-    const f = String(feedUrl || '').match(/\/countries\/([a-z]{2})\.m3u/i)
+    const f = String(feedUrl || '').match(/\/(?:countries|streams)\/([a-z]{2})\.m3u/i)
     if (f) code = f[1].toLowerCase()
   }
   if (!code) {
@@ -1147,6 +1157,28 @@ function loadExtraFeeds(state) {
   return n
 }
 
+function candidatoDeLista(it, feed) {
+  const nuevo = makeItem(it, feed)
+  const excluido = grupo => bloqueado(grupo, nuevo.title, nuevo.fuente, nuevo.pais, it.url, nuevo.region)
+  if (excluido(it.group || it.attrs?.['group-title']) || excluido(nuevo.group)) return null
+  return nuevo
+}
+
+// Preferir rutas de otros dominios antes de repetir el servidor principal.
+function diversificar(principal, urls, calidad) {
+  const host = u => { try { return new URL(u).hostname } catch { return '' } }
+  const usados = new Set([host(principal)])
+  const distintos = [], repetidos = []
+  for (const u of [...new Set(urls)].sort((a,b) => calidad(b)-calidad(a))) {
+    const h = host(u)
+    if (!h || u === principal) continue
+    if (usados.has(h)) repetidos.push(u)
+    else distintos.push(u)
+    usados.add(h)
+  }
+  return distintos.concat(repetidos).slice(0,10)
+}
+
 async function processFeed(feed, items) {
   if (fuenteBloqueada(feed.url) || fuenteBloqueada(feed.origen)) { feed.retirada = true; feed.bloqueada = true; return }
   feed.last = now
@@ -1182,10 +1214,9 @@ async function processFeed(feed, items) {
   for (const it of parsed) {
     if (added >= cap) break
     if (!/^https?:\/\//i.test(it.url) || items[it.url]) continue
-    if (bloqueado(it.group || (it.attrs && it.attrs['group-title']), it.title, feed.url)) continue
-    if (items && Object.keys(items).length >= MAX_ITEMS) break
-    const nuevo = makeItem(it, feed)
-    if (bloqueado(nuevo.group, nuevo.title, nuevo.fuente, nuevo.pais, it.url, nuevo.region)) continue
+    const nuevo = candidatoDeLista(it, feed)
+    if (!nuevo) continue
+    if (Object.keys(items).length >= MAX_ITEMS) break
     items[it.url] = nuevo
     added++
   }
@@ -1526,16 +1557,8 @@ async function run() {
   }
   const live = []
   const seenUrl = new Set()
-  const porTitulo = new Map()
+  const porTitulo = new Set()
   const porBase = new Map()
-  for (const x of Object.values(items)) {
-    if (!/^https?:\/\//i.test(x.url)) continue
-    const k = baseTitulo(x.title)
-    if (!k) continue
-    if (!porBase.has(k)) porBase.set(k, [])
-    const arr = porBase.get(k)
-    if (arr.length < 14 && !arr.includes(x.url)) arr.push(x.url)
-  }
   const candidatos = Object.values(items)
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
     // Un enlace sano siempre va antes que uno con fallos: si aparece una copia estable, pasa a ser la principal.
@@ -1550,23 +1573,17 @@ async function run() {
     if (seenUrl.has(kUrl)) continue
     seenUrl.add(kUrl)
     const kTit = baseTitulo(x.title) || ('u:' + normUrl(x.url))
-    if (porTitulo.has(kTit)) {
-      const p = porTitulo.get(kTit)
-      if (!p.alt) p.alt = []
-      if (p.alt.length < 10) p.alt.push(x.url)
-      continue
-    }
-    porTitulo.set(kTit, x)
+    if (!porBase.has(kTit)) porBase.set(kTit, [])
+    if (!x.fails) porBase.get(kTit).push(x.url)
+    if (porTitulo.has(kTit)) continue
+    porTitulo.add(kTit)
     live.push(x)
   }
-  // Completar espejos con cualquier otro enlace conocido del mismo titulo base (aunque no haya validado aun)
+  // Reconstruir cada ronda para no conservar espejos vencidos.
   for (const x of live) {
-    const arr = porBase.get(baseTitulo(x.title)) || []
-    const alt = (x.alt || []).slice()
-    for (const u of arr) { if (alt.length >= 10) break; if (u !== x.url && !alt.includes(u)) alt.push(u) }
-    const uniq = [...new Set(alt)]
-    uniq.sort((a, b) => calidad(b) - calidad(a))
-    if (uniq.length) x.alt = uniq.slice(0, 10)
+    const alt = diversificar(x.url, porBase.get(baseTitulo(x.title)) || [], calidad)
+    if (alt.length) x.alt = alt
+    else delete x.alt
   }
 
   state.round = (state.round || 0) + 1
@@ -1858,6 +1875,7 @@ function actualizarFijados(pin, items, now, baseFn) {
 }
 
 module.exports = {
+  REGIONALES, candidatoDeLista, diversificar,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
   ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
