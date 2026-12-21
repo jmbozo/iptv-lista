@@ -298,6 +298,8 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   const v = I.variantesEnlace('http://canal.example.com/live/index.m3u8')
   ok(v.includes('https://canal.example.com/live/index.m3u8') && v.includes('http://canal.example.com/live/playlist.m3u8'), 'variantes: https y playlist')
   ok(!I.variantesEnlace('http://1.2.3.4:8000/a/index.m3u8').some(x => x.startsWith('https://')), 'variantes: IP cruda no pasa a https')
+  const sc = I.saludServidores({ a: it('https://cuentas.tv/live/usr1/clave2/123.ts', { ok: now2 - 1000 }) }, now2)
+  ok(sc['cuentas.tv'].cuenta === true && I.mejoresServidores({ 'cuentas.tv': { vivos: 20, caidos: 0, tasa: 1, cuenta: true } }).length === 0, 'vecindario: excluye servidores con usuario y clave en la ruta')
   ok(I.variantesEnlace('https://x.tv/a.m3u8?token=abc').length === 0, 'variantes: no toca enlaces con token')
   const rep = I.candidatosReparar({ a: it('http://c.tv/index.m3u8', { fails: 3, ok: 5 }), b: it('https://c.tv/otro.ts', { fails: 3, ok: 5 }), c: it('http://d.tv/index.m3u8', { fails: 1, ok: 5 }), d: it('http://e.tv/index.m3u8', { fails: 3, ok: 5, reparado: 'x' }) }, {}, now2, 10)
   ok(rep.length === 1 && rep[0].url === 'http://c.tv/index.m3u8', 'reparar: solo caidos reales con variante y sin reparar')

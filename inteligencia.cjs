@@ -12,14 +12,18 @@ const hostDe = u => { try { return new URL(u).host.toLowerCase() } catch { retur
 // Servidores gigantes que no dicen nada del canal (todo el mundo los usa).
 const HOSTS_GENERICOS = /^(raw\.githubusercontent\.com|github\.com|gitlab\.com|codeberg\.org|archive\.org|ia\d+\.us\.archive\.org|.*\.googleusercontent\.com|.*\.cloudfront\.net|.*\.akamaized\.net|.*\.amazonaws\.com|youtube\.com|www\.youtube\.com)$/i
 
-// { host: { n, vivos, caidos, tasa } } con los enlaces ya revisados al menos una vez.
+// Rutas tipo Xtream: /live/USUARIO/CLAVE/ID.ts. Son cuentas de un servicio de pago, filtradas por alguien: no se buscan vecinos.
+const RE_CUENTA = /\/(?:live|movie|series|streaming)\/[^/?#]+\/[^/?#]+\/[^/?#]+\.(?:ts|m3u8|mp4|mkv)(?:[?#]|$)/i
+
+// { host: { n, vivos, caidos, tasa, cuenta } } con los enlaces ya revisados al menos una vez.
 function saludServidores(items, now) {
   const s = {}
   for (const x of Object.values(items)) {
     if (!x || !x.checked) continue
     const h = hostDe(x.url); if (!h) continue
-    const r = s[h] || (s[h] = { n: 0, vivos: 0, caidos: 0, tasa: 0 })
+    const r = s[h] || (s[h] = { n: 0, vivos: 0, caidos: 0, tasa: 0, cuenta: false })
     r.n++
+    if (RE_CUENTA.test(x.url)) r.cuenta = true
     if (x.ok && !(x.fails || 0) && now - x.ok <= 48 * HORA) r.vivos++
     else if ((x.fails || 0) >= 2) r.caidos++
   }
@@ -61,7 +65,7 @@ function ajusteServidor(salud, host) {
 // Servidores que mejor funcionan (para buscar otras listas que los usen).
 function mejoresServidores(salud, n = 3, minVivos = 4) {
   return Object.entries(salud)
-    .filter(([h, r]) => r.vivos >= minVivos && r.tasa >= 0.6 && !HOSTS_GENERICOS.test(h))
+    .filter(([h, r]) => r.vivos >= minVivos && r.tasa >= 0.6 && !r.cuenta && !HOSTS_GENERICOS.test(h))
     .sort((a, b) => b[1].vivos - a[1].vivos)
     .slice(0, n).map(e => e[0])
 }
