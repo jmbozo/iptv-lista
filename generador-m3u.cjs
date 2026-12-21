@@ -1714,6 +1714,7 @@ async function run() {
   const catalog = buildCatalog(ordenarLive(live), report, now)
   save('catalogo.html', catalog.html)
   save('catalogo.json', JSON.stringify(catalog.datos))
+  try { require('./tivimate.cjs').main(__dirname) } catch (e) { console.error('Aviso: lista TiviMate no generada: ' + (e && e.message)) } // lista ordenada para TiviMate
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
   console.log(JSON.stringify({ ronda: report.ronda, candidatos: report.candidatos, comprobados: report.comprobados, validos: report.validos, publicacion: report.publicacion, porGrupo: report.porGrupo, rechazos: report.rechazosRonda }).slice(0, 700))
