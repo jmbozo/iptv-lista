@@ -77,4 +77,14 @@ ok(orden[0].title === lat.title && orden[2].title === ing.title, 'orden VOD por 
   ok(pin.a === 'u1' && r.caidos === 1, 'si el fijado cae, pasa a otro vivo')
 }
 
+// Titulos con coma dentro de comillas (user-agent) y reparacion de titulos viejos
+{
+  const l = '#EXTM3U\n#EXTINF:-1 http-user-agent="Mozilla/5.0 (X11; Linux) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0 Safari/537.36" group-title="Kids",Nickelodeon\nhttps://a.com/n.m3u8\n#EXTINF:-1 group-title="Cine, Accion",Peli (2020)\nhttps://a.com/p.m3u8\n'
+  const it = g.parseM3U(l, 'https://a.com/')
+  ok(it[0].title === 'Nickelodeon' && it[0].group === 'Kids', 'titulo tras user-agent con coma')
+  ok(it[1].title === 'Peli (2020)' && it[1].group === 'Cine, Accion', 'coma dentro del grupo entre comillas')
+  ok(g.repararTitulo('like Gecko) Chrome/149.0 Safari/537.36" group-title="Kids",Nickelodeon (480p)') === 'Nickelodeon (480p)', 'repara titulo corrupto')
+  ok(g.repararTitulo('Canal 13 (720p)') === 'Canal 13 (720p)', 'no toca titulos normales')
+}
+
 console.log('Pruebas OK:', n)

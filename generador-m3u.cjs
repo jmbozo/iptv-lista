@@ -492,6 +492,16 @@ async function validate(item) {
   return validateDirect(u, ext)
 }
 
+// Primera coma que separa atributos y titulo: ignora las que van entre comillas (p. ej. user-agent con '(KHTML, like Gecko)').
+function comaFueraDeComillas(line) {
+  let q = ''
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]
+    if (q) { if (c === q) q = '' } else if (c === '"' || c === "'") { if (c === '"' || /=\s*$/.test(line.slice(0, i))) q = c } else if (c === ',') return i
+  }
+  return -1
+}
+
 function parseM3U(text, baseUrl) {
   const items = []
   let pending = null
@@ -502,7 +512,7 @@ function parseM3U(text, baseUrl) {
     const line = raw.trim()
     if (!line) continue
     if (/^#EXTINF/i.test(line)) {
-      const comma = line.indexOf(',')
+      const comma = comaFueraDeComillas(line)
       const head = comma >= 0 ? line.slice(0, comma) : line
       const title = comma >= 0 ? clean(line.slice(comma + 1)) : ''
       const attrs = {}
@@ -534,6 +544,14 @@ function parseM3U(text, baseUrl) {
     }
   }
   return items
+}
+
+// Titulos guardados antes de corregir el analizador: 'like Gecko) Chrome/.. Safari/.." group-title="X",Nombre' -> 'Nombre'.
+function repararTitulo(t) {
+  const s = String(t || '')
+  if (!/like Gecko|Chrome\/\d|Safari\/\d|group-title=|tvg-[a-z]+=/i.test(s)) return s
+  const m = s.match(/"\s*,\s*([^",][^"]*)$/)
+  return m ? clean(m[1]) || s : s
 }
 
 function groupFor(it, feed) {
@@ -1146,6 +1164,7 @@ async function run() {
   const t0 = Date.now()
   const state = loadState()
   if (!state.pin) state.pin = {}
+  for (const it of Object.values(state.items || {})) { const t = repararTitulo(it.title); if (t !== it.title) it.title = t }
   const items = state.items
   const errors = []
   const startRound = now
@@ -1367,5 +1386,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
