@@ -163,6 +163,8 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
       <button type="button" class="gen" data-gen="noticias" aria-pressed="false">Noticias</button>
       <button type="button" class="gen" data-gen="musica" aria-pressed="false">Música</button>
       <button type="button" class="gen" data-gen="documentales" aria-pressed="false">Documentales</button>
+      <button type="button" class="gen" data-gen="cine" aria-pressed="false">Cine</button>
+      <button type="button" class="gen" data-gen="series" aria-pressed="false">Series</button>
       <button type="button" class="gen" data-gen="otro" aria-pressed="false">Variedades</button>
     </div>
     <div id="grid" class="grid"><p class="vacio">Cargando la lista…</p></div>
@@ -262,10 +264,12 @@ cargarProxyOk();
 function proxifyCon(u,p){if(!p)return u;if(p.indexOf('{url}')>=0)return p.replace('{url}',encodeURIComponent(u));return p+encodeURIComponent(u)}
 function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
 function typeOf(x){
- var g=String(x.g||'');
- if(/^series?$|^serie$/i.test(g)||/s\d{1,2}\s*e\d{1,3}/i.test(x.t||''))return 'series';
- if(/movie|pel[ií]cula|cine|film/i.test(g))return 'peliculas';
- if(x.f==='hls'||x.f==='ts')return 'vivo';
+ // Un canal 24 h de cine o series (HLS/TS en vivo) es un canal: va en "En vivo". Pelicula/serie = a demanda (archivo) o con año/episodio.
+ var g=String(x.g||''),t=String(x.t||''),vivoFmt=(x.f==='hls'||x.f==='ts');
+ var episodio=/s\d{1,2}\s*e\d{1,3}/i.test(t),anio=(x.y>0)||/\((19|20)\d{2}\)/.test(t);
+ if(/^series?$|^serie$/i.test(g)||episodio)return (episodio||!vivoFmt)?'series':'vivo';
+ if(/movie|pel[ií]cula|cine|film/i.test(g))return (!vivoFmt||anio)?'peliculas':'vivo';
+ if(vivoFmt)return 'vivo';
  if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return 'peliculas';
  return 'vivo';
 }
@@ -279,7 +283,11 @@ var GEN_RE={
 };
 function generoDe(x){
  if(x._g!==undefined)return x._g;
- var t=norm(x.t+' '+x.g),r='otro',ks=['deportes','infantil','noticias','musica','documentales'];
+ var gn=norm(x.g),t=norm(x.t+' '+x.g),r='otro',ks=['deportes','infantil','noticias','musica','documentales'];
+ if(typeOf(x)==='vivo'){
+  if(/movie|pelicula|cine|film/.test(gn)){x._g='cine';return 'cine'}
+  if(/^series?$|^serie$/.test(gn)){x._g='series';return 'series'}
+ }
  for(var i=0;i<ks.length;i++){if(GEN_RE[ks[i]].test(t)){r=ks[i];break}}
  x._g=r;return r;
 }
@@ -303,6 +311,9 @@ function poblarFiltros(){
  grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-deportes').textContent=cont.deportes;$('c-infantil').textContent=cont.infantil;
+ // Oculta pestañas sin contenido (p. ej. Series mientras todas sean canales).
+ ['peliculas','series','deportes','infantil','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
+ var act=document.querySelector('.tab[data-nav="'+nav+'"]');if(act&&act.classList.contains('hidden')){nav='vivo';for(var q2=0;q2<tabs.length;q2++)tabs[q2].setAttribute('aria-selected',tabs[q2].dataset.nav==='vivo'?'true':'false');document.getElementById('generos').classList.remove('hidden')}
 }
 // Orden: primero lo que hablamos (Chile, Latinoamerica, Espana y espanol); peliculas/series de mas nueva a mas antigua; canales en vivo despues.
 var ORD_REG=['Chile','Latinoamérica','España','Español','Norteamérica','Europa','Internacional'];
