@@ -156,4 +156,15 @@ ok(g.repararTitulo('180 (2026) (2026)') === '180 (2026)' && g.repararTitulo('Pel
   ok(g.titulosObjetivo(items, {}, now, base, tipo, { 'peli caida': now - H }, 10).every(x => x.titulo !== 'Peli Caida'), 'objetivo: no repite un titulo buscado hace menos de 24 h')
 }
 
+// Reintentos que no se rinden
+{
+  const now = Date.now(), D = 24 * 3600000
+  const state = { feeds: { a: { retirada: true }, b: { retirada: true, retiradaEn: now - 8 * D }, c: { retirada: true, retiradaEn: now - D }, d: { retirada: true, bloqueada: true, retiradaEn: now - 9 * D } } }
+  const n = g.revivirFuentes(state, now)
+  ok(n === 1 && !state.feeds.b.retirada && state.feeds.a.retiradaEn === now && state.feeds.c.retirada && state.feeds.d.retirada, 'fuente retirada vuelve a los 7 dias; la bloqueada por ti no')
+  const items = { u1: { title: 'X', ok: now, fails: 0 }, u2: { title: 'X', ok: now, fails: 0 }, u3: { title: 'Y', ok: now, fails: 0 }, u4: { title: 'Z', ok: now, fails: 3 } }
+  const r = g.resumenRespaldo(items, x => x.toLowerCase(), now)
+  ok(r.titulosVivos === 2 && r.conRespaldo === 1 && r.unaFuente === 1, 'resumen: titulos con respaldo vs una sola fuente')
+}
+
 console.log('Pruebas OK:', n)

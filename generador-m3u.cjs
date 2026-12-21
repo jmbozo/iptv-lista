@@ -1335,9 +1335,10 @@ async function run() {
     due.push(...plan.lista)
     const candidatosDue = Object.values(items)
       .filter(x => !prio.has(x))
-      .filter(x => (x.fails || 0) < 8)
+      .filter(x => (x.fails || 0) < 8 || now - (x.checked || 0) >= REVIVIR_ENLACE)
       .filter(x => {
         if (!x.checked) return true
+        if ((x.fails || 0) >= 8) return true
         if (x.fails) return now - x.checked >= Math.min(24, Math.pow(2, x.fails - 1)) * HOUR
         if (x.motivo === 'requiere_credenciales' || x.motivo === 'geobloqueado') return now - x.checked >= 24 * HOUR
         if (x.ok) return now - x.checked >= (tipoCandidato(x) === 'peliculas' || x.cors === false ? 3 : 6) * HOUR
@@ -1414,9 +1415,10 @@ async function run() {
     if (f.probados >= 15) {
       if (f.validos / f.probados < 0.10) f.malas = (f.malas || 0) + 1
       else f.malas = 0
-      if ((f.malas || 0) >= 3) f.retirada = true
+      if ((f.malas || 0) >= 3) { f.retirada = true; f.retiradaEn = now }
     }
   }
+  const fuentesRevividas = revivirFuentes(state, now)
 
   const isHttps = u => /^https:\/\//i.test(u)
   // Calidad de un enlace como fuente: HTTPS, dominio (no IP cruda), CORS y validado recientemente; resta fallos.
@@ -1473,7 +1475,7 @@ async function run() {
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
-    estabilizador,
+    estabilizador: { ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
     fuentes: {
       total: Object.keys(state.feeds).length,
@@ -1662,6 +1664,33 @@ async function buscarServidoresWeb(state, items, errors) {
   return { omitido: false, nuevos: gitlab + codeberg + archive, gitlab, codeberg, archive }
 }
 
+// Un enlace que fallo 8 veces no se abandona: se reintenta cada 3 dias (un servidor caido suele volver).
+const REVIVIR_ENLACE = 72 * HOUR
+// Una fuente retirada por bajo rendimiento se vuelve a evaluar a los 7 dias.
+const REVIVIR_FUENTE = 7 * 24 * HOUR
+function revivirFuentes(state, now) {
+  let n = 0
+  for (const f of Object.values(state.feeds)) {
+    if (!f.retirada || f.bloqueada) continue
+    if (!f.retiradaEn) { f.retiradaEn = now; continue }
+    if (now - f.retiradaEn >= REVIVIR_FUENTE) { f.retirada = false; f.retiradaEn = 0; f.malas = 2; f.last = 0; n++ }
+  }
+  return n
+}
+
+// Cuantos titulos vivos tienen respaldo (2 o mas servidores) y cuantos dependen de uno solo.
+function resumenRespaldo(items, baseFn, now) {
+  const por = new Map()
+  for (const x of Object.values(items)) {
+    if (!x.ok || (x.fails || 0) || now - x.ok > 12 * HOUR) continue
+    const k = baseFn(x.title)
+    if (k) por.set(k, (por.get(k) || 0) + 1)
+  }
+  let unaFuente = 0, conRespaldo = 0
+  for (const n of por.values()) n > 1 ? conRespaldo++ : unaFuente++
+  return { titulosVivos: por.size, conRespaldo, unaFuente }
+}
+
 function planEstabilizacion(items, pin, now, baseFn, opt) {
   opt = opt || {}
   const maxRescate = opt.rescate ?? 400, maxVigilancia = opt.vigilancia ?? 300, maxConfirmar = opt.confirmar ?? 500
@@ -1728,5 +1757,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, planEstabilizacion, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
