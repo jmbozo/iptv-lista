@@ -273,6 +273,16 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
   ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
 }
+// IDR: deteccion de flujos que el navegador no decodifica
+{
+  const G2 = require('./generador-m3u.cjs')
+  const nal = (t, n) => Buffer.concat(Array.from({ length: n }, () => Buffer.from([0, 0, 1, t, 0xaa, 0xbb, 0xcc])))
+  const conIdr = Buffer.concat([nal(0x65, 3), nal(0x41, 100)])
+  const sinIdr = Buffer.concat([nal(0x06, 80), nal(0x41, 100)])
+  ok(!G2.idrTS(conIdr).sinIdr && G2.idrTS(conIdr).idr === 3, 'idr: un segmento con cuadros IDR es valido')
+  ok(G2.idrTS(sinIdr).sinIdr, 'idr: un segmento con 100 cuadros y sin IDR se marca')
+  ok(!G2.idrTS(nal(0x41, 20)).sinIdr, 'idr: un fragmento corto no se marca (poca evidencia)')
+}
 // Canales: identidad y respaldos
 {
   const K = require('./canales.cjs'), t0 = Date.now(), H = 3600000

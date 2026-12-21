@@ -631,6 +631,19 @@ async function segmentoCompleto(url) {
 
 // Codecs de un segmento MPEG-TS (tabla PMT). Devuelve { video, h264, audio } o null si no es TS / no trae PMT.
 const TS_TIPOS = { 0x01: 'mpeg1v', 0x02: 'mpeg2v', 0x1b: 'h264', 0x24: 'hevc', 0x10: 'mpeg4v', 0x03: 'mpeg1a', 0x04: 'mpeg2a', 0x0f: 'aac', 0x11: 'aac', 0x81: 'ac3', 0x87: 'eac3' }
+// Cuadros de video H.264 de un segmento TS: un flujo conforme empieza cada segmento en un cuadro IDR (NAL 5). Los que solo traen
+// cuadros intermedios (refresco intra con SEI) no los puede decodificar un navegador, aunque VLC o TiviMate si.
+function idrTS(buf) {
+  let idr = 0, otros = 0
+  for (let i = 0; i + 4 < buf.length; i++) {
+    if (buf[i] === 0 && buf[i + 1] === 0 && buf[i + 2] === 1 && !(buf[i + 3] & 0x80)) {
+      const t = buf[i + 3] & 0x1f
+      if (t === 5) idr++
+      else if (t === 1) otros++
+    }
+  }
+  return { idr, cuadros: idr + otros, sinIdr: idr === 0 && otros >= 60 }
+}
 function codecsTS(buf) {
   if (!buf || buf.length < 376) return null
   let o0 = -1 // un flujo directo puede empezar a mitad de paquete: se busca el primer 0x47 repetido cada 188 bytes
@@ -695,7 +708,7 @@ async function validateHls(url, depth = 0, opt = {}) {
     const variant = firstUri(txt)
     if (!variant) throw new Error('HLS master sin variantes')
     const inner = await validateHls(new URL(variant, url).href, depth + 1, opt)
-    return { format: 'hls', subs: subs || inner.subs, cors: inner.cors, huella: inner.huella, codec: inner.codec }
+    return { format: 'hls', subs: subs || inner.subs, cors: inner.cors, huella: inner.huella, codec: inner.codec, sinIdr: inner.sinIdr }
   }
   if (!/#EXT-X-(TARGETDURATION|MEDIA-SEQUENCE|INF|ENDLIST|MAP)/i.test(txt)) throw new Error('HLS sin segmentos')
   const seg = firstUri(txt)
@@ -726,7 +739,8 @@ async function validateHls(url, depth = 0, opt = {}) {
     if (!segs2.length || (segs2[segs2.length - 1] === ultimo0 && seq2 <= seq0)) throw new Error('La transmision se detiene (sostenido)')
     try { await segmentoCompleto(new URL(segs2[segs2.length - 1], url).href) } catch { throw new Error('La transmision se corta (sostenido)') }
   }
-  return { format: 'hls', subs, cors: b.cors, huella: huellaSegmento(segUrl), codec: cod ? (cod.hevc && !cod.h264 ? 'hevc' : 'h264') : '' }
+  const sinIdr = !!(cod && cod.h264 && !cod.hevc && b.body && b.body.length > 100000 && idrTS(b.body).sinIdr)
+  return { format: 'hls', subs, cors: b.cors, huella: huellaSegmento(segUrl), codec: cod ? (cod.hevc && !cod.h264 ? 'hevc' : 'h264') : '', sinIdr }
 }
 
 async function validateDirect(url, ext) {
@@ -1069,7 +1083,7 @@ async function repararEnlaces(items, state) {
       const nuevo = { ...it, url: v, fuente: 'autocorreccion', first: now, ok: 0, checked: now, fails: 0, tot: 0, bad: 0, okN: 0, motivo: '', reparado: undefined, reparadoDe: it.url }
       try {
         const res = await validate(nuevo)
-        Object.assign(nuevo, { formato: res.format, huella: res.huella || '', codec: res.codec || '', subtitulos: !!res.subs, cors: !!res.cors, ok: now, fails: 0, tot: 1, okN: 1 })
+        Object.assign(nuevo, { formato: res.format, huella: res.huella || '', codec: res.codec || '', sinIdr: !!res.sinIdr, idrH: res.sinIdr ? 1 : 0, subtitulos: !!res.subs, cors: !!res.cors, ok: now, fails: 0, tot: 1, okN: 1 })
         items[v] = nuevo; it.reparado = v; reparados++
         break
       } catch {}
@@ -1489,6 +1503,7 @@ function buildCatalog(live, report, now) {
     l: PORTADA(x),
     f: x.formato || '',
     ...(x.audio ? {audio:x.audio} : {}),
+    ...(x.sinIdr ? {d:1} : {}),
     s: x.subtitulos ? 1 : 0,
     c: x.cors === false ? 1 : 0,
     a: x.alt || [],
@@ -1713,6 +1728,9 @@ async function run() {
       it.formato = res.format
       it.huella = res.huella || ''
       it.codec = res.codec || ''
+      // Memoria de las ultimas 4 muestras: algunos flujos traen un IDR cada 30 s, asi que un segmento limpio no los absuelve.
+      it.idrH = (((it.idrH || 0) << 1) | (res.sinIdr ? 1 : 0)) & 15
+      it.sinIdr = it.idrH !== 0
       it.subtitulos = !!res.subs
       it.cors = !!res.cors
       it.ok = now
@@ -1754,7 +1772,8 @@ async function run() {
   const calidad = u => {
     const it = items[u]
     return (isHttps(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
-      (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5
+      (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5 -
+      (it && it.sinIdr ? 50 : 0) // sin cuadros IDR: el navegador no lo decodifica; va despues de cualquier copia que si
   }
   const live = []
   const seenUrl = new Set()
@@ -1790,6 +1809,7 @@ async function run() {
   try {
     const enVivo = live.filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
     CANALES_INFO = Canales.resumen(enVivo)
+    CANALES_INFO.sinIdr = enVivo.filter(x => x.sinIdr).length
   } catch { CANALES_INFO = null }
 
   // Portadas: completa las que faltan (cartel de IMDb por titulo y año; archive.org como respaldo). Un fallo aqui nunca detiene la ronda.
@@ -2144,5 +2164,5 @@ module.exports = {
   REGIONALES, candidatoDeLista, diversificar, claveRespaldo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, anioDe, controlCalidad, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  idrTS, ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, anioDe, controlCalidad, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }

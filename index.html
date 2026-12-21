@@ -990,7 +990,7 @@ video.addEventListener('loadedmetadata',function(){
 });
 function reproducir(item,indice,auto){
  if(!item)return;
- if(!auto){recInt=0;clearTimeout(recT)}
+ if(!auto){recInt=0;clearTimeout(recT);decodeFallos=0}
  var cambio=item===ficha&&indice!=null;
  retomar=cambio?video.currentTime:0;
  ficha=item;
@@ -1098,7 +1098,20 @@ video.addEventListener('timeupdate',function(){
  var mudo=silenciadoAuto&&video.muted;
  estado(mudo?'Reproduciendo sin sonido. Pulsa el altavoz para activarlo.':'Reproduciendo.',mudo?'warn':'');
 });
-video.addEventListener('error',function(){if(!video.error||!video.getAttribute('src'))return;siguienteCandidato()});
+// Error de decodificacion repetido (flujo sin cuadros IDR: el navegador no puede empezar a decodificarlo): tras 3 servidores asi, se avisa en vez de reintentar en vano.
+var decodeFallos=0;
+function noDecodifica(){
+ gen++;clearTimeout(recT);limpiar();
+ estado('Este canal usa un formato que el navegador no puede decodificar. Ábrelo en TiviMate o VLC copiando la URL.','err');
+ reportar(ultimo,false,'sin-idr');
+}
+video.addEventListener('error',function(){
+ if(!video.error||!video.getAttribute('src'))return;
+ if(video.error.code===3&&/DECODE/i.test(video.error.message||'')){
+  decodeFallos++;marcarCorte(espejoActual());
+  if(decodeFallos>=3&&ultimo&&typeOf(ultimo)==='vivo'){decodeFallos=0;noDecodifica();return}
+ }
+ siguienteCandidato()});
 function mover(delta){
  if(!filtrados.length)return;
  var idx=-1;for(var i=0;i<filtrados.length;i++){if(actual&&filtrados[i].u===ficha.u){idx=i;break}}
