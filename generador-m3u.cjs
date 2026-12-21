@@ -156,7 +156,12 @@ const QUERIES = [
   'noticias espanol m3u in:name,description,readme',
   'infantil espanol m3u in:name,description,readme',
   'm3u8 en vivo espanol in:name,description',
-  'playlist iptv latinoamerica in:name,description,readme'
+  'playlist iptv latinoamerica in:name,description,readme',
+  'peliculas 2026 m3u in:name,description,readme',
+  'estrenos 2026 m3u in:name,description',
+  'novedades cine m3u in:name,description,readme',
+  'new movies 2026 m3u8 in:name,description,readme',
+  'peliculas recientes m3u8 in:name,description'
 ]
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',
@@ -819,7 +824,7 @@ function planesSeries(items) {
 function ordenarLive(live) {
   return live.slice().sort((a, b) =>
     (esVod(a) ? 1 : 0) - (esVod(b) ? 1 : 0) ||
-    (esVod(a) ? puntaje(b) - puntaje(a) : 0) ||
+    (esVod(a) ? ((anioDe(b) - anioDe(a)) || (puntaje(b) - puntaje(a))) : 0) ||
     regionIdx(a.region) - regionIdx(b.region) ||
     (a.region || '').localeCompare(b.region || '', 'es') ||
     (a.paisNombre || '').localeCompare(b.paisNombre || '', 'es') ||
@@ -840,7 +845,8 @@ function buildCatalog(live, report, now) {
     f: x.formato || '',
     s: x.subtitulos ? 1 : 0,
     c: x.cors === false ? 1 : 0,
-    a: x.alt || []
+    a: x.alt || [],
+    y: anioDe(x)
   }))
   const json = JSON.stringify(datos).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
   const regiones = [...new Set(datos.map(x => x.r))].sort((a, b) => regionIdx(a) - regionIdx(b))

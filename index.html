@@ -143,6 +143,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
       <button class="tab" role="tab" aria-selected="false" data-nav="vivo">En vivo<small id="c-vivo"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="peliculas">Películas<small id="c-peliculas"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="series">Series<small id="c-series"></small></button>
+ <button class="tab" role="tab" aria-selected="false" data-nav="estrenos">Estrenos<small id="c-estrenos"></small></button>
     </div>
     <div id="grid" class="grid"><p class="vacio">Cargando la lista…</p></div>
     <div class="mas"><button type="button" id="mas" class="hidden">Mostrar más</button></div>
@@ -156,7 +157,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var q=$('q'),sr=$('sr'),sp=$('sp'),sg=$('sg'),grid=$('grid'),vista=$('vista'),cuenta=$('cuenta'),video=$('video'),player=$('player'),app=$('app'),titulo=$('titulo'),subtitulo=$('subtitulo'),estadoEl=$('estado'),proxyInput=$('proxy'),masBtn=$('mas');
-var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={};
+var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={},ANIO=new Date().getFullYear();
 var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
@@ -241,21 +242,23 @@ function typeOf(x){
 }
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function poblarFiltros(){
- var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0};
+ var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0};
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
   if(regiones.indexOf(x.r)<0)regiones.push(x.r);
   if(paises.indexOf(x.p)<0)paises.push(x.p);
   if(grupos.indexOf(x.g)<0)grupos.push(x.g);
   cont.todo++;cont[t]++;
+  if(t!=='vivo'&&x.y&&x.y>=ANIO-2)cont.estrenos++;
  }
  function fill(sel,arr){var keep=sel.value;while(sel.options.length>1)sel.remove(1);arr.forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a;sel.add(o)});sel.value=arr.indexOf(keep)>=0?keep:''}
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
- $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;
+ $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;
 }
 function visibles(){
  var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[];
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
-  if(nav!=='todo'&&t!==nav)continue;
+  if(nav==='estrenos'){if(t==='vivo'||!(x.y&&x.y>=ANIO-2))continue}
+  else if(nav!=='todo'&&t!==nav)continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&x.g!==sg.value)continue;
@@ -264,7 +267,7 @@ function visibles(){
  }
  return ok.concat(mal);
 }
-var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series'};
+var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',estrenos:'Estrenos'};
 function render(reset){
  if(reset!==false)limite=PAGINA;
  filtrados=visibles();
