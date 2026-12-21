@@ -163,6 +163,20 @@ const QUERIES = [
   'new movies 2026 m3u8 in:name,description,readme',
   'peliculas recientes m3u8 in:name,description'
 ]
+const CODE_QUERIES = [
+  'extension:m3u movies',
+  'extension:m3u series',
+  'extension:m3u8 movies',
+  'extension:m3u peliculas',
+  'extension:m3u canales',
+  'extension:m3u8 en vivo',
+  'extension:m3u latino',
+  'extension:m3u deportes',
+  'extension:m3u noticias',
+  'extension:m3u infantil',
+  'extension:m3u estrenos',
+  'extension:m3u8 cine'
+]
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',
   'https://www.m3u.cl/',
@@ -631,6 +645,41 @@ async function discoverGitHub(state, errors) {
   return { ok: true, consultas: queries, repos: revisados, nuevos: added }
 }
 
+async function discoverCode(state, errors) {
+  const token = githubToken()
+  if (!token) return { omitido: true, nuevos: 0 }
+  if (state.lastCode && now - state.lastCode < 2 * HOUR) return { omitido: true, nuevos: 0 }
+  state.lastCode = now
+  const headers = { authorization: 'Bearer ' + token }
+  let added = 0
+  const nCons = LIMITES.codeConsultas || 4
+  for (let k = 0; k < nCons; k++) {
+    const q = CODE_QUERIES[(state.codeIndex || 0) % CODE_QUERIES.length]
+    state.codeIndex = ((state.codeIndex || 0) + 1) % CODE_QUERIES.length
+    try {
+      const data = await getJson('https://api.github.com/search/code?q=' + encodeURIComponent(q) + '&per_page=30', headers)
+      for (const it of (data.items || [])) {
+        if (added >= (LIMITES.codeNuevas || 120)) break
+        const repo = it.repository && it.repository.full_name
+        const p = it.path || ''
+        if (!repo || !/\.m3u8?$/i.test(p) || /(^|\/)(node_modules|\.git|test|tests)\//i.test(p)) continue
+        const raw = 'https://raw.githubusercontent.com/' + repo + '/HEAD/' + p.split('/').map(encodeURIComponent).join('/')
+        let grupo = 'TV'
+        const lp = (p + ' ' + q).toLowerCase()
+        if (/movie|pelicula|película|cine|film|estreno/.test(lp)) grupo = 'Películas'
+        else if (/serie|series|tvshow/.test(lp)) grupo = 'Series'
+        else if (/deporte|sport/.test(lp)) grupo = 'Deportes'
+        if (addFeed(state, { url: raw, origen: 'code:' + repo, grupo, cap: 150, confianza: 0 })) added++
+      }
+    } catch (e) {
+      const lim = e && (e.status === 403 || e.status === 429)
+      errors.push('GitHub code: ' + (lim ? 'limite' : (e && e.message || 'error')))
+      if (lim) break
+    }
+  }
+  return { omitido: false, nuevos: added }
+}
+
 async function discoverFuentes(state, errors) {
   if (state.lastSeeds && now - state.lastSeeds < 3 * HOUR) return { omitido: true, nuevos: 0 }
   state.lastSeeds = now
@@ -948,6 +997,7 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   const fuentes = await discoverFuentes(state, errors)
+  const code = await discoverCode(state, errors)
   const api = await discoverApi(state, items, errors)
   // Fuera Internet Archive (cine antiguo con licencia CC).
   for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
@@ -1089,6 +1139,7 @@ async function run() {
       personales,
       descubiertas: fuentes && fuentes.nuevos ? fuentes.nuevos : 0,
       apiNuevas: api && api.nuevos ? api.nuevos : 0,
+      codeNuevas: code && code.nuevos ? code.nuevos : 0,
       retiradas: Object.values(state.feeds).filter(f => f.retirada).map(f => f.origen)
     },
     github,
