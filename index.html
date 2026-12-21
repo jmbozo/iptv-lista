@@ -248,12 +248,13 @@ function siguienteCandidato(){
   estado('Reintentando ('+(candIdx+1)+'/'+candidatos.length+')…','warn');
   arrancar();return;
  }
- if(pass<1){
+ if(pass<3){
+  var espera=pass===0?900:(pass===1?2200:4000);
   pass++;candIdx=0;
-  estado('Reintentando en un momento…','warn');
-  var g=gen;setTimeout(function(){if(g===gen)arrancar()},1200);return;
+  estado('Reintentando en un momento… ('+pass+'/3)','warn');
+  var g=gen;setTimeout(function(){if(g===gen)arrancar()},espera);return;
  }
- estado('Canal caído o bloqueado por el servidor de origen. Prueba con otro título.','err');
+ estado('No se pudo cargar tras varios intentos. Vuelve a seleccionarlo en unos segundos.','err');
 }
 function reproducir(x){
  if(!x)return;

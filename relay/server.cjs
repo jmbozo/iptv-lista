@@ -49,20 +49,27 @@ async function upstream(target, headers) {
     }
   }
   let r = await intento(headers)
-  if (r.status === 401 || r.status === 403) {
+  if ([401, 403, 429, 500, 502, 503, 504].includes(r.status)) {
     const t = new URL(target)
     const h2 = new Headers(headers)
     h2.delete('range')
-    h2.set('user-agent', UA_CHROME)
-    h2.set('referer', t.origin + '/')
-    h2.set('origin', t.origin)
-    await r.body?.cancel().catch(() => {})
-    r = await intento(h2)
-    if (r.status === 401 || r.status === 403) {
-      h2.set('user-agent', UA_VLC)
-      h2.delete('origin')
+    if (r.status === 429 || r.status >= 500) {
+      await r.body?.cancel().catch(() => {})
+      await new Promise(x => setTimeout(x, 600))
+      r = await intento(headers)
+    }
+    if ([401, 403].includes(r.status)) {
+      h2.set('user-agent', UA_CHROME)
+      h2.set('referer', t.origin + '/')
+      h2.set('origin', t.origin)
       await r.body?.cancel().catch(() => {})
       r = await intento(h2)
+      if (r.status === 401 || r.status === 403) {
+        h2.set('user-agent', UA_VLC)
+        h2.delete('origin')
+        await r.body?.cancel().catch(() => {})
+        r = await intento(h2)
+      }
     }
   }
   return r

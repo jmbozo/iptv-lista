@@ -60,7 +60,7 @@ while ($true) {
     }
     if (-not (Get-Process cloudflared -ErrorAction SilentlyContinue)) {
       Remove-Item (Join-Path $PSScriptRoot 'tunnel-out.log'), (Join-Path $PSScriptRoot 'tunnel-err.log') -Force -ErrorAction SilentlyContinue
-      Start-Process -FilePath $cf -ArgumentList 'tunnel', '--url', 'http://localhost:8787' -WorkingDirectory $PSScriptRoot -RedirectStandardOutput (Join-Path $PSScriptRoot 'tunnel-out.log') -RedirectStandardError (Join-Path $PSScriptRoot 'tunnel-err.log') -WindowStyle Hidden | Out-Null
+      Start-Process -FilePath $cf -ArgumentList 'tunnel', '--url', 'http://localhost:8787', '--edge-ip-version', '4' -WorkingDirectory $PSScriptRoot -RedirectStandardOutput (Join-Path $PSScriptRoot 'tunnel-out.log') -RedirectStandardError (Join-Path $PSScriptRoot 'tunnel-err.log') -WindowStyle Hidden | Out-Null
       Log 'tunnel iniciado'
     }
     $txt = [string](Get-Content (Join-Path $PSScriptRoot 'tunnel-out.log') -Raw -ErrorAction SilentlyContinue) + [string](Get-Content (Join-Path $PSScriptRoot 'tunnel-err.log') -Raw -ErrorAction SilentlyContinue)

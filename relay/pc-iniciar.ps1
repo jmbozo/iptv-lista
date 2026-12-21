@@ -21,7 +21,7 @@ Write-Host 'Abriendo tunel HTTPS gratis. Copia la URL https://....trycloudflare.
 Write-Host "  'https://LA-URL.trycloudflare.com/?url='"
 Write-Host 'Deja esta ventana abierta mientras reproduces. Ctrl+C para cerrar el tunel.'
 try {
-  cloudflared tunnel --url http://localhost:8787
+  cloudflared tunnel --url http://localhost:8787 --edge-ip-version 4
 } finally {
   if ($relay -and -not $relay.HasExited) { Stop-Process -Id $relay.Id -Force -ErrorAction SilentlyContinue }
 }
