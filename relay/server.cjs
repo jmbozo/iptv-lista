@@ -1,0 +1,98 @@
+'use strict'
+// Relay IP fija (VPS Chile): proxy CORS + Range + reescritura HLS, mismo contrato que el Worker.
+// Uso: GET /?url=<url-codificada>. Escucha en PORT (8787) y confia en Caddy para HTTPS.
+const http = require('node:http')
+const { Readable } = require('node:stream')
+
+const PORT = +process.env.PORT || 8787
+const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, '')
+const ALLOWED = ['https://jmbozo.github.io', 'http://localhost']
+const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
+const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
+function cors(origin) {
+  return {
+    'Access-Control-Allow-Origin': origin || '*',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Access-Control-Allow-Headers': 'Range, Content-Type, Accept, Origin',
+    'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, Content-Type',
+    'Access-Control-Allow-Credentials': 'false',
+    'Vary': 'Origin'
+  }
+}
+
+function rewrite(text, base, pub) {
+  const toProxy = uri => {
+    if (!uri || /^data:/i.test(uri)) return uri
+    let abs
+    try { abs = new URL(uri, base).href } catch { return uri }
+    if (!/^https?:/i.test(abs)) return uri
+    return pub + '/?url=' + encodeURIComponent(abs)
+  }
+  return text.split(/\r?\n/).map(line => {
+    const t = line.trim()
+    if (!t) return line
+    if (t.startsWith('#')) return line.replace(/URI="([^"]+)"/g, (m, u) => 'URI="' + toProxy(u) + '"')
+    return toProxy(t)
+  }).join('\n')
+}
+
+async function upstream(target, headers) {
+  let r = await fetch(target, { headers, redirect: 'follow', signal: AbortSignal.timeout(25000) })
+  if (r.status === 401 || r.status === 403) {
+    const t = new URL(target)
+    const h2 = new Headers(headers)
+    h2.delete('range')
+    h2.set('user-agent', UA_CHROME)
+    h2.set('referer', t.origin + '/')
+    h2.set('origin', t.origin)
+    await r.body?.cancel().catch(() => {})
+    r = await fetch(target, { headers: h2, redirect: 'follow', signal: AbortSignal.timeout(25000) })
+    if (r.status === 401 || r.status === 403) {
+      h2.set('user-agent', UA_VLC)
+      h2.delete('origin')
+      await r.body?.cancel().catch(() => {})
+      r = await fetch(target, { headers: h2, redirect: 'follow', signal: AbortSignal.timeout(25000) })
+    }
+  }
+  return r
+}
+
+const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin || ''
+  const c = cors(origin)
+  if (req.method === 'OPTIONS') { res.writeHead(204, c); return res.end() }
+  if (origin && !ALLOWED.some(o => origin.startsWith(o))) { res.writeHead(403, { ...c, 'Content-Type': 'text/plain' }); return res.end('Origen no permitido') }
+  let target = ''
+  try {
+    const u = new URL(req.url, 'http://local')
+    target = u.searchParams.get('url') || ''
+  } catch {}
+  if (!/^https?:\/\//i.test(target)) { res.writeHead(400, { ...c, 'Content-Type': 'text/plain' }); return res.end('Falta ?url=') }
+
+  const headers = { 'user-agent': req.headers['user-agent'] || UA_CHROME, 'accept': req.headers.accept || '*/*', 'accept-language': 'es-CL,es;q=0.9,en;q=0.8', 'accept-encoding': 'identity' }
+  if (req.headers.range) headers.range = req.headers.range
+
+  let r
+  try { r = await upstream(target, headers) } catch (e) {
+    res.writeHead(502, { ...c, 'Content-Type': 'text/plain' }); return res.end('Upstream: ' + e.message)
+  }
+  const ct = (r.headers.get('content-type') || '').toLowerCase()
+  const esPlaylist = /mpegurl/i.test(ct) || /\.m3u8?(\?|$)/i.test(target)
+  if (esPlaylist && r.status === 200) {
+    const txt = await r.text()
+    const pub = PUBLIC_URL || ((req.headers['x-forwarded-proto'] || 'https') + '://' + (req.headers.host || 'localhost'))
+    const body = rewrite(txt, r.url || target, pub)
+    res.writeHead(200, { ...c, 'Content-Type': 'application/vnd.apple.mpegurl; charset=utf-8', 'Cache-Control': 'no-store' })
+    return res.end(body)
+  }
+  const h = { ...c, 'Content-Type': r.headers.get('content-type') || 'application/octet-stream', 'Cache-Control': 'public, max-age=30' }
+  for (const k of ['content-length', 'content-range', 'accept-ranges']) {
+    const v = r.headers.get(k)
+    if (v) h[k] = v
+  }
+  res.writeHead(r.status, h)
+  if (!r.body) return res.end()
+  Readable.fromWeb(r.body).pipe(res)
+})
+server.listen(PORT, () => console.log('Relay escuchando en ' + PORT))

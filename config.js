@@ -1,4 +1,6 @@
 // Configuracion del reproductor.
-// Pega aqui la URL de tu Cloudflare Worker (terminada en ?url= o con el marcador {url}).
-// Ejemplo: window.IPTV_PROXY = 'https://mi-proxy.workers.dev/?url=';
+// Lista de proxys en orden de intento. Agrega aqui el relay del VPS cuando lo tengas (ver relay/README.md).
 window.IPTV_PROXY = 'https://iptv-proxy.jmbacevedo.workers.dev/?url=';
+window.IPTV_PROXIES = [
+  'https://iptv-proxy.jmbacevedo.workers.dev/?url='
+];
