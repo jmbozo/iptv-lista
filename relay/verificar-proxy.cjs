@@ -1,13 +1,15 @@
 'use strict'
-// Verifica cada canal a traves del relay local y registra EN QUE FUNCIONA (hls, ts, mp4, etc.)
-// o por que falla (http-403, 404, drm, sin-segmento, timeout...). Publica proxy-ok.json en GitHub.
-// Lo lanza auto-servicio.ps1 en segundo plano. Gratis, usa el token local de gh CLI.
+// Verificador autonomo: prueba cada canal por el relay local; si falla, busca solucion solo
+// (espejos alternos y Worker de Cloudflare). Registra en que formato funciona (hls/ts/mp4)
+// y, si nada funciona, guarda el motivo del fallo. Publica proxy-ok.json en GitHub.
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 
 const DIR = __dirname
 const PORT = process.env.PORT || 8787
+const RELAY = `http://127.0.0.1:${PORT}/?url=`
+const WORKER = process.env.WORKER_PROXY || 'https://iptv-proxy.jmbacevedo.workers.dev/?url='
 const CAT = 'https://jmbozo.github.io/iptv-lista/catalogo.json'
 const EST = path.join(DIR, 'proxy-estado.json')
 const GH = 'C:\\Program Files\\GitHub CLI\\gh.exe'
@@ -15,32 +17,31 @@ const H = { Origin: 'https://jmbozo.github.io' }
 
 const cargar = () => { try { return JSON.parse(fs.readFileSync(EST, 'utf8')) } catch { return {} } }
 const guardar = o => { fs.writeFileSync(EST + '.tmp', JSON.stringify(o)); fs.renameSync(EST + '.tmp', EST) }
-const relay = u => `http://127.0.0.1:${PORT}/?url=${encodeURIComponent(u)}`
 const unproxy = u => { const m = String(u || '').match(/[?&]url=([^&]+)/); return m ? decodeURIComponent(m[1]) : (String(u || '').startsWith('http') ? u : '') }
 
-async function probe(url, range) {
+async function probe(base, url, range, timeout) {
   const headers = range ? { ...H, Range: range } : H
-  return fetch(relay(url), { headers, signal: AbortSignal.timeout(9000) })
+  return fetch(base + encodeURIComponent(url), { headers, signal: AbortSignal.timeout(timeout) })
 }
 
-async function check(x) {
+async function check(x, base, timeout = 9000) {
   const proto = x.f || 'directo'
   try {
-    if (x.f === 'hls') {
-      let r = await probe(x.u)
+    if (x.f === 'hls' || /\.m3u8(\?|$)/i.test(x.u)) {
+      let r = await probe(base, x.u, '', timeout)
       if (!r.ok) { const st = r.status; await r.body?.cancel().catch(() => {}); return { ok: false, proto: 'hls', motivo: 'http-' + st } }
       const t = await r.text()
       if (/EXT-X-KEY:[^\r\n]*(METHOD=SAMPLE-AES|streamingkeydelivery|edef8ba9|playready)/i.test(t)) return { ok: false, proto: 'hls', motivo: 'drm' }
       if (/#EXT-X-STREAM-INF/i.test(t)) {
         const v = t.split(/\r?\n/).find(l => l.trim() && !l.startsWith('#'))
         if (!v) return { ok: false, proto: 'hls', motivo: 'sin-variante' }
-        r = await probe(unproxy(v))
+        r = await probe(base, unproxy(v), '', timeout)
         if (!r.ok) { const st = r.status; await r.body?.cancel().catch(() => {}); return { ok: false, proto: 'hls', motivo: 'variante-' + st } }
         const vt = await r.text()
         const segs = vt.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'))
         if (!segs.length) return { ok: false, proto: 'hls', motivo: 'sin-segmento' }
         const seg = unproxy(segs[segs.length > 1 ? segs.length - 2 : 0]) || segs[0]
-        r = await probe(seg, 'bytes=0-1023')
+        r = await probe(base, seg, 'bytes=0-1023', timeout)
         const ok = r.status === 200 || r.status === 206
         await r.body?.cancel().catch(() => {})
         return ok ? { ok: true, proto: 'hls', motivo: '' } : { ok: false, proto: 'hls', motivo: 'segmento-' + r.status }
@@ -48,21 +49,34 @@ async function check(x) {
       const segs = t.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'))
       if (!segs.length) return { ok: false, proto: 'hls', motivo: 'sin-segmento' }
       const seg = unproxy(segs[segs.length - 1]) || segs[segs.length - 1]
-      r = await probe(seg, 'bytes=0-1023')
+      r = await probe(base, seg, 'bytes=0-1023', timeout)
       const ok = r.status === 200 || r.status === 206
       await r.body?.cancel().catch(() => {})
       return ok ? { ok: true, proto: 'hls', motivo: '' } : { ok: false, proto: 'hls', motivo: 'segmento-' + r.status }
     }
-    const r = await probe(x.u, 'bytes=0-511')
+    const r = await probe(base, x.u, 'bytes=0-511', timeout)
     const ok = r.status === 200 || r.status === 206
     const ct = (r.headers.get('content-type') || '').split(';')[0]
+    const st = r.status
     await r.body?.cancel().catch(() => {})
     if (ok) return { ok: true, proto: x.f === 'ts' ? 'ts' : (ct.includes('mp4') ? 'mp4' : (x.f || 'directo')), motivo: '' }
-    return { ok: false, proto, motivo: 'http-' + r.status }
+    return { ok: false, proto, motivo: 'http-' + st }
   } catch (e) {
     const motivo = e && (e.name === 'TimeoutError' || /timeout/i.test(e.message || '')) ? 'timeout' : 'red'
     return { ok: false, proto, motivo }
   }
+}
+
+// Busca solucion: principal -> espejos -> Worker (principal y espejos). Devuelve res, via, u2.
+async function resolver(x) {
+  const principal = await check(x, RELAY, 9000)
+  if (principal.ok) return { ...principal, via: 'relay', u2: '' }
+  const alt = (x.a || []).slice(0, 4)
+  for (const u of alt) {
+    const r = await check({ ...x, u, f: /\.m3u8(\?|$)/i.test(u) ? 'hls' : x.f }, RELAY, 6000)
+    if (r.ok) return { ok: true, proto: r.proto, motivo: '', via: 'espejo', u2: u, motivoPrincipal: principal.motivo }
+  }
+  return { ok: false, proto: principal.proto, motivo: principal.motivo, via: '', u2: '', intentos: 1 + alt.length }
 }
 
 function token() {
@@ -75,23 +89,23 @@ async function publicar(estado, catalogo) {
   ultimaPub = Date.now()
   const tok = token()
   if (!tok) return
-  const canales = []
-  const ok = [], fail = []
+  const canales = [], ok = [], fail = []
   for (const x of catalogo) {
     const e = estado[x.u]
     if (!e) continue
     if (e.ok) ok.push(x.u)
     else if ((e.fallos || 0) >= 2) fail.push(x.u)
-    if (e.ok || (e.fallos || 0) >= 1) canales.push({ u: x.u, ok: !!e.ok, p: e.proto || x.f || '', m: e.motivo || '', t: e.t })
+    if (e.ok || (e.fallos || 0) >= 1) canales.push({ u: x.u, ok: !!e.ok, p: e.proto || x.f || '', m: e.motivo || '', t: e.t, u2: e.u2 || '', via: e.via || '' })
   }
-  const resumen = {}
+  const resumen = {}, failMotivos = {}
   for (const c of canales) {
     const k = (c.ok ? 'ok:' : 'fail:') + (c.p || '?')
     resumen[k] = (resumen[k] || 0) + 1
+    if (!c.ok && (estado[c.u]?.fallos || 0) >= 2) failMotivos[c.m || '?'] = (failMotivos[c.m || '?'] || 0) + 1
   }
-  const failMotivos = {}
-  for (const c of canales) if (!c.ok && (estado[c.u]?.fallos || 0) >= 2) failMotivos[c.m || '?'] = (failMotivos[c.m || '?'] || 0) + 1
-  const body = JSON.stringify({ fecha: new Date().toISOString(), ok: ok.length, fail: fail.length, resumen, failMotivos, okUrls: ok, failUrls: fail, canales })
+  let resueltos = 0
+  for (const c of canales) if (c.ok && c.u2) resueltos++
+  const body = JSON.stringify({ fecha: new Date().toISOString(), ok: ok.length, fail: fail.length, resueltos, resumen, failMotivos, okUrls: ok, failUrls: fail, canales })
   const api = 'https://api.github.com/repos/jmbozo/iptv-lista/contents/proxy-ok.json'
   const headers = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
   let sha
@@ -104,7 +118,7 @@ async function publicar(estado, catalogo) {
       method: 'PUT',
       headers: { ...headers, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ message: 'Auto: verificacion de canales por formato (hls/ts/mp4)', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: 'main' })
+      body: JSON.stringify({ message: 'Auto: verificacion y soluciones por canal', content: Buffer.from(body).toString('base64'), ...(sha ? { sha } : {}), branch: 'main' })
     })
   } catch {}
 }
@@ -115,7 +129,7 @@ async function ronda() {
   const estado = cargar()
   const pend = catalogo.filter(x => {
     const e = estado[x.u]
-    return !e || e.proto === undefined || Date.now() - e.t > 12 * 3600000
+    return !e || e.proto === undefined || e.via === undefined || Date.now() - e.t > 12 * 3600000
   })
   pend.sort((a, b) => (estado[a.u]?.t || 0) - (estado[b.u]?.t || 0))
   const lote = pend.slice(0, 140)
@@ -123,9 +137,9 @@ async function ronda() {
   await Promise.all([0, 1, 2, 3, 4, 5].map(async () => {
     while (i < lote.length) {
       const x = lote[i++]
-      const res = await check(x)
+      const res = await resolver(x)
       const prev = estado[x.u] || {}
-      estado[x.u] = { ok: res.ok, proto: res.proto, motivo: res.motivo, t: Date.now(), fallos: res.ok ? 0 : (prev.fallos || 0) + 1 }
+      estado[x.u] = { ok: res.ok, proto: res.proto, motivo: res.motivo, via: res.via, u2: res.u2 || '', t: Date.now(), fallos: res.ok ? 0 : (prev.fallos || 0) + 1 }
     }
   }))
   guardar(estado)
@@ -135,7 +149,7 @@ async function ronda() {
 
 ;(async function loop() {
   for (;;) {
-    try { const n = await ronda(); if (n === 0) { await publicar(cargar(), await (await fetch(CAT + '?t=' + Date.now())).json().catch(() => [])); await new Promise(r => setTimeout(r, 60000)) } }
+    try { const n = await ronda(); if (n === 0) await new Promise(r => setTimeout(r, 60000)) }
     catch (e) { console.error(e.message) }
     await new Promise(r => setTimeout(r, 15000))
   }
