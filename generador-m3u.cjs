@@ -124,7 +124,8 @@ const QUERIES = [
 const SEEDS = [
   'https://iptv-org.github.io/iptv/PLAYLISTS.md',
   'https://www.m3u.cl/',
-  'https://www.tdtchannels.com/lists/'
+  'https://www.tdtchannels.com/lists/',
+  'https://www.apsattv.com/streams.html'
 ]
 const PAISES = {
   cl: 'Chile', ar: 'Argentina', bo: 'Bolivia', br: 'Brasil', co: 'Colombia', cr: 'Costa Rica',
@@ -290,7 +291,7 @@ async function getText(url, timeout = 15000, headers = {}) {
     await r.body.cancel().catch(() => {})
     throw new Error('Respuesta HTML')
   }
-  const buf = await readLimited(r, 2500000)
+  const buf = await readLimited(r, 5000000)
   const txt = buf.toString('utf8')
   if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('Respuesta HTML')
   return txt
@@ -419,7 +420,7 @@ function parseM3U(text, baseUrl) {
   let inspected = 0
   for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     inspected++
-    if (inspected > 8000) break
+    if (inspected > 25000) break
     const line = raw.trim()
     if (!line) continue
     if (/^#EXTINF/i.test(line)) {
@@ -787,9 +788,7 @@ function ordenarLive(live) {
 }
 
 function buildCatalog(live, report, now) {
-  const datos = live
-    .filter(x => !(/\[Geo-blocked\]/i.test(x.title || '') && !['Chile', 'Latinoamérica'].includes(x.region)))
-    .map(x => ({
+  const datos = live.map(x => ({
     t: x.title,
     u: x.url,
     g: x.group || 'General',
@@ -879,7 +878,7 @@ function publish(live, state, report) {
     lines.push(x.url)
   }
   const content = lines.join('\r\n') + '\r\n'
-  const ok = live.length > 0 && live.length >= 0.4 * (state.total || 0)
+  const ok = live.length > 0 && live.length >= 0.2 * (state.total || 0)
   if (ok) {
     if (fs.existsSync(FILES.out)) save(FILES.prev, fs.readFileSync(FILES.out))
     save(FILES.out, content)

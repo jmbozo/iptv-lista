@@ -40,7 +40,7 @@ jobs:
       - name: Generar lista M3U
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node generador-m3u.cjs --max=800
+        run: node generador-m3u.cjs --max=1500
 
       - name: Actualizar EPG
         run: node actualizar-epg.cjs
