@@ -306,9 +306,13 @@ async function getRawText(url, timeout = 20000, max = 3000000) {
   return (await readLimited(r, max)).toString('utf8')
 }
 
-async function getBytes(url, range, timeout = 14000, max = 512) {
+const ORIGEN_WEB = 'https://jmbozo.github.io'
+const corsPermite = v => v === '*' || v === ORIGEN_WEB
+
+async function getBytes(url, range, timeout = 14000, max = 512, conOrigen = false) {
   const signal = AbortSignal.timeout(timeout)
   const headers = range ? { range } : {}
+  if (conOrigen) headers.origin = ORIGEN_WEB
   let res = await request(url, { signal, headers })
   if ((res.r.status === 401 || res.r.status === 403) && range) {
     if (res.r.body) await res.r.body.cancel().catch(() => {})
@@ -321,7 +325,7 @@ async function getBytes(url, range, timeout = 14000, max = 512) {
   }
   const ct = (r.headers.get('content-type') || '').toLowerCase()
   const body = await readLimited(r, max)
-  return { status: r.status, body, ct }
+  return { status: r.status, body, ct, cors: corsPermite(r.headers.get('access-control-allow-origin')) }
 }
 
 function isHtml(body, ct) {
@@ -361,30 +365,37 @@ async function validateHls(url, depth = 0) {
     const variant = firstUri(txt)
     if (!variant) throw new Error('HLS master sin variantes')
     const inner = await validateHls(new URL(variant, url).href, depth + 1)
-    return { format: 'hls', subs: subs || inner.subs }
+    return { format: 'hls', subs: subs || inner.subs, cors: inner.cors }
   }
   if (!/#EXT-X-(TARGETDURATION|MEDIA-SEQUENCE|INF|ENDLIST|MAP)/i.test(txt)) throw new Error('HLS sin segmentos')
   const seg = firstUri(txt)
   if (!seg) throw new Error('HLS sin segmento')
   const segUrl = new URL(seg, url).href
-  const b = await getBytes(segUrl, 'bytes=0-187', 14000, 377)
+  const b = await getBytes(segUrl, 'bytes=0-187', 14000, 377, true)
   if (!b.body.length || isHtml(b.body, b.ct)) throw new Error('Segmento HTML o vacio')
-  return { format: 'hls', subs }
+  // Segunda pieza: descarta canales cuyo primer segmento responde y el siguiente ya no existe.
+  const segs = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  if (segs.length > 1) {
+    try { await getBytes(new URL(segs[1], url).href, 'bytes=0-187', 14000, 377) } catch (e) {
+      if (e && (e.status === 404 || e.status === 410)) throw new Error('Segmento siguiente no existe (formato)')
+    }
+  }
+  return { format: 'hls', subs, cors: b.cors }
 }
 
 async function validateDirect(url, ext) {
-  const b = await getBytes(url, 'bytes=0-511', 14000, 512)
+  const b = await getBytes(url, 'bytes=0-511', 14000, 512, true)
   if (b.body.length < 12 || isHtml(b.body, b.ct)) throw new Error('Respuesta HTML o corta')
   const body = b.body
   if (ext === 'ts' || body[0] === 0x47 || body[188] === 0x47) {
-    if (body[0] === 0x47 || body[188] === 0x47) return { format: 'ts', subs: false }
+    if (body[0] === 0x47 || body[188] === 0x47) return { format: 'ts', subs: false, cors: b.cors }
     if (ext === 'ts') throw new Error('TS invalido')
   }
   if (ext === 'webm' || ext === 'mkv') {
-    if (body[0] === 0x1a && body[1] === 0x45 && body[2] === 0xdf && body[3] === 0xa3) return { format: ext, subs: false }
+    if (body[0] === 0x1a && body[1] === 0x45 && body[2] === 0xdf && body[3] === 0xa3) return { format: ext, subs: false, cors: b.cors }
     throw new Error('EBML invalido')
   }
-  if (body.toString('ascii', 4, 8) === 'ftyp') return { format: 'mp4', subs: false }
+  if (body.toString('ascii', 4, 8) === 'ftyp') return { format: 'mp4', subs: false, cors: b.cors }
   throw new Error('Sin firma MP4')
 }
 
@@ -783,6 +794,7 @@ function buildCatalog(live, report, now) {
     l: x.tvg && x.tvg.logo ? x.tvg.logo : '',
     f: x.formato || '',
     s: x.subtitulos ? 1 : 0,
+    c: x.cors === false ? 1 : 0,
     a: x.alt || []
   }))
   const json = JSON.stringify(datos).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
@@ -941,6 +953,7 @@ async function run() {
       const res = await validate(it)
       it.formato = res.format
       it.subtitulos = !!res.subs
+      it.cors = !!res.cors
       it.ok = now
       it.fails = 0
       it.motivo = ''
