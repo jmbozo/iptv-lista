@@ -236,17 +236,16 @@ function poblarFiltros(){
  $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;
 }
 function visibles(){
- var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),out=[];
+ var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[];
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
-  if(fallidos[x.u])continue;
   if(nav!=='todo'&&t!==nav)continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&x.g!==sg.value)continue;
-  if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var ok=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){ok=false;break}}if(!ok)continue}
-  out.push(x);
+  if(terms.length){var hay=norm(x.t+' '+x.g+' '+x.p+' '+x.r);var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
+  if(fallidos[x.u])mal.push(x);else ok.push(x);
  }
- return out;
+ return ok.concat(mal);
 }
 var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series'};
 function render(reset){

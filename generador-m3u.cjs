@@ -986,6 +986,15 @@ async function run() {
   const live = []
   const seenUrl = new Set()
   const porTitulo = new Map()
+  const porBase = new Map()
+  for (const x of Object.values(items)) {
+    if (!/^https?:\/\//i.test(x.url)) continue
+    const k = baseTitulo(x.title)
+    if (!k) continue
+    if (!porBase.has(k)) porBase.set(k, [])
+    const arr = porBase.get(k)
+    if (arr.length < 14 && !arr.includes(x.url)) arr.push(x.url)
+  }
   const candidatos = Object.values(items)
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
     .sort((a, b) => (isHttps(b.url) ? 1 : 0) - (isHttps(a.url) ? 1 : 0))
@@ -998,11 +1007,19 @@ async function run() {
     if (porTitulo.has(kTit)) {
       const p = porTitulo.get(kTit)
       if (!p.alt) p.alt = []
-      if (p.alt.length < 6) p.alt.push(x.url)
+      if (p.alt.length < 10) p.alt.push(x.url)
       continue
     }
     porTitulo.set(kTit, x)
     live.push(x)
+  }
+  // Completar espejos con cualquier otro enlace conocido del mismo titulo base (aunque no haya validado aun)
+  for (const x of live) {
+    const arr = porBase.get(baseTitulo(x.title)) || []
+    const alt = (x.alt || []).slice()
+    for (const u of arr) { if (alt.length >= 10) break; if (u !== x.url && !alt.includes(u)) alt.push(u) }
+    alt.sort((a, b) => (isHttps(b) ? 1 : 0) - (isHttps(a) ? 1 : 0))
+    if (alt.length) x.alt = alt
   }
 
   state.round = (state.round || 0) + 1

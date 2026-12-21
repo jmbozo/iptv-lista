@@ -81,7 +81,7 @@ function conHost(url, fn) {
 async function resolver(x) {
   const principal = await conHost(x.u, () => check(x, RELAY, 9000))
   if (principal.ok) return { ...principal, via: 'relay', u2: '' }
-  const alt = (x.a || []).slice(0, 4)
+  const alt = (x.a || []).slice(0, 8)
   for (const u of alt) {
     const r = await conHost(u, () => check({ ...x, u, f: /\.m3u8(\?|$)/i.test(u) ? 'hls' : x.f }, RELAY, 6000))
     if (r.ok) return { ok: true, proto: r.proto, motivo: '', via: 'espejo', u2: u, motivoPrincipal: principal.motivo }
