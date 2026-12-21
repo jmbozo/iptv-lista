@@ -1255,6 +1255,7 @@ async function run() {
   state.round = (state.round || 0) + 1
   const report = {
     fecha: new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
+    epoch: now,
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
