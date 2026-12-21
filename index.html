@@ -180,7 +180,13 @@ function aplicarConfig(t){
  var arr=[],re=/'([^']+)'|"([^"]+)"/g,mm;while((mm=re.exec(m[1])))arr.push(mm[1]||mm[2]);
  if(arr.length){proxiesRemotos=arr;calentarProxy()}
 }
-fetchFresh('config.js').then(function(r){return r.ok?r.text():''}).then(aplicarConfig).catch(function(){});
+function fetchConfigTexto(){
+ return fetch('https://api.github.com/repos/jmbozo/iptv-lista/contents/config.js?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var bin=atob((j.content||'').replace(/\s/g,'')),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+ }).catch(function(){return fetchFresh('config.js').then(function(r){return r.ok?r.text():''})});
+}
+fetchConfigTexto().then(aplicarConfig).catch(function(){});
 function calentarProxy(){
  try{var ps=proxiesList();if(!ps.length)return;
   var base=ps[0].split('/?url')[0];
