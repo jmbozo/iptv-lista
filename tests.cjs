@@ -138,4 +138,22 @@ ok(g.repararTitulo('180 (2026) (2026)') === '180 (2026)' && g.repararTitulo('Pel
   ok(g.calidadEnlace(bueno, 'https://x.com/a') > g.calidadEnlace(malo, 'https://x.com/a'), 'un enlace que falla a menudo vale menos')
 }
 
+// Titulos objetivo para buscar nuevas copias
+{
+  const H = 3600000, now = Date.now(), base = x => x.toLowerCase().replace(/\s*\(.*?\)/g, '').trim()
+  const it = (title, url, o) => ({ title, url, ok: now - H, fails: 0, okN: 1, ...o })
+  const items = {}
+  for (const x of [
+    it('Avatar 3 (2025)', 'p1', { y: 2025 }), it('Canal Solo', 'c1'),
+    it('Canal Doble', 'd1'), it('Canal Doble', 'd2'),
+    it('Peli Caida', 'x1', { ok: now - 30 * H, fails: 3 })
+  ]) items[x.url] = x
+  const tipo = x => (/peli|avatar/i.test(x.title) ? 'peliculas' : 'tv')
+  const o = g.titulosObjetivo(items, {}, now, base, tipo, {}, 10)
+  ok(o[0].titulo === 'Peli Caida' && o[0].riesgo, 'objetivo: primero el titulo sin fuente viva')
+  ok(o.some(x => x.titulo === 'Avatar 3') && o.some(x => x.titulo === 'Canal Solo') && !o.some(x => x.titulo === 'Canal Doble'), 'objetivo: una sola fuente si; dos o mas no')
+  ok(o.findIndex(x => x.titulo === 'Avatar 3') < o.findIndex(x => x.titulo === 'Canal Solo'), 'objetivo: peliculas antes que canales')
+  ok(g.titulosObjetivo(items, {}, now, base, tipo, { 'peli caida': now - H }, 10).every(x => x.titulo !== 'Peli Caida'), 'objetivo: no repite un titulo buscado hace menos de 24 h')
+}
+
 console.log('Pruebas OK:', n)

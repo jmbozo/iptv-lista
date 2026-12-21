@@ -345,7 +345,7 @@ const key = x => clean(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').
 const baseTitulo = t => key(String(t || '')
   .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
   .replace(/[✪★☆]/g, ' ')
-  .replace(/\b(HD|FHD|UHD|SD|4K|1080[pi]?|720[pi]?|576[pi]?|480[pi]?|chile|mexico|argentina|peru|colombia|latinoamerica|latam|espana|internacional|international)\b/gi, ' '))
+  .replace(/\b(HD|FHD|UHD|SD|4K|1080[pi]?|720[pi]?|576[pi]?|480[pi]?|chile|mexico|argentina|peru|colombia|latinoamerica|latam|espana|internacional|international|opc\.?\s*\d+|opcion\s*\d+|backup|respaldo|alternativo|mirror|hevc|h\.?26[45]|dual|multi)\b/gi, ' '))
 const episode = t => {
   const m = clean(t).match(/^(.+?)\s*[-._ ]*s(\d{1,2})e(\d{1,3})\b/i)
   return m ? { name: m[1].trim(), s: +m[2], e: +m[3] } : null
@@ -1076,6 +1076,11 @@ async function processFeed(feed, items) {
   }
   let parsed
   try { parsed = parseM3U(txt, feed.url) } catch { feed.error = 'Error de parseo'; return }
+  if (feed.objetivo) { // lista hallada buscando un titulo concreto: primero ese titulo y pocos mas
+    const objs = [], resto = []
+    for (const it of parsed) (baseTitulo(it.title) === feed.objetivo ? objs : resto).push(it)
+    parsed = [...objs, ...resto.slice(0, 15)]
+  }
   feed.error = ''
   feed.motivo = ''
   // Las listas de peliculas entran completas (prioridad maxima); el resto con su tope normal.
@@ -1304,6 +1309,7 @@ async function run() {
   const fuentes = await discoverFuentes(state, errors)
   const code = await discoverCode(state, errors)
   const peliculasDesc = await discoverPeliculas(state, errors)
+  const servidores = await buscarServidores(state, items, errors)
   const api = await discoverApi(state, items, errors)
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
@@ -1525,6 +1531,71 @@ function calidadEnlace(it, u) {
 //  - rescate: titulos que ya tuvieron una fuente buena y ahora no tienen ninguna viva; se prueban TODAS sus copias (sin esperar el retroceso).
 //  - vigilancia: servidores fijados, repasados a menudo para detectar un error enseguida.
 //  - confirmar: servidores recien validados que aun no son estables (okN < 3), para fijarlos pronto.
+// Elige los titulos mas expuestos para buscarles nuevas copias: sin fuente viva (rescate) o con una sola; peliculas y series primero, mas nuevas antes.
+function titulosObjetivo(items, pin, now, baseFn, tipoFn, buscados, max) {
+  const grupos = new Map()
+  for (const x of Object.values(items)) {
+    const k = baseFn(x.title)
+    if (!k || k.length < 4) continue
+    if (!grupos.has(k)) grupos.set(k, [])
+    grupos.get(k).push(x)
+  }
+  const cand = []
+  for (const [k, arr] of grupos) {
+    if (buscados && buscados[k] && now - buscados[k] < 24 * HOUR) continue
+    const vivos = arr.filter(x => x.ok && !(x.fails || 0) && now - x.ok <= 12 * HOUR)
+    const tuvoOk = arr.some(x => x.ok && now - x.ok <= 7 * 24 * HOUR)
+    if (!tuvoOk) continue
+    const riesgo = vivos.length === 0
+    if (!riesgo && (vivos.length >= 2 || (pin && pin[k]))) continue
+    const ref = vivos[0] || arr.slice().sort((a, b) => (b.ok || 0) - (a.ok || 0))[0]
+    const titulo = String(ref.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
+    if (titulo.length < 4 || titulo.length > 60) continue
+    // Capitulos sueltos no se buscan uno a uno; los archivos se buscan sin extension.
+    if (/\b(cap[ií]tulo|episodio|cap\.?|temporada)\s*\d+|\bs\d{1,2}\s*e\d{1,3}\b|\b\d{1,2}x\d{1,2}\b/i.test(titulo)) continue
+    const tituloLimpio = titulo.replace(/\.(mp4|mkv|avi|webm|m3u8?)$/i, '').trim()
+    if (tituloLimpio.length < 4) continue
+    const tipo = tipoFn(ref)
+    cand.push({ k, titulo: tituloLimpio, tipo, riesgo, anio: anioDe(ref) || 0 })
+  }
+  const peso = c => (c.riesgo ? 100000 : 0) + (c.tipo === 'peliculas' ? 30000 : c.tipo === 'series' ? 20000 : 0) + c.anio
+  cand.sort((a, b) => peso(b) - peso(a))
+  return cand.slice(0, max)
+}
+
+// Busqueda activa de servidores: para cada titulo expuesto, busca su nombre en listas M3U de GitHub y agrega esas listas como fuentes.
+async function buscarServidores(state, items, errors) {
+  const token = githubToken()
+  if (!token) return { omitido: true, nuevos: 0 }
+  if (!state.buscados) state.buscados = {}
+  for (const k of Object.keys(state.buscados)) if (now - state.buscados[k] > 7 * 24 * HOUR) delete state.buscados[k]
+  const objetivos = titulosObjetivo(items, state.pin || {}, now, baseTitulo, tipoCandidato, state.buscados, LIMITES.servidoresConsultas || 6)
+  const headers = { authorization: 'Bearer ' + token }
+  let nuevos = 0
+  for (const o of objetivos) {
+    state.buscados[o.k] = now
+    try {
+      const q = '"' + o.titulo.replace(/"/g, '') + '" extension:m3u8'
+      const data = await getJson('https://api.github.com/search/code?q=' + encodeURIComponent(q) + '&per_page=20', headers)
+      for (const it of (data.items || [])) {
+        const repo = it.repository && it.repository.full_name
+        const p = it.path || ''
+        if (!repo || !/\.m3u8?$/i.test(p) || /(^|\/)(node_modules|\.git|test|tests)\//i.test(p)) continue
+        const raw = 'https://raw.githubusercontent.com/' + repo + '/HEAD/' + p.split('/').map(encodeURIComponent).join('/')
+        const grupo = o.tipo === 'peliculas' ? 'Películas' : o.tipo === 'series' ? 'Series' : 'TV'
+        if (addFeed(state, { url: raw, origen: 'servidores:' + repo, grupo, cap: 40, confianza: 0 })) { state.feeds[raw].objetivo = o.k; nuevos++ }
+      }
+    } catch (e) {
+      const lim = e && (e.status === 403 || e.status === 429)
+      errors.push('GitHub servidores: ' + (lim ? 'limite' : (e && e.message || 'error')))
+      if (lim) break
+    }
+    await new Promise(r => setTimeout(r, 2500))
+  }
+  state.busquedaServidores = { titulos: objetivos.map(o => o.titulo), nuevos, fecha: now }
+  return { omitido: false, nuevos, titulos: objetivos.length }
+}
+
 function planEstabilizacion(items, pin, now, baseFn, opt) {
   opt = opt || {}
   const maxRescate = opt.rescate ?? 400, maxVigilancia = opt.vigilancia ?? 300, maxConfirmar = opt.confirmar ?? 500
@@ -1591,5 +1662,5 @@ function actualizarFijados(pin, items, now, baseFn) {
 
 module.exports = {
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, planEstabilizacion, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, planEstabilizacion, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
