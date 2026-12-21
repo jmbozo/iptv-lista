@@ -436,6 +436,15 @@ function estado(t,tipo){estadoEl.textContent=t||'';estadoEl.className=tipo||''}
 // Titulos con el año repetido: 'Peli (2026) (2026)' -> 'Peli (2026)'.
 function limpiaAnio(t){return String(t||'').replace(/\((\d{4})\)(\s*\(\1\))+/g,'($1)')}
 function limpiaTitulos(a){for(var i=0;i<a.length;i++){var t=limpiaAnio(a[i].t);if(t!==a[i].t)a[i].t=t}return a}
+// Coincidencia aproximada: una palabra del texto a distancia 1 (2 si la palabra buscada tiene 7 o mas letras) de lo escrito, o de su comienzo.
+function aprox(hay,w){
+ if(w.length<4)return false;var max=w.length>=7?2:1,ps=hay.split(/[^a-z0-9ñ]+/);
+ for(var i=0;i<ps.length;i++){var p=ps[i];if(!p||Math.abs(p.length-w.length)>max+4)continue;if(dist(p,w,max)<=max||(p.length>w.length&&dist(p.slice(0,w.length),w,max)<=max))return true}
+ return false}
+function dist(a,b,max){
+ if(Math.abs(a.length-b.length)>max)return max+1;var p2=[],prev=[],cur=[],i,j;for(j=0;j<=b.length;j++)prev[j]=j;
+ for(i=1;i<=a.length;i++){cur[0]=i;var mn=i;for(j=1;j<=b.length;j++){var v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1));if(i>1&&j>1&&a.charCodeAt(i-1)===b.charCodeAt(j-2)&&a.charCodeAt(i-2)===b.charCodeAt(j-1))v=Math.min(v,p2[j-2]+1);cur[j]=v;if(v<mn)mn=v}if(mn>max)return max+1;var t=p2;p2=prev;prev=cur;cur=t}
+ return prev[b.length]}
 function typeOf(x){
  var g=String(x.g||''),t=String(x.t||''),vivoFmt=(x.f==='hls'||x.f==='ts');
  var episodio=/s\d{1,2}\s*e\d{1,3}/i.test(t)||/\bcap(\.|itulo|ítulo)?\s*\d+\b/i.test(t)||/\b(?!24x7\b)\d{1,2}x\d{1,2}\b/i.test(t),anio=(x.y>0)||/\((19|20)\d{2}\)/.test(t);
@@ -580,7 +589,10 @@ function ordenIdioma(a,b){
  return 0;
 }
 function visibles(){
- var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[];
+ var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[],fz=false;
+ for(var pas=0;pas<2;pas++){
+ // Segunda pasada solo si casi no hay resultados: tolera errores de tipeo (una letra de mas, de menos o cambiada).
+ if(pas===1){if(!terms.length||ok.length+mal.length+estr.length>=3)break;fz=true;ok=[];mal=[];estr=[]}
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
   if(nav==='estrenos'){if(!esEstreno(x))continue}
   else if(nav!=='todo'&&t!==nav)continue;
@@ -588,8 +600,9 @@ function visibles(){
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&!(esCine(x)&&GEN_CINE[sg.value].test(norm(x.g+' '+x.t))))continue;
-  if(terms.length){var hay=norm((x.multi?'multiaudio ':'')+(x.versiones?'versiones ':'')+(x.versiones||[]).map(function(v){return v.etiqueta}).join(' ')+' '+x.t+' '+x.g+' '+x.p+' '+x.r+' '+(NOMBRE_GEN[generoDe(x)]||''));var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){okq=false;break}}if(!okq)continue}
+  if(terms.length){var hay=norm((x.multi?'multiaudio ':'')+(x.versiones?'versiones ':'')+(x.versiones||[]).map(function(v){return v.etiqueta}).join(' ')+' '+x.t+' '+x.g+' '+x.p+' '+x.r+' '+(NOMBRE_GEN[generoDe(x)]||'')+' '+(anioItem(x)||''));var okq=true;for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0&&!(fz&&aprox(hay,terms[j]))){okq=false;break}}if(!okq)continue}
   if(fallidos[x.u])mal.push(x);else if(nav==='estrenos')estr.push(x);else ok.push(x);
+ }
  }
  // Estrenos: peliculas reales, de mas nueva a mas antigua y, a igual año, las recien subidas primero (idioma desempata).
  if(nav==='estrenos'){estr.sort(function(a,b){return anioItem(b)-anioItem(a)||(b.n||0)-(a.n||0)||rangoIdioma(a)-rangoIdioma(b)});return estr.concat(mal)}
@@ -598,7 +611,7 @@ function visibles(){
  ok.sort(ordenIdioma);
  if(nav==='vivo'&&genSel==='cine'&&!terms.length)ok=ordenarCine(ok);
  // Con busqueda: primero los que empiezan por lo escrito, luego los que lo contienen en el titulo, luego el resto.
- if(terms.length){var t0=terms[0];var pt=function(x){var n=norm(x.t);return n.indexOf(t0)===0?0:(n.indexOf(t0)>0?1:2)};ok=ok.map(function(x,i){return[x,i]}).sort(function(a,b){return pt(a[0])-pt(b[0])||a[1]-b[1]}).map(function(p){return p[0]})}
+ if(terms.length){var t0=terms[0];var pt=function(x){var n=norm(x.t),p=' '+n.replace(/[^a-z0-9ñ]+/g,' ')+' ',todas=terms.every(function(w){return p.indexOf(' '+w+' ')>=0}),sub=terms.every(function(w){return n.indexOf(w)>=0});return todas&&n.indexOf(t0)===0?0:(todas?1:(n.indexOf(t0)===0?2:(sub?3:(n.indexOf(t0)>0?4:5))))};ok=ok.map(function(x,i){return[x,i]}).sort(function(a,b){return pt(a[0])-pt(b[0])||(pt(a[0])<4?a[0].t.length-b[0].t.length:0)||a[1]-b[1]}).map(function(p){return p[0]})}
  return nav==='series'?agruparSeries(ok).concat(agruparSeries(mal)):ok.concat(mal);
 }
 // Separa serie / temporada / capitulo de un titulo. Devuelve null si no parece capitulo de una serie con nombre.
