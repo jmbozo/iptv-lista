@@ -63,6 +63,10 @@ while ($true) {
       Start-Process -FilePath $cf -ArgumentList 'tunnel', '--url', 'http://localhost:8787', '--edge-ip-version', '4' -WorkingDirectory $PSScriptRoot -RedirectStandardOutput (Join-Path $PSScriptRoot 'tunnel-out.log') -RedirectStandardError (Join-Path $PSScriptRoot 'tunnel-err.log') -WindowStyle Hidden | Out-Null
       Log 'tunnel iniciado'
     }
+    if (-not (Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'verificar-proxy' })) {
+      Start-Process -FilePath $node -ArgumentList 'verificar-proxy.cjs' -WorkingDirectory $PSScriptRoot -WindowStyle Hidden | Out-Null
+      Log 'verificador de canales iniciado'
+    }
     $txt = [string](Get-Content (Join-Path $PSScriptRoot 'tunnel-out.log') -Raw -ErrorAction SilentlyContinue) + [string](Get-Content (Join-Path $PSScriptRoot 'tunnel-err.log') -Raw -ErrorAction SilentlyContinue)
     $m = [regex]::Match($txt, 'https://[a-z0-9-]+\.trycloudflare\.com')
     if ($m.Success) {
