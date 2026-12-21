@@ -60,6 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card:focus-visible{outline:3px solid var(--acento);outline-offset:0}
 .card .logo{aspect-ratio:16/10;border-radius:14px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;font:800 38px var(--display);border:1px solid var(--borde);transition:border-color .15s}
 .card .logo img{max-width:82%;max-height:78%;object-fit:contain}
+.card.peli .logo{aspect-ratio:2/3}
+.card.peli .logo img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:cover}
 .card{transition:transform .15s ease}
 .card:hover,.card:focus-visible{transform:scale(1.05);z-index:2}
 .card:hover .logo,.card:focus-visible .logo{border-color:var(--acento);box-shadow:0 10px 30px #3d6bff55}
@@ -688,9 +690,9 @@ function tarjeta(x){if(x._carpeta)return tarjetaSerie(x);var live=typeOf(x)==='v
   var on=actual&&ficha.u===x.u?' on':'';
   var letra=(x.t||'?').trim().charAt(0).toUpperCase();
   var h=tono(x.t);
-  var tile=x.l?'<img loading="lazy" src="'+esc(x.l)+'" alt="">':'<span style="color:hsl('+h+',70%,78%)">'+esc(letra)+'</span>';
+  var tile=x.l?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.l)+'" alt="">':'<span style="color:hsl('+h+',70%,78%)">'+esc(letra)+'</span>';
   var fondo=x.l?'':' style="background:hsl('+h+',35%,22%)"';
-  return '<button type="button" class="card'+on+'" data-u="'+esc(x.u)+'"'+(on?' aria-current="true"':'')+'>'+
+  return '<button type="button" class="card'+(typeOf(x)==='peliculas'?' peli':'')+on+'" data-u="'+esc(x.u)+'"'+(on?' aria-current="true"':'')+'>'+
    '<span class="logo" data-l="'+esc(letra)+'" data-h="'+h+'"'+fondo+'>'+tile+'</span>'+
    (x.versiones?'<span class="edicion">'+(x.multi?'MULTIAUDIO':'VERSIONES')+'</span>':'')+
    '<span class="t">'+esc(x.t)+'</span>'+

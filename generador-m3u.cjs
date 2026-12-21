@@ -1,5 +1,7 @@
 'use strict'
 const Versiones = require('./versiones.js')
+const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura de archive.org
+let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
 let SALUD = {} // salud de cada servidor, recalculada en cada ronda
 // Generador automatico de listas M3U/M3U8 (Node 26, sin dependencias).
@@ -1481,7 +1483,7 @@ function buildCatalog(live, report, now) {
     g: x.group || 'General',
     r: x.region || 'Internacional',
     p: x.paisNombre || 'Internacional',
-    l: x.tvg && x.tvg.logo ? x.tvg.logo : '',
+    l: PORTADA(x),
     f: x.formato || '',
     ...(x.audio ? {audio:x.audio} : {}),
     s: x.subtitulos ? 1 : 0,
@@ -1780,6 +1782,21 @@ async function run() {
     else delete x.alt
   }
 
+  // Portadas: completa las que faltan (cartel de IMDb por titulo y año; archive.org como respaldo). Un fallo aqui nunca detiene la ronda.
+  let portadasInfo = { consultados: 0, hallados: 0, limite: false, enCache: 0 }
+  try {
+    const cachePort = state.portadas || (state.portadas = {})
+    portadasInfo = await Portadas.completar(live, cachePort, {
+      tipoFn: tipoCandidato, anioFn: anioDe, max: LIMITES.portadasPorRonda || 60,
+      fetchImg: async u => { const r = await fetch(u, { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'Mozilla/5.0' } }); const b = Buffer.from(await r.arrayBuffer()); return r.ok && /image/i.test(r.headers.get('content-type') || '') && b.length > 1500 },
+      fetchJson: async u => { try { return await getJson(u, { 'user-agent': 'Mozilla/5.0' }) } catch (e) { const m = /\b(429|403)\b/.exec(String(e && e.message)); if (m) { const er = new Error('limite'); er.status = +m[1]; throw er } throw e } }
+    })
+    PORTADA = portadasInfo.aplicar
+    const claves = Object.keys(cachePort)
+    if (claves.length > 8000) for (const k of claves.sort((a, b) => cachePort[a].t - cachePort[b].t).slice(0, claves.length - 8000)) delete cachePort[k]
+  } catch (e) { errors.push('Portadas: ' + (e && e.message || 'error')) }
+  const pelisLive = live.filter(x => tipoCandidato(x) === 'peliculas')
+  const portadasResumen = { ...portadasInfo, aplicar: undefined, peliculas: pelisLive.length, sinPortada: pelisLive.filter(x => !PORTADA(x)).length }
   // Contador diario: peliculas validas hoy y cuantas se sumaron (primera vez vistas hoy). Se conservan 30 dias.
   const dia = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })
   const inicioDia = new Date(dia + 'T00:00:00-03:00').getTime()
@@ -1806,6 +1823,7 @@ async function run() {
     fijados,
     peliculasPorDia: porDia,
     controlCalidad: controlCalidad(live),
+    portadas: portadasResumen,
     inteligencia: { servidores: Object.keys(SALUD).length, servidoresMuertos: muertos.size, enCuarentenaOmitidos: cuarentena.omitidos(), vecindario, reparacion },
     estabilizador: { podados, senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,

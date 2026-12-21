@@ -273,6 +273,30 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
   ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
 }
+// Portadas: titulo limpio, archive.org, eleccion confiable y cache
+{
+  const Pt = require('./portadas.cjs')
+  ok(Pt.claveTitulo('Jumanji siguiente nivel 2019 latino (480p HD)') === 'jumanji siguiente nivel', 'portadas: titulo limpio')
+  ok(Pt.claveTitulo('Rapido y furioso 2 2003(Dual Audio+Sub)HD') === 'rapido y furioso 2', 'portadas: conserva el numero de secuela')
+  ok(Pt.portadaArchive('https://ia801504.us.archive.org/12/items/abc/a.mp4') === 'https://archive.org/services/img/abc' && Pt.portadaArchive('https://x.com/a.mp4') === '', 'portadas: miniatura de archive.org')
+  const imdb = { d: [{ l: 'Home Alone 3', y: 1997, qid: 'movie', i: { imageUrl: 'https://m.media-amazon.com/images/M/AAA._V1_.jpg' } }, { l: 'Home Alone', y: 1990, qid: 'movie', i: { imageUrl: 'https://m.media-amazon.com/images/M/BBB._V1_.jpg' } }] }
+  ok(Pt.elegir(imdb, 'Mi Pobre Angelito 3', 1997).includes('AAA._V1_UX380_.jpg'), 'portadas: año exacto y primer resultado')
+  ok(Pt.elegir(imdb, 'Otra Cosa Distinta', 2015) === '', 'portadas: sin coincidencia confiable no hay cartel')
+  ok(Pt.elegir({ d: [{ l: 'Serie X', y: 2020, qid: 'tvSeries', i: { imageUrl: 'https://m.media-amazon.com/images/M/CCC._V1_.jpg' } }] }, 'Serie X', 2020) === '', 'portadas: ignora lo que no es pelicula')
+  const cache0 = {}
+  const live0 = [{ title: 'Peli Rota (2024)', url: 'https://archive.org/download/qq/a.mp4', tvg: { logo: 'https://muerto.io/x.png' } }, { title: 'Peli Buena (2024)', url: 'https://a.io/b.mp4', tvg: { logo: 'https://vivo.io/x.png' } }]
+  Pt.completar(live0, cache0, { tipoFn: () => 'peliculas', anioFn: () => 2024, pausa: 0, fetchJson: async () => ({ d: [] }), fetchImg: async u => /vivo/.test(u) }).then(r => {
+    ok(r.rotas === 1 && r.aplicar(live0[0]) === 'https://archive.org/services/img/qq', 'portadas: una portada rota se reemplaza por la de archive.org')
+    ok(r.aplicar(live0[1]) === 'https://vivo.io/x.png', 'portadas: una portada que carga se conserva')
+  })
+  const cache = {}, llamadas = []
+  const live = [{ title: 'Mi Pobre Angelito 3 (1997)', url: 'https://archive.org/download/zz/a.mp4', tvg: {} }, { title: 'Algo (2020)', url: 'https://a.io/b.mp4', tvg: { logo: 'https://l/x.png' } }]
+  Pt.completar(live, cache, { tipoFn: () => 'peliculas', anioFn: x => (/1997/.test(x.title) ? 1997 : 2020), pausa: 0, fetchJson: async u => { llamadas.push(u); return imdb } }).then(r => {
+    ok(llamadas.length === 1 && r.hallados === 1, 'portadas: solo busca las que no tienen logo')
+    ok(r.aplicar(live[0]).includes('AAA') && r.aplicar(live[1]) === 'https://l/x.png', 'portadas: prioridad lista > IMDb')
+    ok(Pt.completar(live, cache, { tipoFn: () => 'peliculas', anioFn: () => 1997, pausa: 0, fetchJson: async () => { throw new Error('no debe llamar') } }) instanceof Promise, 'portadas: usa la cache')
+  })
+}
 // Regresion: relleno "sin señal", canales numerados dentro de Peliculas y años imposibles (21-12-2026)
 {
   ok(g.bloqueado('Paraguay', '2224 - Miranda Radio TV — SIN SEÑAL', 'x', 'py', 'https://a.io/Mi-IPTV/sin_senal/a.mp4', ''), 'bloqueo: relleno sin señal por titulo y URL')
