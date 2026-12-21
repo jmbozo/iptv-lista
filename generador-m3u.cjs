@@ -23,9 +23,6 @@ const MAX_VALIDAR = (() => {
   const n = a ? parseInt(a.split('=')[1], 10) : 120
   return Number.isFinite(n) && n > 0 ? n : 120
 })()
-const CONCURRENCIA = 32
-const MAX_FEEDS = 1000
-const MAX_ITEMS = 200000
 const UA = 'GeneradorM3U/1.0 (Windows; Node ' + process.version + ')'
 const UA_VLC = 'VLC/3.0.20 LibVLC/3.0.20'
 
@@ -41,6 +38,15 @@ const PRIORIDADES = (() => {
     return { ...def, ...j, pesos: { ...def.pesos, ...(j.pesos || {}) }, cuotas: { ...def.cuotas, ...(j.cuotas || {}) } }
   } catch { return def }
 })()
+
+const LIMITES = {
+  concurrencia: 48, maxFeeds: 2000, maxItems: 250000, feedsPorRonda: 40, feedsPool: 10,
+  githubConsultas: 6, githubRepos: 15, githubArchivos: 10, githubNuevas: 150,
+  apiNuevas: 5000, seedsCap: 1000, ...(PRIORIDADES.limites || {})
+}
+const CONCURRENCIA = LIMITES.concurrencia
+const MAX_FEEDS = LIMITES.maxFeeds
+const MAX_ITEMS = LIMITES.maxItems
 
 const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/countries/cl.m3u', origen: 'iptv-org', grupo: 'TV', cap: 220, confianza: 2 },
@@ -518,7 +524,7 @@ async function discoverGitHub(state, errors) {
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
   const queries = []
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < LIMITES.githubConsultas; i++) {
     queries.push(QUERIES[(state.queryIndex || 0) % QUERIES.length])
     state.queryIndex = ((state.queryIndex || 0) + 1) % QUERIES.length
   }
@@ -526,17 +532,17 @@ async function discoverGitHub(state, errors) {
   let revisados = 0
   for (const q of queries) {
     try {
-      const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=10'
+      const api = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=updated&order=desc&per_page=20'
       const data = await getJson(api, headers)
-      const repos = Array.isArray(data.items) ? data.items.slice(0, 10) : []
+      const repos = Array.isArray(data.items) ? data.items.slice(0, LIMITES.githubRepos) : []
       for (const repo of repos) {
-        if (added >= 80) break
+        if (added >= LIMITES.githubNuevas) break
         revisados++
         try {
           const tree = await getJson('https://api.github.com/repos/' + repo.full_name + '/git/trees/' + encodeURIComponent(repo.default_branch || 'main') + '?recursive=1', headers)
           const files = (tree.tree || [])
             .filter(f => f.type === 'blob' && /\.m3u8?$/i.test(f.path) && !/(^|\/)(node_modules|\.git|test|tests)\//i.test(f.path) && (!f.size || f.size < 2000000))
-            .slice(0, 8)
+            .slice(0, LIMITES.githubArchivos)
           for (const f of files) {
             const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
             let grupo = 'TV'
@@ -590,7 +596,7 @@ async function discoverFuentes(state, errors) {
     else if (/document|docu/.test(p)) grupo = 'Documentales'
     else if (/noticia|news/.test(p)) grupo = 'Noticias'
     const origen = /m3u\.cl/i.test(u) ? 'm3u.cl' : /tdtchannels/i.test(u) ? 'tdtchannels' : /iptv-org|github\.io|raw\.githubusercontent/i.test(u) ? 'iptv-org' : 'web'
-    if (addFeed(state, { url: u, origen, grupo, cap: 600, confianza: origen === 'web' ? 0 : 1 })) added++
+    if (addFeed(state, { url: u, origen, grupo, cap: LIMITES.seedsCap, confianza: origen === 'web' ? 0 : 1 })) added++
   }
   return { omitido: false, nuevos: added }
 }
@@ -608,7 +614,7 @@ async function discoverApi(state, items, errors) {
   try {
     const streams = await getJson('https://iptv-org.github.io/api/streams.json')
     for (const s of streams) {
-      if (added >= 3000) break
+      if (added >= LIMITES.apiNuevas) break
       if (!s.url || !/^https?:\/\//i.test(s.url)) continue
       if (items[s.url]) continue
       const ch = canales[s.channel] || {}
@@ -881,8 +887,8 @@ async function run() {
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
   activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
-  const feedsRonda = activeFeeds.slice(0, 20)
-  await pool(feedsRonda, 6, async f => { await processFeed(f, items) })
+  const feedsRonda = activeFeeds.slice(0, LIMITES.feedsPorRonda)
+  await pool(feedsRonda, LIMITES.feedsPool, async f => { await processFeed(f, items) })
 
   let due = []
   {

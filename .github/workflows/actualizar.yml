@@ -21,7 +21,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
       - name: Generar lista M3U
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node generador-m3u.cjs --max=500
+        run: node generador-m3u.cjs --max=800
 
       - name: Actualizar EPG
         run: node actualizar-epg.cjs
