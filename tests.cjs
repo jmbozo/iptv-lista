@@ -97,7 +97,7 @@ ok(g.bloqueado('General', 'القناة', '', 'es'), 'bloquea escritura arabe')
 ok(g.bloqueado('General', 'Canal', '', 'ru') && g.bloqueado('General', 'Canal', '', 'IN'), 'bloquea paises de idioma raro')
 ok(!g.bloqueado('General', 'Canal 13', '', 'cl') && !g.bloqueado('General', 'Canal [ES]', '', 'us') && !g.bloqueado('General', 'Canal', '', ''  , '', 'Chile'), 'conserva hispano y marcado como español')
 
-ok(g.bloqueado('Pelicula', 'Avatar (2009)', '', '', 'https://dl.dropboxusercontent.com/s/x/a.mp4?dl=0') && g.bloqueado('General', 'Taylor Swift: The Eras Tour (2023)', '', ''), 'bloquea archivos en Dropbox y Eras Tour')
+ok(!g.bloqueado('Película', 'Avatar 3 (2025)', 'https://raw.githubusercontent.com/finnexusgroup-cyber/IPTV/main/docs/peliculas.m3u', '', 'https://dl.dropboxusercontent.com/s/x/a.mp4?dl=0', 'Internacional'), 'las peliculas en español de peliculas.m3u pasan el filtro')
 
 ok(!g.bloqueado('News', 'Canal 13', '', 'cl', '', 'Chile') && !g.bloqueado('Sports', 'DW Español', '', '', '', '') && !g.bloqueado('Movies', 'CSI en Español', '', 'us', '', 'Norteamérica') && !g.bloqueado('TV', 'Telemundo Deportes', '', '', '', ''), 'solo español: conserva hispano, Español y marcas')
 ok(g.bloqueado('News', 'CNN International', '', 'us', '', 'Norteamérica') && g.bloqueado('General', 'Globo', '', 'br', '', 'Latinoamérica') && g.bloqueado('General', 'Gulli', '', 'fr', '', 'Europa'), 'solo español: bloquea ingles, portugues y frances')

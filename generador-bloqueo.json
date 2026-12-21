@@ -1,11 +1,10 @@
 {
   "_nota": "Contenido que no se quiere en el catalogo. fuentes: texto en la URL u origen de una lista (la retira y borra sus enlaces). grupos/titulos: expresiones regulares. escrituras: alfabetos no latinos a excluir. paises: codigos ISO a excluir (se dejan espanol, ingles, portugues, frances, italiano y aleman).",
   "fuentes": [
-    "uuu916501-star/asil_tv",
-    "finnexusgroup-cyber/iptv/main/docs/peliculas.m3u"
+    "uuu916501-star/asil_tv"
   ],
   "grupos": "\\basil tv\\b|ajoyib|\\bkulgu\\b",
-  "titulos": "\\((qazoq|qirg'?iz|o'?zbek|uzbek|kazakh)[^)]*\\)|\\bqazoq film\\b|\\bqirg'?iz film\\b|eras tour",
+  "titulos": "\\((qazoq|qirg'?iz|o'?zbek|uzbek|kazakh)[^)]*\\)|\\bqazoq film\\b|\\bqirg'?iz film\\b",
   "escrituras": [
     "Arabic",
     "Cyrillic",
@@ -156,7 +155,6 @@
     "cf",
     "mt"
   ],
-  "urls": "dropboxusercontent\\.com|dropbox\\.com/s/|objectstorage\\..*oraclecloud|customer-oci\\.com",
   "soloEspanol": true,
   "paisesEspanol": [
     "es",
@@ -181,5 +179,9 @@
     "cu",
     "gq"
   ],
-  "palabrasEspanol": "espa[nñ]ol|spanish|latin|castellan|doblad|subtitul|\\bsubs?\\b|\\blat\\b|\\bcas\\b|\\bspa\\b|\\besp\\b|\\[es\\]|\\(es\\)|\\[lat\\]|[ñ¿¡]|\\b(noticias|deportes|pel[ií]culas|novelas?|televisi[oó]n|ni[ñn]os|en vivo|f[uú]tbol|futbol|telenovelas?)\\b"
+  "palabrasEspanol": "espa[nñ]ol|spanish|latin|castellan|doblad|subtitul|\\bsubs?\\b|\\blat\\b|\\bcas\\b|\\bspa\\b|\\besp\\b|\\[es\\]|\\(es\\)|\\[lat\\]|[ñ¿¡]|\\b(noticias|deportes|pel[ií]culas|novelas?|televisi[oó]n|ni[ñn]os|en vivo|f[uú]tbol|futbol|telenovelas?)\\b",
+  "fuentesEspanol": [
+    "finnexusgroup-cyber/iptv/main/docs/peliculas.m3u",
+    "finnexusgroup-cyber/iptv/main/docs/tv-en-espanol.m3u"
+  ]
 }

@@ -51,22 +51,25 @@ const BLOQUEO = (() => {
       grupos: rx(j.grupos), titulos: rx(j.titulos), urls: rx(j.urls), escrituras: escr,
       paises: new Set((j.paises || []).map(x => String(x).toLowerCase()).filter(Boolean)),
       soloEspanol: !!j.soloEspanol,
+      fuentesEs: (j.fuentesEspanol || []).map(x => String(x).toLowerCase()).filter(Boolean),
       paisesEs: new Set((j.paisesEspanol || []).map(x => String(x).toLowerCase())),
       palabrasEs: rx(j.palabrasEspanol)
     }
-  } catch { return { fuentes: [], grupos: null, titulos: null, urls: null, escrituras: null, paises: new Set(), soloEspanol: false, paisesEs: new Set(), palabrasEs: null } }
+  } catch { return { fuentes: [], grupos: null, titulos: null, urls: null, escrituras: null, paises: new Set(), soloEspanol: false, fuentesEs: [], paisesEs: new Set(), palabrasEs: null } }
 })()
 const fuenteBloqueada = u => { const t = String(u || '').toLowerCase(); return !!t && BLOQUEO.fuentes.some(f => t.includes(f)) }
 // Con soloEspanol: se queda solo lo hispano (por pais o region) o lo marcado como español/latino/subtitulado.
-const noEspanol = (group, title, pais, region) => {
+const noEspanol = (group, title, pais, region, fuente) => {
   if (!BLOQUEO.soloEspanol) return false
+  const fu = String(fuente || '').toLowerCase()
+  if (fu && BLOQUEO.fuentesEs.some(f => fu.includes(f))) return false
   if (pais && BLOQUEO.paisesEs.has(String(pais).toLowerCase())) return false
   // La region 'Latinoamerica' incluye Brasil: solo se usa cuando el pais es desconocido.
   if (!pais && /chile|latinoam|espa[nñ]a|espa[nñ]ol/i.test(String(region || ''))) return false
   return !(BLOQUEO.palabrasEs && BLOQUEO.palabrasEs.test(String(title || '') + ' ' + String(group || '')))
 }
 const bloqueado = (group, title, fuente, pais, url, region) =>
-  noEspanol(group, title, pais, region) || fuenteBloqueada(fuente) || !!(url && BLOQUEO.urls && BLOQUEO.urls.test(String(url))) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || ''))) ||
+  noEspanol(group, title, pais, region, fuente) || fuenteBloqueada(fuente) || !!(url && BLOQUEO.urls && BLOQUEO.urls.test(String(url))) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || ''))) ||
   !!(BLOQUEO.escrituras && BLOQUEO.escrituras.test(String(title || '') + ' ' + String(group || ''))) || !!(pais && BLOQUEO.paises.has(String(pais).toLowerCase()))
 
 const LIMITES = {
@@ -1217,7 +1220,10 @@ async function run() {
   const state = loadState()
   if (!state.pin) state.pin = {}
   // Aplica las exclusiones a lo ya guardado: retira listas bloqueadas y borra sus enlaces.
-  for (const f of Object.values(state.feeds || {})) if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
+  for (const f of Object.values(state.feeds || {})) {
+    if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
+    else if (f.bloqueada) { f.retirada = false; f.bloqueada = false; f.malas = 0; f.last = 0 } // ya no esta bloqueada: se reactiva
+  }
   let bloqueados = 0
   for (const [u, it] of Object.entries(state.items || {})) if (bloqueado(it.group, it.title, it.fuente, it.pais, u, it.region)) { delete state.items[u]; bloqueados++ }
   if (bloqueados) console.log('Exclusiones: ' + bloqueados + ' enlaces borrados')
