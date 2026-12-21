@@ -232,4 +232,17 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(alt.join() === [c,d,a,b].join(), 'Priorizar hosts distintos, sin repetir el principal ni duplicar enlaces')
   ok(g.diversificar(a,Array.from({length:15},(_,i)=>b+i),()=>1).length===10,'Máximo diez respaldos')
 }
+// Poda del estado
+{
+  const now = Date.now(), D = 24 * 3600000, items = {
+    muerto: { fails: 9, ok: now - 30 * D, checked: now - 20 * D },
+    reciente: { fails: 9, ok: now - 2 * D, checked: now - 1 * D },
+    vivo: { fails: 0, ok: now, checked: now },
+    nunca: { fails: 4, ok: 0, checked: now }
+  }
+  const q1 = g.podarItems(items, now, 1000)
+  ok(q1 === 1 && !items.muerto && items.reciente && items.vivo && items.nunca, 'poda: solo los muertos de 14+ dias; con holgura no toca los demas')
+  const q2 = g.podarItems(items, now, 3)
+  ok(q2 === 1 && !items.nunca && items.vivo && items.reciente, 'poda: cerca del tope tambien quita los que nunca funcionaron')
+}
 console.log('Pruebas OK:', n)

@@ -84,7 +84,7 @@ const bloqueado = (group, title, fuente, pais, url, region) =>
   !!(BLOQUEO.escrituras && BLOQUEO.escrituras.test(String(title || '') + ' ' + String(group || ''))) || !!(pais && BLOQUEO.paises.has(String(pais).toLowerCase()))
 
 const LIMITES = {
-  concurrencia: 48, maxFeeds: 2000, maxItems: 250000, feedsPorRonda: 40, feedsPool: 10,
+  concurrencia: 48, maxFeeds: 6000, maxItems: 50000, feedsPorRonda: 40, feedsPool: 10,
   githubConsultas: 10, githubRepos: 20, githubArchivos: 10, githubNuevas: 150,
   apiNuevas: 5000, seedsCap: 1000, ...(PRIORIDADES.limites || {})
 }
@@ -1457,10 +1457,29 @@ function publish(live, state, report) {
   return ok
 }
 
+// Poda del estado: GitHub rechaza archivos de mas de 100 MB y cada enlace pesa ~1 KB. Se borran los enlaces muertos
+// (8+ fallos, sin funcionar hace 14 dias); si aun se pasa del 90 % del tope, tambien los que llevan 3+ fallos sin haber funcionado nunca.
+function podarItems(items, now, tope) {
+  const D = 24 * HOUR
+  let quitados = 0
+  for (const u of Object.keys(items)) {
+    const x = items[u]
+    if ((x.fails || 0) >= 8 && now - (x.ok || 0) > 14 * D && now - (x.checked || 0) > 14 * D) { delete items[u]; quitados++ }
+  }
+  if (Object.keys(items).length > tope * 0.9) {
+    for (const u of Object.keys(items)) {
+      const x = items[u]
+      if (!x.ok && (x.fails || 0) >= 3) { delete items[u]; quitados++ }
+    }
+  }
+  return quitados
+}
+
 async function run() {
   const t0 = Date.now()
   const state = loadState()
   if (!state.pin) state.pin = {}
+  const podados = podarItems(state.items || (state.items = {}), Date.now(), MAX_ITEMS)
   // Aplica las exclusiones a lo ya guardado: retira listas bloqueadas y borra sus enlaces.
   for (const f of Object.values(state.feeds || {})) {
     if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
@@ -1641,7 +1660,7 @@ async function run() {
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
     fijados,
-    estabilizador: { senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
+    estabilizador: { podados, senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
     fuentes: {
       total: Object.keys(state.feeds).length,
@@ -1934,5 +1953,5 @@ module.exports = {
   REGIONALES, candidatoDeLista, diversificar, claveRespaldo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
-  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
+  ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, discoverPeliculas, podarItems, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
