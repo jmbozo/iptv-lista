@@ -60,4 +60,21 @@ ok(g.puntaje(lat) > g.puntaje(esp) && g.puntaje(esp) > g.puntaje(ing), 'puntaje 
 const orden = g.ordenarLive([ing, esp, lat].map(x => ({ region: 'Internacional', paisNombre: '', first: 1, ...x })))
 ok(orden[0].title === lat.title && orden[2].title === ing.title, 'orden VOD por puntaje')
 
+// Servidor fijado por canal
+{
+  const H = 3600000, now = Date.now(), base = t => t.toLowerCase()
+  const it = (title, url, o) => ({ title, url, ok: now - H, fails: 0, okN: 2, ...o })
+  const items = {}
+  for (const x of [it('A', 'u1'), it('A', 'u2', { okN: 5 }), it('B', 'u3', { okN: 1 }), it('C', 'u4')]) items[x.url] = x
+  const pin = {}
+  let r = g.actualizarFijados(pin, items, now, base)
+  ok(pin.a === 'u2' && !pin.b && pin.c === 'u4' && r.nuevos === 2, 'fija el mas estable y exige 2 validaciones')
+  items.u1.okN = 9
+  g.actualizarFijados(pin, items, now, base)
+  ok(pin.a === 'u2', 'conserva el fijado aunque aparezca otro con mas aciertos')
+  items.u2.fails = 3
+  r = g.actualizarFijados(pin, items, now, base)
+  ok(pin.a === 'u1' && r.caidos === 1, 'si el fijado cae, pasa a otro vivo')
+}
+
 console.log('Pruebas OK:', n)

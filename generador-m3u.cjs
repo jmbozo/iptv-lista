@@ -989,6 +989,7 @@ function publish(live, state, report) {
 async function run() {
   const t0 = Date.now()
   const state = loadState()
+  if (!state.pin) state.pin = {}
   const items = state.items
   const errors = []
   const startRound = now
@@ -1025,7 +1026,9 @@ async function run() {
     const quotas = { tv: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.tv), peliculas: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.peliculas), series: Math.round(MAX_VALIDAR * PRIORIDADES.cuotas.series) }
     for (const k of ['tv', 'peliculas', 'series']) {
       if (k === 'tv') {
-        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || (a.checked || 0) - (b.checked || 0))
+        // Busqueda activa: entre igual prioridad, primero los canales que aun no tienen servidor fijado.
+        const sinPin = x => (state.pin[baseTitulo(x.title)] ? 0 : 1)
+        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || sinPin(b) - sinPin(a) || (a.checked || 0) - (b.checked || 0))
         due.push(...cubos.tv.slice(0, quotas.tv))
         continue
       }
@@ -1058,13 +1061,17 @@ async function run() {
       it.cors = !!res.cors
       it.ok = now
       it.fails = 0
+      it.okN = (it.okN || 0) + 1
       it.motivo = ''
     } catch (e) {
       it.fails = (it.fails || 0) + 1
+      it.okN = 0
       it.motivo = reasonOf(e)
       roundReasons[it.motivo] = (roundReasons[it.motivo] || 0) + 1
     }
   })
+
+  const fijados = actualizarFijados(state.pin, items, now, baseTitulo)
 
   // Reputacion por fuente: retirar fuentes nuevas que rinden muy poco.
   for (const f of Object.values(state.feeds)) {
@@ -1101,7 +1108,7 @@ async function run() {
   }
   const candidatos = Object.values(items)
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
-    .sort((a, b) => calidad(b.url) - calidad(a.url))
+    .sort((a, b) => (calidad(b.url) + (state.pin[baseTitulo(b.title)] === b.url ? 100 : 0)) - (calidad(a.url) + (state.pin[baseTitulo(a.title)] === a.url ? 100 : 0)))
   for (const x of candidatos) {
     asegurarGeo(x)
     const kUrl = normUrl(x.url)
@@ -1132,6 +1139,7 @@ async function run() {
     fecha: new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
+    fijados,
     fuentes: {
       total: Object.keys(state.feeds).length,
       activas: Object.values(state.feeds).filter(f => !f.retirada).length,
@@ -1175,7 +1183,23 @@ if (require.main === module) {
   })
 }
 
+// Servidor fijado por canal: el primero que valida bien 2 veces seguidas; se conserva mientras siga vivo (sin cambiar por uno "mejor").
+function actualizarFijados(pin, items, now, baseFn) {
+  const vivo = it => it && it.ok && now - it.ok <= 120 * HOUR && (it.fails || 0) < 3
+  let nuevos = 0, caidos = 0
+  for (const k of Object.keys(pin)) if (!vivo(items[pin[k]])) { delete pin[k]; caidos++ }
+  const mejor = {}
+  for (const it of Object.values(items)) {
+    if (!it.ok || (it.fails || 0) || (it.okN || 0) < 2 || now - it.ok > 24 * HOUR) continue
+    const k = baseFn(it.title)
+    if (!k || pin[k]) continue
+    if (!mejor[k] || (it.okN || 0) > (mejor[k].okN || 0)) mejor[k] = it
+  }
+  for (const [k, it] of Object.entries(mejor)) { pin[k] = it.url; nuevos++ }
+  return { nuevos, caidos, total: Object.keys(pin).length }
+}
+
 module.exports = {
-  parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
+  actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
   ordenarLive, planesSeries, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
 }
