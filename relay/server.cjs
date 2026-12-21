@@ -81,7 +81,8 @@ const server = http.createServer(async (req, res) => {
   const esPlaylist = /mpegurl/i.test(ct) || /\.m3u8?(\?|$)/i.test(target)
   if (esPlaylist && r.status === 200) {
     const txt = await r.text()
-    const pub = PUBLIC_URL || ((req.headers['x-forwarded-proto'] || 'https') + '://' + (req.headers.host || 'localhost'))
+    const proto = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')
+    const pub = PUBLIC_URL || (proto + '://' + (req.headers.host || 'localhost'))
     const body = rewrite(txt, r.url || target, pub)
     res.writeHead(200, { ...c, 'Content-Type': 'application/vnd.apple.mpegurl; charset=utf-8', 'Cache-Control': 'no-store' })
     return res.end(body)
