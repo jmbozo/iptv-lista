@@ -45,6 +45,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tab:hover{color:var(--texto)}
 .tab[aria-selected=true]{color:var(--texto);border-bottom-color:var(--acento)}
 .tab small{font:400 12px var(--cuerpo);margin-left:6px;color:var(--tenue)}
+.generos{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}
+.generos .gen{background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 14px;color:var(--tenue);font:600 13px var(--cuerpo);cursor:pointer}
+.generos .gen:hover{color:var(--texto)}
+.generos .gen[aria-pressed=true]{color:var(--texto);border-color:var(--acento);background:var(--panel2)}
+.generos.hidden{display:none}
 
 /* Tarjetas */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
@@ -143,13 +148,22 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
     </details>
   </aside>
   <section class="biblioteca">
-    <div class="cab"><h2 id="vista">Todos</h2><span id="cuenta"></span></div>
+    <div class="cab"><h2 id="vista">En vivo</h2><span id="cuenta"></span></div>
     <div class="tabs" role="tablist" aria-label="Tipo de contenido">
-      <button class="tab" role="tab" aria-selected="true" data-nav="todo">Todos<small id="c-todo"></small></button>
-      <button class="tab" role="tab" aria-selected="false" data-nav="vivo">En vivo<small id="c-vivo"></small></button>
+      <button class="tab" role="tab" aria-selected="true" data-nav="vivo">En vivo<small id="c-vivo"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="peliculas">Películas<small id="c-peliculas"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="series">Series<small id="c-series"></small></button>
- <button class="tab" role="tab" aria-selected="false" data-nav="estrenos">Estrenos<small id="c-estrenos"></small></button>
+      <button class="tab" role="tab" aria-selected="false" data-nav="deportes">Deportes<small id="c-deportes"></small></button>
+      <button class="tab" role="tab" aria-selected="false" data-nav="infantil">Infantil<small id="c-infantil"></small></button>
+      <button class="tab" role="tab" aria-selected="false" data-nav="estrenos">Estrenos<small id="c-estrenos"></small></button>
+      <button class="tab" role="tab" aria-selected="false" data-nav="todo">Todos<small id="c-todo"></small></button>
+    </div>
+    <div class="generos" id="generos" role="group" aria-label="Género de canales en vivo">
+      <button type="button" class="gen" data-gen="" aria-pressed="true">Todos</button>
+      <button type="button" class="gen" data-gen="noticias" aria-pressed="false">Noticias</button>
+      <button type="button" class="gen" data-gen="musica" aria-pressed="false">Música</button>
+      <button type="button" class="gen" data-gen="documentales" aria-pressed="false">Documentales</button>
+      <button type="button" class="gen" data-gen="otro" aria-pressed="false">Variedades</button>
     </div>
     <div id="grid" class="grid"><p class="vacio">Cargando la lista…</p></div>
     <div class="mas"><button type="button" id="mas" class="hidden">Mostrar más</button></div>
@@ -163,7 +177,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var q=$('q'),sr=$('sr'),sp=$('sp'),sg=$('sg'),grid=$('grid'),vista=$('vista'),cuenta=$('cuenta'),video=$('video'),player=$('player'),app=$('app'),titulo=$('titulo'),subtitulo=$('subtitulo'),estadoEl=$('estado'),proxyInput=$('proxy'),masBtn=$('mas');
-var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={},ANIO=new Date().getFullYear();
+var datos=[],nav='vivo',genSel='',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={},ANIO=new Date().getFullYear();
 var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
@@ -255,10 +269,25 @@ function typeOf(x){
  if(x.f==='mp4'||x.f==='webm'||x.f==='mov')return 'peliculas';
  return 'vivo';
 }
+// Genero aproximado por titulo y categoria (el catalogo no trae genero).
+var GEN_RE={
+ deportes:/\b(deporte|deportes|sport|sports|futbol|football|soccer|espn|dazn|eurosport|nba|nfl|ufc|wwe|tenis|tennis|golf|motor|racing|formula|boxeo|lucha|beisbol|baseball|win sports|tyc|gol tv|goltv|fox sports|tnt sports|bein|sportv|caliente tv|liga)\b/,
+ infantil:/\b(infantil|kids|kid|ninos|nino|cartoon|cartoons|disney|nick|nickelodeon|boomerang|baby|junior|anime|toon|pocoyo|clan|dibujos|peque|tooncast|cartoonito|dreamworks|paka paka|zoo moo|duck tv|babytv)\b/,
+ noticias:/\b(noticia|noticias|news|cnn|24h|24 horas|ntn24|telesur|dw|euronews|al jazeera|bbc world|france 24|tn|c5n|a24|canal 24|informacion|informativo)\b/,
+ musica:/\b(music|musica|mtv|vevo|radio|hits|reggaeton|salsa|pop|rock|fm|cumbia|tropical|videos|clip|concert|karaoke|stingray|vallenato|bachata)\b/,
+ documentales:/\b(documental|documentales|documentary|discovery|history|historia|nat geo|national geographic|animal planet|nasa|science|ciencia|naturaleza|nature|viajes|travel|investigation|smithsonian|curiosity)\b/
+};
+function generoDe(x){
+ if(x._g!==undefined)return x._g;
+ var t=norm(x.t+' '+x.g),r='otro',ks=['deportes','infantil','noticias','musica','documentales'];
+ for(var i=0;i<ks.length;i++){if(GEN_RE[ks[i]].test(t)){r=ks[i];break}}
+ x._g=r;return r;
+}
 function tono(t){var h=0,s=String(t||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function poblarFiltros(){
- var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0};
- for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
+ var regiones=[],paises=[],grupos=[],cont={todo:0,vivo:0,peliculas:0,series:0,estrenos:0,deportes:0,infantil:0};
+ for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x),ge=generoDe(x);
+  if(ge==='deportes')cont.deportes++;else if(ge==='infantil')cont.infantil++;
   if(regiones.indexOf(x.r)<0)regiones.push(x.r);
   if(paises.indexOf(x.p)<0)paises.push(x.p);
   if(grupos.indexOf(x.g)<0)grupos.push(x.g);
@@ -273,7 +302,7 @@ function poblarFiltros(){
  var esGrupo=function(t){return /(chile|latin|espa[nñ]ol|espa[nñ]a|argentin|m[eé]xic|colomb|per[uú]|venezuel|ecuador|bolivia|paragu|urugu|castellano)/i.test(t)?0:1};
  grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);
- $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;
+ $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-deportes').textContent=cont.deportes;$('c-infantil').textContent=cont.infantil;
 }
 // Orden: primero lo que hablamos (Chile, Latinoamerica, Espana y espanol); peliculas/series de mas nueva a mas antigua; canales en vivo despues.
 var ORD_REG=['Chile','Latinoamérica','España','Español','Norteamérica','Europa','Internacional'];
@@ -303,7 +332,9 @@ function visibles(){
  var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[];
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
   if(nav==='estrenos'){if(t==='vivo')continue;if(!((x.y&&x.y>=ANIO-2)||(x.n&&Date.now()-x.n<14*86400000)))continue}
+  else if(nav==='deportes'||nav==='infantil'){if(generoDe(x)!==nav)continue}
   else if(nav!=='todo'&&t!==nav)continue;
+  if(nav==='vivo'&&genSel&&generoDe(x)!==genSel)continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&x.g!==sg.value)continue;
@@ -314,7 +345,7 @@ function visibles(){
  ok.sort(ordenIdioma);
  return ok.concat(mal);
 }
-var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',estrenos:'Estrenos'};
+var nombresNav={todo:'Todos',vivo:'En vivo',peliculas:'Películas',series:'Series',deportes:'Deportes',infantil:'Infantil',estrenos:'Estrenos'};
 function render(reset){
  if(reset!==false)limite=PAGINA;
  filtrados=visibles();
@@ -485,7 +516,9 @@ $('cerrar').addEventListener('click',function(){limpiar();player.classList.add('
 $('recargar').addEventListener('click',function(){cargar(false)});
 q.oninput=function(){render()};sr.onchange=sp.onchange=sg.onchange=function(){render()};
 var tabs=document.querySelectorAll('.tab');
-for(var b=0;b<tabs.length;b++){tabs[b].addEventListener('click',function(){nav=this.dataset.nav;for(var k=0;k<tabs.length;k++)tabs[k].setAttribute('aria-selected',tabs[k].dataset.nav===nav?'true':'false');render()})}
+for(var b=0;b<tabs.length;b++){tabs[b].addEventListener('click',function(){nav=this.dataset.nav;for(var k=0;k<tabs.length;k++)tabs[k].setAttribute('aria-selected',tabs[k].dataset.nav===nav?'true':'false');document.getElementById('generos').classList.toggle('hidden',nav!=='vivo');render()})}
+var chips=document.querySelectorAll('.gen');
+for(var cI=0;cI<chips.length;cI++){chips[cI].addEventListener('click',function(){genSel=this.dataset.gen;for(var k=0;k<chips.length;k++)chips[k].setAttribute('aria-pressed',chips[k].dataset.gen===genSel?'true':'false');render()})}
 async function cargar(silencioso){
  marcarCargando(true);
  actualizarCiclo();
