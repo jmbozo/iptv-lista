@@ -825,8 +825,11 @@ async function ingestPluto(state, items, errors) {
 const DIRECTORIOS = [
   ['chile', 'cl'], ['mexico', 'mx'], ['argentina', 'ar'], ['spain', 'es'], ['colombia', 'co'], ['peru', 'pe'],
   ['venezuela', 've'], ['ecuador', 'ec'], ['uruguay', 'uy'], ['paraguay', 'py'], ['bolivia', 'bo'],
-  ['costa-rica', 'cr'], ['guatemala', 'gt'], ['dominican-republic', 'do'], ['cuba', 'cu']
+  ['costa-rica', 'cr'], ['guatemala', 'gt'], ['dominican-republic', 'do'], ['cuba', 'cu'],
+  ['brazil', 'br'], ['portugal', 'pt'], ['united-states', 'us'], ['united-kingdom', 'gb'],
+  ['france', 'fr'], ['italy', 'it'], ['germany', 'de'], ['canada', 'ca']
 ]
+const CODES_ES = new Set(['cl', 'mx', 'ar', 'es', 'co', 'pe', 've', 'ec', 'uy', 'py', 'bo', 'cr', 'gt', 'do', 'cu'])
 const GRUPO_EN = { news: 'Noticias', sports: 'Deportes', movies: 'Películas', series: 'Series', kids: 'Infantil', music: 'Música', documentary: 'Documentales', comedy: 'TV', entertainment: 'TV', general: 'TV', public: 'TV', classic: 'Series', culture: 'TV', family: 'Infantil', religious: 'Religiosos', science: 'Documentales', travel: 'TV', weather: 'TV', lifestyle: 'TV', education: 'TV' }
 async function ingestDirectorio(state, items, errors) {
   if (state.lastDir && now - state.lastDir < 2 * HOUR) return 0
@@ -853,12 +856,50 @@ async function ingestDirectorio(state, items, errors) {
         item.pais = code
         item.paisNombre = PAISES[code] || code.toUpperCase()
         item.region = regionDe(code, grupo)
-        item.idioma = 'es'
+        item.idioma = CODES_ES.has(code) ? 'es' : ''
         items[url] = item
         added++
       }
     } catch (e) {
       errors.push('Directorio ' + slug + ': ' + e.message)
+    }
+  }
+  return added
+}
+
+// NASA (API oficial, dominio publico, sin GitHub): videos y documentales MP4.
+const NASA_QUERIES = ['documentary', 'space', 'mission', 'science', 'history', 'technology', 'earth', 'moon', 'mars', 'astronaut', 'rocket', 'satellite']
+async function ingestNasa(state, items, errors) {
+  if (state.lastNasa && now - state.lastNasa < 6 * HOUR) return 0
+  state.lastNasa = now
+  let added = 0
+  for (let k = 0; k < 3; k++) {
+    const q = NASA_QUERIES[(state.nasaIdx || 0) % NASA_QUERIES.length]
+    state.nasaIdx = ((state.nasaIdx || 0) + 1) % NASA_QUERIES.length
+    try {
+      const data = await getJson('https://images-api.nasa.gov/search?media_type=video&page_size=40&q=' + encodeURIComponent(q))
+      const col = (data.collection && data.collection.items) || []
+      for (const it of col) {
+        if (added >= 120) break
+        const d = it.data && it.data[0]
+        if (!d || !d.nasa_id) continue
+        const id = d.nasa_id
+        const url = 'https://images-assets.nasa.gov/video/' + encodeURIComponent(id) + '/' + encodeURIComponent(id) + '~mobile.mp4'
+        if (items[url]) continue
+        const title = clean(d.title || id)
+        if (!title) continue
+        const anio = String(d.date_created || '').slice(0, 4)
+        const item = makeItem({ url, title: anio ? title + ' (' + anio + ')' : title, attrs: { 'tvg-name': title }, group: '', groupOverride: 'Documentales' }, { url: 'https://images-api.nasa.gov', origen: 'nasa-api', grupo: 'Documentales' })
+        item.group = 'Documentales'
+        item.pais = 'us'
+        item.paisNombre = 'NASA'
+        item.region = 'Norteamérica'
+        item.idioma = 'en'
+        items[url] = item
+        added++
+      }
+    } catch (e) {
+      errors.push('NASA API: ' + e.message)
     }
   }
   return added
@@ -1115,6 +1156,7 @@ async function run() {
   const api = await discoverApi(state, items, errors)
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
+  const nasa = await ingestNasa(state, items, errors)
   // Fuera Internet Archive (cine antiguo con licencia CC).
   for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
   const archiveAdded = 0
@@ -1269,6 +1311,7 @@ async function run() {
       codeNuevas: code && code.nuevos ? code.nuevos : 0,
       plutoNuevas: pluto || 0,
       directorioNuevas: directorio || 0,
+      nasaNuevas: nasa || 0,
       retiradas: Object.values(state.feeds).filter(f => f.retirada).map(f => f.origen)
     },
     github,
