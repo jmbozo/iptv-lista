@@ -1,7 +1,6 @@
-// Configuracion del reproductor.
-// Proxys en orden de intento: primero relay local (PC + tunel Cloudflare, IP Chile), luego Worker.
+// Configuracion del reproductor (actualizada automaticamente por relay/auto-servicio.ps1).
 window.IPTV_PROXY = 'https://iptv-proxy.jmbacevedo.workers.dev/?url=';
 window.IPTV_PROXIES = [
-  'https://experiment-gnome-seekers-circuit.trycloudflare.com/?url=',
+  'https://systematic-green-tobacco-andreas.trycloudflare.com/?url=',
   'https://iptv-proxy.jmbacevedo.workers.dev/?url='
 ];
