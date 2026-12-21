@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: actualizar-m3u
@@ -65,3 +66,13 @@ jobs:
             }
             git push
           }
+
+      # El cron de GitHub se retrasa o se salta rondas (con `*/5` llegan pocas por hora). Para que el ciclo sea continuo,
+      # cada ronda espera 2 minutos y lanza la siguiente. El cron queda de respaldo por si la cadena se corta.
+      - name: Encadenar la siguiente ronda
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 120
+          gh workflow run actualizar.yml --repo "${{ github.repository }}" --ref main
