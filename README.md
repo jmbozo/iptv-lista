@@ -1,41 +1,36 @@
-# IPTV en la nube (M3U + EPG)
+# IPTV personal (M3U + EPG + reproductor web)
 
-Generador automatico de una unica lista M3U (`lista.m3u`) y guia EPG ejecutado por GitHub Actions cada 15 minutos. No requiere PC encendido ni guarda videos.
+Generador sin dependencias (Node) que arma una lista M3U, la guía EPG, `catalogo.json` y un reproductor web. Proyecto de uso personal; no guarda videos.
 
-## URLs publicadas (GitHub Pages)
+## Direcciones (GitHub Pages)
 
-Reemplaza `USUARIO` por tu usuario de GitHub:
+- Reproductor web: https://jmbozo.github.io/iptv-lista/ (modo TV con `?tv=1`)
+- Lista completa: https://jmbozo.github.io/iptv-lista/lista.m3u
+- Lista ordenada para TiviMate: https://jmbozo.github.io/iptv-lista/lista-tivimate.m3u
+- Guía EPG: `epg/chile.xml.gz` y `epg/mundo.xml.gz`
+- Informe de la última ronda: `generador-informe.json`; sistema en vivo: `sistema.html`
 
-- Reproductor web (carga la lista automaticamente): `https://USUARIO.github.io/iptv-lista/`
-- Catalogo ordenado por region y pais: `https://USUARIO.github.io/iptv-lista/catalogo.html`
+## Cómo usarlo
 
-## Proxy CORS/HTTPS (para que todo reproduzca en el navegador)
+- **TiviMate / apps IPTV (recomendado en TV):** agrega `lista-tivimate.m3u` como lista M3U. Viene con grupos en orden (Chile, cine premium, noticias, deportes…, películas por año, una carpeta por serie) y la guía EPG incluida.
+- **Navegador:** el reproductor tiene pestañas En vivo, Películas, Series (con temporadas y capítulos), Documentales y Estrenos. Las series pasan solas al capítulo siguiente.
+- **Android TV:** modo TV con control remoto (se activa solo en TV o con `?tv=1`). `android-tv/` contiene una app mínima que abre la web en modo TV; se compila con `android-tv\compilar.ps1` (JDK 17 y SDK de Android 34).
 
-Algunos canales no reproducen en el navegador por CORS o por enlaces `http://`. La solucion es un proxy propio en Cloudflare Workers (gratis):
+## Cómo funciona
 
-1. En `cloudflare.com` crea un Worker nuevo.
-2. Pega el contenido de `proxy-worker.js` y despliega.
-3. Copia la URL del Worker (ej. `https://tu-worker.workers.dev/?url=`) y pega en `config.js` dentro de `window.IPTV_PROXY`.
-4. Haz commit/push de `config.js`; el reproductor usara ese proxy automaticamente y lo reintentara solo si un canal falla por CORS/HTTP.
+- `generador-m3u.cjs`: descubre listas públicas (GitHub, GitLab, Codeberg, Gitea, Internet Archive, iptv-org y otras), valida cada enlace (HLS/TS/MP4, códecs y señuelos), estabiliza cada canal o película buscando un servidor estable de respaldo, y publica `lista.m3u`, `catalogo.json` e informe. Pruebas: `node tests.cjs`.
+- `tivimate.cjs`: genera `lista-tivimate.m3u` desde `catalogo.json`. Lo llama el generador al final de cada ronda.
+- `actualizar-epg.cjs`: descarga las guías XMLTV a `epg/`.
+- `index.html`, `tv.js`, `tv.css`, `versiones.js`, `audio-archivo*.js`: reproductor web.
+- `generador-bloqueo.json`: idiomas, países y señuelos excluidos. `prioridades.json`: pesos de prioridad. `generador-fuentes.txt`: listas propias (`Grupo|URL` o solo la URL).
+- `proxy-worker.js` y `relay/`: proxy opcional para canales que el navegador no abre por CORS o HTTP. Su dirección va en `config.js`.
 
-Tambien puedes escribirlo a mano en el reproductor, en la seccion "Proxy CORS/HTTPS opcional" (se guarda solo en tu navegador).
-- Lista completa: `https://USUARIO.github.io/iptv-lista/lista.m3u`
-- EPG Chile: `https://USUARIO.github.io/iptv-lista/epg/chile.xml.gz`
-- EPG Mundo: `https://USUARIO.github.io/iptv-lista/epg/mundo.xml.gz`
-- Estado EPG: `https://USUARIO.github.io/iptv-lista/epg/indice.json`
-- Informe ultima ronda: `https://USUARIO.github.io/iptv-lista/generador-informe.json`
+## Ciclo automático
 
-## Como funciona
+`.github/workflows/actualizar.yml` ejecuta una ronda cada 5 minutos y en cada push. Si GitHub Actions no está disponible para la cuenta, una tarea de Windows (`ronda.ps1`) hace lo mismo desde un PC: prueba, genera, publica a `main`.
 
-- `generador-m3u.cjs`: busca listas publicas en GitHub, iptv-org, broadcastatlas e Internet Archive; agrega fuentes nuevas (verificadas y no verificadas) como candidatas; valida cada enlace (MP4/HLS/TS) antes de publicar; escribe `lista.m3u` UTF-8 con `#EXTM3U` y `#EXTINF:-1` (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`).
-- `actualizar-epg.cjs`: descarga las guias XMLTV a `epg/`.
-- `.github/workflows/actualizar.yml`: se ejecuta cada 15 minutos y en cada push; valida 60 enlaces por ronda, reescribe la unica `lista.m3u` y hace commit de `lista.m3u`, `generador-estado.json`, `generador-informe.json` y `epg/`.
-- `generador-fuentes.txt`: agrega tus propias listas M3U/M3U8 con `Grupo|URL` o solo la URL.
-- `prioridades.json`: define que se prioriza (orden de regiones, grupos de pelicula, pesos de latino/espanol/subtitulos/anio/https y cuotas TV/peliculas/series por ronda). El generador y el dashboard lo leen automaticamente.
-- `generador-secretos.json` (ignorado por git): solo si quieres un `GITHUB_TOKEN` propio u otras credenciales; en Actions se usa el token automatico.
+## Límites
 
-## Limites
-
-- Fuentes publicas: TV abierta, dominio publico y Creative Commons. No incluye estrenos comerciales.
-- Si un enlace pide credenciales (401/403) se excluye; no se intenta forzar acceso.
-- GitHub Actions puede retrasar la ejecucion unos minutos en la hora programada.
+- Solo contenido en español, latino o subtitulado; sin árabe, uzbeko, kazajo ni otros idiomas ajenos.
+- Solo listas públicas y APIs abiertas. Los enlaces que piden credenciales se excluyen; no se fuerza ningún acceso.
+- Los canales `.ts` directos con video MPEG-2 solo se oyen en el navegador; TiviMate los reproduce.
