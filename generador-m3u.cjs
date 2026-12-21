@@ -772,7 +772,8 @@ function buildCatalog(live, report, now) {
     p: x.paisNombre || 'Internacional',
     l: x.tvg && x.tvg.logo ? x.tvg.logo : '',
     f: x.formato || '',
-    s: x.subtitulos ? 1 : 0
+    s: x.subtitulos ? 1 : 0,
+    a: x.alt || []
   }))
   const json = JSON.stringify(datos).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029')
   const regiones = [...new Set(datos.map(x => x.r))].sort((a, b) => regionIdx(a) - regionIdx(b))
@@ -957,7 +958,7 @@ async function run() {
   const isHttps = u => /^https:\/\//i.test(u)
   const live = []
   const seenUrl = new Set()
-  const seenTitulo = new Set()
+  const porTitulo = new Map()
   const candidatos = Object.values(items)
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
     .sort((a, b) => (isHttps(b.url) ? 1 : 0) - (isHttps(a.url) ? 1 : 0))
@@ -965,10 +966,15 @@ async function run() {
     asegurarGeo(x)
     const kUrl = normUrl(x.url)
     if (seenUrl.has(kUrl)) continue
-    const kTit = key(x.title) + '|' + (x.group || '') + '|' + (x.region || '')
-    if (seenTitulo.has(kTit)) continue
     seenUrl.add(kUrl)
-    seenTitulo.add(kTit)
+    const kTit = key(x.title) + '|' + (x.group || '') + '|' + (x.region || '')
+    if (porTitulo.has(kTit)) {
+      const p = porTitulo.get(kTit)
+      if (!p.alt) p.alt = []
+      if (p.alt.length < 3) p.alt.push(x.url)
+      continue
+    }
+    porTitulo.set(kTit, x)
     live.push(x)
   }
 

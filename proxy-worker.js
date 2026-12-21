@@ -67,11 +67,20 @@ export default {
     baseHeaders.set('accept-encoding', 'identity')
 
     let upstream = await fetch(target, { headers: baseHeaders, redirect: 'follow' })
-    if ((upstream.status === 401 || upstream.status === 403) && baseHeaders.has('range')) {
-      const sinRange = new Headers(baseHeaders)
-      sinRange.delete('range')
-      sinRange.set('user-agent', UA_VLC)
-      upstream = await fetch(target, { headers: sinRange, redirect: 'follow' })
+    if (upstream.status === 401 || upstream.status === 403) {
+      const t = new URL(target)
+      const h2 = new Headers(baseHeaders)
+      h2.delete('range')
+      h2.set('user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+      h2.set('referer', t.origin + '/')
+      h2.set('origin', t.origin)
+      upstream = await fetch(target, { headers: h2, redirect: 'follow' })
+      if (upstream.status === 401 || upstream.status === 403) {
+        const h3 = new Headers(h2)
+        h3.set('user-agent', UA_VLC)
+        h3.delete('origin')
+        upstream = await fetch(target, { headers: h3, redirect: 'follow' })
+      }
     }
 
     const ct = (upstream.headers.get('content-type') || '').toLowerCase()

@@ -154,7 +154,7 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var q=$('q'),sr=$('sr'),sp=$('sp'),sg=$('sg'),grid=$('grid'),vista=$('vista'),cuenta=$('cuenta'),video=$('video'),player=$('player'),app=$('app'),titulo=$('titulo'),subtitulo=$('subtitulo'),estadoEl=$('estado'),proxyInput=$('proxy'),masBtn=$('mas');
-var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],forzarProxy=false,proxied=false,ultimo=null,limite=0,PAGINA=240;
+var datos=[],nav='todo',hls=null,mp=null,actual=null,filtrados=[],forzarProxy=false,proxied=false,ultimo=null,limite=0,PAGINA=240,urlsActual=[],urlIdx=0,cambiando=false;
 var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
@@ -228,38 +228,49 @@ function reproducirPorUrl(u){
 }
 function limpiar(){if(hls){try{hls.destroy()}catch(e){}hls=null}if(mp){try{mp.destroy()}catch(e){}mp=null}try{video.pause()}catch(e){}video.removeAttribute('src');video.load()}
 function fallbackProxy(){
- if(proxied)return;
- if(!proxyConf()){estado('Este canal no carga por CORS o por ser HTTP. Copia la URL para VLC, o configura un proxy en «Proxy para canales que no cargan».','err');return}
+ if(proxied){estado('Canal caído o bloqueado por el servidor de origen. Prueba con otro título.','err');return}
+ if(!proxyConf()){estado('No se pudo cargar el canal: el servidor de origen rechazó la conexión. Prueba con otro título.','err');return}
  estado('Reintentando con el proxy…','warn');
  forzarProxy=true;reproducir(ultimo);
+}
+function siguienteEspejo(){
+ if(cambiando)return;
+ cambiando=true;setTimeout(function(){cambiando=false},600);
+ if(urlIdx+1<urlsActual.length){urlIdx++;estado('Reintentando con otro espejo…','warn');arrancar();return}
+ fallbackProxy();
 }
 function reproducir(x){
  if(!x)return;
  ultimo=x;proxied=forzarProxy;forzarProxy=false;
+ urlsActual=[x.u].concat(x.a||[]);urlIdx=0;
  limpiar();actual=x;player.classList.remove('hidden');app.classList.add('reproduciendo');marcarActivo();
  titulo.textContent=x.t;subtitulo.textContent=[x.r,x.p,x.g,(x.f||'').toUpperCase()].filter(Boolean).join(' · ');
+ arrancar();
+ if(window.matchMedia('(min-width:1001px)').matches===false)window.scrollTo({top:0,behavior:'smooth'});
+}
+function arrancar(){
+ limpiar();
  estado('Cargando…');
- var url=proxify(x.u),f=x.f||'';
+ var url=proxify(urlsActual[urlIdx]),f=(ultimo&&ultimo.f)||'';
  try{new URL(url)}catch(e){estado('La URL no es válida.','err');return}
- if(location.protocol==='https:'&&/^http:\/\//i.test(url)){estado('Este enlace es HTTP y la página es HTTPS, así que el navegador lo bloquea. Usa un proxy HTTPS o copia la URL para VLC.','warn');return}
+ if(location.protocol==='https:'&&/^http:\/\//i.test(url)){estado('Enlace HTTP bloqueado en página HTTPS. Configura el proxy en «Proxy para canales que no cargan».','warn');return}
  if(f==='hls'){
   if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(function(){});estado('Reproduciendo (HLS nativo).')}
   else if(window.Hls&&window.Hls.isSupported()){
    hls=new Hls({maxBufferLength:30,manifestLoadingTimeOut:15000,levelLoadingTimeOut:15000,fragLoadingTimeOut:20000});
    hls.on(Hls.Events.MANIFEST_PARSED,function(){estado('Reproduciendo.');video.play().catch(function(){})});
-   hls.on(Hls.Events.ERROR,function(ev,data){if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}estado('Error de HLS: '+data.type+' / '+data.details+'.','err');fallbackProxy()});
+   hls.on(Hls.Events.ERROR,function(ev,data){if(!data||!data.fatal)return;if(hls){try{hls.destroy()}catch(e){}hls=null}siguienteEspejo()});
    hls.loadSource(url);hls.attachMedia(video);
   } else estado('Este navegador no soporta HLS.','err');
  } else if(f==='ts'&&window.mpegts&&window.mpegts.isSupported()){
   try{
    mp=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableWorker:true,liveBufferLatencyChasing:true});
-   mp.on(mpegts.Events.ERROR,function(t,d){if(mp){try{mp.destroy()}catch(e){}mp=null}estado('Error de TS: '+t+'.','err');fallbackProxy()});
+   mp.on(mpegts.Events.ERROR,function(t,d){if(mp){try{mp.destroy()}catch(e){}mp=null}siguienteEspejo()});
    mp.attachMediaElement(video);mp.load();video.play().catch(function(){});estado('Reproduciendo (TS).');
-  }catch(e){estado('Error de TS: '+e.message,'err')}
+  }catch(e){siguienteEspejo()}
  } else {video.src=url;video.play().then(function(){estado('Reproduciendo.')}).catch(function(){estado('Pulsa play para iniciar.','warn')})}
- if(window.matchMedia('(min-width:1001px)').matches===false)window.scrollTo({top:0,behavior:'smooth'});
 }
-video.addEventListener('error',function(){if(!video.getAttribute('src'))return;estado('El video falló: puede ser CORS, enlace HTTP, códec no soportado o canal caído.','err');fallbackProxy()});
+video.addEventListener('error',function(){if(!video.getAttribute('src'))return;siguienteEspejo()});
 function mover(delta){
  if(!filtrados.length)return;
  var idx=-1;for(var i=0;i<filtrados.length;i++){if(actual&&filtrados[i].u===actual.u){idx=i;break}}
