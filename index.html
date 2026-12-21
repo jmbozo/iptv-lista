@@ -172,8 +172,6 @@ code{background:var(--sala);border-radius:3px;padding:1px 5px}
       <button class="tab" role="tab" aria-selected="false" data-nav="peliculas">Películas<small id="c-peliculas"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="series">Series<small id="c-series"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="documentales">Documentales<small id="c-documentales"></small></button>
-      <button class="tab" role="tab" aria-selected="false" data-nav="deportes">Deportes<small id="c-deportes"></small></button>
-      <button class="tab" role="tab" aria-selected="false" data-nav="infantil">Infantil<small id="c-infantil"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="estrenos">Estrenos<small id="c-estrenos"></small></button>
       <button class="tab" role="tab" aria-selected="false" data-nav="todo">Todos<small id="c-todo"></small></button>
     </div>
@@ -334,9 +332,9 @@ function poblarFiltros(){
  var esGrupo=function(t){return /(chile|latin|espa[nñ]ol|espa[nñ]a|argentin|m[eé]xic|colomb|per[uú]|venezuel|ecuador|bolivia|paragu|urugu|castellano)/i.test(t)?0:1};
  grupos.sort(function(a,b){return esGrupo(a)-esGrupo(b)||limpio(a).localeCompare(limpio(b),'es')});
  fill(sr,regiones);fill(sp,paises);fill(sg,grupos);pintarChips(gc,nVivo);
- $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-documentales').textContent=cont.documentales;$('c-deportes').textContent=cont.deportes;$('c-infantil').textContent=cont.infantil;
+ $('c-todo').textContent=cont.todo;$('c-vivo').textContent=cont.vivo;$('c-peliculas').textContent=cont.peliculas;$('c-series').textContent=cont.series;$('c-estrenos').textContent=cont.estrenos;$('c-documentales').textContent=cont.documentales;
  // Oculta pestañas sin contenido (p. ej. Series mientras todas sean canales).
- ['peliculas','series','documentales','deportes','infantil','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
+ ['peliculas','series','documentales','estrenos'].forEach(function(k){var b=document.querySelector('.tab[data-nav="'+k+'"]');if(b)b.classList.toggle('hidden',!cont[k])});
  var act=document.querySelector('.tab[data-nav="'+nav+'"]');if(act&&act.classList.contains('hidden')){nav='vivo';for(var q2=0;q2<tabs.length;q2++)tabs[q2].setAttribute('aria-selected',tabs[q2].dataset.nav==='vivo'?'true':'false');document.getElementById('generos').classList.remove('hidden')}
 }
 // Orden: primero lo que hablamos (Chile, Latinoamerica, Espana y espanol); peliculas/series de mas nueva a mas antigua; canales en vivo despues.
@@ -367,7 +365,6 @@ function visibles(){
  var terms=norm(q.value).split(/\s+/).filter(Boolean).slice(0,5),ok=[],mal=[],estr=[];
  for(var i=0;i<datos.length;i++){var x=datos[i],t=typeOf(x);
   if(nav==='estrenos'){if(t!=='peliculas')continue}
-  else if(nav==='deportes'||nav==='infantil'){if(generoDe(x)!==nav)continue}
   else if(nav!=='todo'&&t!==nav)continue;
   if(nav==='vivo'&&genSel&&generoDe(x)!==genSel)continue;
   if(sr.value&&x.r!==sr.value)continue;
