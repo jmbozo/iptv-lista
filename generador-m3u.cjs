@@ -1014,7 +1014,9 @@ async function processFeed(feed, items) {
   try { parsed = parseM3U(txt, feed.url) } catch { feed.error = 'Error de parseo'; return }
   feed.error = ''
   feed.motivo = ''
-  const cap = feed.cap || 60
+  // Las listas de peliculas entran completas (prioridad maxima); el resto con su tope normal.
+  const esPelis = /pel[ií]cula|movie|cine|film/i.test(String(feed.grupo || '') + ' ' + String(feed.url || ''))
+  const cap = esPelis ? Math.max(feed.cap || 60, 1500) : (feed.cap || 60)
   let added = 0
   for (const it of parsed) {
     if (added >= cap) break
@@ -1241,8 +1243,7 @@ async function run() {
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
   const nasa = await ingestNasa(state, items, errors)
-  // Fuera Internet Archive (cine antiguo con licencia CC).
-  for (const u of Object.keys(items)) if (u.includes('archive.org')) delete items[u]
+  // Ya no se consulta Internet Archive por su cuenta, pero se conservan sus enlaces cuando vienen en listas de peliculas.
   const archiveAdded = 0
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
