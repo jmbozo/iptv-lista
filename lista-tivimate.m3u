@@ -359,8 +359,6 @@ https://v2.tustreaming.cl/armoniamovil/index.m3u8
 https://tls-cl.cdnz.cl/televida/live/playlist.m3u8
 #EXTINF:-1 tvg-id="CRTV.cl@SD" tvg-logo="https://i2.paste.pics/bf68b159547597c39574aec9dd7c626a.png" group-title="🇨🇱 Chile",CRTV (Chile) (720p)
 https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8
-#EXTINF:-1 tvg-id="387" tvg-logo="https://cdn.m3u.cl/logo/387_Zona_Play_Radio.png" group-title="🇨🇱 Chile",Zona Play Radio | CL
-https://play.video.serverroom.net/server-xjhz5t/livestream/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="314" tvg-logo="https://cdn.m3u.cl/logo/314_Iquique_TV.png" group-title="🇨🇱 Chile",Iquique TV | CL
 https://origin.skarnetchile.com:8081/iquiquetv-hd/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1293" tvg-logo="https://cdn.m3u.cl/logo/1293_TVM.png" group-title="🇨🇱 Chile",TVM | CL
@@ -401,6 +399,8 @@ https://redirector.dps.live/hls/13festival/index.m3u8?PlaylistM3UCL
 https://redirector.dps.live/hls/13pop/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1032" tvg-logo="https://cdn.m3u.cl/logo/1032_13_Teleseries.png" group-title="🇨🇱 Chile",13 Teleseries | CL
 https://redirector.dps.live/hls/13t/index.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1645" tvg-logo="https://cdn.m3u.cl/logo/1645_CalbucoNet.png" group-title="🇨🇱 Chile",CalbucoNet ✪ | CL
+https://videostream.chileservidores.com:8081/chiloe5/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1747" tvg-logo="https://cdn.m3u.cl/logo/1747_Canal_48HD_Musica_Calbuco_DTV.png" group-title="🇨🇱 Chile",Canal 48HD Musica Calbuco DTV ✪ | CL
 https://183.giatvcdn.com/ssh101/ssh101/canal48/playlist.m3u8
 #EXTINF:-1 tvg-id="1332" tvg-logo="https://cdn.m3u.cl/logo/1332_ClickRadio_cl.png" group-title="🇨🇱 Chile",ClickRadio.cl | CL
@@ -747,6 +747,8 @@ https://andromeda2.trapemn.tv:1936/regionales/vltv.stream/playlist.m3u8?Playlist
 https://unlimited2-cl-isp.dps.live/vtv/vtv.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="73" tvg-logo="https://cdn.m3u.cl/logo/73_VTV_Quillota.png" group-title="🇨🇱 Chile",VTV Quillota | CL
 https://unlimited1-cl-isp.dps.live/vtvquillota/vtvquillota.smil/playlist.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="387" tvg-logo="https://cdn.m3u.cl/logo/387_Zona_Play_Radio.png" group-title="🇨🇱 Chile",Zona Play Radio | CL
+https://play.video.serverroom.net/server-xjhz5t/livestream/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1530" tvg-logo="https://cdn.m3u.cl/logo/1530_13_go.png" group-title="🇨🇱 Chile",13 go ✪ | CL
 https://origin.dpsgo.com/ssai/event/LhHrVtyeQkKZ-Ye_xEU75g/master.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1448" tvg-logo="https://cdn.m3u.cl/logo/1448_13_Realities.png" group-title="🇨🇱 Chile",13 Realities | CL
@@ -761,8 +763,6 @@ https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5
 https://tv.arkeo.cl:1936/bombitv/bombitv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1626" tvg-logo="https://cdn.m3u.cl/logo/1626_C_y_G_TV.png" group-title="🇨🇱 Chile",C y G TV | CL
 https://stream.cygtv.cl/live/cygtv/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1645" tvg-logo="https://cdn.m3u.cl/logo/1645_CalbucoNet.png" group-title="🇨🇱 Chile",CalbucoNet ✪ | CL
-https://videostream.chileservidores.com:8081/chiloe5/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="445" tvg-logo="https://cdn.m3u.cl/logo/445_Camara_de_Diputados.png" group-title="🇨🇱 Chile",Camara de Diputados | CL
 https://tls-cl.cdnz.cl/streamdiptudadosa/live/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="437" tvg-logo="https://cdn.m3u.cl/logo/437_Campo_Abierto_TV.png" group-title="🇨🇱 Chile",Campo Abierto TV | CL
@@ -1423,14 +1423,18 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840102.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840106.ts
 #EXTINF:-1 tvg-id="xtrm.es" tvg-logo="https://logo.m3uassets.com/xtrm.png" group-title="🎬 Cine",XTRM ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840113.ts
-#EXTINF:-1 tvg-id="calle13.es" tvg-logo="https://logo.m3uassets.com/calle13.png" group-title="🎬 Cine",CALLE 13 SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840144.ts
-#EXTINF:-1 tvg-id="canalflixolé1es.es" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/14711.jpg?31778" group-title="🎬 Cine",CANAL FLIXOLé 1 ᴴᴰ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1713934.ts
+#EXTINF:-1 tvg-id="amccrime.es" tvg-logo="https://logo.m3uassets.com/amccrime.png" group-title="🎬 Cine",AMCCRIME ᴿᴬᵂ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1980609.ts
+#EXTINF:-1 tvg-id="axnmovies.es" tvg-logo="https://logo.m3uassets.com/axnmovies.png" group-title="🎬 Cine",AXN MOVIES SD
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840140.ts
+#EXTINF:-1 tvg-id="calle13.es" tvg-logo="https://logo.m3uassets.com/calle13.png" group-title="🎬 Cine",CALLE 13 ᴴᴰ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840171.ts
+#EXTINF:-1 tvg-id="canalflixolé1es.es" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/14711.jpg?31778" group-title="🎬 Cine",CANAL FLIXOLé 1 SD
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1713935.ts
 #EXTINF:-1 tvg-id="canalflixolé2es.es" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/14711.jpg?31778" group-title="🎬 Cine",CANAL FLIXOLé 2 ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1713936.ts
-#EXTINF:-1 tvg-id="comedycentral.es" tvg-logo="https://logo.m3uassets.com/comedycentral.png" group-title="🎬 Cine",COMEDY CENTRAL ᴴᴰ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840172.ts
+#EXTINF:-1 tvg-id="comedycentral.es" tvg-logo="https://logo.m3uassets.com/comedycentral.png" group-title="🎬 Cine",COMEDY CENTRAL SD
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840145.ts
 #EXTINF:-1 tvg-id="darkes.es" tvg-logo="https://logo.m3uassets.com/dark.png" group-title="🎬 Cine",DARK SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840143.ts
 #EXTINF:-1 tvg-id="hollywood.es" tvg-logo="https://logo.m3uassets.com/hollywood.png" group-title="🎬 Cine",HOLLYWOOD SD
@@ -1441,10 +1445,10 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840186.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840182.ts
 #EXTINF:-1 tvg-id="movistarcomedia.es" tvg-logo="https://logo.m3uassets.com/comediapormovistarplus.png" group-title="🎬 Cine",MOVISTAR COMEDIA SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840158.ts
-#EXTINF:-1 tvg-id="movistardrama.es" tvg-logo="https://logo.m3uassets.com/dramapormovistarplus.png" group-title="🎬 Cine",MOVISTAR DRAMA SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840157.ts
-#EXTINF:-1 tvg-id="movistarestrenos.es" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Estrenos_por_Movistar_Plus%2B_2022_logo.svg/3840px-Estrenos_por_Movistar_Plus%2B_2022_logo.svg.png?utm_source=es.wikipedia" group-title="🎬 Cine",MOVISTAR ESTRENOS ᴴᴰ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840181.ts
+#EXTINF:-1 tvg-id="movistardrama.es" tvg-logo="https://logo.m3uassets.com/dramapormovistarplus.png" group-title="🎬 Cine",MOVISTAR DRAMA ᴴᴰ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840184.ts
+#EXTINF:-1 tvg-id="movistarestrenos.es" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Estrenos_por_Movistar_Plus%2B_2022_logo.svg/3840px-Estrenos_por_Movistar_Plus%2B_2022_logo.svg.png?utm_source=es.wikipedia" group-title="🎬 Cine",MOVISTAR ESTRENOS SD
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840153.ts
 #EXTINF:-1 tvg-id="movistarindiees.es" tvg-logo="https://logo.m3uassets.com/indiepormovistarplus.png" group-title="🎬 Cine",MOVISTAR INDIE ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840177.ts
 #EXTINF:-1 tvg-id="movistaroriginaleses.es" tvg-logo="https://logo.m3uassets.com/originalespormovistarplus.png" group-title="🎬 Cine",MOVISTAR ORIGINALES SD
@@ -1988,19 +1992,19 @@ https://ecoteltv.streamseguro.com:5443/LiveApp/streams/streaming.m3u8
 #EXTINF:-1 tvg-id="HCH.hn@SD" tvg-logo="https://i.imgur.com/2CB5ezq.png" group-title="📰 Noticias",HCH (1080p)
 http://190.124.20.69/HCH/playlist.m3u8
 #EXTINF:-1 tvg-id="RCVTV.hn@SD" tvg-logo="https://i.imgur.com/0TEeEFG.jpg" group-title="📰 Noticias",RCV TV (712p)
-https://59d39900ebfb8.streamlock.net/rcv/rcv/playlist.m3u8
+https://59d39900ebfb8.streamlock.net/rcv/rcv/index.m3u8
 #EXTINF:-1 tvg-id="UNETV.hn@SD" tvg-logo="https://i.imgur.com/V9Fpd3Y.png" group-title="📰 Noticias",UNE TV (1080p)
 http://45.166.93.156:9999/play/a0jo/index.m3u8
 #EXTINF:-1 tvg-id="ICNDigital.hn@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/b4b7a3853e26afea2a46bf79853cc73ab9bc29e787de5fe418e0631a2a499e45-256.webp" group-title="📰 Noticias",ICN Digital
 https://streaming.icndigital.com/live_output/icn_live_stream_1.m3u8
 #EXTINF:-1 tvg-id="MilenioTelevision.mx@SD" tvg-logo="https://i.imgur.com/TG1T5Oh.png" group-title="📰 Noticias",Milenio Televisión [HD] (fonte 2)
 https://mdstrm.com/live-stream-playlist/610178c7db32a4112d994650.m3u8
-#EXTINF:-1 tvg-id="AcustikTV.mx@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/17c753b332015b0671f84d164b2929e7048b69be4636c512def86e1df50eef42-256.webp" group-title="📰 Noticias",Acustik TV
-https://s5.mexside.net:1936/clientetv/clientetv/index.m3u8
 #EXTINF:-1 tvg-id="ADN40.mx@SD" tvg-logo="https://i.imgur.com/Og17U9N.png" group-title="📰 Noticias",ADN 40 (720p)
 https://mdstrm.com/live-stream-playlist/60b578b060947317de7b57ac.m3u8
 #EXTINF:-1 tvg-id="PSNCanal452.mx@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/ad569431369a1835b3930628652d4859c75863a94b37823607a96253b5e52e26-256.webp" group-title="📰 Noticias",PSN Canal 45.2
 https://srspsn2.live/live/livestream.m3u8
+#EXTINF:-1 tvg-id="AcustikTV.mx@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/17c753b332015b0671f84d164b2929e7048b69be4636c512def86e1df50eef42-256.webp" group-title="📰 Noticias",Acustik TV
+https://s5.mexside.net:1936/clientetv/clientetv/playlist.m3u8
 #EXTINF:-1 tvg-id="646" tvg-logo="https://cdn.m3u.cl/logo/646_SIZART_Canal_24_Zacatecas.png" group-title="📰 Noticias",SIZART Canal 24 Zacatecas | MX
 https://5ca9af4645e15.streamlock.net/zacatecas/videozacatecas/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1174" tvg-logo="https://cdn.m3u.cl/logo/1174_Canal_66_El_Canal_de_las_Noticias.png" group-title="📰 Noticias",Canal 66 El Canal de las Noticias | MX
@@ -2009,20 +2013,20 @@ https://60417ddeaf0d9.streamlock.net/canal66/smil:canal66.smil/index.m3u8?Playli
 https://5e50264bd6766.streamlock.net/mexiquense2/videomexiquense2/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="RadioAncon.pa@SD" tvg-logo="https://i.imgur.com/xum8PNe.jpg" group-title="📰 Noticias",Radio Ancon (720p)
 https://www.streaming507.net:19360/anconvideo/anconvideo.m3u8
+#EXTINF:-1 tvg-id="Unicanal.py@SD" tvg-logo="https://i.imgur.com/cgTD2TW.png" group-title="📰 Noticias",Unicanal
+http://45.170.130.224:8000/play/a04y/index.m3u8?hls
 #EXTINF:-1 tvg-id="MegaTV.py@SD" tvg-logo="https://i.imgur.com/CaA7l86.png" group-title="📰 Noticias",Mega TV (Paraguay) (1080p)
 https://www.desde-paraguay.com/mega.m3u8
-#EXTINF:-1 tvg-id="Unicanal.py@SD" tvg-logo="https://i.imgur.com/cgTD2TW.png" group-title="📰 Noticias",Unicanal
-http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/72.m3u8
 #EXTINF:-1 tvg-id="A24Paraguay.py@SD" tvg-logo="https://i.imgur.com/XWBmjBk.png" group-title="📰 Noticias",A24 Paraguay (1080p)
 https://a24-live.argosworkspace.com/a24/index.m3u8
 #EXTINF:-1 tvg-id="ABCTVParaguay.py@SD" tvg-logo="https://i.imgur.com/OqfBMGy.png" group-title="📰 Noticias",ABC-TV Paraguay
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/7.m3u8
-#EXTINF:-1 tvg-id="QosqoTimes.pe@SD" tvg-logo="https://i.imgur.com/oWJauwQ.png" group-title="📰 Noticias",Qosqo Times (fonte 2)
-https://stmv2.srvif.com/qtelevision/qtelevision/playlist.m3u8
 #EXTINF:-1 tvg-id="TVPeruNoticias.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/TV_Per%C3%BA_Noticias_-_2019_logo.png/960px-TV_Per%C3%BA_Noticias_-_2019_logo.png" group-title="📰 Noticias",TV Peru Noticias (1080p)
 http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8
 #EXTINF:-1 tvg-id="LatinaNoticias247.pe@SD" tvg-logo="https://assets.rudo.video/assets/latina/live/logoApi_4b43aad719f5bbf7aa2813c2199e6e3e1755620584.png" group-title="📰 Noticias",Latina Noticias 24/7 (1080p)
 https://dai.google.com/linear/hls/event/oYQGDqEGTmGdHE_fz9oLlg/master.m3u8
+#EXTINF:-1 tvg-id="QosqoTimes.pe@SD" tvg-logo="https://i.imgur.com/oWJauwQ.png" group-title="📰 Noticias",Qosqo Times (720p)
+https://live-evg5.tv360.bitel.com.pe/bitel/qosqo/playlist.m3u8
 #EXTINF:-1 tvg-id="RadioUnoTacna.pe@SD" tvg-logo="https://i.imgur.com/PswowQP.png" group-title="📰 Noticias",Radio Uno Tacna (720p)
 https://live-evg7.tv360.bitel.com.pe/bitel/radiounotv/playlist.m3u8
 #EXTINF:-1 tvg-id="RPPTV.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/36/RPP_logo.png" group-title="📰 Noticias",RPP TV (1080p)
@@ -2045,6 +2049,8 @@ https://stream1.28tv.online/TeleNewsCanal40/playlist.m3u8
 https://soportedvb.click:3620/live/deultimominutomedialive.m3u8
 #EXTINF:-1 tvg-id="RNN.do@DOS" tvg-logo="https://i.imgur.com/12Z9qPw.png" group-title="📰 Noticias",RNN DOS (1080p)
 https://live.obitv.com.do/canal67.m3u8
+#EXTINF:-1 tvg-id="UN24.ve@SD" tvg-logo="https://i.imgur.com/nGJlulj.png" group-title="📰 Noticias",UN24 (720p)
+https://59d39900ebfb8.streamlock.net/untv-720/untv-720/playlist.m3u8
 #EXTINF:-1 tvg-id="Telesur.ve@English" tvg-logo="https://i.imgur.com/P50VjRX.png" group-title="📰 Noticias",Telesur English (480p)
 https://mblenmain01.telesur.ultrabase.net/mblivev3/480p/playlist.m3u8
 #EXTINF:-1 tvg-id="CanalI.ve@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/548cb11b2aea83c840dd96264ab9b897fff2a9432ca49c3a9790e5a94e9efc4e-256.webp" group-title="📰 Noticias",Canal I
@@ -2465,8 +2471,6 @@ https://media.cdnvid.com/public/an24tv.m3u8
 http://38.3.176.165:15002/play/a00v/index.m3u8
 #EXTINF:-1 group-title="📰 Noticias",Movistar Informa SD (MP2)
 http://177.53.152.117:8000/play/a04i/index.m3u8
-#EXTINF:-1 group-title="📰 Noticias",UN24 SD (MP2)
-http://200.59.191.177:8000/play/a00g/index.m3u8?hls
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/cgtn-int.png" group-title="📰 Noticias",51 CGTN 1
 http://190.108.83.69:8000/play/a07h/index.m3u8
 #EXTINF:-1 tvg-logo="https://cdn.m3u.cl/logo/1035_Cooperativa.png" group-title="📰 Noticias",Cooperativa 1
@@ -2541,8 +2545,8 @@ https://5ad482a77183d.streamlock.net/rodrigotvbrusque.com.br/5d880199c902eb4a1e8
 https://cdn.jmvstream.com/w/LVW-9730/LVW9730_LmUwslM8jt/playlist.m3u8
 #EXTINF:-1 tvg-id="tvp-culiacan-sinaloa" tvg-logo="https://i.imgur.com/uX1S3kt.png" group-title="📰 Noticias",TVP Culiacán (Sinaloa)
 https://5ca3e84a76d30.streamlock.net/gpacifico1/gpculiacan.smil/.m3u8
-#EXTINF:-1 tvg-id="tvp-los-mochis-sinaloa" tvg-logo="https://i.imgur.com/uX1S3kt.png" group-title="📰 Noticias",TVP Los Mochis (Sinaloa)
-https://5ca3e84a76d30.streamlock.net/gpacifico2/mochis.smil/.m3u8
+#EXTINF:-1 tvg-id="tvp-mazatlan-sinaloa" tvg-logo="https://i.imgur.com/uX1S3kt.png" group-title="📰 Noticias",TVP Mazatlán (Sinaloa)
+https://5ca3e84a76d30.streamlock.net/gpacifico4/mazatlan.smil/.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/CINECITY2023/cinecity/refs/heads/cinecity.net/logos/buenos-aires/CHtelefe.png" group-title="📰 Noticias",✔ Telefe OP (opc4)
 http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/108795
 #EXTINF:-1 tvg-id="6231ede1be5b460007f91bc1" tvg-logo="https://images.pluto.tv/channels/6231ede1be5b460007f91bc1/logo.png?fit=fill&fm=png&h=80&w=280" group-title="📰 Noticias",CBS News 24/7
@@ -3618,7 +3622,7 @@ https://cdn-aovivo-atualplay.nxtv.com.br/BAND_SPORTS/index.m3u8
 #EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" group-title="🧸 Infantil",Disney Jr. Latin America [SD]
 http://190.93.224.42/DISNEY-JR/index.m3u8
 #EXTINF:-1 tvg-id="DisneyChannelLatinAmerica.ar@Center" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg" group-title="🧸 Infantil",Disney Channel Latin America Center (1080p)
-http://181.78.8.199:8000/play/a0dn/index.m3u8#EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@South" tvg-logo="https://i.imgur.com/zRMgrOj.png" group-title="Kids",Disney Jr. Latin America South
+http://181.78.8.199:8000/play/a0dn/index.m3u8
 #EXTINF:-1 tvg-id="DisneyChannelLatinAmerica.ar@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg" group-title="🧸 Infantil",Disney Channel Latin America Mexico (720p)
 http://45.166.93.156:9999/play/a0f3/index.m3u8
 #EXTINF:-1 tvg-id="PlimPlim.ar" tvg-logo="https://i.imgur.com/yxqYnSA.png" group-title="🧸 Infantil",Plim Plim
@@ -3646,7 +3650,7 @@ https://cablered.iptvperu.tv:1936/cablered/zoomoo_new/playlist.m3u8
 #EXTINF:-1 tvg-id="123TV.ve@SD" tvg-logo="https://i.imgur.com/xXGeZms.png" group-title="🧸 Infantil",123TV (480p)
 http://200.59.191.177:8000/play/a0lb/index.m3u8
 #EXTINF:-1 tvg-id="ExtremaKidsTV.cr@HD" tvg-logo="https://www.vivalivetv.com/public/files/shows/0/1/3027-294x165-FFFFFF.jpg" group-title="🧸 Infantil",Extrema Kids TV (1080p) [Not 24/7]
-https://627bb251f23c7.streamlock.net:444/ExtremaKids/ExtremaKids/index.m3u8
+https://627bb251f23c7.streamlock.net:444/ExtremaKids/ExtremaKids/playlist.m3u8
 #EXTINF:-1 tvg-id="JuniorTechnologiaTV.do@HD" tvg-logo="https://www.vivalivetv.com/public/files/shows/0/1/3812-294x165-FFFFFF.jpg" group-title="🧸 Infantil",Junior Technologia TV (1080p) [Not 24/7]
 https://streamunoapp.com:3616/live/juniorrodrigueztvlive.m3u8
 #EXTINF:-1 tvg-id="ChinolaTV.do@SD" tvg-logo="https://i.imgur.com/ybud4dI.png" group-title="🧸 Infantil",Chinola TV (1080p) [Not 24/7]
@@ -3691,6 +3695,8 @@ https://tr.live.clarovtrcdn.vtrplay.com/disneyjrhdchi/vxfmt=dp/playlist.m3u8?dev
 https://streamer1.streamhost.org/salive/logoskidsH/playlist.m3u8
 #EXTINF:-1 tvg-id="ToonGoggles.us@SD" tvg-logo="https://i.imgur.com/JMnxswq.png" group-title="🧸 Infantil",Toon Goggles en Espanol [HD]
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=771
+#EXTINF:-1 tvg-id="BabyFirst.us@Spanish" tvg-logo="https://i.imgur.com/WxLHBwu.png" group-title="🧸 Infantil",BabyFirst Spanish [SD] (fonte 4)
+http://181.78.106.127:5000/play/a0sa/index.m3u8
 #EXTINF:-1 tvg-id="BabyFirst.us@US" tvg-logo="https://i.imgur.com/WxLHBwu.png" group-title="🧸 Infantil",BabyFirst
 https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8
 #EXTINF:-1 group-title="🧸 Infantil",GOSPEL CARTOON
@@ -3763,12 +3769,12 @@ http://190.211.172.154:8965/play/Nickelodeon/index.m3u8
 http://45.70.168.162:12316/play/a02a/index.m3u8
 #EXTINF:-1 tvg-id="retromagico-senal-2" tvg-logo="https://regionnet.com.ar/wp-content/uploads/2019/11/Logomagic96-450x401.png" group-title="🧸 Infantil",RetroMagico · señal 2
 https://183.giatvcdn.com/ssh101/ssh101/retromagicocnl/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/disney_junior.png" group-title="🧸 Infantil",Disney Junior Latin America
+http://190.60.32.178:8178/play/a0j0/index.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/cartoon_network.png" group-title="🧸 Infantil",Cartoon Network Latin
 https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BD/cartoon_network_latin_7e623178.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/cartoon_network.png" group-title="🧸 Infantil",Cartoon Network Latin America
 https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BD/cartoon_network_latin_america_d8001a31.m3u8
-#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/disney_junior.png" group-title="🧸 Infantil",Disney Junior Latin America
-https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BD/disney_junior_latin_america_29a13f6c.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/impacto_televisión.png" group-title="🧸 Infantil",Impacto Televisión
 https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BD/impacto_televisin_949d699e.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/fc/Angry_Birds_logos.png" group-title="🧸 Infantil",ANGRY BIRDS
@@ -4287,8 +4293,6 @@ https://stream-gtlc.telecentro.net.ar/hls/musictophls/main.m3u8#t=0.1
 https://smt-usr-edge02.sensa.com.ar/output/ET-01/Cadena3/master.m3u8
 #EXTINF:-1 tvg-id="RadioLatina.ar" tvg-logo="https://github.com/CINECITY2023/cinecity/blob/cinecity.net/logos/radio-en-vivo/CHlatina.png?raw=true" group-title="🎵 Música",Radio Latina 101.1 🇦🇷 (Op. 1)
 https://stream-gtlc.telecentro.net.ar/hls/latinatvhls/0/playlist.m3u8?uid=aaefb8b7188f6d9d693b207f5cf9c240
-#EXTINF:-1 tvg-id="1360" tvg-logo="https://cdn.m3u.cl/logo/1360_Ingenio_FM.png" group-title="🎵 Música",Ingenio FM | AR
-https://videostream.shockmedia.com.ar:19360/ingeniofm/ingeniofm.m3u8
 #EXTINF:-1 tvg-id="24" tvg-logo="https://cdn.m3u.cl/logo/24_Music_Top.png" group-title="🎵 Música",Music Top | AR
 https://stream-gtlc.telecentro.net.ar/hls/musictophls/main.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="273" tvg-logo="https://cdn.m3u.cl/logo/273_Canal_907_FM_Comunicar.png" group-title="🎵 Música",Canal 907 FM Comunicar | AR
@@ -4297,6 +4301,8 @@ https://panel.host-live.com:19360/canal907/canal907.m3u8?PlaylistM3UCL
 https://streamtv12.ddns.net:5443/LiveApp/streams/193945633734205616732920.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1460" tvg-logo="https://cdn.m3u.cl/logo/1460_FM_Universo.png" group-title="🎵 Música",FM Universo | AR
 https://183.giatvcdn.com/giatv/giatv-universotv/universotv/chunks.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1360" tvg-logo="https://cdn.m3u.cl/logo/1360_Ingenio_FM.png" group-title="🎵 Música",Ingenio FM | AR
+https://videostream.shockmedia.com.ar:19360/ingeniofm/ingeniofm.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1130" tvg-logo="https://cdn.m3u.cl/logo/1130_Mas_FM.png" group-title="🎵 Música",Mas FM | AR
 https://vivo.solumedia.com:19360/masfm/masfm.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1558" tvg-logo="https://cdn.m3u.cl/logo/1558_Neo_Net_Music.png" group-title="🎵 Música",Neo Net Music | AR
@@ -4387,8 +4393,6 @@ https://online.hechosecuador.com:5443/WebRTCApp/streams/Rocafuerte.m3u8
 https://tvdatta.com:3578/live/antenaunolive.m3u8
 #EXTINF:-1 tvg-id="ConcertChannel.sv" tvg-logo="https://images.pluto.tv/channels/6868152657543d1f8be4ece3/featuredImage_1751652185795.jpg" group-title="🎵 Música",Concert Channel (Internacional)
 https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99992075
-#EXTINF:-1 tvg-id="HTV.sv" tvg-logo="https://www.kindpng.com/picc/m/458-4585853_htv-logo-hd-png-download.png" group-title="🎵 Música",HTV SD (Opc.2)
-http://167.250.223.26:9998/play/a02i/index.m3u8
 #EXTINF:-1 tvg-id="RadioCoatanCanal21.gt@SD" tvg-logo="https://i.imgur.com/569xc5o.png" group-title="🎵 Música",Radio Coatan Canal 21
 https://s2.tvdatta.com:3112/hybrid/play.m3u8
 #EXTINF:-1 tvg-id="CanalTVRadioMayaTGBA.gt@SD" tvg-logo="https://i.imgur.com/kORStT1.png" group-title="🎵 Música",Canal TV Radio Maya TGBA (480p)
@@ -4397,10 +4401,10 @@ https://s.emisoras.tv:8081/radiomaya/playlist.m3u8
 https://www.idealfm104-7.com/hls/0/stream.m3u8
 #EXTINF:-1 tvg-id="RadioFiestadeMilagrosTV.hn@SD" tvg-logo="https://i.imgur.com/hqYPAYL.png" group-title="🎵 Música",Radio Fiesta de Milagros TV
 https://tv.webmedialive.com/fiestatv/live/playlist.m3u8
+#EXTINF:-1 tvg-id="LaTop1077.hn@SD" tvg-logo="https://i.imgur.com/vgHhh1W.jpg" group-title="🎵 Música",La Top 107.7 (720p)
+https://59d39900ebfb8.streamlock.net/top107/top107/index.m3u8
 #EXTINF:-1 tvg-id="LaTop1029.hn@SD" tvg-logo="https://i.imgur.com/ZqwLPag.jpg" group-title="🎵 Música",La Top 102.9 (720p)
 https://59d39900ebfb8.streamlock.net/top102/top102/index.m3u8
-#EXTINF:-1 tvg-id="LaTop1077.hn@SD" tvg-logo="https://i.imgur.com/vgHhh1W.jpg" group-title="🎵 Música",La Top 107.7 (720p)
-https://59d39900ebfb8.streamlock.net/top107/top107/playlist.m3u8
 #EXTINF:-1 tvg-id="ImagenFM1051.hn@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/678e4e2fe5ea93cf40ff5b10239e7eab37e8e1f44578f61e7c8a003741184ce4-256.webp" group-title="🎵 Música",Imagen FM 105.1
 https://streaming.imagenfm105-1.com/hls/stream.m3u8
 #EXTINF:-1 tvg-id="LoboTV.mx@SD" tvg-logo="https://i.imgur.com/3fA50RJ.png" group-title="🎵 Música",Lobo TV (720p)
@@ -4427,10 +4431,10 @@ https://sistemastr.tropicalmoonmedia.com/live/7C452409423F57ADC960F6405635267F/7
 https://www.streaming507.net:19360/videotropiq/videotropiq.m3u8
 #EXTINF:-1 tvg-id="RadioHogar.pa@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/fd230468f5709db3c8f4045cc55b4ffad5a5ea7bedc40032327b73c96d25f60f-256.webp" group-title="🎵 Música",Radio Hogar
 https://www.streaming507.net:19360/videoradiohogar/videoradiohogar.m3u8
-#EXTINF:-1 tvg-id="AGRFMTV.py@SD" tvg-logo="https://i.imgur.com/tg6EjTU.png" group-title="🎵 Música",AGR FM TV (720p)
-https://tigocloud.desdeparaguay.net/agrtv/agrtv/index.m3u8
 #EXTINF:-1 tvg-id="RadioGuairaTV.py@SD" tvg-logo="https://i.imgur.com/kLanG1t.jpeg" group-title="🎵 Música",Radio Guaira TV
 https://tvdatta.com:3991/live/guairatvlive.m3u8
+#EXTINF:-1 tvg-id="AGRFMTV.py@SD" tvg-logo="https://i.imgur.com/tg6EjTU.png" group-title="🎵 Música",AGR FM TV (720p)
+https://tigocloud.desdeparaguay.net/agrtv/agrtv/playlist.m3u8
 #EXTINF:-1 tvg-id="LosAngelesTVRadio.py@SD" tvg-logo="https://i.imgur.com/CaNdkpJ.jpeg" group-title="🎵 Música",Los Angeles TV Radio
 https://stmv6.voxtvhd.com.br/losangeles/losangeles/playlist.m3u8
 #EXTINF:-1 tvg-id="RadioColmenar925FM.py@SD" tvg-logo="https://i.imgur.com/LniNLO1.jpeg" group-title="🎵 Música",Radio Colmenar 92.5 FM
@@ -4488,7 +4492,7 @@ https://streamunoapp.com:3809/live/siembratvlive.m3u8
 #EXTINF:-1 tvg-id="LaElegidaTelevision.uy@SD" tvg-logo="https://i.imgur.com/zdrbjDc.png" group-title="🎵 Música",La Elegida Television
 https://stmv.gmpro.top/laelegidatv/laelegidatv/playlist.m3u8
 #EXTINF:-1 tvg-id="LaPuraCremaTelevision.ve@SD" tvg-logo="https://i.imgur.com/EJf1eRt.png" group-title="🎵 Música",LaPuraCrema Television (1080p)
-https://streaming5.globalhostla.com/rtplive/lapuracrema/playlist.m3u8
+https://streaming5.globalhostla.com/rtplive/lapuracrema/index.m3u8
 #EXTINF:-1 tvg-id="BTATV.ve@SD" tvg-logo="https://i.imgur.com/vygOosC.png" group-title="🎵 Música",BTA TV (720p)
 https://cloud.fastchannel.es/manifiest/hls/prog9/btatv.m3u8
 #EXTINF:-1 tvg-id="1727" tvg-logo="https://cdn.m3u.cl/logo/1727_Rewind_Music_Channel.png" group-title="🎵 Música",Rewind Music Channel | VE
@@ -4721,6 +4725,8 @@ https://lotus.stingray.com/manifest/ose-190ads-montreal/samsungtvplus/master.m3u
 https://cdnbarinas.tvzamora.com/mtv/playlist.m3u8
 #EXTINF:-1 tvg-id="RadioyTelevisionMarti.us@SD" tvg-logo="https://i.imgur.com/J2ZMa4g.png" group-title="🎵 Música",Radio y Television Marti (720p)
 https://ocb-ingest.akamaized.net/hls/live/2037032/tvmc01/playlist.m3u8
+#EXTINF:-1 tvg-id="HTV.us@SD" tvg-logo="https://i.imgur.com/NlKFNHS.png" group-title="🎵 Música",HTV (1080p)
+http://190.121.140.222:8081/HTV/index.m3u8
 #EXTINF:-1 tvg-id="MiMusicaPopular.us@SD" tvg-logo="https://i.imgur.com/auW6Ve1.png" group-title="🎵 Música",Mi Musica Popular (1080p)
 http://45.226.205.96:48000/play/a0f8/index.m3u8
 #EXTINF:-1 tvg-id="WOXTV.us@SD" tvg-logo="https://image.roku.com/developer_channels/prod/7e6a7c4835ec344de629865f7a36feb4058001e7a3d9bc8dd0d1f3dc8e754cd7.png" group-title="🎵 Música",WOX TV (1080p)
@@ -4785,8 +4791,8 @@ https://cdn.40mediagroup.com/live/c7eds/Totalmusic_80s/SA_LIVE_hls_enc/master.m3
 https://cdn.40mediagroup.com/live/c7eds/Totalmusic_00s/SA_LIVE_hls_enc/master.m3u8
 #EXTINF:-1 tvg-logo="https://cdn.m3u.cl/logo/1476_Urban_Pro_DJ.png" group-title="🎵 Música",Urban Pro DJ
 https://vdochile.com:3115/hybrid/play.m3u8
-#EXTINF:-1 tvg-logo="https://cdn.m3u.cl/logo/1632_Urban_TV.png" group-title="🎵 Música",Urban TV
-https://sistemastr.tropicalmoonmedia.com/live/219197C7B6902B1A4D33D19600E9BE7A/4.m3u8
+#EXTINF:-1 tvg-logo="https://www.vivalivetv.com/public/files/shows/0/1/2211-294x165-FFFFFF.jpg" group-title="🎵 Música",Urbantv
+https://sistemastr.tropicalmoonmedia.com/live/56BE17DB16EB76C9F2DDB8346F4DFA4E/4.m3u8
 #EXTINF:-1 tvg-logo="https://cdn.m3u.cl/logo/1291_Voice_Over_Radio_TV.png" group-title="🎵 Música",Voice Over Radio
 https://cloudvideo.servers10.com:8081/8198/rewind-3600.m3u8
 #EXTINF:-1 tvg-logo="https://i.ytimg.com/vi/Ufsk_uKLFwo/maxresdefault.jpg" group-title="🎵 Música",Winner Music
@@ -4977,8 +4983,6 @@ https://amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk-apopw.amagi.tv/
 https://d1k3vzh2ivy22k.cloudfront.net/Historia.m3u8
 #EXTINF:-1 tvg-id="mplusdocumentaleses.es" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/da/Animated-Flag-Spain.gif" group-title="📚 Documentales",#### ES| DOCUMENTALES VIP SD ####
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839898.ts
-#EXTINF:-1 tvg-id="amccrime.es" tvg-logo="https://logo.m3uassets.com/amccrime.png" group-title="📚 Documentales",AMC CRIME SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839890.ts
 #EXTINF:-1 tvg-id="bbcfood.es" tvg-logo="https://logo.m3uassets.com/bbcfood.png" group-title="📚 Documentales",BBC FOOD ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579774.ts
 #EXTINF:-1 tvg-id="bbchistoryes.es" tvg-logo="https://logo.m3uassets.com/history.png" group-title="📚 Documentales",BBC HISTORY SD
@@ -5234,7 +5238,7 @@ https://guapa-live.argosworkspace.com/guapa/index.m3u8
 #EXTINF:-1 tvg-id="SenalesTV.do@SD" tvg-logo="https://i.imgur.com/7Zr79F2.png" group-title="🍳 Cocina y estilo de vida",Senales TV
 https://live.dionelysterrero.com/senalestv/stream.m3u8
 #EXTINF:-1 tvg-id="PlousTV.ve@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/a0b280a99ba7c8efacbdb17232a9beea4d1114e08874f2d595c97823a04211fa-256.webp" group-title="🍳 Cocina y estilo de vida",Plous TV
-https://vcp.myplaytv.com/glowtv/glowtv/index.m3u8
+https://vcp.myplaytv.com/glowtv/glowtv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://yt3.googleusercontent.com/ytc/APkrFKb6DZpbxOMbN_VANCdenLck4ceg7gxMk5tnkjmM=s200" group-title="🍳 Cocina y estilo de vida",Andalucía Cocina
 https://cloud.fastchannel.es/mic/manifiest/hls/acocina/acocina.m3u8
 #EXTINF:-1 tvg-id="gusto-tv-new" group-title="🍳 Cocina y estilo de vida",Gusto TV
@@ -5399,8 +5403,6 @@ https://unlimited1-us.dps.live/carastv/carastv.smil/playlist.m3u8
 http://coninfo.net:1935/9linklivert/smil:9linkmultibr.smil/index.m3u8
 #EXTINF:-1 tvg-id="CorreaRadiovision.ar@SD" tvg-logo="https://i.imgur.com/bNCGzjf.jpeg" group-title="📡 Variedades · Latinoamérica",Correa Radiovision (720p)
 https://stream.arcast.net:4443/correadigital/canal12/index.m3u8
-#EXTINF:-1 tvg-id="Canal12VenadoTuerto.ar@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/0f52325525495844a169ea5ae62ab654f65caa69b204a38a8006ed4c308e1fbd-256.webp" group-title="📡 Variedades · Latinoamérica",Canal 12 Venado Tuerto
-https://nd106.republicaservers.com:4433/hls/diegologonitv/playlist.m3u8
 #EXTINF:-1 tvg-id="CorrientesTV.ar@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/137a4f61a61c59437a565b3ef9cca5f43b5ba6770573e4ada733c999be3d3f49-256.webp" group-title="📡 Variedades · Latinoamérica",Corrientes TV
 https://617c5175c970b.streamlock.net:4444/13max2/live13maxtv2026/index.m3u8
 #EXTINF:-1 tvg-id="TVCanal72.ar@SD" tvg-logo="https://tvcanal72.com.ar/wp-content/uploads/2022/08/LOGO-CANAL-72-1-1024x256.png" group-title="📡 Variedades · Latinoamérica",TV Canal 72
@@ -5441,6 +5443,8 @@ https://stream.arcast.com.ar/ecotv/ngrp:ecotv_all/playlist.m3u8
 https://iptv.ixfo.com.ar:30443/live-HD/MISIONES4/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal4VillaDolores.ar@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/fe308a1388023d96c743a4db44e1e2eced96890b3c64663e84af0fc12b47dd7a-256.webp" group-title="📡 Variedades · Latinoamérica",Canal 4 Villa Dolores
 https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8
+#EXTINF:-1 tvg-id="Canal12VenadoTuerto.ar@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/0f52325525495844a169ea5ae62ab654f65caa69b204a38a8006ed4c308e1fbd-256.webp" group-title="📡 Variedades · Latinoamérica",Canal 12 Venado Tuerto
+https://nd106.republicaservers.com:4433/hls/diegologonitv/index.m3u8
 #EXTINF:-1 tvg-id="5tv.ar@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/77a684c006e1374ca90db72cd6cb271f82c9080345e4c785db17036bc3da4702-256.webp" group-title="📡 Variedades · Latinoamérica",5tv
 https://617c5175c970b.streamlock.net:4444/tvcinco/live1/playlist.m3u8
 #EXTINF:-1 tvg-id="Warner.ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/world-latin-america/warner-channel-lam.png?raw=true" group-title="📡 Variedades · Latinoamérica",Warner Channel 🇦🇷 (Op. 6)
@@ -5449,8 +5453,6 @@ http://181.209.38.115:8000/play/a01h/index.m3u8
 http://138.121.113.213:8001/play/a09h
 #EXTINF:-1 tvg-id="NetTV.ar" tvg-logo="http://verlateleonline.weebly.com/uploads/5/1/3/4/51344345/net-tv.png" group-title="📡 Variedades · Latinoamérica",NET TV 27.2
 https://unlimited1-us.dps.live/nettv/nettv.smil/nettv/livestream2/chunks.m3u8
-#EXTINF:-1 tvg-id="Telemax.ar" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Telemax_Argentina_%282018%29.png/800px-Telemax_Argentina_%282018%29.png" group-title="📡 Variedades · Latinoamérica",TELEMAX
-https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8#t=0.1
 #EXTINF:-1 tvg-id="ChacraTV.ar@SD" tvg-logo="https://i.imgur.com/gy7AEfO.png" group-title="📡 Variedades · Latinoamérica",Chacra TV (1080p)
 https://media.cdnvid.com/public/1tgsjc7hs1kv.m3u8
 #EXTINF:-1 tvg-id="canalluz.ar" tvg-logo="https://i.imgur.com/ewsQlQR.png" group-title="📡 Variedades · Latinoamérica",REL | Canal Luz
@@ -5479,12 +5481,12 @@ https://nd106.republicaservers.com/hls/c8094/playlist.m3u8
 https://stream.arcast.com.ar/tributv/tributv/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="297" tvg-logo="https://cdn.m3u.cl/logo/297_TV_Mana.png" group-title="📡 Variedades · Latinoamérica",TV Mana | AR
 https://w2.manasat.com/tvmana-ar/smil:tvmana-ar.smil/index.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1709" tvg-logo="https://cdn.m3u.cl/logo/1709_Canal_5_TV_Tandil.png" group-title="📡 Variedades · Latinoamérica",Canal 5 TV Tandil | AR
-https://stmvideo1.livecastv.com/madmultimedios/madmultimedios/playlist.m3u8
 #EXTINF:-1 tvg-id="264" tvg-logo="https://cdn.m3u.cl/logo/264_Canal_7_Jujuy.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Jujuy | AR
 https://stream.arcast.live/canal7jujuy/ngrp:canal7jujuy_all/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1350" tvg-logo="https://cdn.m3u.cl/logo/1350_Canal_7_Santiago_del_Estero.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Santiago del Estero | AR
 https://stream.arcast.com.ar/envivo/castv/index.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="203" tvg-logo="https://cdn.m3u.cl/logo/203_Catamarca_TV.png" group-title="📡 Variedades · Latinoamérica",Catamarca TV | AR
+https://stream.arcast.com.ar/canal7catamarca/ngrp:canal7catamarca_all/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1353" tvg-logo="https://cdn.m3u.cl/logo/1353_Ciudad_TV_Resistencia.png" group-title="📡 Variedades · Latinoamérica",Ciudad TV Resistencia | AR
 https://617c5175c970b.streamlock.net:4444/chacodxdtv/livenew/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="303" tvg-logo="https://cdn.m3u.cl/logo/303_Eco_TV.png" group-title="📡 Variedades · Latinoamérica",Eco TV | AR
@@ -5575,6 +5577,8 @@ https://stream.arcast.com.ar/canal5picotruncado/canal5picotruncado/playlist.m3u8
 https://stream.arcast.com.ar/c5sf/c5sf/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1138" tvg-logo="https://cdn.m3u.cl/logo/1138_Canal_5_Tucuman.png" group-title="📡 Variedades · Latinoamérica",Canal 5 Tucuman | AR
 https://videohd.live:19360/8090/8090.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1709" tvg-logo="https://cdn.m3u.cl/logo/1709_Canal_5_TV_Tandil.png" group-title="📡 Variedades · Latinoamérica",Canal 5 TV Tandil | AR
+https://stmvideo1.livecastv.com/madmultimedios/madmultimedios/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="262" tvg-logo="https://cdn.m3u.cl/logo/262_Canal_6_Posadas.png" group-title="📡 Variedades · Latinoamérica",Canal 6 Posadas | AR
 https://iptv.ixfo.com.ar:30443/live/c6digital/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1401" tvg-logo="https://cdn.m3u.cl/logo/1401_Canal_7_Neuquen.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Neuquen | AR
@@ -5599,8 +5603,6 @@ https://smt-usr-edge01.sensa.com.ar/output/COR/CaroyaCoopH/track_0_3000/playlist
 https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1603" tvg-logo="https://cdn.m3u.cl/logo/1603_Caras_TV.png" group-title="📡 Variedades · Latinoamérica",Caras TV | AR
 https://unlimited1-cl-isp.dps.live/carastv/carastv.smil/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="203" tvg-logo="https://cdn.m3u.cl/logo/203_Catamarca_TV.png" group-title="📡 Variedades · Latinoamérica",Catamarca TV | AR
-https://stream.arcast.com.ar/canal7catamarca/ngrp:canal7catamarca_all/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="279" tvg-logo="https://cdn.m3u.cl/logo/279_Chaco_TV.png" group-title="📡 Variedades · Latinoamérica",Chaco TV | AR
 https://wowzasrv.chaco.gov.ar/Streamtv/chacotv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1132" tvg-logo="https://cdn.m3u.cl/logo/1132_Ciudad_Magica_TV.png" group-title="📡 Variedades · Latinoamérica",Ciudad Magica TV | AR
@@ -5729,8 +5731,6 @@ https://stmv1.deportetotal.com.bo/demo/demo/playlist.m3u8
 https://master.tucableip.com/tvhome/index.m3u8
 #EXTINF:-1 tvg-id="BoliviaMixTV.bo" tvg-logo="https://i.ibb.co/6RbWMwMx/65Mixbo.jpg" group-title="📡 Variedades · Latinoamérica",Bolivia Mix TV
 https://183.giatvcdn.com/giatv/giatv-NEOGOGOPLAY/NEOGOGOPLAY/chunks.m3u8
-#EXTINF:-1 tvg-id="CEACOMTV.bo" tvg-logo="https://i.imgur.com/hutdRfk.png" group-title="📡 Variedades · Latinoamérica",CEACOM TV (Alt. 2)
-https://eu1.servers10.com:8081/ceacom/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="CTV.bo" tvg-logo="https://ctvbolivia.com/wp-content/uploads/2026/06/Red-Nacional.png" group-title="📡 Variedades · Latinoamérica",CTV Bolivia (Alt. 2)
 https://streaming.ctvbolivia.com/app/ctv/medialist_16850150997075983627_hls.m3u8
 #EXTINF:-1 tvg-id="FacetasDeportivas.bo" tvg-logo="https://i.ibb.co/3m1Gv69w/FTV-HD.jpg" group-title="📡 Variedades · Latinoamérica",Facetas Deportivas
@@ -5939,8 +5939,6 @@ https://vs20.live.opencaster.com/diego_57244803/index.m3u8
 https://co.ejeserver.com/live/mcitelevision.m3u8
 #EXTINF:-1 tvg-id="137" tvg-logo="https://cdn.m3u.cl/logo/137_Tele_Islas.png" group-title="📡 Variedades · Latinoamérica",Tele Islas | CO
 https://5ab772334c39c.streamlock.net/live-teleislas/_definst_/teleislas/index.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="113" tvg-logo="https://cdn.m3u.cl/logo/113_Cali_TV.png" group-title="📡 Variedades · Latinoamérica",Cali TV | CO
-https://5ab772334c39c.streamlock.net/live-calitv/_definst_/calitv1/playlist.m3u8
 #EXTINF:-1 tvg-id="4" tvg-logo="https://cdn.m3u.cl/logo/4_Retro_Plus_TV.png" group-title="📡 Variedades · Latinoamérica",Retro Plus TV | CL
 https://video06.logicahost.com.br/aretroplustv01/aretroplustv01/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="CanalInstitucional.co@SD" group-title="📡 Variedades · Latinoamérica",Canal Institucional (720p)
@@ -5955,6 +5953,8 @@ http://201.216.147.90:8729/play/a01v
 https://video.ejeserver.com/live/cncbuga.m3u8
 #EXTINF:-1 tvg-id="Canal55TelemoriscoTV.co@SD" group-title="📡 Variedades · Latinoamérica",Canal 55 Telemorisco TV (720p)
 http://canal.mediaserver.com.co/live/telemorisco.m3u8
+#EXTINF:-1 tvg-id="113" tvg-logo="https://cdn.m3u.cl/logo/113_Cali_TV.png" group-title="📡 Variedades · Latinoamérica",Cali TV | CO
+https://5ab772334c39c.streamlock.net/live-calitv/_definst_/calitv1/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="120" tvg-logo="https://cdn.m3u.cl/logo/120_Canal_Institucional.png" group-title="📡 Variedades · Latinoamérica",Canal Institucional | CO
 https://streaming.rtvc.gov.co/TV_CanalInstitucional_live/smil:live.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="122" tvg-logo="https://cdn.m3u.cl/logo/122_Canal_Vision_Dorada.png" group-title="📡 Variedades · Latinoamérica",Canal Visión Dorada | CO
@@ -5991,10 +5991,10 @@ https://5eac7b031d945.streamlock.net/COLOSAL/COLOSAL/index.m3u8
 http://191.102.39.254:5000/live/5up3r5/playlist.m3u8
 #EXTINF:-1 tvg-id="XperTV.cr@SD" tvg-logo="https://i.imgur.com/0Aftiln.png" group-title="📡 Variedades · Latinoamérica",XperTV (1080p)
 http://45.163.139.42:8000/play/a02x/index.m3u8
+#EXTINF:-1 tvg-id="GuatusoTV.cr@SD" tvg-logo="https://www.grupodgrajal.com/images/logoguatusochannel.png" group-title="📡 Variedades · Latinoamérica",Guatuso TV (720p)
+https://5cf4a2c2512a2.streamlock.net/8176/8176/index.m3u8
 #EXTINF:-1 tvg-id="NicoyaTV.cr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/b009e942b3b9317c4b4d1e4a3c93e3d7baa8be52406bc9a7aba1dc04972623be-256.webp" group-title="📡 Variedades · Latinoamérica",NicoyaTV
 https://59ef525c24caa.streamlock.net/nicoyatv/nicoyatv/index.m3u8
-#EXTINF:-1 tvg-id="GuatusoTV.cr@SD" tvg-logo="https://www.grupodgrajal.com/images/logoguatusochannel.png" group-title="📡 Variedades · Latinoamérica",Guatuso TV (720p)
-https://5cf4a2c2512a2.streamlock.net/8176/8176/playlist.m3u8
 #EXTINF:-1 tvg-id="TicaVision.cr@SD" tvg-logo="https://i.imgur.com/mev90pC.jpg" group-title="📡 Variedades · Latinoamérica",TicaVision (1080p)
 https://5eac7b031d945.streamlock.net/TICAVISION/TICAVISION/playlist.m3u8
 #EXTINF:-1 tvg-id="ZurquiTV.cr@SD" tvg-logo="https://i.imgur.com/XvktUBB.jpg" group-title="📡 Variedades · Latinoamérica",Zurqui TV (720p)
@@ -6239,8 +6239,6 @@ https://s.emisoras.tv:8081/metrotv/index.m3u8
 https://stmv2.srvif.com/rsvhonduras/rsvhonduras/playlist.m3u8
 #EXTINF:-1 tvg-id="Telemas.hn@SD" tvg-logo="https://i.imgur.com/eORs1yt.jpg" group-title="📡 Variedades · Latinoamérica",Telemas (1080p)
 https://s.emisoras.tv:8081/telemas/playlist.m3u8
-#EXTINF:-1 tvg-id="Canal7TalangaVision.hn@SD" tvg-logo="https://i.ibb.co/0cqcyz4/Logo-2020-azul-El-lider-de-la-zona.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Talanga Vision (720p)
-https://amixtv.com:8081/talangavision/playlist.m3u8
 #EXTINF:-1 tvg-id="AlsaciasTelevision.hn@SD" tvg-logo="https://i.imgur.com/SbuD1UW.png" group-title="📡 Variedades · Latinoamérica",Alsacias Television (720p)
 https://s.emisoras.tv:8081/atv/playlist.m3u8
 #EXTINF:-1 tvg-id="GloboTV.hn@SD" tvg-logo="https://i.imgur.com/hxGvZ77.png" group-title="📡 Variedades · Latinoamérica",Globo TV (Honduras) (1080p)
@@ -6261,6 +6259,8 @@ https://restreamer.multicable.hn/memfs/8a0f3d8a-0475-4169-89f2-f8facf11b723.m3u8
 https://viewhn.com/canal30/live/playlist.m3u8
 #EXTINF:-1 tvg-id="AztecaHonduras.hn@SD" tvg-logo="https://i.imgur.com/sxFh1dw.png" group-title="📡 Variedades · Latinoamérica",Azteca Honduras (720p)
 https://mdstrm.com/live-stream-playlist/65a1d2fd7e7f14355550d570.m3u8
+#EXTINF:-1 tvg-id="Canal7TalangaVision.hn@SD" tvg-logo="https://i.ibb.co/0cqcyz4/Logo-2020-azul-El-lider-de-la-zona.png" group-title="📡 Variedades · Latinoamérica",Canal 7 Talanga Vision (720p)
+https://amixtv.com:8081/talangavision/index.m3u8
 #EXTINF:-1 tvg-id="CHTV.hn@SD" tvg-logo="https://i.imgur.com/QLQgwc6.png" group-title="📡 Variedades · Latinoamérica",CHTV (1080p)
 https://viewhn.com/chtv/live/playlist.m3u8
 #EXTINF:-1 tvg-id="PuringlaTV.hn@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/31652cc93abb62798aa8a34668cdaf38cb3d999f52db722f5fcba11419d7c3c2-256.webp" group-title="📡 Variedades · Latinoamérica",Puringla TV
@@ -6379,6 +6379,8 @@ https://ccstreaming.packet.mx/WebRTCAppEE/streams/45.1_kd5oiNTTWO0gEOFc431277834
 https://5fc584f3f19c9.streamlock.net/canal222/smil:canal222.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="SICOMTelevision.mx@XHPBZCTDT" tvg-logo="https://i.imgur.com/dbJKErB.png" group-title="📡 Variedades · Latinoamérica",SICOM Television (XHPBZC-TDT)
 https://5d0d1d7a6be9e.streamlock.net/sicom/canal2/index.m3u8
+#EXTINF:-1 tvg-id="CineLatino.mx@SD" tvg-logo="https://i.imgur.com/2V0R0xT.png" group-title="📡 Variedades · Latinoamérica",CineLatino
+https://streaming.onnethn.com/CINE_LATINO/index.m3u8
 #EXTINF:-1 tvg-id="TeleHit.mx@SD" tvg-logo="https://i.imgur.com/NVxHxJn.png" group-title="📡 Variedades · Latinoamérica",TeleHit
 https://cdnbarinas.tvzamora.com/telehit/playlist.m3u8
 #EXTINF:-1 tvg-id="TVCuatro41.mx" tvg-logo="https://i.imgur.com/Of044Jx.png" group-title="📡 Variedades · Latinoamérica",TV Cuatro 4.1
@@ -6389,8 +6391,6 @@ https://5fc584f3f19c9.streamlock.net/tvunam/videotvunam/chunklist_w372205069_DVR
 https://streaming.onnethn.com/Bandamax/index.m3u8
 #EXTINF:-1 tvg-id="bitMeLatinAmerica.mx@SD" tvg-logo="https://i.imgur.com/JgXQz6c.png" group-title="📡 Variedades · Latinoamérica",bitMe Latin America
 https://streaming.onnethn.com/BITME/playlist.m3u8
-#EXTINF:-1 tvg-id="CineLatino.mx@SD" tvg-logo="https://i.imgur.com/2V0R0xT.png" group-title="📡 Variedades · Latinoamérica",CineLatino
-https://streaming.onnethn.com/CINE_LATINO/playlist.m3u8
 #EXTINF:-1 tvg-id="XEIPNTDT.mx" tvg-logo="https://i.imgur.com/K0351vF.png" group-title="📡 Variedades · Latinoamérica",XEIPN-TDT
 https://vivo.canaloncelive.tv/secureoncedos/oncedigital/chunklist.m3u8
 #EXTINF:-1 tvg-id="AlcanceTV.mx@SD" tvg-logo="https://i.imgur.com/5nYjRlb.png" group-title="📡 Variedades · Latinoamérica",Alcance TV
@@ -6401,8 +6401,6 @@ https://1601580044.rsc.cdn77.org/live/_jcn_/amlst:Mariavision/master.m3u8
 https://5ca9af4645e15.streamlock.net/montemaria/videomontemaria/playlist.m3u8
 #EXTINF:-1 tvg-id="UAATV.mx@SD" tvg-logo="https://i.imgur.com/brCSiGh.png" group-title="📡 Variedades · Latinoamérica",UAA TV
 https://5fe2654d6127d.streamlock.net/uaa2/videouaa2/playlist.m3u8
-#EXTINF:-1 tvg-id="Canal5.mx" tvg-logo="https://i.imgur.com/uZdVSoW.png" group-title="📡 Variedades · Latinoamérica",Canal 5 HD (Nacional)
-http://190.61.101.11:7050/play/a098/index.m3u8
 #EXTINF:-1 tvg-id="CanalCatorce.mx" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/85/Canal_Catorce.png" group-title="📡 Variedades · Latinoamérica",Canal 14
 https://s5.mexside.net:1936/canal14/canal14/chunklist.m3u8
 #EXTINF:-1 tvg-id="ClicTV.mx" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/5b/Clic_%28TV_channel%29_logo_2021.png" group-title="📡 Variedades · Latinoamérica",Clic TV
@@ -6575,8 +6573,6 @@ https://play.agenciastreaming.com:8081/nextv/video.m3u8
 https://play.agenciastreaming.com:8081/palmerastv/index.m3u8
 #EXTINF:-1 tvg-id="SolarTVCusco.pe" tvg-logo="https://raw.githubusercontent.com/draer23/peru-iptv-logos-550x550px/main/solar-tv-cusco-pe.png" group-title="📡 Variedades · Latinoamérica",Solar TV Cusco (1080p)
 https://stmv2.srvif.com/solartv/solartv/playlist.m3u8
-#EXTINF:-1 tvg-id="TeleCentro.pe" tvg-logo="https://raw.githubusercontent.com/draer23/peru-iptv-logos-550x550px/main/tele-centro-pe.png" group-title="📡 Variedades · Latinoamérica",Tele Centro (614p)
-https://cablered.iptvperu.tv:1936/cablered/telecentro.stream/playlist.m3u8
 #EXTINF:-1 tvg-id="TelesystemTV.pe" tvg-logo="https://raw.githubusercontent.com/draer23/peru-iptv-logos-550x550px/main/tele-system-tv-pe.png" group-title="📡 Variedades · Latinoamérica",Tele System TV (480p)
 https://fsplaystreams.ddns.net/canales/1084_.m3u8
 #EXTINF:-1 tvg-id="UcayalinaTV.pe" tvg-logo="https://raw.githubusercontent.com/draer23/peru-iptv-logos-550x550px/main/ucayalina-tv-pe.png" group-title="📡 Variedades · Latinoamérica",Ucayalina TV (1080p)
@@ -6743,8 +6739,6 @@ https://live.obslivestream.com/autenticatvmux/playlist.m3u8?PlaylistM3UCL
 https://live.obslivestream.com/controversiatv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1180" tvg-logo="https://cdn.m3u.cl/logo/1180_CR_TV.png" group-title="📡 Variedades · Latinoamérica",CR TV | PE
 https://live.obslivestream.com/crtvmux/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1741" tvg-logo="https://cdn.m3u.cl/logo/1741_Latina_Clasicos.png" group-title="📡 Variedades · Latinoamérica",Latina Clasicos | PE
-https://redirector.rudo.video/hls-video/plus226/latina2/latina2.smil/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="AmazonicaTV.pe@SD" group-title="📡 Variedades · Latinoamérica",Amazonica TV
 https://videoserver.tmcreativos.com:19360/amazonicatv/amazonicatv.m3u8
 #EXTINF:-1 tvg-id="CasmaTV.pe@SD" group-title="📡 Variedades · Latinoamérica",Casma TV (720p)
@@ -6793,6 +6787,8 @@ https://www.opencaster.com/resources/hls_stream/cultura24.m3u8?PlaylistM3UCL
 https://mc.servidor.stream:19360/8274/8274.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1740" tvg-logo="https://cdn.m3u.cl/logo/1740_Impacto_TV.png" group-title="📡 Variedades · Latinoamérica",Impacto TV | PE
 https://cloudpro.servidoresdestream.com:8081/8010/index.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1741" tvg-logo="https://cdn.m3u.cl/logo/1741_Latina_Clasicos.png" group-title="📡 Variedades · Latinoamérica",Latina Clasicos | PE
+https://redirector.rudo.video/hls-video/plus226/latina2/latina2.smil/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1491" tvg-logo="https://cdn.m3u.cl/logo/1491_Mega_TV_Jaen.png" group-title="📡 Variedades · Latinoamérica",Mega TV Jaen | PE
 https://7.innovatestream.pe:19360/megatvjaen/megatvjaen.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="684" tvg-logo="https://cdn.m3u.cl/logo/684_Nativa.png" group-title="📡 Variedades · Latinoamérica",Nativa | PE
@@ -6839,12 +6835,12 @@ https://amg01529-defiancetv-defiancemedia-glewed-tre8x.amagi.tv/playlist.m3u8
 https://5dbcd1053301e.streamlock.net:4443/farodesantidad/farodesantidad/index.m3u8
 #EXTINF:-1 tvg-id="CandelitaTV.pr@SD" tvg-logo="https://i.imgur.com/34BvVDl.png" group-title="📡 Variedades · Latinoamérica",Candelita TV (480p)
 https://6110f70ea8d0e.streamlock.net/1689/1689/index.m3u8
+#EXTINF:-1 tvg-id="MasterVideo.pr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/5c9de4eb75fb9dc067c6d4f0e9d9267f0893c7ef7df7deffa29d1a7ed584aa89.png" group-title="📡 Variedades · Latinoamérica",Master Video
+https://eco.streams.ovh:8081/mastervideotv/playlist.m3u8
 #EXTINF:-1 tvg-id="WECN.pr@SD" tvg-logo="https://i.imgur.com/NYBZBY0.png" group-title="📡 Variedades · Latinoamérica",WECN (720p)
 https://59825a54e4454.streamlock.net:8443/pastorairisn394/pastorairisn394/chunklist_w239411719.m3u8
 #EXTINF:-1 tvg-id="WCLO501.pr@SD" tvg-logo="https://publicfiles.fcc.gov/api/manager/download/entity/logo/3255/tv" group-title="📡 Variedades · Latinoamérica",WCLO 50.1 (720p)
 https://stream.nuevavidafm.net:3937/live/nuevavidalive.m3u8
-#EXTINF:-1 tvg-id="MasterVideo.pr@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/5c9de4eb75fb9dc067c6d4f0e9d9267f0893c7ef7df7deffa29d1a7ed584aa89.png" group-title="📡 Variedades · Latinoamérica",Master Video
-https://eco.streams.ovh:8081/mastervideotv/index.m3u8
 #EXTINF:-1 tvg-id="TeleOnce.pr@HD" tvg-logo="https://i.imgur.com/Crt3P4N.png" group-title="📡 Variedades · Latinoamérica",TeleOnce (1080p)
 https://live.11-cdn.com/TeleOnce/3fc63fe00050c646635f16b071cd33e2.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="WXWZLD231.pr@HD" tvg-logo="https://i.imgur.com/rjmGc9p.png" group-title="📡 Variedades · Latinoamérica",WXWZ-LD 23.1 (720p)
@@ -6879,10 +6875,10 @@ https://5790d294af2dc.streamlock.net/latinostv/latinostv/playlist.m3u8
 https://streamunoapp.com:3958/live/cibaenatvlive.m3u8
 #EXTINF:-1 tvg-id="GalaxiATeVe.do@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/65dbb21127e3b8936d775d9716cfa4e35257b7e61a90a8ef7ef7f8a80213ff65-256.webp" group-title="📡 Variedades · Latinoamérica",GalaxiATeVe
 https://streaming.grupomediosdelnorte.com:19360/galaxiateve/galaxiateve.m3u8
-#EXTINF:-1 tvg-id="RetrovisionTV.do@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/0e265928ef3b03b2088c88edccbde04267bc28832f22a46143265304ab74ae74-256.webp" group-title="📡 Variedades · Latinoamérica",Retro vision TV
-https://5790d294af2dc.streamlock.net/retrovision/retrovision/index.m3u8
 #EXTINF:-1 tvg-id="Vallevision.do@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/84a3c87a7309cae7a82f5b3665a3b66e350d8c433bd1946d55153cae1ac51178-256.webp" group-title="📡 Variedades · Latinoamérica",Vallevision
 https://streaming.telecablecentral.com.do/Vallevision/ValleHD/index.m3u8
+#EXTINF:-1 tvg-id="Ame47.do@SD" tvg-logo="https://i.imgur.com/MUEbjeP.png" group-title="📡 Variedades · Latinoamérica",Ame 47 (576p)
+https://ss2.tvrdomi.com:1936/ame47/ame47/index.m3u8
 #EXTINF:-1 tvg-id="CascaraTV.do@SD" tvg-logo="https://i.imgur.com/DEUR7mB.png" group-title="📡 Variedades · Latinoamérica",Cascara TV (720p)
 https://ss2.tvrdomi.com:1936/cascaratv/cascaratv/index.m3u8
 #EXTINF:-1 tvg-id="CanalDTV.do@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/fa59adaf8a9fdf6c76b52110e05d01e26089f4cf09c151ad765d1c17d61ae62e-256.webp" group-title="📡 Variedades · Latinoamérica",Canal DTV
@@ -6913,8 +6909,6 @@ https://videoserver.tmcreativos.com:19360/gkemzxrrmr/gkemzxrrmr.m3u8
 https://edge.essastream.com/xtratv/index.m3u8
 #EXTINF:-1 tvg-id="ZonavisionTV.do@SD" tvg-logo="https://imgur.com/B3PrrMH.png" group-title="📡 Variedades · Latinoamérica",Zonavision TV
 https://ds.tvabierta.net/memfs/b295f254-7af9-45e4-bfc6-7e0bba41929d.m3u8
-#EXTINF:-1 tvg-id="Ame47.do@SD" tvg-logo="https://i.imgur.com/MUEbjeP.png" group-title="📡 Variedades · Latinoamérica",Ame 47 (576p)
-https://ss2.tvrdomi.com:1936/ame47/ame47/playlist.m3u8
 #EXTINF:-1 tvg-id="Antena7.do@SD" tvg-logo="https://i.imgur.com/zKWFgeQ.png" group-title="📡 Variedades · Latinoamérica",Antena 7 (576p)
 https://d1jagpxpm5efql.cloudfront.net/1_3/index.m3u8
 #EXTINF:-1 tvg-id="BebetoTV.do@SD" group-title="📡 Variedades · Latinoamérica",Bebeto TV (1080p)
@@ -6955,6 +6949,8 @@ https://videoserver.tmcreativos.com:19360/cvmhbyrcat/cvmhbyrcat.m3u8
 https://streaming.telecablecentral.com.do/ReadyTV/ReadyHD/playlist.m3u8
 #EXTINF:-1 tvg-id="ReporteroTV.do@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/872618c4a36ce29a25b39ce18319677884fb7769aa9d35019a48a522f8250b97.png" group-title="📡 Variedades · Latinoamérica",Reportero TV
 https://streamrd.cloud:5443/LiveApp/streams/J3E3REmLNBzirS9A10575071547538.m3u8
+#EXTINF:-1 tvg-id="RetrovisionTV.do@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/0e265928ef3b03b2088c88edccbde04267bc28832f22a46143265304ab74ae74-256.webp" group-title="📡 Variedades · Latinoamérica",Retro vision TV
+https://5790d294af2dc.streamlock.net/retrovision/retrovision/playlist.m3u8
 #EXTINF:-1 tvg-id="SantaCruzTV.do@HD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/9456595fa45a1433396a602781347c0ed8d5855f03158cfad4a24ae5b59e73a5-256.webp" group-title="📡 Variedades · Latinoamérica",Santa Cruz TV
 https://host.streamingnation.live/p/3345/hybrid/play.m3u8
 #EXTINF:-1 tvg-id="SimavisionCanal18.do@SD" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/06f86e83e756212f69e11079e66885d4c5ca8d54822646148002e3ec2a680492-256.webp" group-title="📡 Variedades · Latinoamérica",Simavision Canal 18
@@ -7007,10 +7003,10 @@ http://server3.prostudionetwork.com:1945/teleunion/TU/playlist.m3u8?PlaylistM3UC
 https://streaming.telecablecentral.com.do/Vallevision/ValleHD/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="DesdeElSurTV.uy@SD" tvg-logo="https://i.imgur.com/y3vNkEU.jpeg" group-title="📡 Variedades · Latinoamérica",Desde El Sur TV
 https://stmv.gmpro.top/surtv/surtv/playlist.m3u8
+#EXTINF:-1 tvg-id="CanalOncePlus.uy@SD" tvg-logo="https://i.imgur.com/TYiMGUD.png" group-title="📡 Variedades · Latinoamérica",Canal Once Plus (720p)
+https://5e50264bd6766.streamlock.net/canal11ury/videocanal11ury/index.m3u8
 #EXTINF:-1 tvg-id="CanalALMA.uy@SD" tvg-logo="https://i.imgur.com/rB7iFUF.jpg" group-title="📡 Variedades · Latinoamérica",Canal ALMA
 https://stmv1.voxtvhd.com.br/canalalmatv/canalalmatv/playlist.m3u8
-#EXTINF:-1 tvg-id="CanalOncePlus.uy@SD" tvg-logo="https://i.imgur.com/TYiMGUD.png" group-title="📡 Variedades · Latinoamérica",Canal Once Plus (720p)
-https://5e50264bd6766.streamlock.net/canal11ury/videocanal11ury/playlist.m3u8
 #EXTINF:-1 tvg-id="MisionVidaTV.uy@SD" tvg-logo="https://i.imgur.com/8JgBuTm.png" group-title="📡 Variedades · Latinoamérica",Mision Vida TV (1080p)
 https://5bf8041cb3fed.streamlock.net/zoefm/zoefm/playlist.m3u8
 #EXTINF:-1 tvg-id="TVUniversalUruguay.uy@SD" tvg-logo="https://i.imgur.com/KD4aZ7W.jpeg" group-title="📡 Variedades · Latinoamérica",TV Universal Uruguay
@@ -7045,8 +7041,6 @@ https://stream.aguacatetv.com:3949/hybrid/play.m3u8
 http://45.173.198.59:8080/hls/nginx3.m3u8
 #EXTINF:-1 tvg-id="Teleguarico.ve@SD" tvg-logo="https://i.imgur.com/omZQfq0.jpeg" group-title="📡 Variedades · Latinoamérica",Teleguarico (1280p)
 https://streaming5.globalhostla.com/rtplive/teleguarico/index.m3u8
-#EXTINF:-1 tvg-id="UniTV.ve@SD" tvg-logo="https://i.imgur.com/KLGeznX.png" group-title="📡 Variedades · Latinoamérica",UniTV (720p)
-https://vcp6.myplaytv.com/unitv/unitv/index.m3u8
 #EXTINF:-1 tvg-id="FortunaTV.ve@SD" tvg-logo="https://i.imgur.com/RPiTPnK.png" group-title="📡 Variedades · Latinoamérica",Fortuna TV (1080p)
 https://streamtv.intervenhosting.net:3355/live/fortunatvlive.m3u8
 #EXTINF:-1 tvg-id="Telecolor.ve@SD" tvg-logo="https://i.imgur.com/YvdzJHj.png" group-title="📡 Variedades · Latinoamérica",Telecolor (480p)
@@ -7063,6 +7057,8 @@ https://cloud.fastchannel.es/manifiest/hls/prog9/tvo.m3u8
 http://200.59.191.177:8000/play/a0le/index.m3u8
 #EXTINF:-1 tvg-id="TVOasisMonay.ve@SD" tvg-logo="https://i.imgur.com/hwd7osJ.jpeg" group-title="📡 Variedades · Latinoamérica",TV Oasis Monay (1080i)
 https://live.teve.pro/live/tvoasis/index.m3u8
+#EXTINF:-1 tvg-id="UniTV.ve@SD" tvg-logo="https://i.imgur.com/KLGeznX.png" group-title="📡 Variedades · Latinoamérica",UniTV (720p)
+https://vcp6.myplaytv.com/unitv/unitv/playlist.m3u8
 #EXTINF:-1 tvg-id="VenevisionInternacional.ve@SD" tvg-logo="https://i.imgur.com/vtGED07.jpg" group-title="📡 Variedades · Latinoamérica",Venevision Internacional (720p)
 https://vod2live.univtec.com/manifest/4c41c0d8-e2e4-43cc-bd43-79afe715e1b3.m3u8
 #EXTINF:-1 tvg-id="VepacoTV.ve@SD" tvg-logo="https://i.imgur.com/0bqJksL.png" group-title="📡 Variedades · Latinoamérica",Vepaco TV (480p)
@@ -7125,20 +7121,18 @@ https://byecableiptvnew3.ddns.net/ENVIVOMIGENTE/video.m3u8
 https://d2pdmpypqinyd5.cloudfront.net/0_3/index.m3u8
 #EXTINF:-1 tvg-id="Canal11.cr" tvg-logo="https://i.ibb.co/39Z9cyWd/Repretel-11-logo.png" group-title="📡 Variedades · Latinoamérica",Canal 11 Repretel HD (Nacional)[Geo-Blocked][Opc.1]
 https://d6qmllupbc5d2.cloudfront.net/hls/ez84cni2g3hk/0_3/index.m3u8
-#EXTINF:-1 tvg-id="AntenaSeisTV.cr@SD" tvg-logo="https://i.imgur.com/9Nh2mo9.png" group-title="📡 Variedades · Latinoamérica",Antena Seis TV (720p) [Geo-blocked]
-https://video1.azulstream.com:8081/antenaseistv/playlist.m3u8
 #EXTINF:-1 tvg-id="TeleredTelevision.cr@SD" tvg-logo="https://i.imgur.com/cIvfnsa.jpg" group-title="📡 Variedades · Latinoamérica",Telered Television (576p) [Geo-blocked]
 https://k20.usastreams.com:8081/telered/playlist.m3u8
 #EXTINF:-1 tvg-id="360RFTV.cr@SD" tvg-logo="https://i.imgur.com/EBtgnxR.png" group-title="📡 Variedades · Latinoamérica",360 RFTV (576p) [Geo-blocked]
 https://acceso.mediosdecostarica.com:3638/live/360rftvcrlive.m3u8
+#EXTINF:-1 tvg-id="AntenaSeisTV.cr@SD" tvg-logo="https://i.imgur.com/9Nh2mo9.png" group-title="📡 Variedades · Latinoamérica",Antena Seis TV (720p) [Geo-blocked]
+https://video1.azulstream.com:8081/antenaseistv/index.m3u8
 #EXTINF:-1 tvg-id="TeleYucatan.mx@SD" tvg-logo="https://i.imgur.com/XkpDSmO.png" group-title="📡 Variedades · Latinoamérica",Tele Yucatan (1080p) [Geo-blocked]
 https://5ca3e84a76d30.streamlock.net/teleyucatan/videoteleyucatan/index.m3u8
 #EXTINF:-1 tvg-id="Canal22Nacional.mx@SD" tvg-logo="https://i.imgur.com/6qiYvhe.png" group-title="📡 Variedades · Latinoamérica",Canal 22 Nacional (720p) [Geo-blocked]
 https://5fc584f3f19c9.streamlock.net/canal22/smil:canal22.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="Telefuturo.py" tvg-logo="https://i.imgur.com/6lVrFvb.png" group-title="📡 Variedades · Latinoamérica",Telefuturo Paraguay HD [Geo-Blocked]
 https://zn1tf.desdeparaguay.net/telefuturo/telefuturo_py_alta/playlist.m3u8?admin=tvaccion
-#EXTINF:-1 tvg-id="DigitalVision63.do@SD" tvg-logo="https://i.imgur.com/FQkLIMR.png" group-title="📡 Variedades · Latinoamérica",Digital Vision 63 (720p) [Geo-blocked]
-https://ss2.tvrdomi.com:1936/digitalvision/digitalvision/index.m3u8
 #EXTINF:-1 tvg-id="TVPlata.do@SD" tvg-logo="https://i.imgur.com/r3urUnn.png" group-title="📡 Variedades · Latinoamérica",TV Plata (720p) [Geo-blocked]
 https://ss2.tvrdomi.com:1936/tvplata/tvplata/index.m3u8
 #EXTINF:-1 tvg-id="Vision3000.do@SD" tvg-logo="https://i.imgur.com/mogsnzp.png" group-title="📡 Variedades · Latinoamérica",Vision 3000 (720p) [Geo-blocked]
@@ -7153,6 +7147,8 @@ https://cdn4.wind.do/streams/telemicro/telemicro_1080.m3u8
 https://ss2.tvrdomi.com:1936/xtremochannel/xtremochannel/playlist.m3u8
 #EXTINF:-1 tvg-id="ColorVision.do@SD" tvg-logo="https://i.imgur.com/rkgWToA.jpg" group-title="📡 Variedades · Latinoamérica",Color Vision (720p) [Geo-blocked]
 https://cdn4.wind.do/streams/colorvision/colorvision_master.m3u8
+#EXTINF:-1 tvg-id="DigitalVision63.do@SD" tvg-logo="https://i.imgur.com/FQkLIMR.png" group-title="📡 Variedades · Latinoamérica",Digital Vision 63 (720p) [Geo-blocked]
+https://ss2.tvrdomi.com:1936/digitalvision/digitalvision/playlist.m3u8
 #EXTINF:-1 tvg-id="LaDescargaTV.do@HD" tvg-logo="https://imgur.com/kq1CrDE.png" group-title="📡 Variedades · Latinoamérica",La Descarga TV [Geo-blocked]
 https://video.udwn.net:19360/ladescargatv/ladescargatv.m3u8
 #EXTINF:-1 tvg-id="MontecristiDigital8.do@HD" tvg-logo="https://imgur.com/ExoOHQI.jpeg" group-title="📡 Variedades · Latinoamérica",Montecristi Digital 8 [Geo-blocked]
@@ -7181,6 +7177,8 @@ https://vivo.solumedia.com:19360/uniteve/uniteve.m3u8
 https://media.neuquen.gov.ar/rtn/television/media.m3u8
 #EXTINF:-1 tvg-id="CableImagenArmstrong.ar@SD" tvg-logo="https://i.imgur.com/U9NuJQC.png" group-title="📡 Variedades · Latinoamérica",Cable Imagen Armstrong (540p) [Not 24/7]
 https://stream.arcast.com.ar/casse/casse/playlist.m3u8
+#EXTINF:-1 tvg-id="CEACOMTV.bo@SD" tvg-logo="https://i.imgur.com/hutdRfk.png" group-title="📡 Variedades · Latinoamérica",CEACOM TV (1080p) [Not 24/7]
+https://eu1.servers10.com:8081/ceacom/index.m3u8
 #EXTINF:-1 tvg-id="TeveColombia.co@SD" tvg-logo="https://i.imgur.com/vPwiJTw.png" group-title="📡 Variedades · Latinoamérica",TeveColombia (720p) [Not 24/7]
 https://cloud6.livescast.com:3900/live/tevecolombialive.m3u8
 #EXTINF:-1 tvg-id="CanalNets.co@SD" tvg-logo="https://i.imgur.com/edaAexc.png" group-title="📡 Variedades · Latinoamérica",Canal Nets (720p) [Not 24/7]
@@ -7233,8 +7231,8 @@ https://s.emisoras.tv:8081/tvcopan/index.m3u8
 https://5ca3e84a76d30.streamlock.net/universidadgto/videouniversidadgto/playlist.m3u8
 #EXTINF:-1 tvg-id="IERTBCSCanal82.mx@SD" tvg-logo="https://i.imgur.com/R3icGuG.png" group-title="📡 Variedades · Latinoamérica",IERTBCS Canal 8.2 (1080p) [Not 24/7]
 https://s5.mexside.net:1936/xhbzc82/xhbzc82/index.m3u8
-#EXTINF:-1 tvg-id="TVPMazatlan.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" group-title="📡 Variedades · Latinoamérica",TVP Mazatlan (720p) [Not 24/7]
-https://5ca3e84a76d30.streamlock.net/gpacifico4/smil:mazatlan.smil/index.m3u8
+#EXTINF:-1 tvg-id="TVPLosMochis.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" group-title="📡 Variedades · Latinoamérica",TVP Los Mochis (720p) [Not 24/7]
+https://5ca3e84a76d30.streamlock.net/gpacifico2/mochis.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVPObregon.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" group-title="📡 Variedades · Latinoamérica",TVP Obregon (720p) [Not 24/7]
 https://5ca3e84a76d30.streamlock.net/gpacifico3/obregon.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="XHBZCTDT.mx@SD" tvg-logo="https://i.imgur.com/R3icGuG.png" group-title="📡 Variedades · Latinoamérica",XHBZC-TDT (1080p) [Not 24/7]
@@ -7263,8 +7261,6 @@ https://webprod.sipse.com.mx:8080/show/tvcun.m3u8
 https://60417ddeaf0d9.streamlock.net/srtc/smil:srtc.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="BAMOSTV.mx@SD" tvg-logo="https://i.imgur.com/ntK4D64.png" group-title="📡 Variedades · Latinoamérica",BAMOS TV (1080p) [Not 24/7]
 https://video2.getstreamhosting.com:19360/8092/8092.m3u8
-#EXTINF:-1 tvg-id="XHGVTDT.mx@SD" tvg-logo="https://i.imgur.com/15kcNRb.png" group-title="📡 Variedades · Latinoamérica",XHGV-TDT (360p) [Not 24/7]
-https://5ca9af4645e15.streamlock.net/rtv/videortv/index.m3u8
 #EXTINF:-1 tvg-id="UMTV.mx@SD" tvg-logo="https://i.imgur.com/sjxVdPh.png" group-title="📡 Variedades · Latinoamérica",UMTV (1080p) [Not 24/7]
 https://60417ddeaf0d9.streamlock.net/montemorelos/videomontemorelos/index.m3u8
 #EXTINF:-1 tvg-id="GoldenPanregional.mx" group-title="📡 Variedades · Latinoamérica",Golden TV (240p) [Not 24/7]
@@ -7273,6 +7269,8 @@ https://bozztv.com/gusa/gusa-goldentv/index.m3u8
 https://mdstrm.com/live-stream-playlist/57b4dc126338448314449d0c.m3u8
 #EXTINF:-1 tvg-id="UltraTVPuebla.mx@SD" tvg-logo="https://www.ultralaradio.mx/sad/imagenes/sucursales/1.png" group-title="📡 Variedades · Latinoamérica",Ultra TV Puebla (720p) [Not 24/7]
 https://5e50264bd6766.streamlock.net/telemetrika2/smil:telemetrika2.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="XHGVTDT.mx@SD" tvg-logo="https://i.imgur.com/15kcNRb.png" group-title="📡 Variedades · Latinoamérica",XHGV-TDT (360p) [Not 24/7]
+https://5ca9af4645e15.streamlock.net/rtv/videortv/playlist.m3u8
 #EXTINF:-1 tvg-id="SICOMTelevision.mx@XHPBZCTDT" tvg-logo="https://i.imgur.com/dbJKErB.png" group-title="📡 Variedades · Latinoamérica",SICOM Television XHPBZC-TDT (720p) [Not 24/7]
 https://5d0d1d7a6be9e.streamlock.net/sicom/canal1/playlist.m3u8
 #EXTINF:-1 tvg-id="SistemaMichoacanodeTV.mx@SD" tvg-logo="https://i.imgur.com/7MXF4Fd.png" group-title="📡 Variedades · Latinoamérica",Sistema Michoacano de TV (1080p) [Not 24/7]
@@ -7305,6 +7303,8 @@ https://627bb251f23c7.streamlock.net:444/CDMInternacional/CDMInternacional/playl
 https://ss2.tvrdomi.com:1936/tigueritostv/tigueritostv/index.m3u8
 #EXTINF:-1 tvg-id="JARABACOATV.do@HD" tvg-logo="https://imgur.com/m9WCrlw.jpg" group-title="📡 Variedades · Latinoamérica",JARABACOA TV (1080p) [Not 24/7]
 https://streaming.jarabacoatv.com/Jarabacoa_tv/index.m3u8
+#EXTINF:-1 tvg-id="Telemax.do@SD" tvg-logo="https://i.imgur.com/QvKmjvV.png" group-title="📡 Variedades · Latinoamérica",Telemax (Dominican Republic) (1080p) [Not 24/7]
+https://edge.essastream.com/telemax/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="TVS.do@SD" tvg-logo="https://i.imgur.com/a2YX1oj.jpg" group-title="📡 Variedades · Latinoamérica",TVS (Dominican Republic) (540p) [Not 24/7]
 https://imagenuniversaltv.net:3741/live/tvslive.m3u8
 #EXTINF:-1 tvg-id="VisionNDV.do@SD" tvg-logo="https://i.imgur.com/4gj5NMa.png" group-title="📡 Variedades · Latinoamérica",Vision NDV (720p) [Not 24/7]
@@ -7471,6 +7471,8 @@ https://castv10.plugstreaming.com:19360/tdntv/tdntv.m3u8
 https://ss2.tvrdomi.com:1936/nuevaisabelatv/nuevaisabelatv/playlist.m3u8
 #EXTINF:-1 tvg-id="ValeTV.ve@SD" tvg-logo="https://i.imgur.com/NMI2Wed.png" group-title="📡 Variedades · Latinoamérica",Vale TV (480p) [Not 24/7]
 https://59d39900ebfb8.streamlock.net/valetv_480/valetv_480/index.m3u8
+#EXTINF:-1 tvg-id="Telecentro.ve@SD" tvg-logo="https://i.imgur.com/QtRNfaj.png" group-title="📡 Variedades · Latinoamérica",Telecentro (Venezuela) (480p) [Not 24/7]
+https://streamtv.intervenhosting.net:3531/live/telecentrovelive.m3u8
 #EXTINF:-1 tvg-id="AnzoateguiTV.ve@SD" tvg-logo="https://i.imgur.com/SLqrEOz.png" group-title="📡 Variedades · Latinoamérica",Anzoategui TV (360p) [Not 24/7]
 https://vcp2.myplaytv.com/anzoateguitv/anzoateguitv/playlist.m3u8
 #EXTINF:-1 tvg-id="CanalCoinTV.es@SD" tvg-logo="https://i.imgur.com/3QPJIpa.png" group-title="📡 Variedades · España y español",Canal Coin TV
@@ -7647,8 +7649,6 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840100.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683718.ts
 #EXTINF:-1 tvg-id="amcbreak.es" tvg-logo="https://logo.m3uassets.com/amcbreak.png" group-title="📡 Variedades · España y español",AMC BREAK ᴿᴬᵂ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683636.ts
-#EXTINF:-1 tvg-id="axnmovies.es" tvg-logo="https://logo.m3uassets.com/axnmovies.png" group-title="📡 Variedades · España y español",AXN MOVIES ᴿᴬᵂ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683658.ts
 #EXTINF:-1 tvg-id="bemad.es" tvg-logo="https://logo.m3uassets.com/bemad.png" group-title="📡 Variedades · España y español",BE MAD ᴿᴬᵂ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1683698.ts
 #EXTINF:-1 tvg-id="canaldecasa.es" tvg-logo="https://logo.m3uassets.com/canaldecasa.png" group-title="📡 Variedades · España y español",CANAL DECASA ᴿᴬᵂ
@@ -7855,8 +7855,6 @@ https://nmxlive.akamaized.net/hls/live/529965/Live_1/index.m3u8
 https://d2jiqiw4g5lj5k.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/AmericasVoiceChannel-prod/AVSamsung/AVSamsung.m3u8
 #EXTINF:-1 tvg-logo="https://yt3.googleusercontent.com/krfhsmd4GbzHY19-fuyfFZ7PwboLVojzf9gJPXDsXmXuWIgCrmjLT2irkJQNrXdyxmbSCVf7pSU=s200" group-title="📡 Variedades · España y español",TELE 10 Nayarit México
 https://live.iplanay.gob.mx/hls/nayarittv.m3u8
-#EXTINF:-1 tvg-logo="https://graph.facebook.com/TelepacificoTV/picture?width=200&height=200" group-title="📡 Variedades · España y español",Telepacífico Colombia
-https://live-edge-par-1.cdn.enetres.net/6E5C615AA5FF4123ACAF0DAB57B7B8DC022/live-origen/index.m3u8
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/tvfloridausa/picture?width=200&height=200" group-title="📡 Variedades · España y español",TV Florida USA PT
 https://stream-us-east-1.getpublica.com/playlist.m3u8?cb=[CACHEBUSTER]&network_id=16147&live=1&avod=0&hls_marker=1&pod_duration=120&ssai_enabled=1&content_network=streamingconnect&position=preroll&app_bundle=com.streamingconnect.viva&app_category=linear_tv&app_domain=mirametv.live&content_cat=IAB1&content_channel=tvflorida&content_genre=tv_broadcaster&content_rating=TV-G&content_id=mirametv_live&us_privacy=[US_PRIVACY]&gdpr=[GDPR]&min_ad_duration=6&max_ad_duration=120&ifa_type=[IFA_TYPE]
 #EXTINF:-1 tvg-logo="https://graph.facebook.com/WeatherNation/picture?width=200&height=200" group-title="📡 Variedades · España y español",WeatherNation USA EN
@@ -8087,8 +8085,8 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840252.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/2103700.ts
 #EXTINF:-1 tvg-id="surfchanneles.es" tvg-logo="https://logo.m3uassets.com/channel.png" group-title="📡 Variedades · España y español",SURF CHANNEL ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/2103678.ts
-#EXTINF:-1 tvg-id="telecinco.es" tvg-logo="https://logo.m3uassets.com/telecinco.png" group-title="📡 Variedades · España y español",TELECINCO SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840253.ts
+#EXTINF:-1 tvg-id="telecinco.es" tvg-logo="https://logo.m3uassets.com/telecinco.png" group-title="📡 Variedades · España y español",TELECINCO ᴴᴰ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840273.ts
 #EXTINF:-1 tvg-id="trece.es" tvg-logo="https://logo.m3uassets.com/trecetv.png" group-title="📡 Variedades · España y español",TRECE TV SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840245.ts
 #EXTINF:-1 tvg-id="cazaypesca.es" tvg-logo="https://logo.m3uassets.com/cazaypesca.png" group-title="📡 Variedades · España y español",CAZA Y PESCA ᴴᴰ
@@ -8355,14 +8353,14 @@ https://2-fss-2.streamhoster.com/pl_138/200226-1359204-1/playlist.m3u8
 https://2-fss-1.streamhoster.com/pl_122/200226-1427780-1/playlist.m3u8
 #EXTINF:-1 tvg-id="MinisterioLaVozDeUnRemanenteTV.us@SD" tvg-logo="https://new.opencaster.com/uploads/logos/logo_188_1754869413.png" group-title="📡 Variedades · España y español",Ministerio La Voz De Un Remanente TV tvg-language='Español'
 https://vs20.live.opencaster.com/remanente_5925b089/index.m3u8
+#EXTINF:-1 tvg-id="SUMtvLatino.us@SD" tvg-logo="https://i.imgur.com/ZObFN8Z.png" group-title="📡 Variedades · España y español",SUMtv Latino (1080p)
+https://bozztv.com/uni10rtmp/ssstv2-cdn/smil:ssstv2web.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="CBNEspanol.us@SD" tvg-logo="https://i.imgur.com/G7B4wSM.png" group-title="📡 Variedades · España y español",CBN Espanol (1080p)
 https://fastly.live.brightcove.com/6383462549112/us-east-1/734546207001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiczFpM3ZpLmVncmVzcy50N2M3emwiLCJhY2NvdW50X2lkIjoiNzM0NTQ2MjA3MDAxIiwiZWhuIjoiZmFzdGx5LmxpdmUuYnJpZ2h0Y292ZS5jb20iLCJpc3MiOiJibGl2ZS1wbGF5YmFjay1zb3VyY2UtYXBpIiwic3ViIjoicGF0aG1hcHRva2VuIiwiYXVkIjpbIjczNDU0NjIwNzAwMSJdLCJqdGkiOiI2MzgzNDYyNTQ5MTEyIn0.g04lznsvgqgIXQt2ZH0H_tWtIeTsMgGjVORsjOJ0T6U/playlist-hls.m3u8
 #EXTINF:-1 tvg-id="CTV.us@SD" tvg-logo="https://i.imgur.com/N5uiIJo.png" group-title="📡 Variedades · España y español",CTV (United States) (480p) tvg-language='Español'
 https://cdn3.wowza.com/5/UWpORHhLSEs5SkJs/calabasas/G0009_003/playlist.m3u8
 #EXTINF:-1 tvg-id="RAVEspanol.us@SD" tvg-logo="https://i.imgur.com/Kout3kA.png" group-title="📡 Variedades · España y español",RAV Espanol (720p)
 https://stream.weathernationtv.com/RAVESPFreeCast_kejgeuue3876UZE/RAVESPFreeCast.m3u8
-#EXTINF:-1 tvg-id="SUMtvLatino.us@SD" tvg-logo="https://i.imgur.com/ZObFN8Z.png" group-title="📡 Variedades · España y español",SUMtv Latino
-https://rpn.bozztv.com/ssstv/ssstv2-cdn/smil:ssstv2web.smil/index.m3u8
 #EXTINF:-1 tvg-id="3ABNLatino.us@SD" tvg-logo="https://i.imgur.com/Ugb4AFo.png" group-title="📡 Variedades · España y español",3ABN Latino (1080p)
 https://3abn.bozztv.com/3abn2/Pro_live/smil:Pro_live.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="SophiaTVEspanol.de@SD" tvg-logo="https://i.imgur.com/T2JPCq2.png" group-title="📡 Variedades · España y español",Sophia TV Espanol (720p)
@@ -8417,6 +8415,8 @@ https://dash4.antik.sk/live/test_cgtn_esp_tizen/playlist.m3u8
 https://amg00658-amg00658c99-canelatv-international-7218.playouts.now.amagi.tv/playlist/amg00658-canelamediafast-pasionlatina-canelatvinternational/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://canvas-lb.tubitv.com/opts/K_mJ4FVyjBezRg==/a903ad40-5f60-4adc-828f-54c0b403481c/CHgQeDoFMS4xLjlAAQ==" group-title="📡 Variedades · España y español",Cheaters en Español
 https://d.tubi1.apollo.adrise.io/live/cheaters-en-espanol-zwk8li.m3u8
+#EXTINF:-1 tvg-logo="https://energy-tv.com/assets/img/canales/CanalLatino.jpg" group-title="📡 Variedades · España y español",Energy TV Latino
+https://59ec5453559f0.streamlock.net/energytvlatino/smil:WEB/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/GfyvCH5b/Miami-TV-Latino.png" group-title="📡 Variedades · España y español",Miami TV Latino
 https://webstream.miamitv.com/Latino/_definst_/Latino/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://cdn.m3u.cl/logo/5_Retro_Plus_TV_Senal_2.png" group-title="📡 Variedades · España y español",Retro Plus TV (Español) (Chile)
@@ -8431,8 +8431,6 @@ https://streaming.onnethn.com/LIFETIME/playlist.m3u8
 http://190.108.83.69:8000/play/a09a/index.m3u8
 #EXTINF:-1 tvg-id="miami-tv-latino-senal-2" tvg-logo="https://i.ibb.co/GfyvCH5b/Miami-TV-Latino.png" group-title="📡 Variedades · España y español",Miami TV Latino · señal 2
 https://6478139b04f94cf6a3e52c06b84c8d48.mediatailor.us-east-2.amazonaws.com/v1/master/c3d3fd1c31fa281b88eab2cd253e2ca576b6628b/fast-latino/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/73g17x0.jpg" group-title="📡 Variedades · España y español",Energy tv latino
-https://59ec5453559f0.streamlock.net/energytvlatino/smil:VIVALIVETV/chunklist_w1689523742_b1896000.m3u8?ads.content_page_url=https%253A%252F%252Fwww.vivalivetv.com%252Fwatch%252Flive
 #EXTINF:-1 group-title="📡 Variedades · España y español",Creo latino
 https://live-evg5.tv360.bitel.com.pe/bitel/CreoLatinoSRT/chunks.m3u8
 #EXTINF:-1 group-title="📡 Variedades · España y español",latina tv
@@ -8575,8 +8573,6 @@ https://api-ott-oly-fv.ottera.tv/loggingmediaurlpassthrough/a.m3u8?version=12&id
 https://api-ott-oly-fv.ottera.tv/loggingmediaurlpassthrough/a.m3u8?version=12&id=16417&partner=orkatv
 #EXTINF:-1 group-title="📡 Variedades · España y español",FreeTV Terror
 https://api-ott-oly-fv.ottera.tv/loggingmediaurlpassthrough/a.m3u8?version=12&id=19363&partner=orkatv
-#EXTINF:-1 group-title="📡 Variedades · España y español",BabyFirst Spanish (480p)
-http://181.78.106.127:5000/play/a0sa/index.m3u8?checkedby:iptvcat.com
 #EXTINF:-1 tvg-id="1062" tvg-logo="https://cdn.m3u.cl/logo/1062_Canal_VM_Latino.png" group-title="📡 Variedades · España y español",Canal VM Latino | CR
 https://59ef525c24caa.streamlock.net/vmtv/vmlatino/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="tv_latina_per" group-title="📡 Variedades · España y español",Latina Per
@@ -9261,7 +9257,7 @@ http://archive.org/download/dovacateg_maillink_1/wiimc/1.mp4
 http://archive.org/download/009_20200823/013.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/1_20200617_20200617_1715" group-title="📡 Variedades · España y español",BAJO LA MISMA ESTRELLA
 http://archive.org/download/1_20200617_20200617_1715/1.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/bang-rajan_202005" group-title="📡 Variedades · España y español",BANG RAJAN
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNzQ4ZjcwNWItNjBjNy00NzRhLWJhN2UtNDI4ZWE5MjdjOGU4XkEyXkFqcGc@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",BANG RAJAN
 http://archive.org/download/bang-rajan_202005/B4n%20R414N.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/15902146490988087416513007050637" group-title="📡 Variedades · España y español",BARBIE CASTILLO DE DIAMANTES
 http://archive.org/download/15902146490988087416513007050637/6.mp4
@@ -9287,7 +9283,7 @@ http://archive.org/download/1_20200308_20200308_1817/2.mp4
 http://archive.org/download/w-17-fl-1-x/B4y0n377D3571n054ngr13n70.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",BEB� BABUINO
 http://archive.org/download/009_20200823/014.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/1_20200602_20200602_1952" group-title="📡 Variedades · España y español",BEE MOVIE
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BMjE1MDYxOTA4MF5BMl5BanBnXkFtZTcwMDE0MDUzMw@@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",BEE MOVIE
 http://archive.org/download/1_20200602_20200602_1952/2.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/xosuc_tempcloud_1" group-title="📡 Variedades · España y español",BEETLEJUICE EL SUPER FANTASMA
 http://archive.org/download/xosuc_tempcloud_1/1.mp4
@@ -9301,7 +9297,7 @@ http://archive.org/download/img20200311185856/b1llm4dyc0n7r43lc0dr1pl471n0.mp4
 http://archive.org/download/w-17-fl-1-x/B10h4z4rd4D3x3cu73r.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/1_20200402_20200402_2232" group-title="📡 Variedades · España y español",BLADE RUNNER
 http://archive.org/download/1_20200402_20200402_2232/2.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/0_20200312" group-title="📡 Variedades · España y español",BLOODSHOT (CAM)
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNDFjMTI4ZTQtYzNlNS00YmJiLWEyYzYtYWFiYTZjOTI5MDM1XkEyXkFqcGc@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",BLOODSHOT (CAM)
 http://archive.org/download/0_20200312/2.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/bbkk4loi5tg" group-title="📡 Variedades · España y español",BOKU NO HERO ACADEMIA PELICULA 1 FUTARI NO HERO
 http://archive.org/download/bbkk4loi5tg/bbkk4loi5tg.mp4
@@ -9309,7 +9305,7 @@ http://archive.org/download/bbkk4loi5tg/bbkk4loi5tg.mp4
 http://archive.org/download/00_20200213/10000000_528973151259980_161391264527286272_n.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",BRASIL SALVAJE
 http://archive.org/download/009_20200823/015.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/masterxts_yopmail_B1" group-title="📡 Variedades · España y español",BRIGHT
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BMTcyNzk5NDg1Nl5BMl5BanBnXkFtZTgwNTM5MDQxNDM@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",BRIGHT
 http://archive.org/download/masterxts_yopmail_B1/b1.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/w-17-fl-1-x" group-title="📡 Variedades · España y español",Brotherhood Final Fantasy XV
 http://archive.org/download/w-17-fl-1-x/Br70h3rh00dF1n4lF4n745yXV.mp4
@@ -9319,7 +9315,7 @@ http://archive.org/download/009_20200823/016.mp4
 http://archive.org/download/img20200214wa0003/5umb43100.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",CARIBE SALVAJE
 http://archive.org/download/009_20200823/017.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/freddy7" group-title="📡 Variedades · España y español",CARLOS CONTRA EL MUNDO
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNGE0M2U0YTItMDk2My00Zjg4LTliN2YtZjJiYTczY2E1NDM0XkEyXkFqcGc@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",CARLOS CONTRA EL MUNDO
 http://archive.org/download/freddy7/3000.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",CAZADORES CREATIVOS
 http://archive.org/download/009_20200823/018.mp4
@@ -9329,7 +9325,7 @@ http://archive.org/download/w-17-fl-1-x-1/C4z4d0r35d3S0mbr45C1ud4dd3Hu3505.mp4
 http://archive.org/download/009_20200823/020.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",CERDE�A SALVAJE
 http://archive.org/download/009_20200823/023.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/unknown_202003" group-title="📡 Variedades · España y español",CICATRICES
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BYTVjYzQ5NWMtNGM1Ni00ZTVhLWI4ZTYtMmU4NjYwMDc1MzVjXkEyXkFqcGc@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",CICATRICES
 http://archive.org/download/unknown_202003/c1c47r1c35m0v13.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/playpause-3" group-title="📡 Variedades · España y español",CJ7 opc2
 http://archive.org/download/playpause-3/p3l1cul4cj7.mp4
@@ -9341,7 +9337,7 @@ http://archive.org/download/009_20200823/024.mp4
 http://archive.org/download/qpdkfjcjcjcbfjcjfbcbdb0qpdkfjcjcjcbfjcjfbcbdb1qpdkfjcjcjcbfjcjfbcbdb/qpdkfjcjcjcbfjcjfbcbdb0qpdkfjcjcjcbfjcjfbcbdb5qpdkfjcjcjcbfjcjfbcbdb.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/nadbkdfhk" group-title="📡 Variedades · España y español",COMO HACER UNA XXX
 http://archive.org/download/nadbkdfhk/nadbkdfhk.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/mdsc0mp" group-title="📡 Variedades · España y español",COMPLICES
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BZDZiNGE1ZTUtYTRjZi00NDUyLWFjNmMtMDhkZDllZjc5MDMxXkEyXkFqcGc@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",COMPLICES
 http://archive.org/download/mdsc0mp/mdsc0mp.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",CONGO SALVAJE
 http://archive.org/download/009_20200823/025.mp4
@@ -9363,7 +9359,7 @@ http://archive.org/download/descargar_el_coleccionista_2/2.mp4
 http://archive.org/download/2o02m3xalwotrlrd1lo1a/2O02M3Xalwot-RLR%20d1.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/009_20200823" group-title="📡 Variedades · España y español",COSTA COCODRILO
 http://archive.org/download/009_20200823/029.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/0_20200421_20200421_2358" group-title="📡 Variedades · España y español",CREED
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNWM3NjY2ZDctMGZiYy00OGFlLThkMTktOTY2MDM2YjE2OTliXkEyXkFqcGc@._V1_UX380_.jpg" group-title="📡 Variedades · España y español",CREED
 http://archive.org/download/0_20200421_20200421_2358/1.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/0_20200421_20200421_2358" group-title="📡 Variedades · España y español",CREED 2
 http://archive.org/download/0_20200421_20200421_2358/2.mp4
@@ -9547,6 +9543,8 @@ http://190.93.224.42/FX/index.m3u8
 http://190.93.224.42/PASIONES/index.m3u8
 #EXTINF:-1 tvg-id="NCTV79.us@SD" tvg-logo="https://i.imgur.com/64sZVF9.jpg" group-title="📡 Variedades · Internacional",New Canaan Television 79 (NCTV79) (New Canaan CT) [FHD]
 https://livestream.telvue.com/nctv791/f7b44cfafd5c52223d5498196c8a2e7b.sdp/index.m3u8
+#EXTINF:-1 tvg-id="SMCTVChannel25.us@SD" tvg-logo="https://i.imgur.com/5jBOsTc.png" group-title="📡 Variedades · Internacional",Santa Maria Community Television Public Access Channel [FHD]
+https://livestream.telvue.com/santamariactv3/f7b44cfafd5c52223d5498196c8a2e7b.sdp/index.m3u8
 #EXTINF:-1 tvg-id="BHTV10.us@SD" tvg-logo="https://i.imgur.com/NRrJ6xb.png" group-title="📡 Variedades · Internacional",Beverly Hills Television 10 [HD]
 https://cdn3.wowza.com/5/V2Y2VmhqMEFDTUkx/beverlyhills/G0072_006/playlist.m3u8
 #EXTINF:-1 tvg-id="BHTV35.us@SD" tvg-logo="https://i.imgur.com/3Gqc5f2.png" group-title="📡 Variedades · Internacional",Beverly Hills Television 35 [HD]
@@ -9555,8 +9553,6 @@ https://cdn3.wowza.com/5/V2Y2VmhqMEFDTUkx/beverlyhills/G0072_007/playlist.m3u8
 https://securestream10.champds.com/LIVE/KOCTCALIVE/KOCTCALIVE.m3u8
 #EXTINF:-1 tvg-id="PCTV28.us@SD" tvg-logo="https://i.imgur.com/WahZg3L.png" group-title="📡 Variedades · Internacional",Pinole Community Television (PCTV) Channel 28 (Pinole CA) [SD]
 https://cdn3.wowza.com/5/cXdyRHF0Z3kxN0k2/pinole/G0032_002/playlist.m3u8
-#EXTINF:-1 tvg-id="SMCTVChannel25.us@SD" tvg-logo="https://i.imgur.com/5jBOsTc.png" group-title="📡 Variedades · Internacional",Santa Maria Community Television Public Access Channel [FHD]
-https://livestream.telvue.com/santamariactv3/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="StudioUniversalLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/StudioUniversal2016.png/960px-StudioUniversal2016.png" group-title="📡 Variedades · Internacional",Studio Universal Latin America [FHD]
 http://190.93.224.42/STUDIO-UNIVERSAL/index.m3u8
 #EXTINF:-1 tvg-id="MonroeCountyTV.us@SD" tvg-logo="https://i.imgur.com/YJfzdSu.png" group-title="📡 Variedades · Internacional",Monroe County Television MCTV (Monroe County FL) [FHD]
@@ -9589,8 +9585,6 @@ https://securestream11.champds.com/LIVE/GilletteWYLIVE3/GilletteWYLIVE3.m3u8
 https://ats-edge-iqui-1.live.clarovtrcdn.vtrplay.com/kninohdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD
 #EXTINF:-1 tvg-id="GreatEntertainmentTelevision.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/fb/Get_TV_2023.png" group-title="📡 Variedades · Internacional",Great Entertainment Television (720p)
 https://a-cdn.klowdtv.com/live2/greattv_720p/playlist.m3u8
-#EXTINF:-1 tvg-id="LifetimeLatinAmerica.us@Brazil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Lifetime_2020.svg/960px-Logo_Lifetime_2020.svg.png" group-title="📡 Variedades · Internacional",Lifetime Latin America Brazil (720p)
-http://170.83.16.50/LIFETIME/index.m3u8
 #EXTINF:-1 tvg-id="LifetimeLatinAmerica.us@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Lifetime_2020.svg/960px-Logo_Lifetime_2020.svg.png" group-title="📡 Variedades · Internacional",Lifetime Latin America Mexico (1080p)
 https://streaming.onnethn.com/LIFETIME/index.m3u8
 #EXTINF:-1 tvg-id="TNTLatinAmerica.us@Center" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/TNT_Logo_2016.svg/960px-TNT_Logo_2016.svg.png" group-title="📡 Variedades · Internacional",TNT Latin America (1080p)
@@ -9923,6 +9917,8 @@ https://stream.elektamedia.com/live/c7eds/Totalmusic_Concerts/SA_LIVE_hls_enc/ma
 https://stream.elektamedia.com/live/c7eds/Totalmusic_Dance/SA_LIVE_hls_enc/master.m3u8
 #EXTINF:-1 tvg-id="ucv-television" tvg-logo="https://neotv.energeek.cl/assets/img/channels/ucv-television.png" group-title="📡 Variedades · Internacional",UCV Television
 https://unlimited2-cl-isp.dps.live/ucvtv2/ucvtv2.smil/ucvtv2/livestream2/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Lifetime_2020.svg/960px-Logo_Lifetime_2020.svg.png" group-title="📡 Variedades · Internacional",Lifetime Latin America Brazil (720p)
+https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BR/lifetime_latin_america_brazil_720p_e03fc24c.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/ZRDvqJcf/Logo-Mais-Um-original-sem-fundo.png" group-title="📡 Variedades · Internacional",+MaisUm
 https://stream.ichibansys.com:3230/hybrid/play.m3u8
 #EXTINF:-1 tvg-logo="https://cdn.m3u.cl/logo/1796_ShowtimeTV.png" group-title="📡 Variedades · Internacional",ShowtimeTV
@@ -10167,6 +10163,8 @@ https://twitch.445569.xyz/zoil.m3u8
 https://dl.dropboxusercontent.com/scl/fi/ek7eiyzeo9xjvjxployya/1_4904692887838523875.mp4?rlkey=0u11lbea04adrlo0ehewincv4&st=m47bj3pk&dl=1
 #EXTINF:-1 tvg-logo="https://i.ibb.co/wS5qnCH/PUPET.jpg" group-title="📡 Variedades · Internacional",Muñecos ()
 https://dl.dropboxusercontent.com/s/e8yyezpamw26f15/Mu%C3%B1ecos.mp4?dl=1
+#EXTINF:-1 tvg-id="Nuevo.26ed18bee464d635" tvg-logo="https://raw.githubusercontent.com/SPxMM3R1/lista-m3u/main/logos/lista2/texto-canal-5-chichicasteca.png" group-title="📡 Variedades · Internacional",CANAL 5 (TELEVISION CHICHICASTECA)
+http://45.5.118.152:8000/play/a01g/index.m3u8
 #EXTINF:-1 tvg-id="Nuevo.2f732e8eea5e2b2f" tvg-logo="https://raw.githubusercontent.com/SPxMM3R1/lista-m3u/main/logos/lista2/texto-canal-21-chichicasteca.png" group-title="📡 Variedades · Internacional",CANAL 21 (TELEVISION CHICHICASTECA)
 http://45.5.118.152:8000/play/a07c/index.m3u8
 #EXTINF:-1 tvg-id="Nuevo.42be6f2ba8d4c3c8" tvg-logo="https://raw.githubusercontent.com/SPxMM3R1/lista-m3u/main/logos/lista2/texto-canal-70-chichicasteca.png" group-title="📡 Variedades · Internacional",CANAL 70 TELEVISION CHICHICASTECA
@@ -10323,6 +10321,8 @@ https://mdstrm.com/live-stream-playlist/57d1a22064f5d85712b20dab.m3u8?res=true&a
 http://unlimited1-cl-isp.dps.live/holvoettv/holvoettv.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="RCN HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/a3/CanalRCN2023.png" group-title="📡 Variedades · Internacional",RCN HD[1920x1080]
 http://190.61.43.117:45000/play/a01m
+#EXTINF:-1 tvg-id="Telepacifico" tvg-logo="https://davinci.zappingtv.com/gato/media/256/canales/color/space.jpg" group-title="📡 Variedades · Internacional",Telepacifico[720x540]
+http://190.61.43.117:45000/play/a03j
 #EXTINF:-1 tvg-id="Usuario20261123.0477" tvg-logo="https://raw.githubusercontent.com/luchochavezfacebook-byte/lista-clasica-/main/logos/usuario_20261123/canal-tuves.png" group-title="📡 Variedades · Internacional",Canal TUVES
 http://45.188.229.33:8000/play/a1le/index.m3u8
 #EXTINF:-1 tvg-id="NetvideoTVPlay.fmirelive" tvg-logo="http://200.80.230.125:5056/images/IRE.png" group-title="📡 Variedades · Internacional",IRE
@@ -14125,7 +14125,7 @@ http://ia601502.us.archive.org/33/items/3_20191128_20191128/3.mp4
 http://ia801505.us.archive.org/28/items/000_20200122/2.mp4
 #EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BYzQ0ZDM0MDYtZGI4YS00YjI5LTllNjktODI4YWZjYzA3MTkzXkEyXkFqcGc@._V1_UX380_.jpg" group-title="🎞 Películas · sin año",BLEACH
 http://ia601504.us.archive.org/20/items/sototo_patonce_04/04.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/000_20200324_20200324_2252" group-title="🎞 Películas · sin año",BLOODSHOT
+#EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/M/MV5BNDFjMTI4ZTQtYzNlNS00YmJiLWEyYzYtYWFiYTZjOTI5MDM1XkEyXkFqcGc@._V1_UX380_.jpg" group-title="🎞 Películas · sin año",BLOODSHOT
 http://ia601509.us.archive.org/28/items/000_20200324_20200324_2252/02.mp4
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/FormatFactoryVerUnoDeLosNuestros1990OnlineLatinoHDPelisPlay.tv" group-title="🎞 Películas · sin año",BUENOS MUCHACHOS
 http://ia801406.us.archive.org/34/items/FormatFactoryVerUnoDeLosNuestros1990OnlineLatinoHDPelisPlay.tv/FormatFactoryVer%20Uno%20de%20los%20nuestros%20%281990%29%20Online%20Latino%20HD%20-%20PelisPlay.tv.mp4
@@ -14391,10 +14391,10 @@ http://www.deadlyblogger.com/NewRelease/matrix1.mp4
 http://archive.org/download/witflix-2/NAROYATA03.mp4
 #EXTINF:-1 tvg-logo="https://m.media-amazon.com/images/I/71kkN1JvpYL._AC_SY741_.jpg" group-title="🎞 Películas · sin año",SCOTT PILGRIM
 http://archive.org/download/0_20200421_202004/1.mp4
-#EXTINF:-1 tvg-logo="https://archive.org/services/img/VolvAFuSRREGIO" group-title="🎞 Películas · sin año",VOLVER AL FUTURO
-http://archive.org/download/VolvAFuSRREGIO/VolvAFuSRREGIO.mkv
 #EXTINF:-1 tvg-logo="https://archive.org/services/img/R3gR3S04LFvTvR01" group-title="🎞 Películas · sin año",VOLVER AL FUTURO
 http://ia801507.us.archive.org/2/items/R3gR3S04LFvTvR01/R3gR3S0%204L%20FvTvR0%201.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/VolvAFuSRREGIO" group-title="🎞 Películas · sin año",VOLVER AL FUTURO
+http://archive.org/download/VolvAFuSRREGIO/VolvAFuSRREGIO.mkv
 #EXTINF:-1 tvg-logo="https://image.tmdb.org/t/p/w300//x2y9b57WxrbPATlyeOr7BesmUem.jpg" group-title="🎞 Películas · sin año",¡Patos!
 https://archive.org/download/direccion_202401/%C2%A1Patos%21.2023.720p-Dual-Lat.mkv
 #EXTINF:-1 tvg-logo="https://i.ibb.co/wwz5BLd/Nmv-Np-Cui-Fipht-Ksa-Pd-DXq-O0v8l-I.jpg" group-title="🎞 Películas · sin año",Como ser un Latín Lover
