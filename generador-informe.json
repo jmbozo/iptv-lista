@@ -1,13 +1,13 @@
 {
-  "fecha": "22-12-2026, 9:24:58 a. m.",
-  "epoch": 1797941903652,
-  "ronda": 264,
-  "duracionSeg": 395,
+  "fecha": "22-12-2026, 9:33:25 a. m.",
+  "epoch": 1797942335093,
+  "ronda": 265,
+  "duracionSeg": 470,
   "fijados": {
-    "nuevos": 0,
-    "caidos": 15,
+    "nuevos": 9,
+    "caidos": 0,
     "mejoras": 0,
-    "total": 7224
+    "total": 7233
   },
   "peliculasPorDia": {
     "hoy": "2026-12-22",
@@ -29,7 +29,7 @@
         "series": 887,
         "tv": 3862,
         "nuevasPeliculas": 10,
-        "ronda": 264
+        "ronda": 265
       }
     ]
   },
@@ -52,42 +52,46 @@
   "inteligencia": {
     "servidores": 8511,
     "servidoresMuertos": 319,
-    "enCuarentenaOmitidos": 26373,
+    "enCuarentenaOmitidos": 26502,
     "vecindario": {
-      "omitido": true,
+      "omitido": false,
       "nuevos": 0,
-      "consultas": 0
+      "consultas": 1
     },
     "reparacion": {
       "candidatos": 30,
-      "probados": 34,
-      "reparados": 0
+      "probados": 31,
+      "reparados": 4
     }
   },
   "estabilizador": {
     "podados": 0,
-    "senuelosMarcados": 3,
+    "senuelosMarcados": 13,
     "senuelosConocidos": 30,
     "rescate": 212,
     "vigilancia": 159,
-    "confirmar": 222,
-    "titulosEnRiesgo": 968,
+    "confirmar": 228,
+    "titulosEnRiesgo": 955,
     "fuentesRevividas": 0,
-    "titulosVivos": 7230,
-    "conRespaldo": 1023,
-    "unaFuente": 6207
+    "titulosVivos": 7311,
+    "conRespaldo": 1037,
+    "unaFuente": 6274
   },
   "servidoresWeb": {
-    "omitido": true,
-    "nuevos": 0
+    "omitido": false,
+    "nuevos": 0,
+    "gitlab": 0,
+    "codeberg": 0,
+    "gitea": 0,
+    "archive": 0
   },
   "fuentes": {
-    "total": 5182,
-    "activas": 4839,
+    "total": 5199,
+    "activas": 4856,
     "procesadas": 160,
     "personales": 0,
     "descubiertas": 0,
-    "apiNuevas": 0,
+    "apiNuevas": 14481,
     "codeNuevas": 0,
     "plutoNuevas": 0,
     "directorioNuevas": 0,
@@ -441,11 +445,11 @@
   "github": {
     "omitido": true
   },
-  "candidatos": 56778,
-  "pendientes": 8119,
+  "candidatos": 71263,
+  "pendientes": 22187,
   "comprobados": 1060,
   "validos": 7776,
-  "nuevos": 0,
+  "nuevos": 2,
   "archivadosNuevos": 0,
   "porRegion": {
     "Chile": 514,
@@ -548,7 +552,6 @@
     "Cooking": 2,
     "Public": 1,
     "C. de Madrid": 1,
-    "C. Valenciana": 3,
     "Extremadura": 3,
     "Galicia": 1,
     "País Vasco": 4,
@@ -717,7 +720,6 @@
     "RAKUTEN TV": 2,
     "VOD LK21": 1,
     "Prueba": 1,
-    "Generalistas · Venezuela": 1,
     "Generalistas · Costa Rica": 2,
     "Generalistas · El Salvador": 1,
     "Generalistas · Bolivia": 1,
@@ -777,14 +779,14 @@
     "TDT PREMIUM VIP": 4,
     "TDT SERIES VIP": 19,
     "ES| 24/7 ESPAÑA ⱽᴵᴾ": 36,
-    "ES| DOCUMENTALES VIP": 10,
+    "ES| DOCUMENTALES VIP": 9,
     "ES| INFANTIL VIP": 6,
     "ES| M+ CINE VIP": 28,
     "ES| M+ VAMOS VIP": 2,
     "ES| MOVISTAR DEPORTES VIP": 8,
     "ES| MOVISTAR PLUS+ VIP": 4,
     "ES| MOVISTAR SPORT ᴿᴬᵂ": 3,
-    "ES| MOVISTAR ᴿᴬᵂ": 29,
+    "ES| MOVISTAR ᴿᴬᵂ": 30,
     "ES| MOVISTAR+ ESTRENOS ᴿᴬᵂ": 7,
     "🇪🇸 Espanha | Geral": 2,
     "📺 Regionales": 11,
@@ -864,6 +866,7 @@
     "lgchannels": 5,
     "Radio · Mexico": 2,
     "Canais | NOVELAS": 1,
+    "C. Valenciana": 3,
     "🇯🇵 Japão | Geral": 1,
     "Rutube (VPN)": 1,
     "Temporada 1": 16,
@@ -969,7 +972,6 @@
     "PACK FUTBOL": 1,
     "Deportes 🇦🇷": 3,
     "INTERNACIONAL": 1,
-    "UNIVERSAL+": 2,
     "LALIGA": 2,
     "⭐️ Estrenos 2026 ⭐️": 2,
     "⭐️Películas 2025": 2,
@@ -998,26 +1000,28 @@
     "TELECENTRO": 2,
     "PELICULAS Y SERIES": 8,
     "HBO": 3,
+    "UNIVERSAL+": 2,
     "Cine 🇦🇷": 3,
     "EL SALVADOR": 2,
     "Series y Películas": 13,
-    "Documentales y Cultura": 1,
     "La Rioja": 1,
     "R. de Murcia": 1,
     "🇲🇽 México | Entretenimento": 1,
     "🇲🇽 México | Notícias": 1,
-    "Russia": 1,
     "Bolívia | Compras": 1,
     "CANALES PREMIUM HD": 1,
+    "🌎 América Latina • Geral": 1,
     "Local Channels": 1,
     "PCIA BS AS": 1,
     "Entretenimiento / Cine / Series": 3,
     "Deportes 🇺🇸": 1,
     "AMBA": 1,
+    "Generalistas · Venezuela": 1,
     "MTV CHANNEL": 1,
     "movie": 1,
     "CINEMA": 1,
-    "🌎 América Latina • Geral": 1,
+    "Documentales y Cultura": 1,
+    "Russia": 1,
     "Castilla y León": 1,
     "UKRAINE": 1,
     "Canales Premium VIP": 1,
@@ -1031,49 +1035,67 @@
     "webm": 1
   },
   "rechazosRonda": {
-    "formato_invalido": 145,
-    "no_encontrado": 67,
-    "tiempo_agotado": 104,
-    "sin_respuesta": 157,
-    "requiere_credenciales": 59,
-    "respuesta_html": 5,
-    "geobloqueado": 2
+    "formato_invalido": 60,
+    "sin_respuesta": 187,
+    "requiere_credenciales": 108,
+    "no_encontrado": 50,
+    "tiempo_agotado": 114,
+    "limite": 2,
+    "respuesta_html": 3
   },
-  "errores": [],
+  "errores": [
+    "gitlab limite",
+    "Codeberg: HTTP 429",
+    "GitLab: HTTP 429",
+    "Codeberg: HTTP 429",
+    "API canales: Unterminated string in JSON at position 4968650 (line 1 column 4968651)"
+  ],
   "canales": {
     "total": 3862,
-    "sinRespaldo": 2812,
-    "unRespaldo": 695,
-    "conRespaldo": 1050,
+    "sinRespaldo": 2808,
+    "unRespaldo": 698,
+    "conRespaldo": 1054,
     "respaldoMedio": 0.51,
     "sinIdr": 211
   },
   "cerebro": {
-    "ronda": 264,
+    "ronda": 265,
     "meta": 12000,
     "carga": 0.53,
-    "busqueda": 0.77,
+    "busqueda": 0.58,
     "explora": 0.5,
-    "exito": 49,
+    "exito": 51,
     "diagnostico": [
       {
         "nivel": "ok",
-        "texto": "Enlaces válidos estables (7776, mediana reciente 7764)."
+        "texto": "Enlaces válidos estables (7776, mediana reciente 7771)."
       },
       {
         "nivel": "medio",
-        "texto": "Solo 49 % de lo comprobado funcionó (normal con muchas fuentes nuevas)."
+        "texto": "Servidores externos pidiendo pausa (4 avisos)."
+      },
+      {
+        "nivel": "medio",
+        "texto": "Solo 51 % de lo comprobado funcionó (normal con muchas fuentes nuevas)."
       }
     ],
     "decisionesAhora": [
       {
         "que": "busqueda",
-        "de": 0.67,
-        "a": 0.77,
-        "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
+        "de": 0.77,
+        "a": 0.58,
+        "por": "4 avisos de límite de servidores externos: se reducen las consultas un 25 %."
       }
     ],
     "decisionesRecientes": [
+      {
+        "t": 1797942335093,
+        "ronda": 265,
+        "que": "busqueda",
+        "de": 0.77,
+        "a": 0.58,
+        "por": "4 avisos de límite de servidores externos: se reducen las consultas un 25 %."
+      },
       {
         "t": 1797941903652,
         "ronda": 264,
@@ -1129,19 +1151,11 @@
         "de": 0.78,
         "a": 0.58,
         "por": "4 avisos de límite de servidores externos: se reducen las consultas un 25 %."
-      },
-      {
-        "t": 1797936034166,
-        "ronda": 252,
-        "que": "busqueda",
-        "de": 0.68,
-        "a": 0.78,
-        "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
       }
     ],
     "prediccion": {
       "estado": "estable",
-      "porHora": -17.9,
+      "porHora": -14.2,
       "texto": "Crecimiento casi detenido: se necesitan más fuentes para llegar a 12000."
     },
     "aprendizaje": {
@@ -1156,9 +1170,9 @@
         {
           "tipo": "web",
           "q": "playlist tv",
-          "usos": 19,
+          "usos": 20,
           "nuevos": 25,
-          "rend": 1.32
+          "rend": 1.25
         },
         {
           "tipo": "code",
