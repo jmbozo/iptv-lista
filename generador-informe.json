@@ -1,19 +1,19 @@
 {
-  "fecha": "23-12-2026, 9:58:48 a. m.",
-  "epoch": 1798030259099,
-  "ronda": 429,
-  "duracionSeg": 469,
+  "fecha": "23-12-2026, 10:08:53 a. m.",
+  "epoch": 1798030762206,
+  "ronda": 430,
+  "duracionSeg": 571,
   "fijados": {
-    "nuevos": 75,
+    "nuevos": 14,
     "caidos": 1,
-    "mejoras": 0,
-    "total": 7807
+    "mejoras": 1,
+    "total": 7820
   },
   "peliculasPorDia": {
     "hoy": "2026-12-23",
-    "peliculas": 3207,
-    "nuevasHoy": 18,
-    "cambioVsAyer": 58,
+    "peliculas": 3209,
+    "nuevasHoy": 21,
+    "cambioVsAyer": 60,
     "historial": [
       {
         "dia": "2026-12-21",
@@ -33,73 +33,73 @@
       },
       {
         "dia": "2026-12-23",
-        "peliculas": 3207,
+        "peliculas": 3209,
         "series": 893,
-        "tv": 4245,
-        "nuevasPeliculas": 18,
-        "ronda": 429
+        "tv": 4248,
+        "nuevasPeliculas": 21,
+        "ronda": 430
       }
     ]
   },
   "controlCalidad": {
-    "peliculas": 3207,
+    "peliculas": 3209,
     "sospechosos": 0,
     "alerta": false,
     "ejemplos": []
   },
   "portadas": {
-    "consultados": 0,
+    "consultados": 3,
     "hallados": 0,
     "limite": false,
     "revisadas": 0,
     "rotas": 0,
-    "enCache": 3320,
-    "peliculas": 3207,
+    "enCache": 3323,
+    "peliculas": 3209,
     "sinPortada": 134
   },
   "inteligencia": {
     "servidores": 9230,
     "servidoresMuertos": 332,
-    "enCuarentenaOmitidos": 26816,
+    "enCuarentenaOmitidos": 27298,
     "vecindario": {
-      "omitido": false,
+      "omitido": true,
       "nuevos": 0,
-      "consultas": 1
+      "consultas": 0
     },
     "reparacion": {
       "candidatos": 30,
-      "probados": 35,
+      "probados": 33,
       "reparados": 0
     }
   },
   "estabilizador": {
     "podados": 0,
-    "senuelosMarcados": 0,
+    "senuelosMarcados": 15,
     "senuelosConocidos": 35,
     "rescate": 200,
     "vigilancia": 150,
     "confirmar": 250,
-    "titulosEnRiesgo": 1094,
+    "titulosEnRiesgo": 1088,
     "fuentesRevividas": 0,
-    "titulosVivos": 7789,
-    "conRespaldo": 1096,
-    "unaFuente": 6693
+    "titulosVivos": 7814,
+    "conRespaldo": 1102,
+    "unaFuente": 6712
   },
   "servidoresWeb": {
     "omitido": false,
-    "nuevos": 0,
-    "gitlab": 0,
+    "nuevos": 6,
+    "gitlab": 3,
     "codeberg": 0,
     "gitea": 0,
-    "archive": 0
+    "archive": 3
   },
   "fuentes": {
-    "total": 5995,
-    "activas": 5622,
+    "total": 5999,
+    "activas": 5626,
     "procesadas": 160,
     "personales": 0,
     "descubiertas": 0,
-    "apiNuevas": 0,
+    "apiNuevas": 13360,
     "codeNuevas": 0,
     "plutoNuevas": 0,
     "directorioNuevas": 0,
@@ -481,22 +481,46 @@
     ]
   },
   "github": {
-    "omitido": true
+    "ok": true,
+    "consultas": [
+      "television hispana m3u8 lista in:name,description",
+      "peliculas en espanol m3u in:name,description,readme",
+      "canales chilenos m3u in:name,description,readme",
+      "canales peruanos m3u in:name,description,readme",
+      "canales uruguayos m3u in:name,description,readme",
+      "canales paraguayos m3u in:name,description,readme",
+      "canales bolivianos m3u in:name,description,readme",
+      "canales ecuatorianos m3u in:name,description,readme",
+      "canales venezolanos m3u in:name,description,readme",
+      "canales centroamericanos m3u in:name,description,readme",
+      "canales dominicanos m3u in:name,description,readme",
+      "canales costarricenses m3u in:name,description,readme",
+      "canales panamenos m3u in:name,description,readme",
+      "canales guatemaltecos m3u in:name,description,readme",
+      "canales salvadorenos m3u in:name,description,readme",
+      "canales hondurenos m3u in:name,description,readme",
+      "canales cubanos m3u in:name,description,readme",
+      "canales puertorriquenos m3u in:name,description,readme",
+      "iptv latam m3u8 in:name,description,readme pushed:>2025-06-01",
+      "series latino m3u in:name,description,readme"
+    ],
+    "repos": 145,
+    "nuevos": 0
   },
-  "candidatos": 60764,
-  "pendientes": 8463,
+  "candidatos": 74127,
+  "pendientes": 21505,
   "comprobados": 1000,
-  "validos": 8345,
-  "nuevos": 0,
+  "validos": 8350,
+  "nuevos": 3,
   "archivadosNuevos": 0,
   "porRegion": {
     "Chile": 511,
-    "Latinoamérica": 1247,
+    "Latinoamérica": 1250,
     "España": 582,
     "Español": 137,
-    "Norteamérica": 264,
+    "Norteamérica": 262,
     "Europa": 78,
-    "Internacional": 5526
+    "Internacional": 5530
   },
   "porPais": {
     "Alemania": 8,
@@ -514,15 +538,15 @@
     "Costa Rica": 57,
     "CW": 1,
     "Ecuador": 59,
-    "El Salvador": 37,
+    "El Salvador": 38,
     "EN": 1,
     "España": 582,
-    "Estados Unidos": 244,
+    "Estados Unidos": 242,
     "Francia": 27,
     "GU": 1,
     "Guatemala": 30,
     "Honduras": 43,
-    "Internacional": 5627,
+    "Internacional": 5631,
     "Irlanda": 2,
     "Italia": 7,
     "JM": 1,
@@ -530,12 +554,12 @@
     "México": 131,
     "Nicaragua": 7,
     "Panamá": 13,
-    "Paraguay": 42,
+    "Paraguay": 43,
     "Perú": 172,
     "Portugal": 2,
     "Puerto Rico": 19,
     "Reino Unido": 27,
-    "República Dominicana": 178,
+    "República Dominicana": 179,
     "Suiza": 2,
     "SX": 1,
     "TV": 18,
@@ -550,10 +574,10 @@
     "Kids": 17,
     "Entertainment": 84,
     "Series": 70,
-    "Religious": 71,
+    "Religious": 72,
     "Outdoor": 6,
-    "General": 491,
-    "TV": 770,
+    "General": 493,
+    "TV": 771,
     "News": 58,
     "Education": 16,
     "Business": 3,
@@ -574,7 +598,7 @@
     "France": 1,
     "Guatemala": 12,
     "Honduras": 14,
-    "Mexico": 11,
+    "Mexico": 12,
     "Animation": 10,
     "Travel": 6,
     "Infantiles": 8,
@@ -605,7 +629,7 @@
     "Religiosos": 10,
     "Family": 2,
     "Weather": 1,
-    "Películas": 837,
+    "Películas": 838,
     "Bolivia": 5,
     "Deportes": 262,
     "Noticias": 541,
@@ -625,7 +649,7 @@
     "Germany": 1,
     "Latino": 1,
     "VIDAA": 35,
-    "United States": 11,
+    "United States": 10,
     "Panama": 2,
     "Peru": 3,
     "Untested | Chile": 1,
@@ -672,7 +696,6 @@
     "Eventos": 1,
     "MÉXICO": 9,
     "Otros": 6,
-    "🇵🇪 Peru | Geral": 1,
     "🇧🇴 Bolívia | Geral": 1,
     "🇨🇦 Canadá | Geral": 1,
     "🇮🇹 Itália | Geral": 2,
@@ -764,7 +787,6 @@
     "Generalistas · Venezuela": 1,
     "Generalistas · El Salvador": 1,
     "Generalistas · Bolivia": 1,
-    "Bolívia | Notícias": 1,
     "Bolívia | Religioso": 1,
     "Bolívia | Universitário": 2,
     "Televisión Internacional": 2,
@@ -777,7 +799,6 @@
     "TV INTERNACIONAL": 2,
     "VOD | CINEMAWILIX": 3,
     "06 | Noticias": 2,
-    "El Salvador": 2,
     "Radio · Spain": 20,
     "Nube": 11,
     "★ PELICULAS GENERAL ★": 6,
@@ -838,6 +859,7 @@
     "TV NOTICIAS": 17,
     "02 | España · Generalistas": 4,
     "Deportes 🇧🇷": 10,
+    "Deportivos": 1,
     "Canarias": 4,
     "Tamil": 2,
     "Chile (RESPALDOS)": 1,
@@ -984,6 +1006,7 @@
     "NETFLIX PELICULAS": 60,
     "Brasil": 1,
     "Drama": 2,
+    "CANAIS: NOVELAS GLOBOPLAY ✨": 1,
     "TV ESPANA": 2,
     "04 | Deportes": 2,
     "Noticias 🇦🇷": 3,
@@ -994,14 +1017,15 @@
     "8 · INFANTIL": 1,
     "Canales de USA": 2,
     "Nuevas": 5,
+    "El Salvador": 2,
     "🇨🇴 Colômbia | Clássicos": 1,
     "🇺🇸 Estados Unidos | Animação": 2,
     "🇦🇷 Argentina | Animação": 3,
     "🇵🇾 Paraguai | Legislativo": 1,
     "🇺🇸 Estados Unidos | Filmes": 1,
     "🇵🇾 Paraguai | Música": 1,
-    "Cine / Películas Premium": 33,
-    "🇲🇽 México | Geral": 2,
+    "Cine / Películas Premium": 34,
+    "🇲🇽 México | Geral": 1,
     "Coraje el Perro Cobarde": 50,
     "TV Chichicasteca": 13,
     "⭐⭐PELICULAS ROMANCE⭐⭐": 2,
@@ -1055,7 +1079,6 @@
     "Cine 🇦🇷": 3,
     "Series y Películas": 13,
     "Documentales y Cultura": 2,
-    "Deportivos": 1,
     "🇲🇽 México | Notícias": 1,
     "Acción": 1,
     "CANALES PREMIUM HD": 1,
@@ -1066,62 +1089,105 @@
     "lgchannels": 4,
     "Music Videos": 1,
     "CANAIS: FILMES E SÉRIES ✨": 1,
-    "CANAIS: NOVELAS GLOBOPLAY ✨": 1,
     "DSports": 1,
     "Entretenimiento / Cine / Series": 4,
     "M+ LIGA DE CAMPEONES": 1,
     "Nepali Channels": 1,
-    "CINEMA": 1,
+    "🇵🇪 Peru | Geral": 1,
     "RADIO NAC": 1,
+    "Bolívia | Notícias": 1,
     "R. de Murcia": 1,
     "Español: Cultura y Documentales": 1,
     "-": 1,
     "OTROS CANALES": 1,
     "🇵🇷 Porto Rico | Geral": 1,
     "Local Channels": 1,
-    "Canales Premium VIP": 1
+    "Canales Premium VIP": 1,
+    "CINEMA": 1
   },
   "formatos": {
-    "hls": 4506,
-    "mp4": 3063,
+    "hls": 4508,
+    "mp4": 3066,
     "ts": 396,
     "mkv": 379,
     "webm": 1
   },
   "rechazosRonda": {
-    "formato_invalido": 58,
-    "no_encontrado": 39,
-    "sin_respuesta": 91,
-    "tiempo_agotado": 64,
-    "requiere_credenciales": 21,
-    "respuesta_html": 4
+    "formato_invalido": 71,
+    "requiere_credenciales": 102,
+    "respuesta_html": 8,
+    "sin_respuesta": 177,
+    "no_encontrado": 58,
+    "tiempo_agotado": 86,
+    "limite": 2
   },
   "errores": [
-    "Codeberg: HTTP 429"
+    "GitHub arbol: cerdasjoseph86-alt/canales-cr",
+    "gitlab limite",
+    "Codeberg: HTTP 429",
+    "Gitea: HTTP 429",
+    "API canales: Unterminated string in JSON at position 4968649 (line 1 column 4968650)"
   ],
   "canales": {
-    "total": 4245,
-    "sinRespaldo": 3215,
-    "unRespaldo": 683,
-    "conRespaldo": 1030,
+    "total": 4248,
+    "sinRespaldo": 3217,
+    "unRespaldo": 684,
+    "conRespaldo": 1031,
     "respaldoMedio": 0.45,
-    "sinIdr": 205
+    "sinIdr": 204
   },
   "cerebro": {
-    "ronda": 429,
+    "ronda": 430,
     "meta": 12000,
     "carga": 0.5,
-    "busqueda": 0.67,
-    "explora": 0.5,
-    "exito": 72,
+    "busqueda": 0.5,
+    "explora": 0.25,
+    "exito": 50,
     "diagnostico": [
       {
         "nivel": "ok",
-        "texto": "Enlaces válidos estables (8345, mediana reciente 8245)."
+        "texto": "Enlaces válidos estables (8350, mediana reciente 8285)."
+      },
+      {
+        "nivel": "medio",
+        "texto": "Servidores externos pidiendo pausa (3 avisos)."
+      },
+      {
+        "nivel": "medio",
+        "texto": "Solo 50 % de lo comprobado funcionó (normal con muchas fuentes nuevas)."
       }
     ],
-    "decisionesAhora": [],
+    "decisionesAhora": [
+      {
+        "que": "busqueda",
+        "de": 0.67,
+        "a": 0.5,
+        "por": "3 avisos de límite de servidores externos: se reducen las consultas un 25 %."
+      },
+      {
+        "que": "explora",
+        "de": 0.5,
+        "a": 0.25,
+        "por": "Volvieron a aparecer fuentes nuevas: se vuelve a explorar menos."
+      }
+    ],
     "decisionesRecientes": [
+      {
+        "t": 1798030762206,
+        "ronda": 430,
+        "que": "explora",
+        "de": 0.5,
+        "a": 0.25,
+        "por": "Volvieron a aparecer fuentes nuevas: se vuelve a explorar menos."
+      },
+      {
+        "t": 1798030762206,
+        "ronda": 430,
+        "que": "busqueda",
+        "de": 0.67,
+        "a": 0.5,
+        "por": "3 avisos de límite de servidores externos: se reducen las consultas un 25 %."
+      },
       {
         "t": 1798028341526,
         "ronda": 426,
@@ -1169,27 +1235,11 @@
         "de": 0.79,
         "a": 0.91,
         "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
-      },
-      {
-        "t": 1798024427379,
-        "ronda": 418,
-        "que": "busqueda",
-        "de": 0.69,
-        "a": 0.79,
-        "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
-      },
-      {
-        "t": 1798023124625,
-        "ronda": 416,
-        "que": "busqueda",
-        "de": 0.6,
-        "a": 0.69,
-        "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
       }
     ],
     "prediccion": {
       "estado": "estable",
-      "porHora": -15.2,
+      "porHora": -12.8,
       "texto": "Crecimiento casi detenido: se necesitan más fuentes para llegar a 12000."
     },
     "aprendizaje": {
@@ -1200,6 +1250,13 @@
           "usos": 13,
           "nuevos": 21,
           "rend": 1.62
+        },
+        {
+          "tipo": "web",
+          "q": "iptv lista",
+          "usos": 3,
+          "nuevos": 3,
+          "rend": 1
         },
         {
           "tipo": "code",
@@ -1221,13 +1278,6 @@
           "usos": 29,
           "nuevos": 12,
           "rend": 0.41
-        },
-        {
-          "tipo": "code",
-          "q": "extension:m3u infantil",
-          "usos": 26,
-          "nuevos": 10,
-          "rend": 0.38
         }
       ],
       "peores": [
