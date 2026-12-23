@@ -1,19 +1,19 @@
 {
-  "fecha": "23-12-2026, 4:26:10 p. m.",
-  "epoch": 1798053557164,
-  "ronda": 475,
-  "duracionSeg": 413,
+  "fecha": "23-12-2026, 4:34:13 p. m.",
+  "epoch": 1798054018914,
+  "ronda": 476,
+  "duracionSeg": 435,
   "fijados": {
-    "nuevos": 2,
-    "caidos": 3,
+    "nuevos": 18,
+    "caidos": 0,
     "mejoras": 0,
-    "total": 7962
+    "total": 7980
   },
   "peliculasPorDia": {
     "hoy": "2026-12-23",
-    "peliculas": 3254,
+    "peliculas": 3255,
     "nuevasHoy": 56,
-    "cambioVsAyer": 105,
+    "cambioVsAyer": 106,
     "historial": [
       {
         "dia": "2026-12-21",
@@ -33,34 +33,34 @@
       },
       {
         "dia": "2026-12-23",
-        "peliculas": 3254,
+        "peliculas": 3255,
         "series": 894,
         "tv": 4416,
         "nuevasPeliculas": 56,
-        "ronda": 475
+        "ronda": 476
       }
     ]
   },
   "controlCalidad": {
-    "peliculas": 3254,
+    "peliculas": 3255,
     "sospechosos": 0,
     "alerta": false,
     "ejemplos": []
   },
   "portadas": {
-    "consultados": 1,
+    "consultados": 0,
     "hallados": 0,
     "limite": false,
     "revisadas": 0,
     "rotas": 0,
     "enCache": 3359,
-    "peliculas": 3254,
+    "peliculas": 3255,
     "sinPortada": 145
   },
   "inteligencia": {
-    "servidores": 9252,
+    "servidores": 9253,
     "servidoresMuertos": 342,
-    "enCuarentenaOmitidos": 27933,
+    "enCuarentenaOmitidos": 27943,
     "vecindario": {
       "omitido": true,
       "nuevos": 0,
@@ -68,35 +68,39 @@
     },
     "reparacion": {
       "candidatos": 30,
-      "probados": 30,
-      "reparados": 0
+      "probados": 36,
+      "reparados": 4
     }
   },
   "estabilizador": {
     "podados": 0,
-    "senuelosMarcados": 0,
+    "senuelosMarcados": 7,
     "senuelosConocidos": 36,
     "rescate": 200,
     "vigilancia": 150,
-    "confirmar": 81,
-    "titulosEnRiesgo": 1255,
+    "confirmar": 226,
+    "titulosEnRiesgo": 1195,
     "fuentesRevividas": 0,
-    "titulosVivos": 7581,
-    "conRespaldo": 1030,
-    "unaFuente": 6551
+    "titulosVivos": 7619,
+    "conRespaldo": 1024,
+    "unaFuente": 6595
   },
   "servidoresWeb": {
-    "omitido": true,
-    "nuevos": 0
+    "omitido": false,
+    "nuevos": 0,
+    "gitlab": 0,
+    "codeberg": 0,
+    "gitea": 0,
+    "archive": 0
   },
   "fuentes": {
-    "total": 6113,
-    "activas": 5734,
+    "total": 6126,
+    "activas": 5747,
     "procesadas": 160,
     "personales": 0,
     "descubiertas": 0,
     "apiNuevas": 0,
-    "codeNuevas": 0,
+    "codeNuevas": 13,
     "plutoNuevas": 0,
     "directorioNuevas": 0,
     "nasaNuevas": 0,
@@ -485,20 +489,20 @@
   "github": {
     "omitido": true
   },
-  "candidatos": 62473,
-  "pendientes": 9143,
+  "candidatos": 62568,
+  "pendientes": 9016,
   "comprobados": 1000,
-  "validos": 8564,
-  "nuevos": 0,
+  "validos": 8565,
+  "nuevos": 4,
   "archivadosNuevos": 0,
   "porRegion": {
     "Chile": 527,
     "Latinoamérica": 1312,
     "España": 598,
-    "Español": 141,
-    "Norteamérica": 264,
+    "Español": 140,
+    "Norteamérica": 263,
     "Europa": 80,
-    "Internacional": 5642
+    "Internacional": 5645
   },
   "porPais": {
     "Alemania": 8,
@@ -507,7 +511,7 @@
     "Austria": 1,
     "AW": 1,
     "Bélgica": 2,
-    "Bolivia": 65,
+    "Bolivia": 66,
     "Brasil": 23,
     "BZ": 1,
     "Canadá": 20,
@@ -519,12 +523,12 @@
     "El Salvador": 39,
     "EN": 1,
     "España": 598,
-    "Estados Unidos": 244,
+    "Estados Unidos": 243,
     "Francia": 28,
     "GU": 1,
     "Guatemala": 30,
     "Honduras": 44,
-    "Internacional": 5746,
+    "Internacional": 5748,
     "Irlanda": 2,
     "Italia": 7,
     "JM": 1,
@@ -533,7 +537,7 @@
     "Nicaragua": 8,
     "Panamá": 14,
     "Paraguay": 43,
-    "Perú": 182,
+    "Perú": 181,
     "Portugal": 2,
     "Puerto Rico": 19,
     "Reino Unido": 28,
@@ -550,15 +554,15 @@
     "Music": 112,
     "Comedy": 2,
     "Kids": 17,
-    "Entertainment": 86,
+    "Entertainment": 87,
     "Series": 73,
     "Religious": 71,
     "Outdoor": 6,
-    "General": 529,
-    "TV": 799,
-    "News": 61,
+    "General": 531,
+    "TV": 797,
+    "News": 62,
     "Education": 16,
-    "Business": 3,
+    "Business": 4,
     "Travel": 6,
     "Classic": 3,
     "Costa Rica": 14,
@@ -572,7 +576,7 @@
     "Movies": 23,
     "Colombia": 24,
     "Dominican Republic": 9,
-    "Ecuador": 11,
+    "Ecuador": 10,
     "Spain": 18,
     "France": 1,
     "Guatemala": 12,
@@ -586,7 +590,7 @@
     "Cantabria": 1,
     "Castilla-La Mancha": 5,
     "Cataluña": 8,
-    "Sports": 16,
+    "Sports": 15,
     "Shop": 2,
     "Legislative": 14,
     "Cooking": 2,
@@ -607,10 +611,10 @@
     "Musicales": 34,
     "Religiosos": 10,
     "Documentary": 8,
-    "Family": 3,
+    "Family": 2,
     "Weather": 1,
-    "Bolivia": 6,
-    "Deportes": 274,
+    "Bolivia": 5,
+    "Deportes": 277,
     "Noticias": 565,
     "Infantil": 17,
     "Documentales": 10,
@@ -620,15 +624,15 @@
     "Cocina": 1,
     "Estilo de vida": 6,
     "Música": 70,
-    "Uncategorized": 31,
+    "Uncategorized": 32,
     "🇺🇸 LᴏᴄᴀʟNᴏᴡ: Crime & Drama": 1,
     "🇺🇸 LᴏᴄᴀʟNᴏᴡ: En Espanol": 1,
     "XUMO🇺🇸: Latino": 2,
     "XUMO🇺🇸: Local News": 2,
     "Germany": 1,
     "Latino": 1,
-    "VIDAA": 34,
-    "United States": 10,
+    "VIDAA": 35,
+    "United States": 9,
     "Panama": 2,
     "Peru": 5,
     "Untested | Chile": 1,
@@ -645,7 +649,6 @@
     "🇺🇸 Estados Unidos | Cultura": 1,
     "🇺🇸 Estados Unidos | Legislativo": 6,
     "🇺🇸 Estados Unidos | Entretenimento": 3,
-    "🇲🇽 México | Entretenimento": 1,
     "🇨🇴 Colômbia | Entretenimento": 1,
     "🇺🇸 Estados Unidos | Notícias": 1,
     "Informativos": 1,
@@ -679,6 +682,7 @@
     "🇨🇦 Canadá | Geral": 1,
     "🇮🇹 Itália | Geral": 2,
     "Chespirito": 8,
+    "Concierto": 3,
     "El Eternauta": 6,
     "Menem": 5,
     "Película": 123,
@@ -700,7 +704,7 @@
     "Acción": 1,
     "Aire libre": 7,
     "Animación": 3,
-    "Respaldos manuales": 7,
+    "Respaldos manuales": 8,
     "Deportes (con anuncios)": 1,
     "Generalistas · España": 1,
     "LAT": 2,
@@ -763,7 +767,6 @@
     "LG CHANNELS": 2,
     "RAKUTEN TV": 2,
     "VOD LK21": 1,
-    "Russia": 1,
     "Prueba": 1,
     "Generalistas · El Salvador": 1,
     "Bolívia | Geral": 12,
@@ -794,11 +797,11 @@
     "Grand Theft Auto V": 1,
     "Marvel Rivals": 2,
     "Just Chatting": 2,
+    "Minecraft": 2,
     "ELDEN RING": 1,
     "ROBLOX": 1,
     "Counter-Strike": 1,
     "LAT DOCUMENTALES": 11,
-    "MTV CHANNEL": 1,
     "Español Latino": 1,
     "Novelas": 15,
     "GENERAL": 3,
@@ -826,10 +829,10 @@
     "TDT ESPAÑA VIP": 22,
     "TDT PREMIUM VIP": 4,
     "TDT SERIES VIP": 20,
-    "ES| 24/7 ESPAÑA ⱽᴵᴾ": 36,
-    "ES| DOCUMENTALES VIP": 7,
+    "ES| 24/7 ESPAÑA ⱽᴵᴾ": 35,
+    "ES| DOCUMENTALES VIP": 6,
     "ES| INFANTIL VIP": 6,
-    "ES| M+ CINE VIP": 24,
+    "ES| M+ CINE VIP": 25,
     "ES| M+ VAMOS VIP": 2,
     "ES| MOVISTAR DEPORTES VIP": 7,
     "ES| MOVISTAR PLUS+ VIP": 4,
@@ -906,7 +909,6 @@
     "Familiares": 1,
     "LATINOAMERICA": 19,
     "03 • TV aberta e regionais": 2,
-    "Minecraft": 2,
     "Tibia": 1,
     "Always On": 1,
     "Radio · Mexico": 2,
@@ -918,7 +920,6 @@
     "Suspenso": 1,
     "Music Videos": 1,
     "Rutube (VPN)": 1,
-    "Concierto": 3,
     "Temporada 1": 16,
     "Temporada 2": 9,
     "Bumpy y sus amigos": 26,
@@ -982,6 +983,7 @@
     "Drama": 2,
     "CANAIS: NOVELAS GLOBOPLAY ✨": 1,
     "04 | Deportes": 2,
+    "Noticias 🇦🇷": 3,
     "Ukhuwah Islamiyah": 1,
     "Peliculas y Series": 5,
     "1 · TOP": 1,
@@ -989,6 +991,13 @@
     "5 · NOTÍCIAS": 1,
     "8 · INFANTIL": 1,
     "Canales de USA": 2,
+    "CANAIS: FILMES E SÉRIES ✨": 1,
+    "FILMES / ANIMAÇÃO ✈️": 1,
+    "FILMES / COMÉDIA ♥️": 4,
+    "FILMES / DRAMA ♥️": 4,
+    "FILMES / NACIONAIS ✅": 1,
+    "FILMES / ROMANCE ♥️": 2,
+    "FILMES / TERROR ⚠️": 5,
     "Nuevas": 5,
     "🇨🇴 Colômbia | Clássicos": 1,
     "🇺🇸 Estados Unidos | Animação": 2,
@@ -1004,16 +1013,15 @@
     "⭐⭐PELICULAS AVENTURA⭐⭐": 3,
     "⭐⭐PELICULAS ANIME⭐⭐": 5,
     "⭐⭐SAGA FREDDY KRUEGER⭐⭐": 3,
-    "Sin categoría": 108,
+    "Sin categoría": 107,
     "02 | Latinoamérica | Cine": 2,
     "HBO Max": 1,
     "VOD A LA CARTA": 1,
     "PELICULAS NUEVAS": 3,
     "-": 1,
-    "Pelis 6 (Latino)": 636,
+    "Pelis 6 (Latino)": 637,
     "Peliculas en Latino": 3,
     "Argentina 🇦🇷": 4,
-    "Noticias 🇦🇷": 3,
     "Deportes 🌎": 2,
     "DEPORTES2": 1,
     "TV_CABLE_MULTIPLE": 1,
@@ -1024,7 +1032,6 @@
     "⭐️ Estrenos 2026 ⭐️": 2,
     "⭐️Películas 2025": 2,
     "Deportes 🇺🇸": 1,
-    "⭐DEPORTES⭐": 1,
     "Cocina 🇦🇷": 1,
     "🎬 Cine": 3,
     "Novela | TURCA": 22,
@@ -1057,91 +1064,102 @@
     "Documentales y Cultura": 2,
     "Deportivos": 1,
     "🇲🇽 México | Notícias": 1,
-    "Bolívia | Negócios": 1,
+    "OTROS CANALES": 1,
     "CANALES PREMIUM HD": 2,
     "A&E Networks": 1,
-    "Local Channels": 1,
     "lgchannels": 4,
     "🇻🇪 Venezuela | Família": 1,
     "Noticias Chile": 1,
-    "CANAIS: FILMES E SÉRIES ✨": 1,
-    "FILMES / ANIMAÇÃO ✈️": 1,
-    "FILMES / COMÉDIA ♥️": 4,
-    "FILMES / DRAMA ♥️": 4,
-    "FILMES / NACIONAIS ✅": 1,
-    "FILMES / NATALINO ♥️": 1,
-    "FILMES / ROMANCE ♥️": 2,
-    "FILMES / TERROR ⚠️": 5,
     "Entretenimiento / Cine / Series": 3,
     "CINEMA": 1,
-    "🇻🇪 Venezuela | Entretenimento": 1,
     "FTA (LOCALES LIBRES)": 1,
-    "Grand Theft Auto VI": 1,
+    "Russia": 1,
+    "MTV CHANNEL": 1,
     "Gartic Phone": 1,
     "Castilla y León": 1,
+    "🇻🇪 Venezuela | Entretenimento": 1,
     "Generalistas · Venezuela": 1,
     "DOCUMENTALES Y NOTICIAS": 1,
+    "Grand Theft Auto VI": 1,
     "🌎 América Latina • Geral": 1,
-    "🇯🇵 Japão | Geral": 1,
     "🇦🇷 Argentina | Música": 1,
+    "🇯🇵 Japão | Geral": 1,
     "EVENT YOUTUBE": 1,
+    "⭐DEPORTES⭐": 1,
     "Nepali Channels": 2,
     "COSTA RICA": 1,
-    "OTROS CANALES": 1,
+    "Local Channels": 1,
     "Children & Animation": 1,
+    "FILMES / NATALINO ♥️": 1,
     "Canales Premium VIP": 1,
     "Películas y Series": 1
   },
   "formatos": {
-    "hls": 4717,
-    "mp4": 3091,
-    "ts": 376,
+    "hls": 4719,
+    "mp4": 3092,
+    "ts": 374,
     "mkv": 379,
     "webm": 1
   },
   "rechazosRonda": {
-    "no_encontrado": 27,
-    "sin_respuesta": 115,
-    "tiempo_agotado": 132,
-    "formato_invalido": 172,
-    "respuesta_html": 2,
-    "requiere_credenciales": 11
+    "formato_invalido": 174,
+    "requiere_credenciales": 46,
+    "sin_respuesta": 131,
+    "no_encontrado": 28,
+    "tiempo_agotado": 93,
+    "respuesta_html": 67
   },
-  "errores": [],
+  "errores": [
+    "GitLab: HTTP 429",
+    "Codeberg: HTTP 429",
+    "Gitea: HTTP 429"
+  ],
   "canales": {
     "total": 4416,
-    "sinRespaldo": 3287,
-    "unRespaldo": 762,
-    "conRespaldo": 1129,
+    "sinRespaldo": 3283,
+    "unRespaldo": 768,
+    "conRespaldo": 1133,
     "respaldoMedio": 0.46,
-    "sinIdr": 249
+    "sinIdr": 250
   },
   "cerebro": {
-    "ronda": 475,
+    "ronda": 476,
     "meta": 12000,
     "carga": 0.5,
-    "busqueda": 0.68,
+    "busqueda": 0.51,
     "explora": 0.25,
-    "exito": 54,
+    "exito": 46,
     "diagnostico": [
       {
         "nivel": "ok",
-        "texto": "Enlaces válidos estables (8564, mediana reciente 8525)."
+        "texto": "Enlaces válidos estables (8565, mediana reciente 8525)."
       },
       {
         "nivel": "medio",
-        "texto": "Solo 54 % de lo comprobado funcionó (normal con muchas fuentes nuevas)."
+        "texto": "Servidores externos pidiendo pausa (3 avisos)."
+      },
+      {
+        "nivel": "medio",
+        "texto": "Solo 46 % de lo comprobado funcionó (normal con muchas fuentes nuevas)."
       }
     ],
     "decisionesAhora": [
       {
         "que": "busqueda",
-        "de": 0.59,
-        "a": 0.68,
-        "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
+        "de": 0.68,
+        "a": 0.51,
+        "por": "3 avisos de límite de servidores externos: se reducen las consultas un 25 %."
       }
     ],
     "decisionesRecientes": [
+      {
+        "t": 1798054018914,
+        "ronda": 476,
+        "que": "busqueda",
+        "de": 0.68,
+        "a": 0.51,
+        "por": "3 avisos de límite de servidores externos: se reducen las consultas un 25 %."
+      },
       {
         "t": 1798053557164,
         "ronda": 475,
@@ -1197,37 +1215,36 @@
         "de": 0.52,
         "a": 0.6,
         "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
-      },
-      {
-        "t": 1798041195469,
-        "ronda": 451,
-        "que": "busqueda",
-        "de": 0.45,
-        "a": 0.52,
-        "por": "Sin límites en esta ronda: se recupera el ritmo de búsqueda."
       }
     ],
     "prediccion": {
       "estado": "crece",
-      "porHora": 26.3,
-      "dias": 5.4,
-      "texto": "A 26 enlaces/hora llegará a 12000 en 5 días."
+      "porHora": 25.5,
+      "dias": 5.6,
+      "texto": "A 26 enlaces/hora llegará a 12000 en 6 días."
     },
     "aprendizaje": {
       "mejores": [
         {
+          "tipo": "code",
+          "q": "extension:m3u \"Bolivia\" \"TV\" \"HD\"",
+          "usos": 4,
+          "nuevos": 13,
+          "rend": 3.25
+        },
+        {
           "tipo": "web",
           "q": "iptv lista",
-          "usos": 30,
+          "usos": 31,
           "nuevos": 34,
-          "rend": 1.13
+          "rend": 1.1
         },
         {
           "tipo": "code",
           "q": "extension:m3u \"24/7\" \"latino\"",
-          "usos": 24,
+          "usos": 25,
           "nuevos": 21,
-          "rend": 0.88
+          "rend": 0.84
         },
         {
           "tipo": "web",
@@ -1239,16 +1256,9 @@
         {
           "tipo": "code",
           "q": "extension:m3u \"serie\" \"T01\" \"E01\"",
-          "usos": 29,
+          "usos": 30,
           "nuevos": 22,
-          "rend": 0.76
-        },
-        {
-          "tipo": "code",
-          "q": "extension:m3u radio",
-          "usos": 6,
-          "nuevos": 4,
-          "rend": 0.67
+          "rend": 0.73
         }
       ],
       "peores": [
