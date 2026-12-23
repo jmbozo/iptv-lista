@@ -1,15 +1,16 @@
 {
-  "fecha": "2026-12-23T01:22:57.849Z",
+  "fecha": "2026-12-23T01:30:51.502Z",
   "fuentes": [
     {
       "nombre": "Chile",
       "url": "https://www.open-epg.com/files/chile.xml.gz",
-      "archivo": "epg/chile.xml.gz",
       "zona": "America/Santiago",
+      "ok": false,
+      "error": "fetch failed",
+      "fecha": "2026-12-23T01:30:49.364Z",
+      "archivo": "epg/chile.xml.gz",
       "bytes": 608079,
-      "formato": "xml.gz",
-      "ok": true,
-      "fecha": "2026-12-23T01:22:55.698Z"
+      "conservado": true
     },
     {
       "nombre": "Mundo",
@@ -19,7 +20,7 @@
       "bytes": 995387,
       "formato": "xml.gz",
       "ok": true,
-      "fecha": "2026-12-23T01:22:57.849Z"
+      "fecha": "2026-12-23T01:30:51.502Z"
     }
   ],
   "uso": "Cargar epg/chile.xml.gz o epg/mundo.xml.gz como guia XMLTV en el reproductor (x-tvg-url)."
