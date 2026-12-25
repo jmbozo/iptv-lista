@@ -4,6 +4,7 @@ const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura
 let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
 const Canales = require('./canales.cjs') // identidad de canal y respaldos
 const Cerebro = require('./cerebro.cjs') // memoria, aprendizaje de busquedas, autoajuste, prediccion y decisiones
+let COBERTURA_RESP = 1 // canales con 2 o mas copias sanas / canales (lo calcula el buscador de respaldos; decide cuanta validacion se dedica a respaldos)
 let RETRO_INFO = null // lo que reportaron las apps (retro.cjs)
 let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
@@ -132,6 +133,7 @@ const FIXED_FEEDS = [
   { url: 'https://www.m3u.cl/lista/infantil.m3u', origen: 'm3u.cl', grupo: 'Infantil', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/regions/latam.m3u', origen: 'iptv-org', grupo: 'TV', cap: 300, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', origen: 'iptv-org', grupo: 'TV', cap: 800, confianza: 2 },
+  { url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8', origen: 'free-tv', grupo: 'TV', cap: 200, confianza: 2 }, // directorio abierto de canales gratuitos, ordenado por pais (otra fuente distinta de iptv-org)
   { url: 'https://iptv-org.github.io/iptv/countries/uy.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/do.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/ec.m3u', origen: 'iptv-org', grupo: 'TV', cap: 80, confianza: 2 },
@@ -1105,6 +1107,7 @@ async function descubrirRespaldos(state, items, errors) {
   // Intensidad automatica: la cobertura (canales con 2 o mas copias sanas) se compara con la meta del nucleo (80 %); mientras falte, busca mas y mas seguido.
   const claves = new Set(); for (const x of vivos) { const k = claveRespaldo(x); if (k) claves.add(k) }
   const cobertura = claves.size ? 1 - mapa.size / claves.size : 1
+  COBERTURA_RESP = cobertura
   const inten = Canales.intensidadRespaldos(cobertura, 0.8, 4 * mem.busqueda)
   if (state.lastRespaldos && now - state.lastRespaldos < inten.cadaMin * 60000) return { omitido: true, nuevos: 0, consultas: 0, cobertura: Math.round(cobertura * 100), ...inten }
   state.lastRespaldos = now
@@ -1810,7 +1813,10 @@ async function run() {
         const sinPin = x => (state.pin[baseTitulo(x.title)] ? 0 : 1)
         const prox = x => (x.cors === false || /^http:/i.test(x.url) ? 1 : 0)
         cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || escasez(b) - escasez(a) || sinPin(b) - sinPin(a) || prox(b) - prox(a) || (a.checked || 0) - (b.checked || 0))
-        due.push(...cubos.tv.slice(0, quotas.tv))
+        // Reserva para respaldos: mientras la cobertura este lejos de la meta, parte de la validacion va a candidatos de canales con una sola copia sana (ya hay miles de candidatos esperando).
+        const nResp = Canales.cuotaRespaldo(COBERTURA_RESP, 0.8, quotas.tv)
+        const conResp = cubos.tv.filter(x => escasez(x) > 0).slice(0, nResp), elegidos = new Set(conResp)
+        due.push(...conResp, ...cubos.tv.filter(x => !elegidos.has(x)).slice(0, quotas.tv - conResp.length))
         continue
       }
       // 80% por prioridad: peliculas por anio de mas nuevo a mas viejo, luego hispanas y actualidad.

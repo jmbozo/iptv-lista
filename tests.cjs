@@ -351,6 +351,7 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
     ok(ap.aperturaP50 === 2500 && ap.aperturas === 2 && ap.eventos === 1 && Rt2.sanear({ t: ahora, u: 'http://ejemplo.cl/canal1', e: 'abre' }, ahora) === null, 'retro: eventos abre dan la apertura sin contarse como reproduccion') }
   { const Cn = require('./canales.cjs'); const lejos = Cn.intensidadRespaldos(0.16, 0.8, 4), cerca = Cn.intensidadRespaldos(0.78, 0.8, 4), listo = Cn.intensidadRespaldos(0.9, 0.8, 4)
     ok(lejos.n === 9 && lejos.cadaMin === 5 && cerca.n < lejos.n && cerca.cadaMin === 18 && listo.n === 4 && listo.cadaMin === 30, 'respaldos: busca mas y mas seguido mientras la cobertura este lejos de la meta, con tope de 9') }
+  { const Cn2 = require('./canales.cjs'); ok(Cn2.cuotaRespaldo(0.16, 0.8, 1000) === 400 && Cn2.cuotaRespaldo(0.7, 0.8, 1000) === 80 && Cn2.cuotaRespaldo(0.9, 0.8, 1000) === 0, 'respaldos: la validacion reserva hasta 40 % para canales con una sola copia segun la cobertura') }
   ok(Nu.metricas && Nu.metricas.metas.exitoPct === 98 && Nu.metricas.exitoPct === null, 'nucleo: 4 metricas con metas; sin datos de apps quedan en null')
   ok(Nu.familias.length === 6 && Nu.motores.every(m => m.familia) && Nu.familias.find(f => f.id === 'enriquecimiento').motores.slice().sort().join() === 'anios,portadas' && Nu.familias.find(f => f.id === 'fuentes').estado === 'aviso', 'nucleo: motores agrupados en 6 familias con estado')
   const Rt = require('./retro.cjs'), TR = 1e12

@@ -88,4 +88,10 @@ function intensidadRespaldos(cobertura, meta, base) {
   return { n, cadaMin, falta: Math.round(falta * 100) / 100 }
 }
 
-module.exports = { intensidadRespaldos, claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }
+// Cuantos lugares de la validacion de canales se reservan para candidatos de canales con una sola copia sana: hasta el 40 % mientras la cobertura este lejos de la meta.
+function cuotaRespaldo(cobertura, meta, cupo) {
+  const falta = Math.max(0, meta - (Number.isFinite(cobertura) ? cobertura : 1))
+  return Math.round(cupo * Math.min(0.4, falta * 0.8))
+}
+
+module.exports = { cuotaRespaldo, intensidadRespaldos, claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }
