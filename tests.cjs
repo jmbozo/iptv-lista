@@ -418,6 +418,17 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
     ok(Pt.completar(live, cache, { tipoFn: () => 'peliculas', anioFn: () => 1997, pausa: 0, fetchJson: async () => { throw new Error('no debe llamar') } }) instanceof Promise, 'portadas: usa la cache')
   })
 }
+// Carteles de titulos en español confirmados con Wikipedia (25-12-2026)
+{
+  const Pt = require('./portadas.cjs'), im = (l, y, id) => ({ l, y, qid: 'movie', i: { imageUrl: 'https://m.media-amazon.com/images/M/' + id + '._V1_.jpg' } })
+  const saga = { d: [im('Back to the Future', 1985, 'UNO'), im('Back to the Future Part III', 1990, 'TRES')] }
+  const lote = { query: { redirects: [{ from: 'Volver al futuro III', to: 'Back to the Future III' }], pages: { 1: { title: 'Back to the Future III', langlinks: [{ '*': 'Back to the Future Part III' }], terms: { description: ['película de 1990 dirigida por Robert Zemeckis'] } } } } }
+  ok(Pt.elegirDeLote(saga, lote, 'VOLVER AL FUTURO III', 0).includes('TRES'), 'portadas: titulo en español con el nombre original de Wikipedia')
+  ok(Pt.elegirDeLote(saga, lote, 'Otra Cosa', 0) === '' && Pt.elegirDeLote(saga, lote, 'VOLVER AL FUTURO III', 2015) === '', 'portadas: sin testigo o con otro año no hay cartel')
+  ok(Pt.elegir({ d: [im('Jackass 2.5', 2007, 'X')] }, 'JACKASS 2', 0) === '', 'portadas: no confunde entregas de una saga')
+  ok(Pt.consulta('Ver Halo 4 Forward Unto Dawn') === 'halo 4 forward unto dawn' && Pt.consulta('LA SIRENITA 1') === 'la sirenita', 'portadas: consulta sin palabras de relleno')
+  ok(require('./titulos.cjs').limpiar('Happy Gilmore 2-Latino', 'p') === 'Happy Gilmore 2', 'titulos: idioma pegado con guion')
+}
 // Regresion: relleno "sin señal", canales numerados dentro de Peliculas y años imposibles (21-12-2026)
 {
   ok(g.bloqueado('Paraguay', '2224 - Miranda Radio TV — SIN SEÑAL', 'x', 'py', 'https://a.io/Mi-IPTV/sin_senal/a.mp4', ''), 'bloqueo: relleno sin señal por titulo y URL')

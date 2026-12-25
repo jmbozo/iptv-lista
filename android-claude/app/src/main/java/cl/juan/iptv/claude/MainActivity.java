@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
             if (s == VIVO && esVod(c)) continue;
             if (s == PELIS && !esPeli(c)) continue;
             if (s == SERIES && c.serie == null) continue;
-            (c.l != null && c.l.length() > 8 ? con : sin).add(c);
+            (Ui.conPortada(c.l) ? con : sin).add(c);
         }
         con.addAll(sin); // primero los que tienen portada
         return con;
@@ -381,7 +381,7 @@ public class MainActivity extends Activity {
         int k = datos.cats.indexOf(nombre);
         List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
         if (k < 0) return con;
-        for (Datos.Canal c : datos.canales) if (c.k == k) (c.l != null && c.l.length() > 8 ? con : sin).add(c);
+        for (Datos.Canal c : datos.canales) if (c.k == k) (Ui.conPortada(c.l) ? con : sin).add(c);
         con.addAll(sin);
         return con;
     }
@@ -423,7 +423,7 @@ public class MainActivity extends Activity {
     private void llenar(Ui.Tarjeta t, final Datos.Canal c) {
         if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
         t.nombre.setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
-        Imagenes.cargar(t.imagen, c.l);
+        Ui.imagen(t, c.l);
         Ui.progreso(t, esVod(c) ? local.progreso(c.i) : 0);
         t.raiz.setOnClickListener(x -> abrir(c));
         t.raiz.setOnLongClickListener(x -> { alternarFavorito(c); return true; });

@@ -38,6 +38,16 @@ final class Ui {
     /** Cartel de IMDb (vertical) o logo de la lista (cuadrado). */
     static boolean esCartel(String l) { return l != null && l.contains("media-amazon.com"); }
 
+    /** Tiene cartel o logo de verdad (una captura del video de archive.org no cuenta). */
+    static boolean conPortada(String l) { return l != null && l.length() > 8 && !l.contains("archive.org/services/img"); }
+
+    /** Imagen de una tarjeta. En las verticales, una foto apaisada llena la tarjeta recortada en vez de quedar como una franja. */
+    static void imagen(final Tarjeta t, String url) {
+        t.imagen.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        final ViewGroup.LayoutParams p = t.imagen.getLayoutParams();
+        Imagenes.cargar(t.imagen, url, b -> t.imagen.setScaleType(p.height > p.width && b.getWidth() > b.getHeight() * 0.85f ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER));
+    }
+
     static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre; View barra; View barraFondo; }
 
     /** Tarjeta de 150x100 con portada, título y barra de progreso. */

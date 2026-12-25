@@ -274,7 +274,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
                 if (busca) { if (!simple(x.serie != null ? x.serie : x.t).contains(q)) continue; }
                 else if (modo == SERIES ? x.serie == null : modo == PELIS ? !"p".equals(x.tp) || x.serie != null : esVod(x)) continue;
                 if (x.serie != null && !vistas.add(x.serie)) continue;
-                (x.l != null && x.l.length() > 8 ? con : sin).add(x);
+                (Ui.conPortada(x.l) ? con : sin).add(x);
             }
             if (!busca && modo != VIVO) java.util.Collections.sort(con, (a, b) -> (b.sy > 0 ? b.sy : b.y) - (a.sy > 0 ? a.sy : a.y)); // lo mas nuevo primero
             resultados.addAll(con); resultados.addAll(sin);
@@ -316,7 +316,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int p) {
             Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag(); final Datos.Canal x = resultados.get(p);
             tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
-            Imagenes.cargar(tj.imagen, x.l); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
+            Ui.imagen(tj, x.l); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
             tj.raiz.setOnClickListener(v -> ponerTitulo(x));
         }
     }
@@ -636,7 +636,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
                 Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
                 final Datos.Canal x = sim.get(pos);
                 tj.nombre.setText(x.serie != null ? x.serie : x.t);
-                Imagenes.cargar(tj.imagen, x.l); Ui.progreso(tj, 0);
+                Ui.imagen(tj, x.l); Ui.progreso(tj, 0);
                 tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
             }
         });

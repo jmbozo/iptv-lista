@@ -39,7 +39,7 @@ function limpiar(titulo, tipo, y) {
     s = s.replace(/\s*\((?:dual|latino|castellano|español|espanol|spanish|sub|subtitulado)\)/gi, ' ')
     s = colas(s.replace(/\s{2,}/g, ' ').trim())
     if (y > 0) s = s.replace(new RegExp('\\s*\\(' + y + '\\)\\s*$'), '')   // el año va en su propio campo
-    s = s.replace(/\s+-\s+(?:latino|castellano|español|espanol|dual|sub)\s*$/i, '')
+    s = s.replace(/\s*-\s*(?:latino|castellano|español|espanol|dual|sub)\s*$/i, '')
   }
   s = s.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s{2,}/g, ' ').replace(/\s+([)\]])/g, '$1').replace(/^[\s\-–:|]+|[\s\-–:|]+$/g, '').trim()
   return s.length >= 2 && /[\p{L}\p{N}]/u.test(s) ? s : orig.trim()

@@ -1969,7 +1969,8 @@ async function run() {
     portadasInfo = await Portadas.completar(live, cachePort, {
       tipoFn: tipoCandidato, anioFn: anioDe, max: LIMITES.portadasPorRonda || 60,
       fetchImg: async u => { const r = await fetch(u, { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'Mozilla/5.0' } }); const b = Buffer.from(await r.arrayBuffer()); return r.ok && /image/i.test(r.headers.get('content-type') || '') && b.length > 1500 },
-      fetchJson: imdbRonda // una sola consulta por titulo en la ronda, la comparten Portadas y Años
+      fetchJson: imdbRonda, // una sola consulta por titulo en la ronda, la comparten Portadas y Años
+      fetchWiki: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }) // testigo para titulos en español
     })
     PORTADA = portadasInfo.aplicar
     const claves = Object.keys(cachePort)
