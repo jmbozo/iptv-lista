@@ -6,6 +6,7 @@
 const Cat = require('./categorias.cjs')
 function armar(datos) {
   const cats = [], idx = new Map(), items = [], resp = {}
+  const gs = Cat.gruposSerie(datos), ord = new Map() // series sin numero en el titulo: se agrupan por el nombre del grupo
   datos.forEach((x, i) => {
     const c = x.cat || ''
     if (!idx.has(c)) { idx.set(c, cats.length); cats.push(c) }
@@ -15,9 +16,9 @@ function armar(datos) {
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y
     if (x.d) o.d = 1
-    const tp = Cat.tipo(x) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
+    const tp = Cat.tipo(x, gs) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
     if (tp === 'pelicula') o.tp = 'p'
-    else if (tp === 'serie') { o.tp = 's'; const si = Cat.serieInfo(x); if (si) { o.sn = si.n; o.st = si.t; o.se = si.e } } // sn = nombre de la serie, st = temporada, se = capitulo
+    else if (tp === 'serie') { o.tp = 's'; const si = Cat.serieInfo(x, gs, ord); if (si) { o.sn = si.n; o.st = si.t; o.se = si.e } } // sn = nombre de la serie, st = temporada, se = capitulo
     if (x.appMec) o.mp = x.appMec // mecanismo que aprendio el cerebro para este canal (solo si hay datos)
     items.push(o)
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a
