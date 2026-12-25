@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -12,6 +13,14 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.List;
 
 /** Ficha de una película o serie: portada, datos, Ver o Continuar, favorito y, en series, la lista de capítulos con su avance. */
@@ -91,6 +100,7 @@ public class DetalleActivity extends Activity {
         datosCol.addView(acciones, ap);
         cab.addView(datosCol, ang ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         col.addView(cab);
+        agregarSinopsis(col, c);
 
         if (c.serie != null) {
             TextView h = new TextView(this); h.setText("Capítulos"); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -114,9 +124,83 @@ public class DetalleActivity extends Activity {
                 col.addView(t, lp);
             }
         }
+        agregarSimilares(col, c);
         sv.addView(col);
         setContentView(sv);
         ver.requestFocus();
+    }
+
+    private void titulo(LinearLayout col, String t) {
+        TextView h = new TextView(this); h.setText(t); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
+        h.setPadding(0, dp(22), 0, dp(8)); col.addView(h);
+    }
+
+    /** Sinopsis de Wikipedia: aparece sola cuando llega (guardada en el equipo para la proxima vez). */
+    private void agregarSinopsis(LinearLayout col, final Datos.Canal c) {
+        final LinearLayout caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setVisibility(View.GONE);
+        titulo(caja, "Sinopsis");
+        final TextView tx = new TextView(this); tx.setTextColor(0xFFC5D0E0); tx.setTextSize(15); tx.setLineSpacing(0, 1.2f);
+        caja.addView(tx);
+        TextView fu = new TextView(this); fu.setText("Fuente: Wikipedia"); fu.setTextColor(Ui.SUAVE); fu.setTextSize(11); fu.setPadding(0, dp(6), 0, 0);
+        caja.addView(fu);
+        col.addView(caja);
+        final String nombre = c.serie != null ? c.serie : c.t;
+        String g = Sinopsis.guardada(this, nombre);
+        if (g != null) { tx.setText(g); caja.setVisibility(View.VISIBLE); return; }
+        final boolean serie = c.serie != null; final int anio = serie ? (c.sy > 0 ? c.sy : c.y) : c.y;
+        new Thread(() -> {
+            final String r = Sinopsis.buscar(this, nombre, serie, anio);
+            if (r != null) runOnUiThread(() -> { if (!isFinishing()) { tx.setText(r); caja.setVisibility(View.VISIBLE); } });
+        }).start();
+    }
+
+    /** "Similares": mismo tipo y categoria, estreno cercano y con portada; se calcula con el catalogo del equipo. */
+    private List<Datos.Canal> similares(Datos.Canal c) {
+        final boolean esSerie = c.serie != null;
+        final int base = esSerie ? (c.sy > 0 ? c.sy : c.y) : c.y;
+        final Map<Datos.Canal, Integer> pt = new HashMap<>();
+        List<Datos.Canal> cand = new ArrayList<>();
+        Set<String> vistas = new HashSet<>();
+        for (Datos.Canal x : datos.canales) {
+            if (x.i == c.i) continue;
+            if (esSerie) { if (x.serie == null || x.serie.equals(c.serie) || !vistas.add(x.serie)) continue; }
+            else if (!"p".equals(x.tp) || x.serie != null) continue;
+            int p = x.k == c.k ? 3 : 0;
+            int yx = esSerie ? (x.sy > 0 ? x.sy : x.y) : x.y;
+            if (base > 0 && yx > 0) { int d = Math.abs(base - yx); p += d <= 2 ? 2 : d <= 5 ? 1 : 0; }
+            if (p < 2) continue;
+            p += Ui.esCartel(x.l) ? 2 : (x.l != null && x.l.length() > 8 ? 1 : 0);
+            cand.add(x); pt.put(x, p);
+        }
+        java.util.Collections.sort(cand, (a, b) -> { int d = pt.get(b) - pt.get(a); return d != 0 ? d : (b.y - a.y); });
+        return cand.size() > 20 ? new ArrayList<>(cand.subList(0, 20)) : cand;
+    }
+
+    private void agregarSimilares(LinearLayout col, Datos.Canal c) {
+        final List<Datos.Canal> sim = similares(c);
+        if (sim.isEmpty()) return;
+        titulo(col, c.serie != null ? "Series similares" : "Películas similares");
+        RecyclerView r = new RecyclerView(this);
+        r.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(2), dp(4), dp(2), dp(8));
+        r.setNestedScrollingEnabled(false);
+        r.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @Override public int getItemCount() { return sim.size(); }
+            @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+                Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, true);
+                RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(124), ViewGroup.LayoutParams.WRAP_CONTENT); rp.setMargins(0, 0, dp(8), 0);
+                tj.raiz.setLayoutParams(rp); tj.raiz.setTag(tj);
+                return new RecyclerView.ViewHolder(tj.raiz) { };
+            }
+            @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
+                Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
+                final Datos.Canal x = sim.get(pos);
+                tj.nombre.setText(x.serie != null ? x.serie : x.t);
+                Imagenes.cargar(tj.imagen, x.l); Ui.progreso(tj, 0);
+                tj.raiz.setOnClickListener(v -> { Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
+            }
+        });
+        col.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(236)));
     }
 
     /** El capítulo que sigue: el primero con avance sin terminar, o el primero que no se ha visto. */
