@@ -16,6 +16,23 @@ import android.widget.Toast;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.FrameLayout;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory;
+import androidx.media3.exoplayer.hls.HlsMediaSource;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
+import androidx.media3.ui.PlayerView;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,6 +45,24 @@ public class DetalleActivity extends Activity {
     private Datos datos;
     private Local local;
     private int id;
+    // Celular: el video se reproduce aqui mismo, arriba de la ficha (en TV y tablet se abre el reproductor a pantalla completa).
+    private boolean inline;
+    private ScrollView svI;
+    private PlayerView vista;
+    private ExoPlayer jugador;
+    private Reporte reporte;
+    private Datos.Canal actual;
+    private final List<String> fuentes = new ArrayList<>();
+    private int idx = 0;
+    private boolean retomado = false, volviendo = false;
+    private long inicioMs = 0, primerCuadroMs = 0;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService hilo = Executors.newSingleThreadExecutor();
+    private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); };
+    private final Runnable marcarEstancado = () -> { if (idx < fuentes.size()) reporte.add(fuentes.get(idx), "estanca", "media3"); siguienteFuente(); };
+    private final Runnable guardar = new Runnable() { @Override public void run() {
+        if (jugador != null && actual != null) { long dur = jugador.getDuration(), p = jugador.getCurrentPosition(); if (dur > 0) local.guardarProgreso(actual.i, p, dur); ui.postDelayed(this, 10_000); }
+    } };
 
     private int dp(float v) { return Ui.dp(this, v); }
 
@@ -36,10 +71,118 @@ public class DetalleActivity extends Activity {
         datos = new Datos(this); datos.cargarLocal();
         local = new Local(this);
         id = getIntent().getIntExtra("i", -1);
+        inline = getResources().getConfiguration().screenWidthDp < 600;
+        if (inline) montarInline();
         armar();
     }
 
-    @Override protected void onResume() { super.onResume(); armar(); }
+    @Override protected void onResume() {
+        super.onResume(); armar();
+        if (inline && volviendo && jugador != null) { // vuelve de pantalla completa: sigue donde quedo (o en el capitulo al que paso)
+            volviendo = false;
+            List<Integer> rec = local.recientes();
+            Datos.Canal n = !rec.isEmpty() ? datos.porId(rec.get(0)) : null;
+            reproducirAqui(n != null && actual != null && n.serie != null && n.serie.equals(actual.serie) ? n : actual);
+        } else if (inline && jugador != null && actual != null) jugador.play();
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (jugador != null) { if (actual != null && jugador.getDuration() > 0) local.guardarProgreso(actual.i, jugador.getCurrentPosition(), jugador.getDuration()); jugador.pause(); }
+    }
+
+    @Override protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
+        if (jugador != null) { jugador.release(); jugador = null; }
+        if (reporte != null) reporte.enviarAhora();
+        super.onDestroy();
+    }
+
+    // ---- reproductor integrado (celular) ----
+    private void montarInline() {
+        final Datos.Canal c = datos.porId(id);
+        if (c == null) { finish(); return; }
+        reporte = Reporte.de(this, datos);
+        LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.VERTICAL); r.setBackgroundColor(Ui.FONDO);
+        FrameLayout marco = new FrameLayout(this); marco.setBackgroundColor(Color.BLACK);
+        vista = new PlayerView(this); vista.setKeepScreenOn(true);
+        vista.setFullscreenButtonClickListener(esFull -> pantallaCompleta());
+        marco.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        r.addView(marco, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getResources().getDisplayMetrics().widthPixels * 9 / 16));
+        svI = new ScrollView(this);
+        r.addView(svI, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(r);
+        jugador = new ExoPlayer.Builder(this).build();
+        vista.setPlayer(jugador);
+        jugador.addListener(new Player.Listener() {
+            @Override public void onPlaybackStateChanged(int estado) {
+                ui.removeCallbacks(marcarEstancado);
+                if (estado == Player.STATE_BUFFERING) ui.postDelayed(marcarEstancado, 12_000);
+                if (estado == Player.STATE_ENDED && actual != null) { local.terminado(actual.i); siguienteCapitulo(); return; }
+                if (estado == Player.STATE_READY) {
+                    if (!retomado) {
+                        retomado = true;
+                        long p = local.posicion(actual.i), dur = jugador.getDuration();
+                        if (p > 10_000 && dur > 0 && p < dur - 30_000) jugador.seekTo(p);
+                        ui.removeCallbacks(guardar); ui.post(guardar);
+                    }
+                    if (primerCuadroMs == 0 && inicioMs > 0) primerCuadroMs = android.os.SystemClock.elapsedRealtime() - inicioMs;
+                    ui.removeCallbacks(marcarOk); ui.postDelayed(marcarOk, 30_000);
+                }
+            }
+            @Override public void onPlayerError(PlaybackException e) {
+                if (idx < fuentes.size()) reporte.add(fuentes.get(idx), "falla", "media3");
+                siguienteFuente();
+            }
+        });
+        reproducirAqui(c.serie != null ? siguienteCapitulo(c.serie) : c);
+    }
+
+    private void reproducirAqui(final Datos.Canal c) {
+        if (jugador == null || c == null) return;
+        actual = c; local.verReciente(c.i);
+        fuentes.clear(); fuentes.add(c.u); idx = 0; retomado = false;
+        hilo.execute(() -> { final List<String> r = datos.respaldosDe(c.i); ui.post(() -> { if (actual == c) for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); }); });
+        cargarFuente();
+    }
+
+    private void cargarFuente() {
+        String u = fuentes.get(idx);
+        MediaItem item = MediaItem.fromUri(u);
+        MediaSource ms;
+        if (u.toLowerCase().contains(".m3u8") || "hls".equals(actual.f)) {
+            DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory().setUserAgent("IPTV-Claude/1.5").setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(10000).setReadTimeoutMs(15000);
+            int flags = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS;
+            ms = new HlsMediaSource.Factory(http).setExtractorFactory(new DefaultHlsExtractorFactory(flags, false)).createMediaSource(item);
+        } else ms = new DefaultMediaSourceFactory(this).createMediaSource(item);
+        inicioMs = android.os.SystemClock.elapsedRealtime(); primerCuadroMs = 0;
+        jugador.setMediaSource(ms); jugador.prepare(); jugador.setPlayWhenReady(true);
+    }
+
+    private void siguienteFuente() {
+        ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
+        if (jugador == null) return;
+        if (idx + 1 < fuentes.size()) { idx++; Toast.makeText(this, "Probando otra fuente…", Toast.LENGTH_SHORT).show(); retomado = false; cargarFuente(); }
+        else { jugador.stop(); Toast.makeText(this, "Este título no responde ahora. Prueba otro.", Toast.LENGTH_LONG).show(); }
+    }
+
+    /** Al terminar un capitulo pasa solo al siguiente, aqui mismo. */
+    private void siguienteCapitulo() {
+        if (actual == null || actual.serie == null) return;
+        List<Datos.Canal> eps = datos.episodios(actual.serie);
+        for (int k = 0; k < eps.size(); k++) if (eps.get(k).i == actual.i && k + 1 < eps.size()) { Toast.makeText(this, "Siguiente: " + eps.get(k + 1).t, Toast.LENGTH_SHORT).show(); reproducirAqui(eps.get(k + 1)); armar(); return; }
+    }
+
+    private void pantallaCompleta() {
+        if (jugador == null || actual == null) return;
+        if (jugador.getDuration() > 0) local.guardarProgreso(actual.i, jugador.getCurrentPosition(), jugador.getDuration());
+        jugador.pause(); volviendo = true;
+        Datos.Canal c = actual;
+        Intent i = new Intent(this, PlayerActivity.class);
+        i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", true).putExtra("full", true);
+        if (c.serie != null) i.putExtra("serie", c.serie);
+        startActivity(i);
+    }
 
     private TextView boton(String texto, boolean principal) {
         TextView t = new TextView(this);
@@ -55,7 +198,8 @@ public class DetalleActivity extends Activity {
         final Datos.Canal c = datos.porId(id);
         if (c == null) { finish(); return; }
         final boolean ang = getResources().getConfiguration().screenWidthDp < 600; // celular: ficha en una sola columna
-        ScrollView sv = new ScrollView(this);
+        ScrollView sv = inline ? svI : new ScrollView(this);
+        sv.removeAllViews();
         sv.setBackgroundColor(Ui.FONDO);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -69,7 +213,7 @@ public class DetalleActivity extends Activity {
         im.setPadding(dp(8), dp(8), dp(8), dp(8));
         Imagenes.cargar(im, c.l);
         boolean cartel = Ui.esCartel(c.l);
-        cab.addView(im, ang ? new LinearLayout.LayoutParams(dp(cartel ? 150 : 240), dp(cartel ? 225 : 150)) : new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
+        if (!inline) cab.addView(im, ang ? new LinearLayout.LayoutParams(dp(cartel ? 150 : 240), dp(cartel ? 225 : 150)) : new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
         LinearLayout datosCol = new LinearLayout(this); datosCol.setOrientation(LinearLayout.VERTICAL);
         datosCol.setPadding(ang ? 0 : dp(22), ang ? dp(16) : 0, 0, 0);
         if (ang) datosCol.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -92,7 +236,7 @@ public class DetalleActivity extends Activity {
         String etq = pos > 10_000 ? "▶  Continuar  " + tiempo(pos) : "▶  Ver";
         TextView ver = boton(etq, true);
         ver.setOnClickListener(x -> reproducir(objetivo));
-        acciones.addView(ver, new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (!inline) acciones.addView(ver, new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         final TextView fav = boton(local.esFavorito(c.i) ? "★ En favoritos" : "☆ Favorito", false);
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); if (ang) fp.topMargin = dp(10); else fp.leftMargin = dp(12);
         fav.setOnClickListener(x -> { boolean f = local.alternarFavorito(c.i); fav.setText(f ? "★ En favoritos" : "☆ Favorito"); Toast.makeText(this, f ? "Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show(); });
@@ -126,8 +270,7 @@ public class DetalleActivity extends Activity {
         }
         agregarSimilares(col, c);
         sv.addView(col);
-        setContentView(sv);
-        ver.requestFocus();
+        if (!inline) { setContentView(sv); ver.requestFocus(); }
     }
 
     private void titulo(LinearLayout col, String t) {
@@ -218,6 +361,7 @@ public class DetalleActivity extends Activity {
     }
 
     private void reproducir(Datos.Canal c) {
+        if (inline) { reproducirAqui(c); return; } // celular: el capitulo elegido suena arriba, sin salir de la ficha
         local.verReciente(c.serie != null ? c.i : c.i);
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", true);

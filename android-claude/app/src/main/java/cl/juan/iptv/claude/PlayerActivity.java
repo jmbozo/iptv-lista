@@ -83,6 +83,7 @@ public class PlayerActivity extends FragmentActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (getIntent().getBooleanExtra("full", false)) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); // viene del icono de ampliar de la ficha
         datos = new Datos(this); datos.cargarLocal();
         reporte = Reporte.de(this, datos);
         try {
