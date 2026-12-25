@@ -12,7 +12,8 @@ function sanear(ev, ahora) {
   if (!/^https?:\/\/[^\s]{4,480}$/i.test(u) || !EVENTOS.has(e)) return null
   let t = Number(ev.t)
   if (!Number.isFinite(t) || t > ahora + HORA || t < ahora - 7 * 24 * HORA) t = ahora
-  return { t: Math.round(t), u, e }
+  const m = /^(media3|vlc|webview)$/.test(String(ev.m || '')) ? String(ev.m) : undefined // mecanismo de reproduccion usado (opcional)
+  return m ? { t: Math.round(t), u, e, m } : { t: Math.round(t), u, e }
 }
 
 // Texto JSONL -> Map url -> { ok, mal, t } dentro de la ventana (horas).

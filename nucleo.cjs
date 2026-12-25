@@ -5,6 +5,13 @@ const crypto = require('crypto')
 
 const REPRODUCCION = { reintentoSeg: [6, 12, 20, 30, 45, 60], intentos: 12, estancadoSeg: 10, flagsHls: ['FLAG_ALLOW_NON_IDR_KEYFRAMES', 'FLAG_DETECT_ACCESS_UNITS'], respaldos: 'catalogo-respaldos.json (clave = i del item)' }
 
+// Mecanismos de reproduccion en orden de preferencia. La app prueba el siguiente si uno falla en un canal y lo reporta en el campo `m` del evento; asi el cerebro aprende cual sirve para cada canal.
+const MECANISMOS = [
+  { id: 'media3', uso: 'principal; tolera canales sin cuadros IDR (campo d=1) y HLS irregular', ordenSinIdr: 1, orden: 1 },
+  { id: 'vlc', uso: 'respaldo nativo si Media3 decodifica mal', ordenSinIdr: 2, orden: 3 },
+  { id: 'webview', uso: 'ultimo recurso; no sirve para canales sin IDR (d=1)', ordenSinIdr: null, orden: 2 }
+]
+
 function armar({ informe, corto, respaldos, ahora }) {
   const r = informe || {}, c = r.canales || {}, cer = r.cerebro || {}
   const sCorto = JSON.stringify(corto), sResp = JSON.stringify(respaldos)
@@ -25,7 +32,7 @@ function armar({ informe, corto, respaldos, ahora }) {
     catalogo: { rev, items: corto.n, conRespaldo: Object.keys(respaldos).length, archivos: { corto: 'catalogo-corto.json', respaldos: 'catalogo-respaldos.json', completo: 'catalogo.json' } },
     reportes: { puerto: 8780, ruta: '/reporte', evento: '{u: url, e: ok|falla|estanca|decodifica, t: epoch ms}', lote: 'hasta 200 eventos' },
     sync: { revisarCadaMin: Math.max(10, Math.ceil(dur / 60) + 2) },
-    reproduccion: REPRODUCCION,
+    reproduccion: Object.assign({ mecanismos: MECANISMOS, cambiarSiFalla: true, reportarMecanismo: true }, REPRODUCCION),
     diagnostico: { validos: r.validos || 0, duracionSeg: dur, fases: r.fases || null, alertas: (cer.diagnostico || []).filter(d => d.nivel !== 'ok').map(d => d.texto), calidadAlerta: !!(r.controlCalidad && r.controlCalidad.alerta) },
     motores
   }

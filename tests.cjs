@@ -339,6 +339,9 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Object.keys(Co.respaldos).join() === '0' && Co.respaldos[0].length === 2, 'corto: los respaldos van aparte y solo de quien los tiene')
   const Nu = require('./nucleo.cjs').armar({ informe: { ronda: 7, validos: 100, duracionSeg: 700, canales: { total: 10, sinRespaldo: 8, conRespaldo: 2, sinIdr: 3 }, fases: { validar: 400 }, cerebro: { diagnostico: [{ nivel: 'medio', texto: 'lento' }, { nivel: 'ok', texto: 'bien' }] } }, corto: Co.corto, respaldos: Co.respaldos, ahora: 0 })
   ok(Nu.catalogo.rev.length === 12 && Nu.sync.revisarCadaMin === 14 && Nu.reproduccion.reintentoSeg.length === 6, 'nucleo: revision, cadencia de sincronizacion y reglas de reproduccion')
+  ok(Nu.reproduccion.mecanismos.length === 3 && Nu.reproduccion.mecanismos[0].id === 'media3' && Nu.reproduccion.cambiarSiFalla === true, 'nucleo: mecanismos de reproduccion con orden y cambio si falla')
+  const Rm = require('./retro.cjs')
+  ok(Rm.sanear({ u: 'http://a.io/x', e: 'ok', m: 'media3' }, 1e12).m === 'media3' && Rm.sanear({ u: 'http://a.io/x', e: 'ok', m: 'otro' }, 1e12).m === undefined, 'retro: acepta mecanismo conocido y descarta el desconocido')
   ok(Nu.motores.length === 7 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
   const Rt = require('./retro.cjs'), TR = 1e12
   ok(Rt.sanear({ u: 'http://x.io/a.m3u8', e: 'falla', t: TR }, TR) && !Rt.sanear({ u: 'javascript:x', e: 'falla' }, TR) && !Rt.sanear({ u: 'http://x.io/a', e: 'raro' }, TR), 'retro: solo acepta eventos validos')
