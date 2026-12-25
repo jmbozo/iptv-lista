@@ -25,8 +25,12 @@ final class Datos {
         String t, u, l, f, p, mp;
         boolean sinIdr;
         String serie; // nombre de la serie si el titulo es 'Nombre - T1 E2'
-        int temp, ep;
+        int temp, ep, y;
     }
+
+    private java.util.Map<Integer, Canal> porIdMapa = new java.util.HashMap<>();
+
+    Canal porId(int i) { return porIdMapa.get(i); }
 
     private static final java.util.regex.Pattern SERIE = java.util.regex.Pattern.compile("^(.+?)\\s*[-\u2013]\\s*T(\\d+)\\s*E(\\d+)\\s*$", java.util.regex.Pattern.CASE_INSENSITIVE);
     private java.util.Map<String, List<Canal>> series = new java.util.HashMap<>();
@@ -108,6 +112,7 @@ final class Datos {
             Canal c = new Canal();
             c.i = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
+            c.y = x.optInt("y", 0);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
             java.util.regex.Matcher m = SERIE.matcher(c.t);
             if (m.matches()) { c.serie = m.group(1).trim(); c.temp = Integer.parseInt(m.group(2)); c.ep = Integer.parseInt(m.group(3)); }
@@ -117,6 +122,9 @@ final class Datos {
         for (Canal c : lista) if (c.serie != null) { List<Canal> l = ss.get(c.serie); if (l == null) { l = new ArrayList<>(); ss.put(c.serie, l); } l.add(c); }
         for (List<Canal> l : ss.values()) java.util.Collections.sort(l, (a, b) -> a.temp != b.temp ? a.temp - b.temp : a.ep - b.ep);
         series = ss;
+        java.util.Map<Integer, Canal> pi = new java.util.HashMap<>();
+        for (Canal c : lista) pi.put(c.i, c);
+        porIdMapa = pi;
         cats = cs; canales = lista;
         rev = nucleo != null ? nucleo.optJSONObject("catalogo") != null ? nucleo.getJSONObject("catalogo").optString("rev", "") : "" : "";
     }

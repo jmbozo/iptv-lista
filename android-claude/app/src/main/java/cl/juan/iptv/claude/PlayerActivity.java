@@ -53,6 +53,9 @@ public class PlayerActivity extends Activity {
     private List<Datos.Canal> eps = new ArrayList<>();
     private int epIdx = -1;
     private Local local;
+    private boolean vod;
+    private int idActual = -1;
+    private boolean retomado = false;
     private long inicio = 0, primerCuadroMs = 0;
     private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; };
     private final Runnable marcarEstancado = () -> {
@@ -77,6 +80,8 @@ public class PlayerActivity extends Activity {
         fuentes.add(getIntent().getStringExtra("u"));
         final int id = getIntent().getIntExtra("i", -1);
         local = new Local(this);
+        vod = getIntent().getBooleanExtra("vod", false);
+        idActual = id;
         String serie = getIntent().getStringExtra("serie");
         if (serie != null) { eps = datos.episodios(serie); for (int k = 0; k < eps.size(); k++) if (eps.get(k).i == id) epIdx = k; }
 
@@ -100,7 +105,14 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int estado) {
                 ui.removeCallbacks(marcarEstancado);
                 if (estado == Player.STATE_BUFFERING) ui.postDelayed(marcarEstancado, estancadoSeg * 1000L);
+                if (estado == Player.STATE_ENDED && vod) local.terminado(idActual);
                 if (estado == Player.STATE_ENDED && epIdx >= 0 && epIdx + 1 < eps.size()) { siguiente(); return; }
+                if (estado == Player.STATE_READY && vod && !retomado) {
+                    retomado = true;
+                    long p = local.posicion(idActual), d = jugador.getDuration();
+                    if (p > 10_000 && d > 0 && p < d - 30_000) jugador.seekTo(p);
+                    ui.post(guardar);
+                }
                 if (estado == Player.STATE_READY) { if (primerCuadroMs == 0 && inicio > 0) primerCuadroMs = android.os.SystemClock.elapsedRealtime() - inicio; ui.removeCallbacks(marcarOk); ui.postDelayed(marcarOk, 30_000); }
             }
             @Override public void onPlayerError(PlaybackException e) {
@@ -125,13 +137,24 @@ public class PlayerActivity extends Activity {
         epIdx++;
         Datos.Canal c = eps.get(epIdx);
         fuentes.clear(); fuentes.add(c.u); idx = 0; intentos = 0;
-        titulo = c.t; sinIdr = c.sinIdr;
+        titulo = c.t; sinIdr = c.sinIdr; idActual = c.i; retomado = false;
         local.verReciente(c.i);
         mostrar("Siguiente: " + c.t, 5000);
         reproducir();
         final int id = c.i;
         hilo.execute(() -> { final List<String> r = datos.respaldosDe(id); ui.post(() -> { for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); }); });
     }
+
+    /** Guarda el minuto cada 10 s para poder continuar despues. */
+    private final Runnable guardar = new Runnable() {
+        @Override public void run() {
+            if (jugador != null && vod) {
+                long d = jugador.getDuration(), p = jugador.getCurrentPosition();
+                if (d > 0) local.guardarProgreso(idActual, p, d);
+                ui.postDelayed(this, 10_000);
+            }
+        }
+    };
 
     private void mostrar(String t, long ms) {
         aviso.setText(t); aviso.setVisibility(View.VISIBLE);
@@ -172,7 +195,10 @@ public class PlayerActivity extends Activity {
         ui.postDelayed(this::reproducir, seg * 1000L);
     }
 
-    @Override protected void onStop() { super.onStop(); if (jugador != null) jugador.pause(); }
+    @Override protected void onStop() {
+        super.onStop();
+        if (jugador != null) { if (vod && jugador.getDuration() > 0) local.guardarProgreso(idActual, jugador.getCurrentPosition(), jugador.getDuration()); jugador.pause(); }
+    }
     @Override protected void onStart() { super.onStart(); if (jugador != null) jugador.play(); }
     @Override protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);

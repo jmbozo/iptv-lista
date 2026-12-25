@@ -1,19 +1,18 @@
 package cl.juan.iptv.claude;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -24,134 +23,165 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Una sola pantalla para TV y celular. Inicio con filas por categoría (continuar viendo, favoritos, estrenos, Chile…),
- * lista completa con búsqueda, series agrupadas con capítulos y paso automático al siguiente.
+ * Pantalla principal para TV y celular: menú lateral (barra inferior en pantallas angostas), destacado, filas con portadas,
+ * búsqueda y favoritos. Todo sale del catálogo corto que publica el núcleo.
  */
 public class MainActivity extends Activity {
-    static final int FONDO = 0xFF0B1220, PANEL = 0xFF16213A, ACENTO = 0xFF2DD4BF, TEXTO = 0xFFE6EDF7, SUAVE = 0xFF8FA0BC;
-    static final int INICIO = -4, TODO = -1, FAVORITOS = -2, RECIENTES = -3;
+    static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, FAVS = 4, BUSCAR = 5;
+    static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", "★ Favoritos", "Buscar"};
     static final String[] ORDEN_FILAS = {"Estrenos", "Chile", "Noticias", "Deportes", "Cine y series", "Infantil", "Música", "Documentales y cultura", "Novelas", "Cocina y estilo", "Religión", "Variedades", "Internacional"};
+    static final Set<String> PELI_CATS = new HashSet<>(Arrays.asList("Estrenos", "Más películas", "Comedia", "Drama", "Romance", "Terror", "Acción y aventura", "Ciencia ficción y fantasía", "Suspenso y policial", "Animación e infantil", "Años 2000", "Años 2010", "Años 2020", "Clásicos"));
 
     private Datos datos;
     private Local local;
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private RecyclerView listaCats, listaCanales, listaInicio;
+    private RecyclerView lista, grilla;
     private TextView estado;
     private EditText buscar;
-    private CatAdapter catAdapter;
-    private CanalAdapter canalAdapter;
+    private LinearLayout menu;
     private FilasAdapter filasAdapter;
-    private int catSel = INICIO;
+    private GrillaAdapter grillaAdapter;
+    private int seccion = INICIO;
     private String texto = "";
-    private final List<Datos.Canal> visibles = new ArrayList<>();
-    private final List<int[]> cats = new ArrayList<>(); // {indice de categoria, cantidad}
+    private boolean ancho;
     private final List<Fila> filas = new ArrayList<>();
+    private final List<Datos.Canal> resultados = new ArrayList<>();
+    private Datos.Canal destacado;
 
     static final class Fila { String titulo; List<Datos.Canal> items = new ArrayList<>(); }
 
-    private int dp(float v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()); }
+    private int dp(float v) { return Ui.dp(this, v); }
 
-    private StateListDrawable fondo(boolean sel) {
-        StateListDrawable s = new StateListDrawable();
-        GradientDrawable f = new GradientDrawable(); f.setColor(ACENTO); f.setCornerRadius(dp(10));
-        GradientDrawable n = new GradientDrawable(); n.setColor(sel ? 0xFF1F7A70 : PANEL); n.setCornerRadius(dp(10));
-        s.addState(new int[]{android.R.attr.state_focused}, f);
-        s.addState(new int[]{android.R.attr.state_pressed}, f);
-        s.addState(new int[]{}, n);
-        return s;
+    // ---- clasificación (la misma lógica de categorías del servidor) ----
+    private boolean esPeli(Datos.Canal c) {
+        if (c.serie != null) return false;
+        String cat = c.k >= 0 && c.k < datos.cats.size() ? datos.cats.get(c.k) : "";
+        return PELI_CATS.contains(cat) && !"hls".equals(c.f) || (c.f != null && c.f.matches("mp4|mkv|avi|webm") && c.serie == null);
     }
+    private boolean esVod(Datos.Canal c) { return c.serie != null || esPeli(c); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         datos = new Datos(this);
         local = new Local(this);
-        LinearLayout raiz = new LinearLayout(this);
-        raiz.setOrientation(LinearLayout.VERTICAL);
-        raiz.setBackgroundColor(FONDO);
-        raiz.setPadding(dp(16), dp(12), dp(16), 0);
+        ancho = getResources().getConfiguration().screenWidthDp >= 840;
 
-        LinearLayout cab = new LinearLayout(this);
-        cab.setGravity(Gravity.CENTER_VERTICAL);
-        TextView tit = new TextView(this);
-        tit.setText("IPTV"); tit.setTextColor(ACENTO); tit.setTextSize(22); tit.setTypeface(null, android.graphics.Typeface.BOLD);
+        LinearLayout raiz = new LinearLayout(this);
+        raiz.setOrientation(ancho ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        raiz.setBackgroundColor(Ui.FONDO);
+
+        menu = new LinearLayout(this);
+        menu.setOrientation(ancho ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        menu.setBackgroundColor(Ui.LATERAL);
+        menu.setPadding(dp(10), dp(ancho ? 18 : 6), dp(10), dp(ancho ? 18 : 6));
+        if (ancho) {
+            TextView logo = new TextView(this);
+            logo.setText("IPTV"); logo.setTextColor(Ui.ACENTO); logo.setTextSize(24); logo.setTypeface(null, android.graphics.Typeface.BOLD);
+            logo.setPadding(dp(10), 0, 0, dp(14));
+            menu.addView(logo);
+        }
+        for (int i = 0; i < MENU.length; i++) {
+            final int s = i;
+            TextView t = new TextView(this);
+            t.setText(MENU[i]); t.setTextColor(Ui.TEXTO); t.setTextSize(ancho ? 17 : 12); t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(dp(14), dp(10), dp(14), dp(10)); t.setFocusable(true); t.setClickable(true);
+            t.setTag(i);
+            t.setOnClickListener(v -> elegir(s));
+            LinearLayout.LayoutParams lp = ancho ? new LinearLayout.LayoutParams(dp(170), dp(46)) : new LinearLayout.LayoutParams(0, dp(44), 1);
+            lp.setMargins(0, dp(2), 0, dp(2));
+            menu.addView(t, lp);
+        }
+
+        LinearLayout contenido = new LinearLayout(this);
+        contenido.setOrientation(LinearLayout.VERTICAL);
+        contenido.setPadding(dp(16), dp(10), dp(8), 0);
         buscar = new EditText(this);
-        buscar.setHint("Buscar canal, película o serie"); buscar.setHintTextColor(SUAVE); buscar.setTextColor(TEXTO);
+        buscar.setHint("Buscar canal, película o serie"); buscar.setHintTextColor(Ui.SUAVE); buscar.setTextColor(Ui.TEXTO);
         buscar.setSingleLine(true); buscar.setTextSize(16);
-        buscar.setBackground(fondo(false)); buscar.setPadding(dp(14), dp(8), dp(14), dp(8));
+        buscar.setBackground(Ui.fondo(this, false, 10)); buscar.setPadding(dp(14), dp(8), dp(14), dp(8));
+        buscar.setVisibility(View.GONE);
         buscar.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int c, int d) { }
             public void onTextChanged(CharSequence s, int a, int c, int d) { }
-            public void afterTextChanged(Editable e) { texto = e.toString().trim().toLowerCase(Locale.ROOT); refrescar(); }
+            public void afterTextChanged(Editable e) { texto = e.toString().trim().toLowerCase(Locale.ROOT); if (seccion == BUSCAR) mostrarBusqueda(); }
         });
-        cab.addView(tit);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        lp.leftMargin = dp(16);
-        cab.addView(buscar, lp);
-        raiz.addView(cab);
-
+        contenido.addView(buscar);
         estado = new TextView(this);
-        estado.setTextColor(SUAVE); estado.setTextSize(13); estado.setPadding(0, dp(6), 0, dp(2));
-        raiz.addView(estado);
+        estado.setTextColor(Ui.SUAVE); estado.setTextSize(12); estado.setPadding(0, dp(4), 0, dp(2));
+        contenido.addView(estado);
 
-        listaCats = new RecyclerView(this);
-        listaCats.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        catAdapter = new CatAdapter();
-        listaCats.setAdapter(catAdapter);
-        raiz.addView(listaCats, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
-
-        int cols = Math.max(1, (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density / 320));
-        listaCanales = new RecyclerView(this);
-        listaCanales.setLayoutManager(new GridLayoutManager(this, cols));
-        canalAdapter = new CanalAdapter();
-        listaCanales.setAdapter(canalAdapter);
-        listaCanales.setItemViewCacheSize(20);
-        raiz.addView(listaCanales, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-
-        listaInicio = new RecyclerView(this);
-        listaInicio.setLayoutManager(new LinearLayoutManager(this));
+        lista = new RecyclerView(this);
+        lista.setLayoutManager(new LinearLayoutManager(this));
+        lista.setClipChildren(false); lista.setClipToPadding(false);
         filasAdapter = new FilasAdapter();
-        listaInicio.setAdapter(filasAdapter);
-        raiz.addView(listaInicio, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        lista.setAdapter(filasAdapter);
+        contenido.addView(lista, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        int cols = Math.max(2, (int) (getResources().getConfiguration().screenWidthDp / 172) - (ancho ? 1 : 0));
+        grilla = new RecyclerView(this);
+        grilla.setLayoutManager(new GridLayoutManager(this, cols));
+        grilla.setClipChildren(false); grilla.setClipToPadding(false);
+        grillaAdapter = new GrillaAdapter();
+        grilla.setAdapter(grillaAdapter);
+        contenido.addView(grilla, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        if (ancho) { raiz.addView(menu, new LinearLayout.LayoutParams(dp(190), ViewGroup.LayoutParams.MATCH_PARENT)); raiz.addView(contenido, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1)); }
+        else { raiz.addView(contenido, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1)); raiz.addView(menu, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))); }
         setContentView(raiz);
 
-        // Abre al instante con lo guardado; el núcleo avisa en segundo plano si hay algo nuevo.
-        if (datos.cargarLocal()) { armarCats(); refrescar(); estado.setText(datos.canales.size() + " canales"); }
-        else estado.setText("Descargando catálogo…");
+        // Abre al instante con lo guardado; mientras no hay nada muestra la forma de la pantalla (esqueleto).
+        if (datos.cargarLocal()) { estado.setText(datos.canales.size() + " canales"); }
+        else { estado.setText("Descargando catálogo…"); esqueleto(); }
+        elegir(INICIO);
         sincronizar();
     }
 
-    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); }
+    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) elegir(seccion); }
 
     private void sincronizar() {
         hilo.execute(() -> {
             final boolean cambio = datos.sincronizar();
             Reporte.de(this, datos).enviarAhora();
             ui.post(() -> {
-                if (cambio || filas.isEmpty() && visibles.isEmpty()) { armarCats(); refrescar(); }
+                if (cambio || filas.isEmpty() && resultados.isEmpty()) elegir(seccion);
                 estado.setText(datos.canales.isEmpty() ? "Sin catálogo: revisa la conexión" : datos.canales.size() + " canales");
             });
             ui.postDelayed(this::sincronizar, datos.cadaMin() * 60_000L);
         });
     }
 
-    private void armarCats() {
-        int[] n = new int[datos.cats.size() + 1];
-        for (Datos.Canal c : datos.canales) if (c.k >= 0 && c.k < datos.cats.size()) n[c.k]++;
-        cats.clear();
-        for (int i = 0; i < datos.cats.size(); i++) if (n[i] > 0) cats.add(new int[]{i, n[i]});
-        if (catSel >= datos.cats.size()) catSel = INICIO;
-        catAdapter.notifyDataSetChanged();
+    private void esqueleto() {
+        filas.clear();
+        for (int r = 0; r < 3; r++) { Fila f = new Fila(); f.titulo = ""; for (int k = 0; k < 8; k++) f.items.add(null); filas.add(f); }
+        destacado = null;
+        filasAdapter.notifyDataSetChanged();
+    }
+
+    private void elegir(int s) {
+        seccion = s;
+        for (int i = 0; i < menu.getChildCount(); i++) {
+            View v = menu.getChildAt(i);
+            if (v.getTag() == null) continue;
+            v.setBackground(Ui.fondo(this, ((Integer) v.getTag()) == s, 10));
+        }
+        buscar.setVisibility(s == BUSCAR ? View.VISIBLE : View.GONE);
+        boolean usaGrilla = s == FAVS || s == BUSCAR;
+        lista.setVisibility(usaGrilla ? View.GONE : View.VISIBLE);
+        grilla.setVisibility(usaGrilla ? View.VISIBLE : View.GONE);
+        if (datos.canales.isEmpty()) return;
+        if (s == FAVS) mostrarFavoritos();
+        else if (s == BUSCAR) mostrarBusqueda();
+        else armarFilas(s);
     }
 
     /** Una tarjeta por serie: se queda con el primer capítulo. */
@@ -166,167 +196,159 @@ public class MainActivity extends Activity {
         return r;
     }
 
-    private void refrescar() {
-        boolean inicio = catSel == INICIO && texto.length() == 0;
-        listaInicio.setVisibility(inicio ? android.view.View.VISIBLE : android.view.View.GONE);
-        listaCanales.setVisibility(inicio ? android.view.View.GONE : android.view.View.VISIBLE);
-        if (inicio) armarFilas(); else filtrar();
+    private List<Datos.Canal> deCategoria(String nombre, int s) {
+        int k = datos.cats.indexOf(nombre);
+        List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
+        if (k < 0) return con;
+        for (Datos.Canal c : datos.canales) {
+            if (c.k != k) continue;
+            if (s == VIVO && esVod(c)) continue;
+            if (s == PELIS && !esPeli(c)) continue;
+            if (s == SERIES && c.serie == null) continue;
+            (c.l != null && c.l.length() > 8 ? con : sin).add(c);
+        }
+        con.addAll(sin); // primero los que tienen portada
+        return con;
     }
 
-    private void armarFilas() {
+    private void armarFilas(int s) {
         filas.clear();
-        Map<Integer, Datos.Canal> porId = new HashMap<>();
-        for (Datos.Canal c : datos.canales) porId.put(c.i, c);
-        Fila rec = new Fila(); rec.titulo = "Continuar viendo";
-        List<Datos.Canal> rl = new ArrayList<>();
-        for (int id : local.recientes()) { Datos.Canal c = porId.get(id); if (c != null) rl.add(c); }
-        rec.items = colapsar(rl, 20);
-        if (!rec.items.isEmpty()) filas.add(rec);
-        Fila fav = new Fila(); fav.titulo = "★ Favoritos";
+        destacado = null;
+        if (s == INICIO) {
+            Fila rec = new Fila(); rec.titulo = "Continuar viendo";
+            List<Datos.Canal> rl = new ArrayList<>();
+            for (int id : local.recientes()) { Datos.Canal c = datos.porId(id); if (c != null) rl.add(c); }
+            rec.items = colapsar(rl, 20);
+            if (!rec.items.isEmpty()) filas.add(rec);
+            Fila fav = new Fila(); fav.titulo = "★ Favoritos";
+            Set<Integer> fs = local.favoritos();
+            List<Datos.Canal> fl = new ArrayList<>();
+            for (Datos.Canal c : datos.canales) if (fs.contains(c.i)) fl.add(c);
+            fav.items = colapsar(fl, 30);
+            if (!fav.items.isEmpty()) filas.add(fav);
+        }
+        List<String> nombres = new ArrayList<>();
+        if (s == PELIS) { for (String n : ORDEN_FILAS) if (PELI_CATS.contains(n)) nombres.add(n); for (String n : datos.cats) if (PELI_CATS.contains(n) && !nombres.contains(n)) nombres.add(n); }
+        else if (s == SERIES) { nombres.addAll(datos.cats); }
+        else nombres.addAll(Arrays.asList(ORDEN_FILAS));
+        for (String nombre : nombres) {
+            int modo = s == INICIO ? -1 : s;
+            List<Datos.Canal> l = modo == -1 ? deCategoriaTodo(nombre) : deCategoria(nombre, modo);
+            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24);
+            if (!f.items.isEmpty()) filas.add(f);
+        }
+        for (Fila f : filas) for (Datos.Canal c : f.items) if (destacado == null && c != null && c.l != null && c.l.length() > 8 && !f.titulo.startsWith("Continuar")) destacado = c;
+        filasAdapter.notifyDataSetChanged();
+        lista.scrollToPosition(0);
+    }
+
+    private List<Datos.Canal> deCategoriaTodo(String nombre) {
+        int k = datos.cats.indexOf(nombre);
+        List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
+        if (k < 0) return con;
+        for (Datos.Canal c : datos.canales) if (c.k == k) (c.l != null && c.l.length() > 8 ? con : sin).add(c);
+        con.addAll(sin);
+        return con;
+    }
+
+    private void mostrarFavoritos() {
         Set<Integer> fs = local.favoritos();
         List<Datos.Canal> fl = new ArrayList<>();
         for (Datos.Canal c : datos.canales) if (fs.contains(c.i)) fl.add(c);
-        fav.items = colapsar(fl, 30);
-        if (!fav.items.isEmpty()) filas.add(fav);
-        for (String nombre : ORDEN_FILAS) {
-            int k = datos.cats.indexOf(nombre);
-            if (k < 0) continue;
-            List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
-            for (Datos.Canal c : datos.canales) if (c.k == k) (c.l != null && c.l.length() > 8 ? con : sin).add(c);
-            con.addAll(sin); // primero los que tienen portada
-            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(con, 24);
-            if (!f.items.isEmpty()) filas.add(f);
-        }
-        filasAdapter.notifyDataSetChanged();
+        resultados.clear(); resultados.addAll(colapsar(fl, 5000));
+        estado.setText(resultados.isEmpty() ? "Aún no tienes favoritos: mantén pulsado un canal para agregarlo" : resultados.size() + " favoritos");
+        grillaAdapter.notifyDataSetChanged();
     }
 
-    private void filtrar() {
-        List<Datos.Canal> base = new ArrayList<>();
-        if (catSel == RECIENTES) {
-            Map<Integer, Datos.Canal> m = new HashMap<>();
-            for (Datos.Canal c : datos.canales) m.put(c.i, c);
-            for (int id : local.recientes()) { Datos.Canal c = m.get(id); if (c != null) base.add(c); }
-        } else {
-            Set<Integer> favs = catSel == FAVORITOS ? local.favoritos() : null;
-            for (Datos.Canal c : datos.canales) {
-                if (catSel >= 0 && c.k != catSel) continue;
-                if (favs != null && !favs.contains(c.i)) continue;
-                base.add(c);
-            }
-        }
+    private void mostrarBusqueda() {
         List<Datos.Canal> r = new ArrayList<>();
-        for (Datos.Canal c : base) {
-            if (texto.length() > 0 && !(c.serie != null ? c.serie : c.t).toLowerCase(Locale.ROOT).contains(texto)) continue;
-            r.add(c);
-        }
-        visibles.clear();
-        visibles.addAll(colapsar(r, 5000));
-        canalAdapter.notifyDataSetChanged();
-        listaCanales.scrollToPosition(0);
+        if (texto.length() >= 2) for (Datos.Canal c : datos.canales) if ((c.serie != null ? c.serie : c.t).toLowerCase(Locale.ROOT).contains(texto)) r.add(c);
+        resultados.clear(); resultados.addAll(colapsar(r, 300));
+        estado.setText(texto.length() < 2 ? "Escribe al menos 2 letras" : resultados.size() + " resultados");
+        grillaAdapter.notifyDataSetChanged();
     }
 
     private void abrir(Datos.Canal c) {
-        if (c.serie != null) { elegirCapitulo(c.serie); return; }
-        reproducir(c);
-    }
-
-    private void reproducir(Datos.Canal c) {
+        if (c == null) return;
+        if (esVod(c)) { Intent i = new Intent(this, DetalleActivity.class); i.putExtra("i", c.i); startActivity(i); return; }
         local.verReciente(c.i);
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp);
-        if (c.serie != null) i.putExtra("serie", c.serie);
         startActivity(i);
-    }
-
-    private void elegirCapitulo(String serie) {
-        final List<Datos.Canal> eps = datos.episodios(serie);
-        if (eps.isEmpty()) return;
-        String[] nombres = new String[eps.size()];
-        for (int k = 0; k < eps.size(); k++) nombres[k] = "Temporada " + eps.get(k).temp + " · Capítulo " + eps.get(k).ep;
-        new AlertDialog.Builder(this).setTitle(serie).setItems(nombres, (d, k) -> reproducir(eps.get(k))).show();
     }
 
     private void alternarFavorito(Datos.Canal c) {
         boolean fav = local.alternarFavorito(c.i);
         Toast.makeText(this, fav ? "★ Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show();
-        refrescar();
+        elegir(seccion);
     }
 
     private String nombreDe(Datos.Canal c) { return c.serie != null ? c.serie : c.t; }
 
-    // ---- categorías ----
-    private class CatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-        @Override public int getItemCount() { return cats.size() + 4; }
-        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            TextView v = new TextView(MainActivity.this);
-            v.setTextColor(TEXTO); v.setTextSize(15); v.setGravity(Gravity.CENTER);
-            v.setPadding(dp(16), dp(8), dp(16), dp(8)); v.setFocusable(true); v.setClickable(true);
-            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
-            lp.rightMargin = dp(8); v.setLayoutParams(lp);
-            return new RecyclerView.ViewHolder(v) { };
-        }
-        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
-            final int k = pos == 0 ? INICIO : pos == 1 ? TODO : pos == 2 ? FAVORITOS : pos == 3 ? RECIENTES : cats.get(pos - 4)[0];
-            TextView v = (TextView) h.itemView;
-            v.setText(pos == 0 ? "Inicio" : pos == 1 ? "Todo" : pos == 2 ? "★ Favoritos" : pos == 3 ? "Recientes" : datos.cats.get(k) + " " + cats.get(pos - 4)[1]);
-            v.setBackground(fondo(k == catSel));
-            v.setOnClickListener(x -> { catSel = k; catAdapter.notifyDataSetChanged(); refrescar(); });
-        }
+    private void llenar(Ui.Tarjeta t, final Datos.Canal c) {
+        if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
+        t.nombre.setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
+        Imagenes.cargar(t.imagen, c.l);
+        Ui.progreso(t, esVod(c) ? local.progreso(c.i) : 0);
+        t.raiz.setOnClickListener(x -> abrir(c));
+        t.raiz.setOnLongClickListener(x -> { alternarFavorito(c); return true; });
     }
 
-    // ---- lista completa ----
-    private class CanalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-        @Override public int getItemCount() { return visibles.size(); }
-        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            LinearLayout f = new LinearLayout(MainActivity.this);
-            f.setOrientation(LinearLayout.HORIZONTAL); f.setGravity(Gravity.CENTER_VERTICAL);
-            f.setPadding(dp(10), dp(8), dp(10), dp(8)); f.setFocusable(true); f.setClickable(true);
-            f.setBackground(fondo(false));
-            ImageView logo = new ImageView(MainActivity.this);
-            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            f.addView(logo, new LinearLayout.LayoutParams(dp(56), dp(56)));
-            TextView nombre = new TextView(MainActivity.this);
-            nombre.setTextColor(TEXTO); nombre.setTextSize(15); nombre.setMaxLines(2);
-            nombre.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            lp.leftMargin = dp(12);
-            f.addView(nombre, lp);
-            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
-            rp.setMargins(dp(4), dp(4), dp(4), dp(4));
-            f.setLayoutParams(rp);
-            return new RecyclerView.ViewHolder(f) { };
-        }
-        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
-            final Datos.Canal c = visibles.get(pos);
-            LinearLayout f = (LinearLayout) h.itemView;
-            String suf = c.serie != null ? "  ·  serie, " + datos.episodios(c.serie).size() + " cap." : "";
-            ((TextView) f.getChildAt(1)).setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c) + suf);
-            Imagenes.cargar((ImageView) f.getChildAt(0), c.l);
-            f.setOnClickListener(x -> abrir(c));
-            f.setOnLongClickListener(x -> { alternarFavorito(c); return true; });
-        }
-    }
-
-    // ---- inicio: filas con tarjetas ----
+    // ---- filas (con destacado arriba) ----
     private class FilasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-        @Override public int getItemCount() { return filas.size(); }
-        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+        @Override public int getItemCount() { return filas.size() + (destacado != null ? 1 : 0); }
+        @Override public int getItemViewType(int pos) { return destacado != null && pos == 0 ? 0 : 1; }
+        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int tipo) {
+            if (tipo == 0) {
+                FrameLayout h = new FrameLayout(MainActivity.this);
+                h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(210)));
+                GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1B3B55, Ui.FONDO}); g.setCornerRadius(dp(14));
+                h.setBackground(g);
+                ImageView im = new ImageView(MainActivity.this); im.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(170), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
+                h.addView(im, ip);
+                LinearLayout col = new LinearLayout(MainActivity.this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_VERTICAL);
+                col.setPadding(dp(24), 0, dp(260), 0);
+                TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.ACENTO); sub.setTextSize(13);
+                TextView tit = new TextView(MainActivity.this); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD); tit.setMaxLines(2);
+                tit.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                TextView ver = new TextView(MainActivity.this); ver.setText("▶  Ver ahora"); ver.setTextColor(0xFF06231F); ver.setTextSize(16); ver.setTypeface(null, android.graphics.Typeface.BOLD);
+                ver.setPadding(dp(22), dp(10), dp(22), dp(10)); ver.setFocusable(true); ver.setClickable(true);
+                GradientDrawable vb = new GradientDrawable(); vb.setColor(Ui.ACENTO); vb.setCornerRadius(dp(10)); ver.setBackground(vb);
+                Ui.conFoco(ver, 1.1f);
+                col.addView(sub); col.addView(tit);
+                LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); vp.topMargin = dp(14);
+                col.addView(ver, vp);
+                h.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                return new RecyclerView.ViewHolder(h) { };
+            }
             LinearLayout f = new LinearLayout(MainActivity.this);
-            f.setOrientation(LinearLayout.VERTICAL);
+            f.setOrientation(LinearLayout.VERTICAL); f.setClipChildren(false); f.setClipToPadding(false);
             f.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView tit = new TextView(MainActivity.this);
-            tit.setTextColor(TEXTO); tit.setTextSize(18); tit.setTypeface(null, android.graphics.Typeface.BOLD);
-            tit.setPadding(dp(4), dp(14), 0, dp(6));
+            tit.setTextColor(Ui.TEXTO); tit.setTextSize(18); tit.setTypeface(null, android.graphics.Typeface.BOLD);
+            tit.setPadding(dp(4), dp(12), 0, dp(2));
             f.addView(tit);
             RecyclerView r = new RecyclerView(MainActivity.this);
             r.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
+            r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(4), dp(10), dp(4), dp(14));
             r.setItemViewCacheSize(8);
-            f.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(178)));
+            f.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(212)));
             return new RecyclerView.ViewHolder(f) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
+            if (getItemViewType(pos) == 0) {
+                final Datos.Canal c = destacado;
+                FrameLayout fl = (FrameLayout) h.itemView;
+                Imagenes.cargar((ImageView) fl.getChildAt(0), c.l);
+                LinearLayout col = (LinearLayout) fl.getChildAt(1);
+                ((TextView) col.getChildAt(0)).setText(esVod(c) ? (c.serie != null ? "Serie destacada" : "Película destacada") : "En vivo ahora");
+                ((TextView) col.getChildAt(1)).setText(nombreDe(c));
+                col.getChildAt(2).setOnClickListener(x -> abrir(c));
+                return;
+            }
+            Fila fila = filas.get(pos - (destacado != null ? 1 : 0));
             LinearLayout f = (LinearLayout) h.itemView;
-            Fila fila = filas.get(pos);
             ((TextView) f.getChildAt(0)).setText(fila.titulo);
             ((RecyclerView) f.getChildAt(1)).setAdapter(new TarjetasAdapter(fila.items));
         }
@@ -337,29 +359,27 @@ public class MainActivity extends Activity {
         TarjetasAdapter(List<Datos.Canal> l) { items = l; }
         @Override public int getItemCount() { return items.size(); }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            LinearLayout f = new LinearLayout(MainActivity.this);
-            f.setOrientation(LinearLayout.VERTICAL); f.setGravity(Gravity.CENTER_HORIZONTAL);
-            f.setPadding(dp(6), dp(6), dp(6), dp(6)); f.setFocusable(true); f.setClickable(true);
-            f.setBackground(fondo(false));
-            ImageView logo = new ImageView(MainActivity.this);
-            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            f.addView(logo, new LinearLayout.LayoutParams(dp(150), dp(100)));
-            TextView nombre = new TextView(MainActivity.this);
-            nombre.setTextColor(TEXTO); nombre.setTextSize(13); nombre.setMaxLines(2); nombre.setGravity(Gravity.CENTER_HORIZONTAL);
-            nombre.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            f.addView(nombre, new LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT));
+            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this);
             RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(162), ViewGroup.LayoutParams.WRAP_CONTENT);
             rp.setMargins(0, 0, dp(8), 0);
-            f.setLayoutParams(rp);
-            return new RecyclerView.ViewHolder(f) { };
+            tj.raiz.setLayoutParams(rp);
+            tj.raiz.setTag(tj);
+            return new RecyclerView.ViewHolder(tj.raiz) { };
         }
-        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
-            final Datos.Canal c = items.get(pos);
-            LinearLayout f = (LinearLayout) h.itemView;
-            ((TextView) f.getChildAt(1)).setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
-            Imagenes.cargar((ImageView) f.getChildAt(0), c.l);
-            f.setOnClickListener(x -> abrir(c));
-            f.setOnLongClickListener(x -> { alternarFavorito(c); return true; });
+        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) { llenar((Ui.Tarjeta) h.itemView.getTag(), items.get(pos)); }
+    }
+
+    // ---- cuadrícula (favoritos y búsqueda) ----
+    private class GrillaAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        @Override public int getItemCount() { return resultados.size(); }
+        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this);
+            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rp.setMargins(dp(4), dp(8), dp(4), dp(8));
+            tj.raiz.setLayoutParams(rp);
+            tj.raiz.setTag(tj);
+            return new RecyclerView.ViewHolder(tj.raiz) { };
         }
+        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) { llenar((Ui.Tarjeta) h.itemView.getTag(), resultados.get(pos)); }
     }
 }

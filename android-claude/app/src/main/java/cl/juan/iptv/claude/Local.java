@@ -45,6 +45,22 @@ final class Local {
         sp.edit().putString("rec", a.toString()).apply();
     }
 
+    /** Progreso de reproduccion (peliculas y capitulos): minuto donde quedo y duracion. */
+    void guardarProgreso(int i, long pos, long dur) {
+        if (dur <= 0) return;
+        sp.edit().putLong("p" + i, pos).putLong("d" + i, dur).apply();
+    }
+
+    void terminado(int i) { sp.edit().remove("p" + i).remove("d" + i).apply(); }
+
+    long posicion(int i) { return sp.getLong("p" + i, 0); }
+
+    /** 0 a 1; 0 si no hay progreso. */
+    float progreso(int i) {
+        long d = sp.getLong("d" + i, 0), p = sp.getLong("p" + i, 0);
+        return d > 0 && p > 5000 ? Math.min(1f, (float) p / d) : 0f;
+    }
+
     List<Integer> recientes() {
         List<Integer> l = new ArrayList<>();
         try {
