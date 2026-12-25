@@ -37,6 +37,20 @@ function respaldos(principal, grupo, calidad, ahora, max = 10) {
   return distintos.concat(repetidos).slice(0, max)
 }
 
+// Motor de respaldos: que canales tienen pocas copias sanas. Devuelve Map clave -> urgencia (2 = una sola copia sana, 1 = ninguna).
+// items: enlaces en vivo conocidos; claveFn(x) da la identidad del canal. Sana = 0 fallos y validada hace menos de 72 h.
+function escasos(items, claveFn, ahora) {
+  const sanas = new Map()
+  for (const x of items) {
+    const k = claveFn(x); if (!k) continue
+    if (!sanas.has(k)) sanas.set(k, new Set())
+    if (x.ok && !x.fails && ahora - x.ok <= 72 * HORA) sanas.get(k).add(x.url)
+  }
+  const out = new Map()
+  for (const [k, s] of sanas) { if (s.size === 1) out.set(k, 2); else if (s.size === 0) out.set(k, 1) }
+  return out
+}
+
 function resumen(canales) {
   // canales: [{alt:[...]}] solo canales en vivo
   const total = canales.length
@@ -46,4 +60,4 @@ function resumen(canales) {
   return { total, sinRespaldo: sin, unRespaldo: uno, conRespaldo: total - sin, respaldoMedio: medio }
 }
 
-module.exports = { claveCanal, respaldos, resumen, PREFIJO }
+module.exports = { claveCanal, respaldos, resumen, escasos, PREFIJO }

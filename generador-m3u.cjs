@@ -1724,6 +1724,12 @@ async function run() {
         if (x.ok) return now - x.checked >= (tipoCandidato(x) === 'peliculas' || x.cors === false ? 3 : 6) * HOUR
         return true
       })
+    // Motor de respaldos: entre igual prioridad, primero los candidatos de canales con una sola copia sana (o ninguna).
+    let escasez = () => 0
+    try {
+      const mapa = Canales.escasos(items.filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x))), claveRespaldo, now)
+      escasez = x => mapa.get(claveRespaldo(x)) || 0
+    } catch {}
     const cubos = { tv: [], peliculas: [], series: [] }
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
@@ -1734,7 +1740,7 @@ async function run() {
         // Busqueda activa: entre igual prioridad, primero los canales que aun no tienen servidor fijado.
         const sinPin = x => (state.pin[baseTitulo(x.title)] ? 0 : 1)
         const prox = x => (x.cors === false || /^http:/i.test(x.url) ? 1 : 0)
-        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || sinPin(b) - sinPin(a) || prox(b) - prox(a) || (a.checked || 0) - (b.checked || 0))
+        cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || escasez(b) - escasez(a) || sinPin(b) - sinPin(a) || prox(b) - prox(a) || (a.checked || 0) - (b.checked || 0))
         due.push(...cubos.tv.slice(0, quotas.tv))
         continue
       }
@@ -1939,6 +1945,7 @@ async function run() {
   save('catalogo.html', catalog.html)
   try { require('./categorias.cjs').aplicar(catalog.datos) } catch (e) { console.error('Aviso: categorías no aplicadas: ' + (e && e.message)) }
   save('catalogo.json', JSON.stringify(catalog.datos))
+  try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
   try { require('./tivimate.cjs').main(__dirname) } catch (e) { console.error('Aviso: lista TiviMate no generada: ' + (e && e.message)) } // lista ordenada para TiviMate
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
