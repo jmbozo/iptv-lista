@@ -33,6 +33,8 @@ function armar({ informe, corto, respaldos, ahora }) {
 function escribir(informe, datos, dir) {
   const fs = require('fs'), k = require('./corto.cjs').armar(datos)
   const n = armar({ informe, corto: k.corto, respaldos: k.respaldos, ahora: Date.now() })
+  // Direccion publica del receptor (tunel de Cloudflare): la deja tunel-receptor.ps1 en la carpeta de la ronda local, una carpeta arriba del repositorio.
+  try { const u = fs.readFileSync(require('path').join(dir, '..', 'tunel-receptor.txt'), 'utf8').trim(); if (/^https:\/\/[a-z0-9.-]+$/i.test(u)) n.reportes.url = u + '/reporte' } catch {}
   fs.writeFileSync(dir + '/nucleo.json', JSON.stringify(n))
   return n
 }
