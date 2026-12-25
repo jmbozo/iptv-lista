@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, user-scalable=no">
+<title>IPTV</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<object id="av" type="application/avplayer"></object>
+<video id="vid"></video>
+<div id="app"><div id="contenido"></div><div id="riel"></div></div>
+<div id="ficha" class="capa oculta"></div>
+<div id="rep" class="oculta"></div>
+<div id="hoja" class="oculta"></div>
+<div id="aviso" class="oculta"></div>
+<script>
+// AVPlay solo existe dentro de la TV; en un navegador (pruebas) se usa <video>.
+if (window.tizen) document.write('<script src="$WEBAPIS/webapis/webapis.js"><\/script>')
+</script>
+<script src="datos.js"></script>
+<script src="reproductor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

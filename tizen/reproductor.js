@@ -1,0 +1,58 @@
+'use strict'
+// Motor de video con una sola cara: AVPlay en la TV; <video> (con hls.js si hace falta) en el navegador de pruebas.
+var Motor = (function () {
+  const nativo = !!(window.webapis && window.webapis.avplay), av = nativo ? window.webapis.avplay : null, vid = document.getElementById('vid')
+  const nada = () => {}
+  let vez = 0, cb = {}, hls = null, dur = 0, ahora = 0
+  const idioma = (x, n) => { const l = String(x || '').toLowerCase(); if (!l || l === 'und' || l === 'unknown') return 'Pista ' + n; if (/^(es|spa)/.test(l)) return 'Español'; if (/^en/.test(l)) return 'Inglés'; if (/^(pt|por)/.test(l)) return 'Portugués'; if (/^fr/.test(l)) return 'Francés'; if (/^(ja|jpn)/.test(l)) return 'Japonés'; if (/^(ko|kor)/.test(l)) return 'Coreano'; if (/^it/.test(l)) return 'Italiano'; if (/^(de|ger|deu)/.test(l)) return 'Alemán'; return l.toUpperCase() }
+  const esEs = l => /^(es|spa)/i.test(l || '')
+  const estado = () => { try { return av.getState() } catch (e) { return 'NONE' } }
+  const probar = f => { try { return f() } catch (e) { return undefined } }
+
+  const N = {
+    abrir(url, pos, o) {
+      const v = ++vez, vigente = f => function () { if (v === vez) f.apply(null, arguments) }
+      cb = o; dur = 0; ahora = pos || 0
+      probar(() => { if (estado() !== 'NONE' && estado() !== 'IDLE') av.stop() }); probar(() => av.close())
+      try {
+        av.open(url)
+        probar(() => av.setStreamingProperty('USER_AGENT', 'IPTV-Claude/1.5'))
+        av.setListener({
+          onbufferingstart: vigente(() => cb.carga(true)), onbufferingprogress: nada, onbufferingcomplete: vigente(() => cb.carga(false)),
+          oncurrentplaytime: vigente(t => { ahora = t; cb.tiempo(t) }), onstreamcompleted: vigente(() => cb.fin()), onerror: vigente(e => cb.falla(String(e))), onevent: nada, ondrmevent: nada,
+          onsubtitlechange: vigente((d, t) => cb.subtitulo(t, +d || 0))
+        })
+        av.setDisplayRect(0, 0, 1920, 1080); probar(() => av.setDisplayMethod('PSP_DISPLAY_METHOD_LETTER_BOX'))
+        av.prepareAsync(vigente(() => {
+          dur = probar(() => av.getDuration()) || 0
+          const parte = vigente(() => { try { av.play(); cb.listo() } catch (e) { cb.falla(e.name) } })
+          if (pos > 10000 && dur > 0 && pos < dur - 30000) { try { av.seekTo(pos, parte, parte) } catch (e) { parte() } } else parte()
+        }), vigente(e => cb.falla((e && e.name) || 'prepare')))
+      } catch (e) { setTimeout(vigente(() => cb.falla(e.name)), 0) }
+    },
+    cerrar() { vez++; probar(() => av.stop()); probar(() => av.close()) },
+    pausa() { probar(() => av.pause()) }, seguir() { probar(() => av.play()) }, pausado: () => estado() === 'PAUSED',
+    ir(ms) { ahora = ms; try { av.seekTo(ms, nada, nada) } catch (e) { /* en vivo no se puede */ } },
+    dur: () => dur, pos: () => ahora,
+    alto() { const s = probar(() => av.getCurrentStreamInfo()) || []; for (const x of s) if (x.type === 'VIDEO') { const i = probar(() => JSON.parse(x.extra_info)) || {}; return +(i.Height || i.height) || 0 } return 0 },
+    pistas(tipo) { const r = []; for (const x of probar(() => av.getTotalTrackInfo()) || []) if (x.type === tipo) { const i = probar(() => JSON.parse(x.extra_info)) || {}, l = i.language || i.track_lang; r.push({ id: x.index, es: esEs(l), l: String(l || ''), n: idioma(l, r.length + 1) }) } const sel = (probar(() => av.getCurrentStreamInfo()) || []).filter(x => x.type === tipo)[0]; r.forEach(x => { x.sel = !!sel && sel.index === x.id }); return r },
+    elegir(tipo, id) { probar(() => av.setSelectTrack(tipo, id)) },
+    fondo(oculto) { probar(() => { if (oculto) av.suspend(); else av.restore() }) }
+  }
+
+  const W = {
+    abrir(url, pos, o) {
+      const v = ++vez, vigente = f => () => { if (v === vez) f() }; cb = o; W.soltar()
+      const esHls = /\.m3u8|\/play\//i.test(url)
+      vid.onwaiting = vigente(() => cb.carga(true)); vid.onplaying = vigente(() => { cb.carga(false) }); vid.ontimeupdate = vigente(() => cb.tiempo(vid.currentTime * 1000)); vid.onended = vigente(() => cb.fin()); vid.onerror = vigente(() => cb.falla('video'))
+      vid.onloadedmetadata = vigente(() => { if (pos > 10000 && pos < W.dur() - 30000) vid.currentTime = pos / 1000; vid.play().catch(nada); cb.listo() })
+      if (esHls && window.Hls) { hls = new window.Hls(); hls.on('hlsError', (e, d) => { if (v === vez && d.fatal) cb.falla(d.details) }); hls.loadSource(url); hls.attachMedia(vid) } else vid.src = url
+    },
+    soltar() { if (hls) { hls.destroy(); hls = null } vid.onerror = vid.onended = null; vid.removeAttribute('src'); vid.load() },
+    cerrar() { vez++; W.soltar() }, pausa() { vid.pause() }, seguir() { vid.play().catch(nada) }, pausado: () => vid.paused, ir(ms) { vid.currentTime = ms / 1000 },
+    dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
+  }
+  if (!nativo) { const s = document.createElement('script'); s.src = '../vendor/hls.min.js'; document.head.appendChild(s) }
+  const m = nativo ? N : W; m.nativo = nativo
+  return m
+})()

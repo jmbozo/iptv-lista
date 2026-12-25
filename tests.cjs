@@ -540,4 +540,10 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const rep = I.candidatosReparar({ a: it('http://c.tv/index.m3u8', { fails: 3, ok: 5 }), b: it('https://c.tv/otro.ts', { fails: 3, ok: 5 }), c: it('http://d.tv/index.m3u8', { fails: 1, ok: 5 }), d: it('http://e.tv/index.m3u8', { fails: 3, ok: 5, reparado: 'x' }) }, {}, now2, 10)
   ok(rep.length === 1 && rep[0].url === 'http://c.tv/index.m3u8', 'reparar: solo caidos reales con variante y sin reparar')
 }
+{ // app Samsung: el paquete sale completo y el codigo no usa sintaxis que las TV de 2017 a 2019 no entienden
+  const Tz = require('./tizen/empaquetar.cjs'), fz = require('fs'), w = Tz.armar()
+  ok(w.readUInt32LE(0) === 0x04034b50 && w.readUInt16LE(w.length - 12) === Tz.ARCHIVOS.length && Tz.ARCHIVOS.every(a => w.includes(Buffer.from(a))), 'tizen: paquete .wgt con todos sus archivos')
+  const js = Tz.ARCHIVOS.filter(a => /\.js$/.test(a)).map(a => fz.readFileSync('./tizen/' + a, 'utf8')).join('\n').replace(/^\s*\/\/.*$/gm, '')
+  ok(!/\?\.[a-z(\[]|\?\?|\basync\b|\bawait\b|\.flat\(|padStart|matchAll|catch \{|(?:\{|,|\() ?\.\.\./.test(js), 'tizen: sin sintaxis nueva para TV antiguas')
+}
 process.on('exit', c => { if (!c) console.log('Pruebas OK:', n) }) // al salir, para contar tambien las asincronas
