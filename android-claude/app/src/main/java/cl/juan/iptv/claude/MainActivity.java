@@ -19,6 +19,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -60,6 +61,14 @@ public class MainActivity extends Activity {
     private final List<Fila> filas = new ArrayList<>();
     private final List<Datos.Canal> resultados = new ArrayList<>();
     private Datos.Canal destacado;
+    private final List<Datos.Canal> destacados = new ArrayList<>(); // carrusel: hasta 6, cambian solos cada 6 s o al deslizar
+    private RecyclerView heroRv;
+    private TextView heroPts;
+    private final Runnable girar = () -> {
+        if (heroRv == null || destacados.size() < 2 || !heroRv.isShown()) { programarGiro(); return; }
+        int p = (heroPos() + 1) % destacados.size();
+        if (p == 0) { heroRv.scrollToPosition(0); puntos(); programarGiro(); } else heroRv.smoothScrollToPosition(p); // al quedar quieto, el oyente de scroll reprograma
+    };
     private String vistaTodo;            // titulo de la categoria abierta en cuadricula ("Ver todo"); null = filas
     private LinearLayout chips;
     private android.widget.HorizontalScrollView chipsScroll;
@@ -174,7 +183,23 @@ public class MainActivity extends Activity {
         sincronizar();
     }
 
-    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); }
+    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); programarGiro(); }
+    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(girar); }
+
+    private int heroPos() {
+        if (heroRv == null || !(heroRv.getLayoutManager() instanceof LinearLayoutManager)) return 0;
+        int p = ((LinearLayoutManager) heroRv.getLayoutManager()).findFirstCompletelyVisibleItemPosition();
+        return p < 0 ? 0 : p;
+    }
+    private void puntos() {
+        if (heroPts == null) return;
+        int n = destacados.size();
+        if (n < 2) { heroPts.setText(""); return; }
+        StringBuilder sb = new StringBuilder(); int p = heroPos();
+        for (int i = 0; i < n; i++) sb.append(i == p ? "●  " : "○  ");
+        heroPts.setText(sb.toString().trim());
+    }
+    private void programarGiro() { ui.removeCallbacks(girar); if (destacados.size() > 1) ui.postDelayed(girar, 6000); }
 
     /** Redibuja sin sacar al usuario de la categoria abierta en cuadricula. */
     private void refrescar() { if (vistaTodo != null) grillaAdapter.notifyDataSetChanged(); else elegir(seccion); }
@@ -332,18 +357,24 @@ public class MainActivity extends Activity {
         construirChips();
     }
 
-    /** Prefiere una pelicula o serie con cartel real; si no hay, cualquier canal con logo. */
+    /** Carrusel: hasta 6 peliculas o series con cartel real (maximo 2 por fila, para variar); si no hay, un canal con logo. Devuelve el primero. */
     private Datos.Canal elegirDestacado() {
+        destacados.clear();
         Datos.Canal logo = null;
+        Set<String> vistos = new HashSet<>();
         for (Fila f : filas) {
             if (f.titulo.startsWith("Continuar")) continue;
+            int deFila = 0;
             for (Datos.Canal c : f.items) {
                 if (c == null) continue;
-                if (esVod(c) && Ui.esCartel(c.l)) return c;
-                if (logo == null && c.l != null && c.l.length() > 8) logo = c;
+                if (esVod(c) && Ui.esCartel(c.l)) {
+                    if (deFila < 2 && destacados.size() < 6 && vistos.add(nombreDe(c))) { destacados.add(c); deFila++; }
+                } else if (logo == null && c.l != null && c.l.length() > 8) logo = c;
             }
+            if (destacados.size() >= 6) break;
         }
-        return logo;
+        if (destacados.isEmpty() && logo != null) destacados.add(logo);
+        return destacados.isEmpty() ? null : destacados.get(0);
     }
 
     private List<Datos.Canal> deCategoriaTodo(String nombre) {
@@ -407,27 +438,22 @@ public class MainActivity extends Activity {
         }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int tipo) {
             if (tipo == 0) {
-                FrameLayout h = new FrameLayout(MainActivity.this);
-                h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(230)));
-                GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1B3B55, Ui.FONDO}); g.setCornerRadius(dp(14));
-                h.setBackground(g);
-                ImageView im = new ImageView(MainActivity.this); im.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(190), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
-                h.addView(im, ip);
-                LinearLayout col = new LinearLayout(MainActivity.this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_VERTICAL);
-                col.setPadding(dp(24), 0, dp(260), 0);
-                TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.ACENTO); sub.setTextSize(13);
-                TextView tit = new TextView(MainActivity.this); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD); tit.setMaxLines(2);
-                tit.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                TextView ver = new TextView(MainActivity.this); ver.setText("▶  Ver ahora"); ver.setTextColor(0xFF06231F); ver.setTextSize(16); ver.setTypeface(null, android.graphics.Typeface.BOLD);
-                ver.setPadding(dp(22), dp(10), dp(22), dp(10)); ver.setFocusable(true); ver.setClickable(true);
-                GradientDrawable vb = new GradientDrawable(); vb.setColor(Ui.ACENTO); vb.setCornerRadius(dp(10)); ver.setBackground(vb);
-                Ui.conFoco(ver, 1.1f);
-                col.addView(sub); col.addView(tit);
-                LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); vp.topMargin = dp(14);
-                col.addView(ver, vp);
-                h.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                return new RecyclerView.ViewHolder(h) { };
+                FrameLayout cont = new FrameLayout(MainActivity.this);
+                cont.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(getResources().getConfiguration().screenWidthDp < 600 ? 180 : 230)));
+                RecyclerView hr = new RecyclerView(MainActivity.this);
+                hr.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
+                new PagerSnapHelper().attachToRecyclerView(hr);
+                hr.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                    @Override public void onScrollStateChanged(RecyclerView rv, int st) {
+                        if (st == RecyclerView.SCROLL_STATE_DRAGGING) ui.removeCallbacks(girar);
+                        else if (st == RecyclerView.SCROLL_STATE_IDLE) { puntos(); programarGiro(); }
+                    }
+                });
+                cont.addView(hr, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                TextView pts = new TextView(MainActivity.this); pts.setTextColor(Ui.ACENTO); pts.setTextSize(10); pts.setGravity(Gravity.CENTER);
+                FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); pp.bottomMargin = dp(6);
+                cont.addView(pts, pp);
+                return new RecyclerView.ViewHolder(cont) { };
             }
             LinearLayout f = new LinearLayout(MainActivity.this);
             f.setOrientation(LinearLayout.VERTICAL); f.setClipChildren(false); f.setClipToPadding(false);
@@ -450,23 +476,10 @@ public class MainActivity extends Activity {
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
             if (getItemViewType(pos) == 0) {
-                final Datos.Canal c = destacado;
-                FrameLayout fl = (FrameLayout) h.itemView;
-                Imagenes.cargar((ImageView) fl.getChildAt(0), c.l);
-                ImageView hi = (ImageView) fl.getChildAt(0);
-                FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) hi.getLayoutParams();
-                // Celular (angosto): destacado mas bajo, cartel mas chico y el texto con el espacio que queda; antes el texto quedaba aplastado.
-                final boolean ang = getResources().getConfiguration().screenWidthDp < 600, cartel = Ui.esCartel(c.l);
-                final int iw = ang ? (cartel ? 92 : 120) : (cartel ? 130 : 220), ih = ang ? (cartel ? 138 : 90) : (cartel ? 195 : 170);
-                hp.width = dp(iw); hp.height = dp(ih); hp.rightMargin = dp(ang ? 14 : 24); hi.setLayoutParams(hp);
-                fl.getLayoutParams().height = dp(ang ? 180 : 230);
-                LinearLayout col = (LinearLayout) fl.getChildAt(1);
-                col.setPadding(dp(ang ? 16 : 24), 0, dp(iw + (ang ? 28 : 44)), 0);
-                ((TextView) col.getChildAt(1)).setTextSize(ang ? 20 : 28);
-                ((TextView) col.getChildAt(2)).setText(ang ? "▶  Ver" : "▶  Ver ahora"); ((TextView) col.getChildAt(2)).setPadding(dp(ang ? 16 : 22), dp(ang ? 8 : 10), dp(ang ? 16 : 22), dp(ang ? 8 : 10));
-                ((TextView) col.getChildAt(0)).setText(esVod(c) ? (c.serie != null ? "Serie destacada" : "Película destacada") : "En vivo ahora");
-                ((TextView) col.getChildAt(1)).setText(nombreDe(c));
-                col.getChildAt(2).setOnClickListener(x -> abrir(c));
+                FrameLayout cont = (FrameLayout) h.itemView;
+                heroRv = (RecyclerView) cont.getChildAt(0); heroPts = (TextView) cont.getChildAt(1);
+                if (heroRv.getAdapter() == null) heroRv.setAdapter(new HeroAdapter()); else heroRv.getAdapter().notifyDataSetChanged();
+                heroRv.scrollToPosition(0); puntos(); programarGiro();
                 return;
             }
             Fila fila = filas.get(pos - (destacado != null ? 1 : 0));
@@ -477,6 +490,51 @@ public class MainActivity extends Activity {
             vt.setVisibility(fila.fuente != null ? View.VISIBLE : View.GONE);
             vt.setOnClickListener(x -> verTodo(fila));
             ((RecyclerView) f.getChildAt(1)).setAdapter(new TarjetasAdapter(fila.items, fila.poster));
+        }
+    }
+
+    /** Una pagina del carrusel de destacados (la misma ficha de antes: cartel, titulo y Ver). */
+    private class HeroAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        @Override public int getItemCount() { return destacados.size(); }
+        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+            FrameLayout h = new FrameLayout(MainActivity.this);
+            h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1B3B55, Ui.FONDO}); g.setCornerRadius(dp(14));
+            h.setBackground(g);
+            ImageView im = new ImageView(MainActivity.this); im.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(190), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
+            h.addView(im, ip);
+            LinearLayout col = new LinearLayout(MainActivity.this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_VERTICAL);
+            col.setPadding(dp(24), 0, dp(260), 0);
+            TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.ACENTO); sub.setTextSize(13);
+            TextView tit = new TextView(MainActivity.this); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD); tit.setMaxLines(2);
+            tit.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            TextView ver = new TextView(MainActivity.this); ver.setText("▶  Ver ahora"); ver.setTextColor(0xFF06231F); ver.setTextSize(16); ver.setTypeface(null, android.graphics.Typeface.BOLD);
+            ver.setPadding(dp(22), dp(10), dp(22), dp(10)); ver.setFocusable(true); ver.setClickable(true);
+            GradientDrawable vb = new GradientDrawable(); vb.setColor(Ui.ACENTO); vb.setCornerRadius(dp(10)); ver.setBackground(vb);
+            Ui.conFoco(ver, 1.1f);
+            col.addView(sub); col.addView(tit);
+            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); vp.topMargin = dp(14);
+            col.addView(ver, vp);
+            h.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            return new RecyclerView.ViewHolder(h) { };
+        }
+        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
+            final Datos.Canal c = destacados.get(pos);
+            FrameLayout fl = (FrameLayout) h.itemView;
+            ImageView hi = (ImageView) fl.getChildAt(0);
+            Imagenes.cargar(hi, c.l);
+            FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) hi.getLayoutParams();
+            final boolean ang = getResources().getConfiguration().screenWidthDp < 600, cartel = Ui.esCartel(c.l);
+            final int iw = ang ? (cartel ? 92 : 120) : (cartel ? 130 : 220), ih = ang ? (cartel ? 138 : 90) : (cartel ? 195 : 170);
+            hp.width = dp(iw); hp.height = dp(ih); hp.rightMargin = dp(ang ? 14 : 24); hi.setLayoutParams(hp);
+            LinearLayout col = (LinearLayout) fl.getChildAt(1);
+            col.setPadding(dp(ang ? 16 : 24), 0, dp(iw + (ang ? 28 : 44)), 0);
+            ((TextView) col.getChildAt(1)).setTextSize(ang ? 20 : 28);
+            ((TextView) col.getChildAt(2)).setText(ang ? "▶  Ver" : "▶  Ver ahora"); ((TextView) col.getChildAt(2)).setPadding(dp(ang ? 16 : 22), dp(ang ? 8 : 10), dp(ang ? 16 : 22), dp(ang ? 8 : 10));
+            ((TextView) col.getChildAt(0)).setText(esVod(c) ? (c.serie != null ? "Serie destacada" : "Película destacada") : "En vivo ahora");
+            ((TextView) col.getChildAt(1)).setText(nombreDe(c));
+            col.getChildAt(2).setOnClickListener(x -> abrir(c));
         }
     }
 
