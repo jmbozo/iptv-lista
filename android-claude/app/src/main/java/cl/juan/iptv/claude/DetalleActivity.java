@@ -68,7 +68,6 @@ public class DetalleActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(Ui.FONDO); getWindow().setNavigationBarColor(Ui.LATERAL);
         datos = new Datos(this); datos.cargarLocal();
         local = new Local(this);
         id = getIntent().getIntExtra("i", -1);
@@ -110,7 +109,6 @@ public class DetalleActivity extends Activity {
         vista.setFullscreenButtonClickListener(esFull -> pantallaCompleta());
         marco.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         r.addView(marco, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getResources().getDisplayMetrics().widthPixels * 9 / 16));
-        r.addView(Ui.barras(this), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
         svI = new ScrollView(this);
         r.addView(svI, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(r);
@@ -190,7 +188,7 @@ public class DetalleActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(texto); t.setTextSize(16); t.setTypeface(null, android.graphics.Typeface.BOLD); t.setFocusable(true); t.setClickable(true);
         t.setPadding(dp(22), dp(10), dp(22), dp(10)); t.setGravity(Gravity.CENTER);
-        if (principal) { GradientDrawable g = new GradientDrawable(); g.setColor(Ui.ACENTO); g.setCornerRadius(dp(3)); t.setBackground(g); t.setTextColor(Ui.SOBRE); }
+        if (principal) { GradientDrawable g = new GradientDrawable(); g.setColor(Ui.ACENTO); g.setCornerRadius(dp(10)); t.setBackground(g); t.setTextColor(0xFF06231F); }
         else { t.setBackground(Ui.fondo(this, false, 10)); t.setTextColor(Ui.TEXTO); }
         Ui.conFoco(t, 1.08f);
         return t;
@@ -219,8 +217,8 @@ public class DetalleActivity extends Activity {
         LinearLayout datosCol = new LinearLayout(this); datosCol.setOrientation(LinearLayout.VERTICAL);
         datosCol.setPadding(ang ? 0 : dp(22), ang ? dp(16) : 0, 0, 0);
         if (ang) datosCol.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView tit = new TextView(this); tit.setText(c.serie != null ? c.serie : c.t); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(Ui.TITULO);
-        TextView meta = new TextView(this); meta.setTextColor(Ui.SUAVE); meta.setTextSize(14); meta.setTypeface(Ui.COND); meta.setPadding(0, dp(6), 0, 0);
+        TextView tit = new TextView(this); tit.setText(c.serie != null ? c.serie : c.t); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD);
+        TextView meta = new TextView(this); meta.setTextColor(Ui.SUAVE); meta.setTextSize(14); meta.setPadding(0, dp(6), 0, 0);
         StringBuilder m = new StringBuilder(c.serie != null ? "Serie" : "Película");
         if (c.y > 0) m.append("  ·  ").append(c.y);
         if (c.p != null && c.p.length() > 0) m.append("  ·  ").append(c.p);
@@ -249,7 +247,7 @@ public class DetalleActivity extends Activity {
         agregarSinopsis(col, c);
 
         if (c.serie != null) {
-            TextView h = new TextView(this); h.setText("Capítulos"); h.setTextColor(Ui.TEXTO); h.setTextSize(20); h.setTypeface(Ui.TITULO);
+            TextView h = new TextView(this); h.setText("Capítulos"); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
             h.setPadding(0, dp(24), 0, dp(8));
             col.addView(h);
             int temp = -1;
@@ -276,7 +274,7 @@ public class DetalleActivity extends Activity {
     }
 
     private void titulo(LinearLayout col, String t) {
-        TextView h = new TextView(this); h.setText(t); h.setTextColor(Ui.TEXTO); h.setTextSize(20); h.setTypeface(Ui.TITULO);
+        TextView h = new TextView(this); h.setText(t); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
         h.setPadding(0, dp(22), 0, dp(8)); col.addView(h);
     }
 
@@ -284,7 +282,7 @@ public class DetalleActivity extends Activity {
     private void agregarSinopsis(LinearLayout col, final Datos.Canal c) {
         final LinearLayout caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setVisibility(View.GONE);
         titulo(caja, "Sinopsis");
-        final TextView tx = new TextView(this); tx.setTextColor(0xFFD9D6C2); tx.setTextSize(16); tx.setTypeface(Ui.LECTURA); tx.setLineSpacing(0, 1.3f);
+        final TextView tx = new TextView(this); tx.setTextColor(0xFFC5D0E0); tx.setTextSize(15); tx.setLineSpacing(0, 1.2f);
         caja.addView(tx);
         TextView fu = new TextView(this); fu.setText("Fuente: Wikipedia"); fu.setTextColor(Ui.SUAVE); fu.setTextSize(11); fu.setPadding(0, dp(6), 0, 0);
         caja.addView(fu);

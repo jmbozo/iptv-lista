@@ -87,7 +87,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(Ui.FONDO); getWindow().setNavigationBarColor(Ui.LATERAL);
         final long t0 = android.os.SystemClock.elapsedRealtime();
         datos = new Datos(this);
         local = new Local(this);
@@ -127,14 +126,12 @@ public class MainActivity extends Activity {
         if (!ancho) {
             // Cabecera del celular: nombre y lupa de busqueda.
             LinearLayout cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL);
-            TextView marca = new TextView(this); marca.setText("IPTV"); marca.setTextColor(Ui.TEXTO); marca.setTextSize(26); marca.setTypeface(Ui.TITULO); marca.setLetterSpacing(0.06f);
+            TextView marca = new TextView(this); marca.setText("◉  IPTV"); marca.setTextColor(Ui.ACENTO); marca.setTextSize(20); marca.setTypeface(null, android.graphics.Typeface.BOLD);
             cab.addView(marca, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             ImageView lupa = new ImageView(this); lupa.setImageResource(R.drawable.ic_buscar); lupa.setColorFilter(Ui.TEXTO); lupa.setPadding(dp(10), dp(10), dp(10), dp(10));
             lupa.setFocusable(true); lupa.setClickable(true); lupa.setOnClickListener(v -> { elegir(BUSCAR); buscar.requestFocus(); });
             cab.addView(lupa, new LinearLayout.LayoutParams(dp(44), dp(44)));
             contenido.addView(cab);
-            LinearLayout.LayoutParams bzp = new LinearLayout.LayoutParams(dp(52), dp(4)); bzp.bottomMargin = dp(4); bzp.leftMargin = dp(2);
-            contenido.addView(Ui.barras(this), bzp);
         }
         chipsScroll = new android.widget.HorizontalScrollView(this); chipsScroll.setHorizontalScrollBarEnabled(false); chipsScroll.setVisibility(View.GONE);
         chips = new LinearLayout(this); chipsScroll.addView(chips);
@@ -237,7 +234,7 @@ public class MainActivity extends Activity {
             if (v.getTag() == null) continue;
             boolean sel = ((Integer) v.getTag()) == s;
             if (ancho) v.setBackground(Ui.fondo(this, sel, 10));
-            else { TextView tv = (TextView) v; tv.setBackground(sel ? Ui.lineaSuperior(this) : null); tv.setTextColor(sel ? Ui.ACENTO : Ui.SUAVE); android.graphics.drawable.Drawable ic = tv.getCompoundDrawables()[1]; if (ic != null) ic.mutate().setTint(sel ? Ui.ACENTO : Ui.SUAVE); }
+            else { TextView tv = (TextView) v; tv.setTextColor(sel ? Ui.ACENTO : Ui.SUAVE); android.graphics.drawable.Drawable ic = tv.getCompoundDrawables()[1]; if (ic != null) ic.mutate().setTint(sel ? Ui.ACENTO : Ui.SUAVE); }
         }
         buscar.setVisibility(s == BUSCAR ? View.VISIBLE : View.GONE);
         boolean usaGrilla = s == FAVS || s == BUSCAR;
@@ -287,9 +284,9 @@ public class MainActivity extends Activity {
 
     private void addChip(String texto, boolean sel, final Fila f) {
         TextView c = new TextView(this);
-        c.setText(texto); c.setTextSize(14); c.setSingleLine(true); c.setTextColor(sel ? Ui.SOBRE : Ui.TEXTO); c.setTypeface(Ui.COND);
+        c.setText(texto); c.setTextSize(14); c.setSingleLine(true); c.setTextColor(sel ? 0xFF06231F : Ui.TEXTO);
         c.setPadding(dp(14), dp(8), dp(14), dp(8)); c.setFocusable(true); c.setClickable(true);
-        GradientDrawable g = new GradientDrawable(); g.setColor(sel ? Ui.ACENTO : Ui.FONDO); g.setCornerRadius(dp(3)); if (!sel) g.setStroke(dp(1), Ui.SELECCION); c.setBackground(g);
+        GradientDrawable g = new GradientDrawable(); g.setColor(sel ? Ui.ACENTO : Ui.PANEL); g.setCornerRadius(dp(18)); c.setBackground(g);
         c.setOnClickListener(x -> { if (f == null) mostrarLista(); else verTodo(f); });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, dp(8), dp(8), dp(4));
@@ -425,9 +422,7 @@ public class MainActivity extends Activity {
 
     private void llenar(Ui.Tarjeta t, final Datos.Canal c) {
         if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
-        String base = (local.esFavorito(c.i) ? "★ " : "") + nombreDe(c);
-        if (!esVod(c)) { android.text.SpannableString sp = new android.text.SpannableString("● " + base); sp.setSpan(new android.text.style.ForegroundColorSpan(Ui.MAGENTA), 0, 1, 0); t.nombre.setText(sp); } // punto magenta = en vivo
-        else t.nombre.setText(base);
+        t.nombre.setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
         Imagenes.cargar(t.imagen, c.l);
         Ui.progreso(t, esVod(c) ? local.progreso(c.i) : 0);
         t.raiz.setOnClickListener(x -> abrir(c));
@@ -464,13 +459,11 @@ public class MainActivity extends Activity {
             f.setOrientation(LinearLayout.VERTICAL); f.setClipChildren(false); f.setClipToPadding(false);
             f.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView tit = new TextView(MainActivity.this);
-            tit.setTextColor(Ui.TEXTO); tit.setTextSize(20); tit.setTypeface(Ui.TITULO);
-            tit.setPadding(dp(10), 0, 0, 0);
+            tit.setTextColor(Ui.TEXTO); tit.setTextSize(18); tit.setTypeface(null, android.graphics.Typeface.BOLD);
+            tit.setPadding(dp(4), 0, 0, 0);
             LinearLayout cabF = new LinearLayout(MainActivity.this); cabF.setGravity(Gravity.CENTER_VERTICAL); cabF.setPadding(0, dp(12), 0, dp(2));
-            LinearLayout.LayoutParams tkp = new LinearLayout.LayoutParams(dp(20), dp(4)); tkp.leftMargin = dp(4);
-            cabF.addView(Ui.barras(MainActivity.this), tkp);
             cabF.addView(tit, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            TextView vt = new TextView(MainActivity.this); vt.setText("Ver todo  ›"); vt.setTextColor(Ui.ACENTO); vt.setTextSize(14); vt.setTypeface(Ui.COND);
+            TextView vt = new TextView(MainActivity.this); vt.setText("Ver todo  ›"); vt.setTextColor(Ui.ACENTO); vt.setTextSize(14);
             vt.setPadding(dp(10), dp(6), dp(10), dp(6)); vt.setFocusable(true); vt.setClickable(true); Ui.conFoco(vt, 1.1f);
             cabF.addView(vt);
             f.addView(cabF);
@@ -506,25 +499,24 @@ public class MainActivity extends Activity {
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
             FrameLayout h = new FrameLayout(MainActivity.this);
             h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF222A78, Ui.FONDO}); g.setCornerRadius(dp(3));
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1B3B55, Ui.FONDO}); g.setCornerRadius(dp(14));
             h.setBackground(g);
             ImageView im = new ImageView(MainActivity.this); im.setScaleType(ImageView.ScaleType.FIT_CENTER);
             FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(190), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
             h.addView(im, ip);
             LinearLayout col = new LinearLayout(MainActivity.this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_VERTICAL);
             col.setPadding(dp(24), 0, dp(260), 0);
-            TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.ACENTO); sub.setTextSize(13); sub.setTypeface(Ui.COND); sub.setLetterSpacing(0.04f);
-            TextView tit = new TextView(MainActivity.this); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(Ui.TITULO); tit.setMaxLines(2);
+            TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.ACENTO); sub.setTextSize(13);
+            TextView tit = new TextView(MainActivity.this); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD); tit.setMaxLines(2);
             tit.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            TextView ver = new TextView(MainActivity.this); ver.setText("▶  Ver ahora"); ver.setTextColor(Ui.SOBRE); ver.setTextSize(16); ver.setTypeface(null, android.graphics.Typeface.BOLD);
+            TextView ver = new TextView(MainActivity.this); ver.setText("▶  Ver ahora"); ver.setTextColor(0xFF06231F); ver.setTextSize(16); ver.setTypeface(null, android.graphics.Typeface.BOLD);
             ver.setPadding(dp(22), dp(10), dp(22), dp(10)); ver.setFocusable(true); ver.setClickable(true);
-            GradientDrawable vb = new GradientDrawable(); vb.setColor(Ui.ACENTO); vb.setCornerRadius(dp(3)); ver.setBackground(vb);
+            GradientDrawable vb = new GradientDrawable(); vb.setColor(Ui.ACENTO); vb.setCornerRadius(dp(10)); ver.setBackground(vb);
             Ui.conFoco(ver, 1.1f);
             col.addView(sub); col.addView(tit);
             LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); vp.topMargin = dp(14);
             col.addView(ver, vp);
             h.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            h.addView(Ui.barras(MainActivity.this), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.TOP));
             return new RecyclerView.ViewHolder(h) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
