@@ -45,22 +45,25 @@ public class DetalleActivity extends Activity {
     private void armar() {
         final Datos.Canal c = datos.porId(id);
         if (c == null) { finish(); return; }
+        final boolean ang = getResources().getConfiguration().screenWidthDp < 600; // celular: ficha en una sola columna
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Ui.FONDO);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(28), dp(24), dp(28), dp(24));
+        col.setPadding(dp(ang ? 16 : 28), dp(24), dp(ang ? 16 : 28), dp(24));
         col.setClipChildren(false);
 
         LinearLayout cab = new LinearLayout(this);
-        cab.setGravity(Gravity.CENTER_VERTICAL);
+        cab.setOrientation(ang ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        cab.setGravity(ang ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
         ImageView im = new ImageView(this); im.setScaleType(ImageView.ScaleType.FIT_CENTER); im.setBackground(Ui.fondo(this, false, 12));
         im.setPadding(dp(8), dp(8), dp(8), dp(8));
         Imagenes.cargar(im, c.l);
         boolean cartel = Ui.esCartel(c.l);
-        cab.addView(im, new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
+        cab.addView(im, ang ? new LinearLayout.LayoutParams(dp(cartel ? 150 : 240), dp(cartel ? 225 : 150)) : new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
         LinearLayout datosCol = new LinearLayout(this); datosCol.setOrientation(LinearLayout.VERTICAL);
-        datosCol.setPadding(dp(22), 0, 0, 0);
+        datosCol.setPadding(ang ? 0 : dp(22), ang ? dp(16) : 0, 0, 0);
+        if (ang) datosCol.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView tit = new TextView(this); tit.setText(c.serie != null ? c.serie : c.t); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD);
         TextView meta = new TextView(this); meta.setTextColor(Ui.SUAVE); meta.setTextSize(14); meta.setPadding(0, dp(6), 0, 0);
         StringBuilder m = new StringBuilder(c.serie != null ? "Serie" : "Película");
@@ -69,22 +72,24 @@ public class DetalleActivity extends Activity {
         if (c.k >= 0 && c.k < datos.cats.size()) m.append("  ·  ").append(datos.cats.get(c.k));
         if (c.serie != null) m.append("  ·  ").append(datos.episodios(c.serie).size()).append(" capítulos");
         meta.setText(m.toString());
+        if (ang) { tit.setGravity(Gravity.CENTER); tit.setTextSize(24); meta.setGravity(Gravity.CENTER); }
         datosCol.addView(tit); datosCol.addView(meta);
         LinearLayout acciones = new LinearLayout(this);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); ap.topMargin = dp(18);
+        acciones.setOrientation(ang ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); ap.topMargin = dp(18);
 
         final Datos.Canal objetivo = c.serie != null ? siguienteCapitulo(c.serie) : c;
         long pos = local.posicion(objetivo.i);
         String etq = pos > 10_000 ? "▶  Continuar  " + tiempo(pos) : "▶  Ver";
         TextView ver = boton(etq, true);
         ver.setOnClickListener(x -> reproducir(objetivo));
-        acciones.addView(ver);
+        acciones.addView(ver, new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         final TextView fav = boton(local.esFavorito(c.i) ? "★ En favoritos" : "☆ Favorito", false);
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); fp.leftMargin = dp(12);
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); if (ang) fp.topMargin = dp(10); else fp.leftMargin = dp(12);
         fav.setOnClickListener(x -> { boolean f = local.alternarFavorito(c.i); fav.setText(f ? "★ En favoritos" : "☆ Favorito"); Toast.makeText(this, f ? "Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show(); });
         acciones.addView(fav, fp);
         datosCol.addView(acciones, ap);
-        cab.addView(datosCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        cab.addView(datosCol, ang ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         col.addView(cab);
 
         if (c.serie != null) {

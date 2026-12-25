@@ -37,6 +37,7 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, FAVS = 4, BUSCAR = 5;
+    static final String[] MENU_CORTO = {"Inicio", "Vivo", "Pelis", "Series", "Favs", "Buscar"}; // barra inferior de celular: una palabra corta por boton
     static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", "★ Favoritos", "Buscar"};
     static final String[] ORDEN_FILAS = {"Estrenos", "Chile", "Noticias", "Deportes", "Cine y series", "Infantil", "Música", "Documentales y cultura", "Novelas", "Cocina y estilo", "Religión", "Variedades", "Internacional"};
     static final Set<String> PELI_CATS = new HashSet<>(Arrays.asList("Estrenos", "Más películas", "Comedia", "Drama", "Romance", "Terror", "Acción y aventura", "Ciencia ficción y fantasía", "Suspenso y policial", "Animación e infantil", "Años 2000", "Años 2010", "Años 2020", "Clásicos"));
@@ -92,11 +93,11 @@ public class MainActivity extends Activity {
         for (int i = 0; i < MENU.length; i++) {
             final int s = i;
             TextView t = new TextView(this);
-            t.setText(MENU[i]); t.setTextColor(Ui.TEXTO); t.setTextSize(ancho ? 17 : 12); t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setPadding(dp(14), dp(10), dp(14), dp(10)); t.setFocusable(true); t.setClickable(true);
+            t.setText(ancho ? MENU[i] : MENU_CORTO[i]); t.setTextColor(Ui.TEXTO); t.setTextSize(ancho ? 17 : 12); t.setGravity(ancho ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
+            t.setSingleLine(true); t.setPadding(dp(ancho ? 14 : 2), dp(ancho ? 10 : 6), dp(ancho ? 14 : 2), dp(ancho ? 10 : 6)); t.setFocusable(true); t.setClickable(true);
             t.setTag(i);
             t.setOnClickListener(v -> elegir(s));
-            LinearLayout.LayoutParams lp = ancho ? new LinearLayout.LayoutParams(dp(170), dp(46)) : new LinearLayout.LayoutParams(0, dp(44), 1);
+            LinearLayout.LayoutParams lp = ancho ? new LinearLayout.LayoutParams(dp(170), dp(46)) : new LinearLayout.LayoutParams(0, dp(48), 1);
             lp.setMargins(0, dp(2), 0, dp(2));
             menu.addView(t, lp);
         }
@@ -188,6 +189,9 @@ public class MainActivity extends Activity {
     }
 
     /** Una tarjeta por serie: se queda con el primer capítulo. */
+    /** Una fila alta (carteles) si tiene alguna pelicula o serie; los canales de esa fila se ven con su tarjeta horizontal. */
+    private boolean hayVod(List<Datos.Canal> l) { for (Datos.Canal c : l) if (esVod(c)) return true; return false; }
+
     private List<Datos.Canal> colapsar(List<Datos.Canal> l, int max) {
         List<Datos.Canal> r = new ArrayList<>();
         Set<String> vistas = new HashSet<>();
@@ -223,13 +227,13 @@ public class MainActivity extends Activity {
             Fila rec = new Fila(); rec.titulo = "Continuar viendo";
             List<Datos.Canal> rl = new ArrayList<>();
             for (int id : local.recientes()) { Datos.Canal c = datos.porId(id); if (c != null) rl.add(c); }
-            rec.items = colapsar(rl, 20); rec.poster = !rec.items.isEmpty() && esVod(rec.items.get(0));
+            rec.items = colapsar(rl, 20); rec.poster = hayVod(rec.items);
             if (!rec.items.isEmpty()) filas.add(rec);
             Fila fav = new Fila(); fav.titulo = "★ Favoritos";
             Set<Integer> fs = local.favoritos();
             List<Datos.Canal> fl = new ArrayList<>();
             for (Datos.Canal c : datos.canales) if (fs.contains(c.i)) fl.add(c);
-            fav.items = colapsar(fl, 30); fav.poster = !fav.items.isEmpty() && esVod(fav.items.get(0));
+            fav.items = colapsar(fl, 30); fav.poster = hayVod(fav.items);
             if (!fav.items.isEmpty()) filas.add(fav);
         }
         List<String> nombres = new ArrayList<>();
@@ -238,7 +242,7 @@ public class MainActivity extends Activity {
         for (String nombre : nombres) {
             int modo = s == INICIO ? -1 : s;
             List<Datos.Canal> l = modo == -1 ? deCategoriaTodo(nombre) : deCategoria(nombre, modo);
-            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24); f.poster = !f.items.isEmpty() && esVod(f.items.get(0));
+            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24); f.poster = hayVod(f.items);
             if (!f.items.isEmpty()) filas.add(f);
         }
         if (s == PELIS || s == SERIES) java.util.Collections.sort(filas, (a, b) -> a.titulo.equals(b.titulo) ? 0 : a.titulo.equals("Estrenos") ? -1 : b.titulo.equals("Estrenos") ? 1 : b.items.size() - a.items.size());
@@ -365,8 +369,15 @@ public class MainActivity extends Activity {
                 Imagenes.cargar((ImageView) fl.getChildAt(0), c.l);
                 ImageView hi = (ImageView) fl.getChildAt(0);
                 FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) hi.getLayoutParams();
-                hp.width = dp(Ui.esCartel(c.l) ? 130 : 220); hp.height = dp(Ui.esCartel(c.l) ? 195 : 170); hi.setLayoutParams(hp);
+                // Celular (angosto): destacado mas bajo, cartel mas chico y el texto con el espacio que queda; antes el texto quedaba aplastado.
+                final boolean ang = getResources().getConfiguration().screenWidthDp < 600, cartel = Ui.esCartel(c.l);
+                final int iw = ang ? (cartel ? 92 : 120) : (cartel ? 130 : 220), ih = ang ? (cartel ? 138 : 90) : (cartel ? 195 : 170);
+                hp.width = dp(iw); hp.height = dp(ih); hp.rightMargin = dp(ang ? 14 : 24); hi.setLayoutParams(hp);
+                fl.getLayoutParams().height = dp(ang ? 180 : 230);
                 LinearLayout col = (LinearLayout) fl.getChildAt(1);
+                col.setPadding(dp(ang ? 16 : 24), 0, dp(iw + (ang ? 28 : 44)), 0);
+                ((TextView) col.getChildAt(1)).setTextSize(ang ? 20 : 28);
+                ((TextView) col.getChildAt(2)).setText(ang ? "▶  Ver" : "▶  Ver ahora"); ((TextView) col.getChildAt(2)).setPadding(dp(ang ? 16 : 22), dp(ang ? 8 : 10), dp(ang ? 16 : 22), dp(ang ? 8 : 10));
                 ((TextView) col.getChildAt(0)).setText(esVod(c) ? (c.serie != null ? "Serie destacada" : "Película destacada") : "En vivo ahora");
                 ((TextView) col.getChildAt(1)).setText(nombreDe(c));
                 col.getChildAt(2).setOnClickListener(x -> abrir(c));
@@ -381,10 +392,11 @@ public class MainActivity extends Activity {
 
     private class TarjetasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         private final List<Datos.Canal> items;
-        private final boolean poster;
-        TarjetasAdapter(List<Datos.Canal> l, boolean p) { items = l; poster = p; }
+        TarjetasAdapter(List<Datos.Canal> l, boolean p) { items = l; }
         @Override public int getItemCount() { return items.size(); }
+        @Override public int getItemViewType(int pos) { return esVod(items.get(pos)) ? 1 : 0; } // cada tarjeta segun lo que es: cartel vertical o logo horizontal
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+            final boolean poster = t == 1;
             Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, poster);
             RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(poster ? 124 : 162), ViewGroup.LayoutParams.WRAP_CONTENT);
             rp.setMargins(0, 0, dp(8), 0);
