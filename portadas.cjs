@@ -136,7 +136,7 @@ const sucio = t => claveTitulo(sinRuido(t)) !== claveTitulo(t)
 // Cartel solo si no hay duda: titulo identico y mismo año; sin año, la obra claramente dominante; o el titulo con su subtitulo ("John Wick 3" = "John Wick 3: Parabellum").
 function obraTmdb(r, titulo, anio) {
   const q = llano(nombreTmdb(titulo)); if (q.length < 2) return null
-  const l = ((r && r.results) || []).map(x => ({ n: [x.title, x.name, x.original_title, x.original_name].filter(Boolean).map(llano), y: +String(x.release_date || x.first_air_date || '').slice(0, 4) || 0, v: +x.vote_count || 0, a: +x.vote_average || 0, p: x.poster_path, t: x.title || x.name || '', traducido: (x.title || x.name) !== (x.original_title || x.original_name) || x.original_language === 'es' || x.original_language === 'en' }))
+  const l = ((r && r.results) || []).map(x => ({ n: [x.title, x.name, x.original_title, x.original_name].filter(Boolean).map(llano), y: +String(x.release_date || x.first_air_date || '').slice(0, 4) || 0, v: +x.vote_count || 0, a: +x.vote_average || 0, p: x.poster_path, b: x.backdrop_path, t: x.title || x.name || '', traducido: (x.title || x.name) !== (x.original_title || x.original_name) || x.original_language === 'es' || x.original_language === 'en' }))
   const cerca = x => x.y && Math.abs(x.y - anio) <= 1, porVotos = a => a.slice().sort((a, b) => b.v - a.v)
   const claro = (a, min) => { const s = porVotos(a); return s.length && s[0].v >= min && (s.length === 1 || s[0].v >= 4 * s[1].v) ? s[0] : null }
   const iguales = l.filter(x => x.n.includes(q)), conSub = q.length >= 8 && q.includes(' ') ? l.filter(x => x.n.some(n => n.startsWith(q + ' ') && !/^(?:\d|ii|iii|iv|v|vi|parte)\b/.test(n.slice(q.length + 1)))) : []
@@ -172,15 +172,17 @@ function cartelSeguro(r, titulo, anio) {
   const e = obraTmdb(r, titulo, anio)
   return e && e.identica && /^\/[\w.-]+$/.test(e.p || '') ? e.p : ''
 }
-const ponerCartel = (l, c) => { if (!c || !c.p) return 0; const u = 'https://image.tmdb.org/t/p/w500' + c.p; let n = 0; for (const x of l) if (x.l !== u) { x.l = u; n = 1 } return n }
+// Imagen horizontal sin texto (backdrop) para las portadas grandes de la app; solo con la obra segura.
+function fondoSeguro(r, titulo, anio) { const e = obraTmdb(r, titulo, anio); return e && e.identica && /^\/[\w.-]+$/.test(e.b || '') ? e.b : '' }
+const ponerCartel = (l, c) => { if (c && c.b) for (const x of l) x.fb = c.b; if (!c || !c.p) return 0; const u = 'https://image.tmdb.org/t/p/w500' + c.p; let n = 0; for (const x of l) if (x.l !== u) { x.l = u; n = 1 } return n }
 const ponerNota = (l, c) => { if (!c || !c.c) return 0; for (const x of l) { x.ca = c.c; if (c.q) x.cq = 1 } return 1 }
 // Series: una consulta por serie; la nota va en todos sus capitulos.
 async function notasSeries(datos, cache, { serieFn, fetchTmdb, ahora = Date.now(), max = 60, pausa = 100 }) {
   const info = { series: 0, consultadas: 0, conNota: 0, carteles: 0, error: '' }, grupos = new Map()
   for (const x of datos) { const n = serieFn(x); if (!n || claveTitulo(n).length < 2) continue; const k = 'serie|' + claveTitulo(n); if (!grupos.has(k)) grupos.set(k, { n, l: [] }); grupos.get(k).l.push(x) }
   info.series = grupos.size
-  for (const [k, g] of [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 3 || ahora - cache[k].t > 30 * DIA).slice(0, max)) {
-    try { const r = await fetchTmdb('tv', nombreTmdb(g.n)); cache[k] = { ...notaTmdb(r, g.n, 0), p: cartelSeguro(r, g.n, 0), t: ahora, v: 3 }; info.consultadas++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80); break }
+  for (const [k, g] of [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 4 || ahora - cache[k].t > 30 * DIA).slice(0, max)) {
+    try { const r = await fetchTmdb('tv', nombreTmdb(g.n)); cache[k] = { ...notaTmdb(r, g.n, 0), p: cartelSeguro(r, g.n, 0), b: fondoSeguro(r, g.n, 0), t: ahora, v: 4 }; info.consultadas++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80); break }
     if (pausa) await new Promise(r => setTimeout(r, pausa))
   }
   for (const [k, g] of grupos) { info.conNota += ponerNota(g.l, cache[k]); info.carteles += ponerCartel(g.l, cache[k]) }
@@ -190,11 +192,11 @@ async function completarTitulos(datos, cache, { esPeli, fetchTmdb, ahora = Date.
   const info = { peliculas: 0, consultados: 0, conTitulo: 0, conNota: 0, carteles: 0, error: '' }, grupos = new Map(), inicio = Date.now()
   for (const x of datos) { if (!esPeli(x) || claveTitulo(x.t).length < 2) continue; const k = claveTitulo(x.t) + '|' + (x.y || 0); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x) }
   info.peliculas = grupos.size
-  const cola = [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 3 || ahora - cache[k].t > (cache[k].n || cache[k].c ? 60 : 30) * DIA).slice(0, max); let i = 0
+  const cola = [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 4 || ahora - cache[k].t > (cache[k].n || cache[k].c ? 60 : 30) * DIA).slice(0, max); let i = 0
   await Promise.all([1, 2, 3, 4].map(async () => {
     while (i < cola.length && !info.error && Date.now() - inicio < tope) { // si TMDB anda lento, sigue en la proxima ronda
       const [k, l] = cola[i++]
-      try { const r = await fetchTmdb('movie', nombreTmdb(l[0].t)); cache[k] = { n: tituloTmdb(r, l[0].t, l[0].y || 0), ...notaTmdb(r, l[0].t, l[0].y || 0), p: cartelSeguro(r, l[0].t, l[0].y || 0), t: ahora, v: 3 }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
+      try { const r = await fetchTmdb('movie', nombreTmdb(l[0].t)); cache[k] = { n: tituloTmdb(r, l[0].t, l[0].y || 0), ...notaTmdb(r, l[0].t, l[0].y || 0), p: cartelSeguro(r, l[0].t, l[0].y || 0), b: fondoSeguro(r, l[0].t, l[0].y || 0), t: ahora, v: 4 }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
       if (pausa) await new Promise(r => setTimeout(r, pausa))
     }
   }))

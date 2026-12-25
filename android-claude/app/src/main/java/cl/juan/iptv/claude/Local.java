@@ -94,6 +94,14 @@ final class Local {
         return d > 0 && p > 5000 ? Math.min(1f, (float) p / d) : 0f;
     }
 
+    /** El capítulo que sigue: el primero con avance sin terminar, o el primero que no se ha visto. */
+    Datos.Canal sigue(List<Datos.Canal> eps) {
+        for (Datos.Canal e : eps) { float p = progreso(e.i); if (p > 0 && p < 0.95f) return e; }
+        Datos.Canal ultimo = null;
+        for (Datos.Canal e : eps) { if (progreso(e.i) >= 0.95f) ultimo = e; else if (ultimo != null) return e; }
+        return eps.get(0);
+    }
+
     List<Integer> recientes() { return leer("rec"); }
     List<Integer> vistos() { return leer("recv"); }
 

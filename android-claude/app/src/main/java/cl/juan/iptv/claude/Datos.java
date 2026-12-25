@@ -31,6 +31,11 @@ final class Datos {
         int temp, ep, y;
         int nota; // calificacion de TMDB en decimas (78 = 7,8); 0 = sin nota
         boolean muyVotada;
+        String b; // imagen horizontal sin texto (TMDB), para portadas grandes
+        boolean vod() { return serie != null || "p".equals(tp) || "s".equals(tp); }
+        String nombre() { return serie != null ? serie : t; }
+        int estreno() { return serie != null && sy > 0 ? sy : y; }
+        String fondo() { return b == null ? null : "https://image.tmdb.org/t/p/w1280" + b; }
         String estrellas() { return nota > 0 ? "★ " + nota / 10 + "," + nota % 10 : ""; }
     }
 
@@ -40,6 +45,17 @@ final class Datos {
         java.util.zip.CRC32 h = new java.util.zip.CRC32();
         h.update(u.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return Math.max(1, (int) (h.getValue() & 0x7fffffffL));
+    }
+
+    /** Sin tildes ni mayusculas, para comparar y buscar. */
+    static String simple(String s) { return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT); }
+
+    String categoria(Canal c) { return c.k >= 0 && c.k < cats.size() ? cats.get(c.k) : ""; }
+
+    /** Genero de cine; si la categoria no es un genero (Estrenos, Años 2010...), solo dice que es. */
+    String genero(Canal c) {
+        String g = categoria(c);
+        return g.isEmpty() || g.equals("Estrenos") || g.equals("Más películas") || g.equals("Clásicos") || g.startsWith("Años ") ? (c.serie != null ? "Serie" : "Película") : g;
     }
 
     Canal porId(int i) { return porIdMapa.get(i); }
@@ -124,7 +140,7 @@ final class Datos {
             Canal c = new Canal();
             c.n = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
-            c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0); c.nota = x.optInt("ca", 0); c.muyVotada = x.optInt("cq", 0) == 1;
+            c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0); c.nota = x.optInt("ca", 0); c.muyVotada = x.optInt("cq", 0) == 1; c.b = x.optString("b", null);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
             c.tp = x.optString("tp", null);
             String sn = x.optString("sn", "");

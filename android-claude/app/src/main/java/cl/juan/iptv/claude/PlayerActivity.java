@@ -80,6 +80,14 @@ public class PlayerActivity extends FragmentActivity {
         fallo("Sin datos, probando otra fuente…");
     };
 
+    /** Lo que necesita el reproductor para abrir un titulo a pantalla completa. */
+    static android.content.Intent abrir(android.content.Context x, Datos.Canal c) {
+        android.content.Intent i = new android.content.Intent(x, PlayerActivity.class);
+        i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", c.vod());
+        if (c.serie != null) i.putExtra("serie", c.serie);
+        return i;
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -106,23 +114,20 @@ public class PlayerActivity extends FragmentActivity {
         FrameLayout raiz = new FrameLayout(this);
         raiz.setBackgroundColor(Color.BLACK);
         vista = new PlayerView(this);
-        vista.setKeepScreenOn(true);
+        vista.setKeepScreenOn(true); Ui.vestirReproductor(vista);
         // Icono de ampliar pantalla en los controles: alterna vertical y horizontal. Tambien gira solo si el equipo tiene la rotacion automatica.
         vista.setFullscreenButtonClickListener(esFull -> setRequestedOrientation(esFull ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT));
         raiz.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        aviso = new TextView(this);
-        aviso.setTextColor(Color.WHITE); aviso.setTextSize(16); aviso.setBackgroundColor(0x99000000);
-        aviso.setPadding(24, 12, 24, 12);
+        aviso = Ui.texto(this, "", Ui.CUERPO, Ui.TEXTO, true); aviso.setBackground(Ui.forma(this, 0xD90B1220, Ui.RADIO)); aviso.setPadding(dp(16), dp(12), dp(16), dp(12)); aviso.setMaxWidth(dp(420));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        lp.setMargins(24, 24, 24, 24);
+        lp.setMargins(dp(Ui.MARGEN), dp(Ui.MARGEN), dp(200), 0);
         raiz.addView(aviso, lp);
         iniciarCast(raiz);
-        btnPistas = new TextView(this);
-        btnPistas.setText("Opciones"); btnPistas.setTextColor(Color.WHITE); btnPistas.setTextSize(13); btnPistas.setBackgroundColor(0x99000000);
-        btnPistas.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8)); btnPistas.setFocusable(true); btnPistas.setClickable(true);
-        btnPistas.setVisibility(View.GONE); btnPistas.setOnClickListener(x -> menuPistas());
+        btnPistas = Ui.texto(this, "Opciones", Ui.DATO, Ui.TEXTO, true); btnPistas.setGravity(Gravity.CENTER); btnPistas.setMinHeight(dp(44)); btnPistas.setPadding(dp(14), 0, dp(16), 0);
+        btnPistas.setBackground(Ui.tocable(this, 0xD90B1220, Ui.RADIO)); btnPistas.setFocusable(true); btnPistas.setClickable(true); Ui.ponerIcono(btnPistas, R.drawable.ic_opciones);
+                btnPistas.setVisibility(View.GONE); btnPistas.setOnClickListener(x -> Pistas.menu(this, jugador, local, haySiguiente() ? this::siguiente : null));
         FrameLayout.LayoutParams bpp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        bpp.setMargins(0, Ui.dp(this, 18), Ui.dp(this, 70), 0);
+        bpp.setMargins(0, dp(Ui.MARGEN), dp(72), 0);
         raiz.addView(btnPistas, bpp);
         setContentView(raiz);
         mostrar(titulo, 4000);
@@ -192,81 +197,9 @@ public class PlayerActivity extends FragmentActivity {
         }
     }
 
-    private String nombrePista(Format f, int n) {
-        String nom = null;
-        if (f.language != null && !f.language.equals("und")) nom = Locale.forLanguageTag(f.language).getDisplayName(new Locale("es"));
-        if (nom == null || nom.isEmpty()) nom = f.label != null ? f.label : "Pista " + n;
-        else if (f.label != null && !f.label.equalsIgnoreCase(nom)) nom += " (" + f.label + ")";
-        return nom.substring(0, 1).toUpperCase(Locale.ROOT) + nom.substring(1);
-    }
-
     private boolean haySiguiente() { return epIdx >= 0 && epIdx + 1 < eps.size(); }
 
-    private void menuPistas() {
-        final String[] op = haySiguiente() ? new String[]{"Audio", "Subtítulos", "Calidad", "Siguiente capítulo ▶"} : new String[]{"Audio", "Subtítulos", "Calidad"};
-        new AlertDialog.Builder(this).setItems(op, (d, w) -> {
-            if (w == 0) elegirPista(C.TRACK_TYPE_AUDIO); else if (w == 1) elegirPista(C.TRACK_TYPE_TEXT); else if (w == 2) elegirCalidad(); else siguiente();
-        }).show();
-    }
-
-    /** Calidad de video: Automatica (la elige el reproductor segun la red) o una resolucion fija entre las que ofrece la señal. */
-    private void elegirCalidad() {
-        if (jugador == null) return;
-        final java.util.TreeMap<Integer, Object[]> porAlto = new java.util.TreeMap<>(java.util.Collections.reverseOrder());
-        int selAlto = -1;
-        for (Tracks.Group g : jugador.getCurrentTracks().getGroups()) {
-            if (g.getType() != C.TRACK_TYPE_VIDEO) continue;
-            for (int i = 0; i < g.length; i++) {
-                Format f = g.getTrackFormat(i);
-                if (f.height <= 0) continue;
-                Object[] prev = porAlto.get(f.height);
-                if (prev == null || ((Format) prev[2]).bitrate < f.bitrate) porAlto.put(f.height, new Object[]{g, i, f});
-                if (g.isTrackSelected(i)) selAlto = f.height;
-            }
-        }
-        if (porAlto.size() < 2) { mostrar("Este video trae una sola calidad", 3000); return; }
-        boolean manual = false;
-        for (TrackSelectionOverride o : jugador.getTrackSelectionParameters().overrides.values()) if (o.getType() == C.TRACK_TYPE_VIDEO) manual = true;
-        final List<Object[]> op = new ArrayList<>(porAlto.values());
-        final String[] nombres = new String[op.size() + 1];
-        nombres[0] = "Automática";
-        int sel = 0, k = 1;
-        for (Integer alto : porAlto.keySet()) { nombres[k] = alto + "p"; if (manual && alto == selAlto) sel = k; k++; }
-        new AlertDialog.Builder(this).setTitle("Calidad").setSingleChoiceItems(nombres, sel, (d, w) -> {
-            TrackSelectionParameters.Builder p = jugador.getTrackSelectionParameters().buildUpon();
-            if (w == 0) p.clearOverridesOfType(C.TRACK_TYPE_VIDEO);
-            else { Object[] o = op.get(w - 1); p.setOverrideForType(new TrackSelectionOverride(((Tracks.Group) o[0]).getMediaTrackGroup(), (Integer) o[1])); }
-            jugador.setTrackSelectionParameters(p.build());
-            d.dismiss();
-        }).show();
-    }
-
-    private void elegirPista(final int tipo) {
-        if (jugador == null) return;
-        final List<Tracks.Group> grupos = new ArrayList<>(); final List<Integer> idxs = new ArrayList<>(); final List<String> nombres = new ArrayList<>();
-        if (tipo == C.TRACK_TYPE_TEXT) { nombres.add("Sin subtítulos"); grupos.add(null); idxs.add(-1); }
-        int n = 0, sel = tipo == C.TRACK_TYPE_TEXT ? 0 : -1;
-        for (Tracks.Group g : jugador.getCurrentTracks().getGroups()) {
-            if (g.getType() != tipo) continue;
-            for (int i = 0; i < g.length; i++) {
-                n++; grupos.add(g); idxs.add(i); nombres.add(nombrePista(g.getTrackFormat(i), n));
-                if (g.isTrackSelected(i)) sel = grupos.size() - 1;
-            }
-        }
-        if (nombres.size() <= (tipo == C.TRACK_TYPE_TEXT ? 1 : 0)) { mostrar(tipo == C.TRACK_TYPE_TEXT ? "Este video no trae subtítulos" : "Este video trae un solo audio", 3000); return; }
-        new AlertDialog.Builder(this).setTitle(tipo == C.TRACK_TYPE_TEXT ? "Subtítulos" : "Audio")
-            .setSingleChoiceItems(nombres.toArray(new String[0]), sel, (d, w) -> {
-                TrackSelectionParameters.Builder p = jugador.getTrackSelectionParameters().buildUpon();
-                if (grupos.get(w) == null) { p.clearOverridesOfType(tipo).setTrackTypeDisabled(tipo, true); local.pref("texto", "off"); }
-                else {
-                    p.setTrackTypeDisabled(tipo, false).setOverrideForType(new TrackSelectionOverride(grupos.get(w).getMediaTrackGroup(), idxs.get(w)));
-                    String l = grupos.get(w).getTrackFormat(idxs.get(w)).language;
-                    if (tipo == C.TRACK_TYPE_AUDIO) { if (l != null && !l.equals("und")) local.pref("audio", l); } else local.pref("texto", "on");
-                }
-                jugador.setTrackSelectionParameters(p.build());
-                d.dismiss();
-            }).show();
-    }
+    private int dp(float v) { return Ui.dp(this, v); }
 
     // ---- Chromecast ----
     /** Boton de Chromecast arriba a la derecha. Sin Google Play Services (algunos equipos) no aparece y la app sigue igual. */
@@ -338,7 +271,7 @@ public class PlayerActivity extends FragmentActivity {
         fuentes.clear(); fuentes.add(c.u); idx = 0; intentos = 0;
         titulo = c.t; sinIdr = c.sinIdr; idActual = c.i; retomado = false;
         local.verReciente(c);
-        mostrar("Siguiente: " + c.t, 5000);
+        mostrar("Siguiente: temporada " + c.temp + ", capítulo " + c.ep, 5000);
         reproducir();
         final int id = c.i;
         hilo.execute(() -> { final List<String> r = datos.respaldosDe(id); ui.post(() -> { for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); }); });

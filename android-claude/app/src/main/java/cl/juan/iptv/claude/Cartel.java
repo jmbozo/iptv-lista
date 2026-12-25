@@ -47,7 +47,7 @@ final class Cartel extends Drawable {
         p.setShader(new LinearGradient(0, 0, 0, h, color, Paleta.oscuro(color, 0.35), Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         if (corto) {
-            p.setShader(null); tp.setTextSize(h * 0.42f);
+            p.setShader(null); tp.setTextSize(Math.min(h * 0.42f, w * 0.3f));
             c.drawText(titulo, (w - tp.measureText(titulo)) / 2f, h / 2f - (tp.ascent() + tp.descent()) / 2f, tp);
             c.restore(); return;
         }

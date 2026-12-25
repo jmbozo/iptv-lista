@@ -19,28 +19,28 @@ final class Imagenes {
     private static final Handler ui = new Handler(Looper.getMainLooper());
 
     interface Lista { void con(Bitmap b); }
-    private static final java.util.Map<String, Integer> fondos = new java.util.HashMap<>();
 
-    /** Color de fondo que hace contraste con esa portada (se calcula una vez). */
-    static int fondo(String url, Bitmap b) {
-        Integer g = fondos.get(url);
-        if (g != null) return g;
-        int w = 24, h = Math.max(8, Math.min(48, 24 * b.getHeight() / Math.max(1, b.getWidth())));
-        int[] px = new int[w * h];
-        Bitmap.createScaledBitmap(b, w, h, true).getPixels(px, 0, w, 0, 0, w, h);
-        int c = Paleta.fondo(px, w, h);
-        fondos.put(url, c);
-        return c;
+    /** La imagen recien bajada entra con un fundido corto, sin parpadeo. */
+    private static void aparecer(ImageView v, Bitmap b) {
+        android.graphics.drawable.TransitionDrawable t = new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{
+                new android.graphics.drawable.ColorDrawable(0), new android.graphics.drawable.BitmapDrawable(v.getResources(), b)});
+        v.setImageDrawable(t); t.startTransition(180);
     }
 
     static void cargar(ImageView v, String url) { cargar(v, url, null); }
 
     /** al: se llama en pantalla cuando la imagen ya esta puesta. */
-    static void cargar(final ImageView v, final String url, final Lista al) {
-        v.setTag(url);
+    static void cargar(ImageView v, String url, Lista al) { cargar(v, url, 260, al); }
+
+    /** Para portadas a todo el ancho: se guarda con mas detalle. */
+    static void grande(ImageView v, String url) { cargar(v, url, 700, null); }
+
+    private static void cargar(final ImageView v, final String url, final int lado, final Lista al) {
+        final String clave = lado > 260 ? url + "#g" : url;
+        v.setTag(clave);
         v.setImageDrawable(null);
         if (url == null || url.length() < 8) return;
-        Bitmap b = cache.get(url);
+        Bitmap b = cache.get(clave);
         if (b != null) { v.setImageBitmap(b); if (al != null) al.con(b); return; }
         pool.execute(() -> {
             try {
@@ -50,13 +50,13 @@ final class Imagenes {
                 o.inJustDecodeBounds = true;
                 BitmapFactory.decodeByteArray(d, 0, d.length, o);
                 int s = 1;
-                while (o.outWidth / (s * 2) >= 260 && o.outHeight / (s * 2) >= 260) s *= 2;
+                while (o.outWidth / (s * 2) >= lado && o.outHeight / (s * 2) >= lado) s *= 2;
                 o = new BitmapFactory.Options();
                 o.inSampleSize = s;
                 final Bitmap x = BitmapFactory.decodeByteArray(d, 0, d.length, o);
                 if (x == null) return;
-                cache.put(url, x);
-                ui.post(() -> { if (url.equals(v.getTag())) { v.setImageBitmap(x); if (al != null) al.con(x); } });
+                cache.put(clave, x);
+                ui.post(() -> { if (clave.equals(v.getTag())) { aparecer(v, x); if (al != null) al.con(x); } });
             } catch (Exception ignored) { }
         });
     }

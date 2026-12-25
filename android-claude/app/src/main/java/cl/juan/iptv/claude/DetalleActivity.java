@@ -52,7 +52,10 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private LinearLayout raizI, izq;
     private FrameLayout marco;
     private TextView barraTit, barraEst;
-    private ImageView btnFav;
+    private TextView btnFav, barraDat;
+    private LinearLayout filaPestanas;
+    private ImageView lupa;
+    private int tempVista = -1; // temporada elegida en la ficha; -1 = la del capitulo que sigue
     private boolean pistasListas = false;
     // Panel junto al video: ficha del titulo, o catalogo y busqueda sin dejar de ver.
     private static final int FICHA = 0, PELIS = 1, SERIES = 2, VIVO = 3;
@@ -135,7 +138,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         raizI = new LinearLayout(this); raizI.setBackgroundColor(Ui.FONDO);
         izq = new LinearLayout(this); izq.setOrientation(LinearLayout.VERTICAL);
         marco = new FrameLayout(this); marco.setBackgroundColor(Color.BLACK);
-        vista = new PlayerView(this); vista.setKeepScreenOn(true);
+        vista = new PlayerView(this); vista.setKeepScreenOn(true); Ui.vestirReproductor(vista);
         vista.setFullscreenButtonClickListener(esFull -> pantallaCompleta());
         marco.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         izq.addView(marco);
@@ -175,7 +178,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
                 siguienteFuente();
             }
         });
-        reproducirAqui(c.serie != null ? siguienteCapitulo(c.serie) : c);
+        reproducirAqui(c.serie != null ? local.sigue(datos.episodios(c.serie)) : c);
     }
 
     /** Vertical: video arriba y ficha abajo. Horizontal: video con su barra a la izquierda y ficha a la derecha. */
@@ -200,10 +203,10 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         if (inline && raizI != null) acomodar(); // gira sin cortar el video
     }
 
-    private ImageView icono(int res, View.OnClickListener al) {
+    private ImageView icono(int res, String que, View.OnClickListener al) {
         ImageView v = new ImageView(this);
-        v.setImageResource(res); v.setColorFilter(Ui.TEXTO); v.setPadding(dp(11), dp(11), dp(11), dp(11));
-        v.setBackground(Ui.fondo(this, false, 12)); v.setFocusable(true); v.setClickable(true); v.setOnClickListener(al);
+        v.setImageDrawable(Ui.icono(this, res, Ui.TEXTO, 24)); v.setScaleType(ImageView.ScaleType.CENTER); v.setContentDescription(que);
+        v.setBackground(Ui.tocable(this, 0, 22)); v.setFocusable(true); v.setClickable(true); v.setOnClickListener(al);
         return v;
     }
 
@@ -211,35 +214,43 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void armarPanel() {
         final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
         panel = new LinearLayout(this); panel.setOrientation(LinearLayout.VERTICAL);
-        buscar = new android.widget.EditText(this);
-        buscar.setHint("Buscar canal, película o serie"); buscar.setHintTextColor(Ui.SUAVE); buscar.setTextColor(Ui.TEXTO); buscar.setTextSize(15);
-        buscar.setSingleLine(true); buscar.setPadding(dp(14), dp(9), dp(14), dp(9));
-        GradientDrawable fb = new GradientDrawable(); fb.setColor(Ui.PANEL); fb.setCornerRadius(dp(12)); buscar.setBackground(fb);
-        // En horizontal el teclado no debe tapar todo con su propia pantalla.
-        buscar.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+        buscar = Ui.buscador(this);
         buscar.setOnEditorActionListener((v, a, e) -> { cerrarTeclado(); return true; });
         buscar.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int c, int d) { }
             public void onTextChanged(CharSequence s, int a, int c, int d) { }
             public void afterTextChanged(android.text.Editable e) { mostrarPanel(); }
         });
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(M, W); bp.setMargins(dp(12), dp(6), dp(12), 0);
-        panel.addView(buscar, bp);
+        // Pestañas y, al final, la lupa: el buscador se abre solo cuando se pide.
+        filaPestanas = new LinearLayout(this); filaPestanas.setGravity(Gravity.CENTER_VERTICAL); filaPestanas.setPadding(dp(Ui.MARGEN), 0, dp(4), 0);
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false);
-        pestanas = new LinearLayout(this); pestanas.setPadding(dp(12), 0, dp(4), 0); hs.addView(pestanas);
-        panel.addView(hs, new LinearLayout.LayoutParams(M, W));
+        pestanas = new LinearLayout(this); hs.addView(pestanas);
+        filaPestanas.addView(hs, new LinearLayout.LayoutParams(0, W, 1));
+        lupa = icono(R.drawable.ic_buscar, "Buscar", v -> abrirBuscador(buscar.getVisibility() != View.VISIBLE));
+        filaPestanas.addView(lupa, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        panel.addView(filaPestanas, new LinearLayout.LayoutParams(M, W));
+        View linea = new View(this); linea.setBackgroundColor(Ui.PANEL); panel.addView(linea, new LinearLayout.LayoutParams(M, dp(1)));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(M, W); bp.setMargins(dp(Ui.MARGEN), dp(12), dp(Ui.MARGEN), dp(4));
+        buscar.setVisibility(View.GONE); panel.addView(buscar, bp);
         catsScroll = new android.widget.HorizontalScrollView(this); catsScroll.setHorizontalScrollBarEnabled(false);
-        cats = new LinearLayout(this); cats.setPadding(dp(12), 0, dp(4), 0); catsScroll.addView(cats);
+        cats = new LinearLayout(this); cats.setPadding(dp(Ui.MARGEN), dp(12), dp(8), dp(4)); catsScroll.addView(cats);
         panel.addView(catsScroll, new LinearLayout.LayoutParams(M, W));
         FrameLayout caja = new FrameLayout(this);
         caja.addView(svI, new FrameLayout.LayoutParams(M, M));
         grilla = new RecyclerView(this); grilla.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 3));
-        grilla.setPadding(dp(8), 0, dp(8), dp(8)); grilla.setClipToPadding(false);
+        grilla.setClipToPadding(false);
         caja.addView(grilla, new FrameLayout.LayoutParams(M, M));
-        vacio = new TextView(this); vacio.setTextColor(Ui.SUAVE); vacio.setTextSize(15); vacio.setGravity(Gravity.CENTER); vacio.setPadding(dp(16), dp(24), dp(16), 0);
+        vacio = Ui.texto(this, "", Ui.CUERPO, Ui.SUAVE, false); vacio.setGravity(Gravity.CENTER); vacio.setPadding(dp(40), dp(40), dp(40), 0);
         caja.addView(vacio, new FrameLayout.LayoutParams(M, W));
         panel.addView(caja, new LinearLayout.LayoutParams(M, 0, 1));
         mostrarPanel();
+    }
+
+    private void abrirBuscador(boolean abre) {
+        buscar.setVisibility(abre ? View.VISIBLE : View.GONE);
+        lupa.setImageDrawable(Ui.icono(this, abre ? R.drawable.ic_cerrar : R.drawable.ic_buscar, Ui.TEXTO, 24)); lupa.setContentDescription(abre ? "Cerrar la búsqueda" : "Buscar");
+        if (!abre) { cerrarTeclado(); if (buscar.length() > 0) buscar.setText(""); return; }
+        buscar.requestFocus(); buscar.post(() -> ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(buscar, 0));
     }
 
     private void cerrarTeclado() {
@@ -247,9 +258,9 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         buscar.clearFocus();
     }
 
-    private static boolean esVod(Datos.Canal c) { return c.serie != null || "p".equals(c.tp) || "s".equals(c.tp); }
+    private static boolean esVod(Datos.Canal c) { return c.vod(); }
 
-    private static String simple(String s) { return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT); }
+
 
     // ---- canales en vivo ----
     private LinearLayout cats, cajaAhora;
@@ -260,7 +271,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private final Runnable reintento = () -> { if (jugador != null && actual != null) cargarFuente(); };
     private final Runnable minuto = new Runnable() { @Override public void run() { pintarAhora(); ui.postDelayed(this, 60_000); } };
 
-    private String categoria(Datos.Canal c) { return c.k >= 0 && c.k < datos.cats.size() ? datos.cats.get(c.k) : ""; }
+    private String categoria(Datos.Canal c) { return datos.categoria(c); }
 
     private void guiaNueva() {
         if (isFinishing() || jugador == null) return;
@@ -275,7 +286,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     /** Canales de una categoria: primero los que tienen logo y guia, luego los que tienen logo, luego el resto. */
     private List<Datos.Canal> canalesDe(String cat) {
         List<Datos.Canal> a = new ArrayList<>(), b = new ArrayList<>(), c = new ArrayList<>();
-        Set<Integer> fs = cat.equals("Favoritos") ? local.favoritos() : null;
+        Set<Integer> fs = cat.equals(MainActivity.MI_LISTA) ? local.favoritos() : null;
         int k = datos.cats.indexOf(cat);
         for (Datos.Canal x : datos.canales) {
             if (esVod(x) || (fs != null ? !fs.contains(x.i) : x.k != k)) continue;
@@ -291,18 +302,16 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         Set<Integer> con = new HashSet<>(), fs = local.favoritos(); boolean hayFav = false;
         for (Datos.Canal x : datos.canales) if (!esVod(x)) { con.add(x.k); if (fs.contains(x.i)) hayFav = true; }
         List<String> l = new ArrayList<>();
-        if (hayFav) l.add("Favoritos");
+        if (hayFav) l.add(MainActivity.MI_LISTA);
         for (String n : MainActivity.ORDEN_FILAS) if (con.contains(datos.cats.indexOf(n))) l.add(n);
         for (int k = 0; k < datos.cats.size(); k++) if (con.contains(k) && !l.contains(datos.cats.get(k))) l.add(datos.cats.get(k));
         if (!l.contains(catVivo) && !l.isEmpty()) catVivo = l.get(0);
         cats.removeAllViews();
         for (final String n : l) {
-            TextView t = new TextView(this); boolean sel = n.equals(catVivo);
-            t.setText(n); t.setTextSize(14); t.setTextColor(sel ? Ui.ACENTO : Ui.SUAVE); if (sel) t.setTypeface(null, android.graphics.Typeface.BOLD);
-            t.setPadding(dp(2), dp(4), dp(16), dp(10)); t.setClickable(true); t.setFocusable(true);
+            final boolean sel = n.equals(catVivo); final TextView t = Ui.ficha(this, n, sel);
             t.setOnClickListener(v -> { catVivo = n; mostrarPanel(); });
             cats.addView(t);
-            if (sel) cats.post(() -> catsScroll.smoothScrollTo(Math.max(0, t.getLeft() - dp(40)), 0));
+            if (sel) cats.post(() -> catsScroll.smoothScrollTo(Math.max(0, t.getLeft() - dp(64)), 0));
         }
     }
 
@@ -316,24 +325,20 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
 
     /** Ficha de un canal: que dan ahora, que viene despues y otros canales de la misma categoria. */
     private void armarCanal(LinearLayout col, Datos.Canal c) {
-        col.setPadding(dp(12), dp(8), dp(12), dp(24));
-        cajaAhora = new LinearLayout(this); cajaAhora.setOrientation(LinearLayout.VERTICAL); cajaAhora.setPadding(dp(4), 0, dp(4), 0);
+        col.setPadding(0, dp(16), 0, dp(24));
+        cajaAhora = new LinearLayout(this); cajaAhora.setOrientation(LinearLayout.VERTICAL); cajaAhora.setPadding(dp(Ui.MARGEN), 0, dp(Ui.MARGEN), 0);
         col.addView(cajaAhora);
         pintarAhora();
-        final String cat = catVivo.equals("Favoritos") && local.esFavorito(c.i) ? catVivo : categoria(c);
-        LinearLayout cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL); cab.setPadding(dp(4), dp(18), 0, dp(4));
-        TextView h = new TextView(this); h.setText(cat); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
-        cab.addView(h, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView v = new TextView(this); v.setText("Ver todos"); v.setTextColor(Ui.ACENTO); v.setTextSize(14); v.setPadding(dp(12), dp(8), dp(6), dp(8)); v.setClickable(true); v.setFocusable(true);
-        v.setOnClickListener(x -> { catVivo = cat; irA(VIVO); });
-        cab.addView(v); col.addView(cab);
+        final String cat = catVivo.equals(MainActivity.MI_LISTA) && local.esFavorito(c.i) ? catVivo : categoria(c);
+        titulo(col, cat, x -> { catVivo = cat; irA(VIVO); });
         List<Datos.Canal> l = canalesDe(cat);
         int p = l.indexOf(c), desde = Math.max(0, Math.min(p, l.size() - 12)); // desde el que se esta viendo, para seguir con los de abajo
         for (final Datos.Canal x : l.subList(desde, Math.min(l.size(), desde + 12))) {
             Ui.FilaCanal f = Ui.filaCanal(this);
             Ui.llenarFila(f, x, local.esFavorito(x.i), x.i == c.i, x.p);
             f.raiz.setOnClickListener(y -> { if (x.i != id) ponerTitulo(x); });
-            col.addView(f.raiz, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); fp.setMargins(dp(Ui.MARGEN - 8), 0, dp(Ui.MARGEN - 8), 0);
+            col.addView(f.raiz, fp);
         }
     }
 
@@ -343,18 +348,15 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         cajaAhora.removeAllViews();
         Guia.Programa g = Guia.ahora(c);
         if (g != null) {
-            TextView t = new TextView(this); t.setText(g.titulo); t.setTextColor(Ui.TEXTO); t.setTextSize(21); t.setTypeface(null, android.graphics.Typeface.BOLD); t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            cajaAhora.addView(t);
-            TextView q = new TextView(this); q.setTextColor(Ui.SUAVE); q.setTextSize(14); q.setPadding(0, dp(3), 0, dp(8));
-            q.setText(Guia.hora(g.ini) + " a " + Guia.hora(g.fin) + ", " + (g.quedan() == 1 ? "queda 1 minuto" : "quedan " + g.quedan() + " minutos"));
-            cajaAhora.addView(q);
-            View b = new View(this); b.setBackground(Ui.avance(g.avance())); cajaAhora.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
+            TextView t = Ui.texto(this, g.titulo, Ui.SECCION, Ui.TEXTO, true); t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END); cajaAhora.addView(t);
+            TextView q = Ui.texto(this, Guia.hora(g.ini) + " a " + Guia.hora(g.fin) + ", " + (g.quedan() == 1 ? "queda 1 minuto" : "quedan " + g.quedan() + " minutos"), Ui.DATO, Ui.SUAVE, false); q.setPadding(0, dp(8), 0, dp(12)); cajaAhora.addView(q);
+            View b = new View(this); b.setBackground(Ui.avance(g.avance())); cajaAhora.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
         }
         List<Guia.Programa> l = Guia.despues(c, 3);
         for (int k = 0; k < l.size(); k++) {
-            LinearLayout r = new LinearLayout(this); r.setPadding(0, dp(k == 0 ? 14 : 6), 0, 0);
-            TextView h = new TextView(this); h.setText(Guia.hora(l.get(k).ini)); h.setTextColor(Ui.ACENTO); h.setTextSize(14); r.addView(h, new LinearLayout.LayoutParams(dp(56), ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView t = new TextView(this); t.setText(l.get(k).titulo); t.setTextColor(0xFFC5D0E0); t.setTextSize(14); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END); r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout r = new LinearLayout(this); r.setPadding(0, dp(k == 0 ? 16 : 8), 0, 0);
+            r.addView(Ui.texto(this, Guia.hora(l.get(k).ini), Ui.DATO, Ui.SUAVE, false), new LinearLayout.LayoutParams(dp(56), ViewGroup.LayoutParams.WRAP_CONTENT));
+            r.addView(Ui.linea(Ui.texto(this, l.get(k).titulo, Ui.DATO, Ui.LECTURA, false)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             cajaAhora.addView(r);
         }
     }
@@ -365,19 +367,15 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         final Datos.Canal de = datos.porId(id);
         for (int k = 0; k < PESTANAS.length; k++) {
             final int n = k; boolean sel = !busca && modo == k;
-            TextView t = new TextView(this); t.setText(k == FICHA && de != null && !esVod(de) ? "Canal" : PESTANAS[k]); t.setTextSize(14); t.setTextColor(sel ? 0xFF06231F : Ui.TEXTO);
-            t.setPadding(dp(14), dp(8), dp(14), dp(8)); t.setClickable(true); t.setFocusable(true);
-            GradientDrawable g = new GradientDrawable(); g.setColor(sel ? Ui.ACENTO : Ui.PANEL); g.setCornerRadius(dp(18)); t.setBackground(g);
-            t.setOnClickListener(x -> irA(n));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(0, dp(8), dp(8), dp(8));
-            pestanas.addView(t, lp);
+            TextView t = Ui.pestana(this, k == FICHA && de != null && !esVod(de) ? "Canal" : PESTANAS[k], sel);
+            t.setOnClickListener(x -> irA(n)); pestanas.addView(t);
         }
     }
 
     /** Lo escrito en el buscador manda; sin texto se ve la pestaña elegida. */
     private void mostrarPanel() {
         pintarPestanas();
-        final String q = simple(buscar.getText().toString().trim());
+        final String q = Datos.simple(buscar.getText().toString().trim());
         final boolean busca = q.length() > 0;
         pintarCategorias(!busca && modo == VIVO);
         boolean ficha = !busca && modo == FICHA;
@@ -389,35 +387,38 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
             Set<String> vistas = new HashSet<>();
             if (!busca || q.length() >= 2) for (Datos.Canal x : datos.canales) {
-                if (busca) { if (!simple(x.serie != null ? x.serie : x.t).contains(q)) continue; }
+                if (busca) { if (!Datos.simple(x.nombre()).contains(q)) continue; }
                 else if (modo == SERIES ? x.serie == null : modo == PELIS ? !"p".equals(x.tp) || x.serie != null : esVod(x)) continue;
                 if (x.serie != null && !vistas.add(x.serie)) continue;
                 (Ui.conPortada(x.l) ? con : sin).add(x);
             }
-            if (!busca && modo != VIVO) java.util.Collections.sort(con, (a, b) -> (b.sy > 0 ? b.sy : b.y) - (a.sy > 0 ? a.sy : a.y)); // lo mas nuevo primero
+            if (!busca && modo != VIVO) java.util.Collections.sort(con, (a, b) -> b.estreno() - a.estreno()); // lo mas nuevo primero
             resultados.addAll(con); resultados.addAll(sin);
         }
         panelPoster = false;
         for (Datos.Canal x : resultados) if (esVod(x)) { panelPoster = true; break; }
         panelLista = !panelPoster && !resultados.isEmpty();
-        ((androidx.recyclerview.widget.GridLayoutManager) grilla.getLayoutManager()).setSpanCount(panelLista ? 1 : 3);
+        ((androidx.recyclerview.widget.GridLayoutManager) grilla.getLayoutManager()).setSpanCount(panelLista ? 1 : panelPoster ? 3 : 2);
+        int lado = dp(Ui.MARGEN - (panelLista ? 8 : 4)); grilla.setPadding(lado, dp(8), lado, dp(16));
         vacio.setVisibility(!ficha && resultados.isEmpty() ? View.VISIBLE : View.GONE);
-        vacio.setText(busca && q.length() < 2 ? "Escribe al menos 2 letras" : "Sin resultados");
+        vacio.setText(busca && q.length() < 2 ? "Escribe al menos 2 letras." : busca ? "No encontramos «" + buscar.getText().toString().trim() + "»." : "No hay nada aquí por ahora.");
         if (grilla.getAdapter() != null) grilla.getAdapter().notifyDataSetChanged();
         int p = !busca && modo == VIVO ? resultados.indexOf(datos.porId(id)) : 0; // la lista de canales se abre en el que se esta viendo
         grilla.scrollToPosition(Math.max(0, p - 1));
     }
 
     private void irA(int n) {
-        modo = n; cerrarTeclado();
-        if (buscar.length() > 0) buscar.setText(""); else mostrarPanel(); // vaciar el texto ya redibuja
+        modo = n;
+        boolean habia = buscar.length() > 0;
+        abrirBuscador(false); // vaciar el texto ya redibuja
+        if (!habia) mostrarPanel();
     }
 
     /** Pone otro titulo en el mismo reproductor. Pelicula o serie: muestra su ficha. Canal en vivo: deja el catalogo a mano. */
     private void ponerTitulo(Datos.Canal x) {
         guardarAhora();
-        id = x.i;
-        reproducirAqui(x.serie != null ? siguienteCapitulo(x.serie) : x);
+        id = x.i; tempVista = -1;
+        reproducirAqui(x.serie != null ? local.sigue(datos.episodios(x.serie)) : x);
         pintarFavorito(local.esFavorito(id));
         armar(); svI.scrollTo(0, 0);
         if (esVod(x)) irA(FICHA);
@@ -425,7 +426,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     }
 
     @Override public void onBackPressed() {
-        if (inline && buscar != null && (modo != FICHA || buscar.length() > 0)) irA(FICHA); else super.onBackPressed();
+        if (inline && buscar != null && (modo != FICHA || buscar.getVisibility() == View.VISIBLE)) irA(FICHA); else super.onBackPressed();
     }
 
     private class Tarjetas extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -433,16 +434,15 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         @Override public int getItemViewType(int p) { return panelLista ? 2 : panelPoster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
             if (t == 2) return new RecyclerView.ViewHolder(Ui.filaCanal(DetalleActivity.this).raiz) { };
-            Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, t == 1, 0);
-            ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(4)); tj.raiz.setTag(tj);
+            Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, t == 1, 0, Ui.NOMBRE);
+            ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(12));
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int p) {
             final Datos.Canal x = resultados.get(p);
             if (h.itemView.getTag() instanceof Ui.FilaCanal) { Ui.llenarFila((Ui.FilaCanal) h.itemView.getTag(), x, local.esFavorito(x.i), x.i == id, x.p); h.itemView.setOnClickListener(v -> { if (x.i != id) ponerTitulo(x); }); return; }
             Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
-            Ui.nota(tj, x); tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
-            Ui.imagen(tj, x.l, esVod(x), x.serie != null ? x.serie : x.t); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
+            Ui.llenar(tj, x, local);
             tj.raiz.setOnClickListener(v -> ponerTitulo(x));
         }
     }
@@ -484,38 +484,52 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         if (dur > 0 && p > 0) local.guardarProgreso(actual.i, p, dur);
     }
 
-    private void rotular() { barraTit.setText(actual.serie != null ? actual.serie + "  ·  T" + actual.temp + " E" + actual.ep : actual.t); int v = esVod(actual) ? View.GONE : View.VISIBLE; btnAnt.setVisibility(v); btnSig.setVisibility(v); estadoFuente(); }
+    private void rotular() {
+        barraTit.setText(actual.nombre());
+        barraDat.setText(esVod(actual) ? Ui.datos(actual, actual.serie != null ? "Temporada " + actual.temp : actual.y > 0 ? String.valueOf(actual.y) : null, actual.serie != null ? "capítulo " + actual.ep : datos.genero(actual)) : actual.p != null && !actual.p.isEmpty() ? "En vivo, " + actual.p : "En vivo");
+        int v = esVod(actual) ? View.GONE : View.VISIBLE; btnAnt.setVisibility(v); btnSig.setVisibility(v); estadoFuente();
+    }
     private ImageView btnAnt, btnSig; // canal anterior y siguiente (solo en vivo)
 
-    private void pintarFavorito(boolean f) { btnFav.setImageResource(f ? R.drawable.ic_estrella_llena : R.drawable.ic_estrella); btnFav.setColorFilter(f ? Ui.ACENTO : Ui.TEXTO); }
+    private void pintarFavorito(boolean f) { Ui.ponerAccion(btnFav, f ? R.drawable.ic_listo : R.drawable.ic_agregar, f ? Ui.ACENTO : Ui.TEXTO); btnFav.setContentDescription(f ? "Quitar de Mi lista" : "Agregar a Mi lista"); }
 
-    /** Barra bajo el video: titulo a todo el ancho y, debajo, las acciones repartidas por igual. */
+    private void alternarFavorito(int de) { boolean f = local.alternarFavorito(de); Toast.makeText(this, f ? "Agregado a Mi lista" : "Quitado de Mi lista", Toast.LENGTH_SHORT).show(); }
+
+    /** Bajo el video: titulo y datos; debajo, cuatro acciones con su nombre, iguales para peliculas, series y canales. */
     private View barra(final Datos.Canal c) {
-        LinearLayout b = new LinearLayout(this); b.setGravity(Gravity.CENTER_VERTICAL); b.setPadding(dp(14), dp(6), dp(8), dp(2));
+        final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
+        LinearLayout b = new LinearLayout(this); b.setGravity(Gravity.CENTER_VERTICAL); b.setPadding(dp(Ui.MARGEN), dp(12), dp(4), 0);
         LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL);
-        barraTit = new TextView(this); barraTit.setTextColor(Ui.TEXTO); barraTit.setTextSize(17); barraTit.setTypeface(null, android.graphics.Typeface.BOLD);
-        barraTit.setSingleLine(true); barraTit.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        barraEst = new TextView(this); barraEst.setTextColor(Ui.ACENTO); barraEst.setTextSize(13); barraEst.setSingleLine(true); barraEst.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(barraTit); t.addView(barraEst);
-        b.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        btnFav = icono(R.drawable.ic_estrella, x -> { boolean f = local.alternarFavorito(id); pintarFavorito(f); Toast.makeText(this, f ? "Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show(); });
+        barraTit = Ui.linea(Ui.texto(this, "", Ui.TITULO, Ui.TEXTO, true));
+        barraDat = Ui.linea(Ui.texto(this, "", Ui.DATO, Ui.LECTURA, false)); barraDat.setPadding(0, dp(6), 0, 0);
+        barraEst = Ui.linea(Ui.texto(this, "", Ui.MINI, Ui.SUAVE, false)); barraEst.setPadding(0, dp(6), 0, 0);
+        t.addView(barraTit); t.addView(barraDat); t.addView(barraEst);
+        b.addView(t, new LinearLayout.LayoutParams(0, W, 1));
+        btnAnt = icono(R.drawable.ic_anterior, "Canal anterior", x -> cambiarCanal(-1));
+        btnSig = icono(R.drawable.ic_siguiente, "Canal siguiente", x -> cambiarCanal(1));
+        for (View v : new View[]{btnAnt, btnSig, icono(R.drawable.ic_cerrar, "Cerrar", x -> finish())}) b.addView(v, new LinearLayout.LayoutParams(dp(44), dp(44)));
+
+        LinearLayout ac = new LinearLayout(this); ac.setPadding(dp(8), dp(8), dp(8), 0);
+        btnFav = Ui.accion(this, R.drawable.ic_agregar, MainActivity.MI_LISTA); btnFav.setOnClickListener(x -> { alternarFavorito(id); pintarFavorito(local.esFavorito(id)); });
         pintarFavorito(local.esFavorito(c.i));
-        View transmitir = null;
-        if (cast != null) try {
-            androidx.mediarouter.app.MediaRouteButton m = new androidx.mediarouter.app.MediaRouteButton(this);
-            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), m);
-            transmitir = m;
-        } catch (Throwable t2) { transmitir = null; }
-        btnAnt = icono(R.drawable.ic_anterior, x -> cambiarCanal(-1)); btnAnt.setContentDescription("Canal anterior");
-        btnSig = icono(R.drawable.ic_siguiente, x -> cambiarCanal(1)); btnSig.setContentDescription("Canal siguiente");
-        b.addView(icono(R.drawable.ic_cerrar, x -> finish()), new LinearLayout.LayoutParams(dp(40), dp(40)));
-        LinearLayout ac = new LinearLayout(this); ac.setPadding(dp(8), dp(4), dp(8), dp(2));
-        if (transmitir != null) transmitir.setBackground(Ui.fondo(this, false, 12));
-        View[] bs = {btnAnt, btnSig, btnFav, icono(R.drawable.ic_ampliar, x -> pantallaCompleta()),
-                icono(R.drawable.ic_mas, x -> Pistas.menu(this, jugador, local, haySiguiente() ? () -> siguienteCapitulo() : null)), transmitir};
-        for (View v : bs) { if (v == null) continue; LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(40), 1); p.setMargins(dp(4), 0, dp(4), 0); ac.addView(v, p); }
+        TextView full = Ui.accion(this, R.drawable.ic_ampliar, "Pantalla"); full.setContentDescription("Pantalla completa"); full.setOnClickListener(x -> pantallaCompleta());
+        TextView op = Ui.accion(this, R.drawable.ic_opciones, "Opciones"); op.setContentDescription("Audio, subtítulos y calidad"); op.setOnClickListener(x -> Pistas.menu(this, jugador, local, haySiguiente() ? () -> siguienteCapitulo() : null));
+        for (View v : new View[]{btnFav, full, op, transmitir()}) if (v != null) ac.addView(v, new LinearLayout.LayoutParams(0, W, 1));
         LinearLayout todo = new LinearLayout(this); todo.setOrientation(LinearLayout.VERTICAL); todo.addView(b); todo.addView(ac);
         return todo;
+    }
+
+    /** Boton de Chromecast con el mismo aspecto que las otras acciones; null si el equipo no lo admite. */
+    private View transmitir() {
+        if (cast == null) return null;
+        try {
+            final androidx.mediarouter.app.MediaRouteButton m = new androidx.mediarouter.app.MediaRouteButton(this);
+            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), m);
+            LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER_HORIZONTAL); l.setBackground(Ui.tocable(this, 0, Ui.RADIO)); l.setClickable(true); l.setOnClickListener(x -> m.performClick());
+            l.addView(m, new LinearLayout.LayoutParams(dp(48), dp(40)));
+            TextView t = Ui.linea(Ui.texto(this, "Transmitir", Ui.MINI, Ui.TEXTO, false)); LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); tp.topMargin = -dp(2); tp.bottomMargin = dp(8); l.addView(t, tp);
+            return l;
+        } catch (Throwable e) { return null; }
     }
 
     private boolean haySiguiente() {
@@ -524,11 +538,11 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         return !eps.isEmpty() && eps.get(eps.size() - 1).i != actual.i;
     }
 
-    /** "720p · Fuente 1 de 2" */
+    /** "720p, fuente 1 de 2" */
     private void estadoFuente() {
         if (barraEst == null || jugador == null) return;
         int alto = jugador.getVideoSize().height;
-        barraEst.setText((actual != null && !esVod(actual) ? "En vivo  ·  " : "") + (remoto ? "En el Chromecast" : alto > 0 ? alto + "p" : "Cargando…") + "  ·  Fuente " + (idx + 1) + " de " + Math.max(1, fuentes.size()));
+        barraEst.setText((remoto ? "En el Chromecast" : alto > 0 ? alto + "p" : "Cargando") + (fuentes.size() > 1 ? ", fuente " + (idx + 1) + " de " + fuentes.size() : ""));
     }
 
     private void reproducirAqui(final Datos.Canal c) {
@@ -580,7 +594,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void siguienteCapitulo() {
         if (actual == null || actual.serie == null) return;
         List<Datos.Canal> eps = datos.episodios(actual.serie);
-        for (int k = 0; k < eps.size(); k++) if (eps.get(k).i == actual.i && k + 1 < eps.size()) { Toast.makeText(this, "Siguiente: " + eps.get(k + 1).t, Toast.LENGTH_SHORT).show(); reproducirAqui(eps.get(k + 1)); armar(); return; }
+        for (int k = 0; k < eps.size(); k++) if (eps.get(k).i == actual.i && k + 1 < eps.size()) { Toast.makeText(this, "Siguiente: " + eps.get(k + 1).t, Toast.LENGTH_SHORT).show(); tempVista = -1; reproducirAqui(eps.get(k + 1)); armar(); return; }
     }
 
     private void pantallaCompleta() {
@@ -589,114 +603,109 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         guardarAhora();
         jugador.pause(); volviendo = true;
         Datos.Canal c = actual;
-        Intent i = new Intent(this, PlayerActivity.class);
-        i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", esVod(c)).putExtra("full", true);
-        if (c.serie != null) i.putExtra("serie", c.serie);
-        startActivity(i);
-    }
-
-    private TextView boton(String texto, boolean principal) {
-        TextView t = new TextView(this);
-        t.setText(texto); t.setTextSize(16); t.setTypeface(null, android.graphics.Typeface.BOLD); t.setFocusable(true); t.setClickable(true);
-        t.setPadding(dp(22), dp(10), dp(22), dp(10)); t.setGravity(Gravity.CENTER);
-        if (principal) { GradientDrawable g = new GradientDrawable(); g.setColor(Ui.ACENTO); g.setCornerRadius(dp(10)); t.setBackground(g); t.setTextColor(0xFF06231F); }
-        else { t.setBackground(Ui.fondo(this, false, 10)); t.setTextColor(Ui.TEXTO); }
-        Ui.conFoco(t, 1.08f);
-        return t;
+        startActivity(PlayerActivity.abrir(this, c).putExtra("full", true));
     }
 
     private void armar() {
         final Datos.Canal c = datos.porId(id);
         if (c == null) { finish(); return; }
-        final boolean ang = inline || getResources().getConfiguration().screenWidthDp < 600; // celular: ficha en una sola columna
+        final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
         ScrollView sv = inline ? svI : new ScrollView(this);
-        sv.removeAllViews();
-        sv.setBackgroundColor(Ui.FONDO);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(ang ? 16 : 28), dp(24), dp(ang ? 16 : 28), dp(24));
-        col.setClipChildren(false);
+        sv.removeAllViews(); sv.setBackgroundColor(Ui.FONDO); sv.setClipToPadding(false);
+        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setClipChildren(false);
         if (inline && !esVod(c)) { armarCanal(col, c); sv.addView(col); return; }
-
-        LinearLayout cab = new LinearLayout(this);
-        cab.setOrientation(ang ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        cab.setGravity(ang ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
-        ImageView im = new ImageView(this); im.setScaleType(ImageView.ScaleType.FIT_CENTER); im.setBackground(Ui.fondo(this, false, 12));
-        im.setPadding(dp(8), dp(8), dp(8), dp(8));
-        if (Ui.conPortada(c.l)) Imagenes.cargar(im, c.l); else im.setImageDrawable(new Cartel(this, c.serie != null ? c.serie : c.t));
-        boolean cartel = Ui.esCartel(c.l);
-        if (!inline) cab.addView(im, ang ? new LinearLayout.LayoutParams(dp(cartel ? 150 : 240), dp(cartel ? 225 : 150)) : new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
-        LinearLayout datosCol = new LinearLayout(this); datosCol.setOrientation(LinearLayout.VERTICAL);
-        datosCol.setPadding(ang ? 0 : dp(22), ang ? dp(16) : 0, 0, 0);
-        if (ang) datosCol.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView tit = new TextView(this); tit.setText(c.serie != null ? c.serie : c.t); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD);
-        TextView meta = new TextView(this); meta.setTextColor(Ui.SUAVE); meta.setTextSize(14); meta.setPadding(0, dp(6), 0, 0);
-        StringBuilder m = new StringBuilder(c.serie != null ? "Serie" : esVod(c) ? "Película" : "Canal en vivo");
-        if (c.y > 0) m.append("  ·  ").append(c.y);
-        if (c.p != null && c.p.length() > 0) m.append("  ·  ").append(c.p);
-        if (c.k >= 0 && c.k < datos.cats.size()) m.append("  ·  ").append(datos.cats.get(c.k));
-        if (c.serie != null) m.append("  ·  ").append(datos.episodios(c.serie).size()).append(" capítulos");
-        if (c.nota > 0) { // la nota va primero y en dorado
-            String e = c.estrellas() + "/10"; android.text.SpannableString sp = new android.text.SpannableString(e + "  ·  " + m);
-            sp.setSpan(new android.text.style.ForegroundColorSpan(Ui.DORADO), 0, e.length(), 0); sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, e.length(), 0);
-            meta.setText(sp);
-        } else meta.setText(m.toString());
-        if (ang) { tit.setGravity(Gravity.CENTER); tit.setTextSize(24); meta.setGravity(Gravity.CENTER); }
-        if (!inline) datosCol.addView(tit); // en celular el titulo va en la barra bajo el video
-        datosCol.addView(meta);
-        LinearLayout acciones = new LinearLayout(this);
-        acciones.setOrientation(ang ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); ap.topMargin = dp(18);
-
-        final Datos.Canal objetivo = c.serie != null ? siguienteCapitulo(c.serie) : c;
-        long pos = local.posicion(objetivo.i);
-        String etq = pos > 10_000 ? "▶  Continuar  " + tiempo(pos) : "▶  Ver";
-        TextView ver = boton(etq, true);
-        ver.setOnClickListener(x -> reproducir(objetivo));
-        if (!inline) acciones.addView(ver, new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        final TextView fav = boton(local.esFavorito(c.i) ? "★ En favoritos" : "☆ Favorito", false);
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ang ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); if (ang) fp.topMargin = dp(10); else fp.leftMargin = dp(12);
-        fav.setOnClickListener(x -> { boolean f = local.alternarFavorito(c.i); fav.setText(f ? "★ En favoritos" : "☆ Favorito"); Toast.makeText(this, f ? "Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show(); });
-        acciones.addView(fav, fp);
-        if (!inline) datosCol.addView(acciones, ap); // en celular Favorito esta en la barra
-        cab.addView(datosCol, ang ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        col.addView(cab);
-        if (esVod(c)) agregarSinopsis(col, c);
-
-        if (c.serie != null) {
-            TextView h = new TextView(this); h.setText("Capítulos"); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
-            h.setPadding(0, dp(24), 0, dp(8));
-            col.addView(h);
-            int temp = -1;
-            for (final Datos.Canal e : datos.episodios(c.serie)) {
-                if (e.temp != temp) {
-                    temp = e.temp;
-                    TextView th = new TextView(this); th.setText("Temporada " + temp); th.setTextColor(Ui.ACENTO); th.setTextSize(14); th.setPadding(0, dp(10), 0, dp(4));
-                    col.addView(th);
-                }
-                float pr = local.progreso(e.i);
-                TextView t = new TextView(this);
-                t.setText("Capítulo " + e.ep + (pr >= 0.95f ? "   ✓ visto" : pr > 0 ? "   " + Math.round(pr * 100) + " %" : ""));
-                t.setTextColor(Ui.TEXTO); t.setTextSize(16); t.setFocusable(true); t.setClickable(true);
-                t.setPadding(dp(16), dp(10), dp(16), dp(10)); t.setBackground(Ui.fondo(this, false, 8));
-                Ui.conFoco(t, 1.02f);
-                t.setOnClickListener(x -> reproducir(e));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); lp.bottomMargin = dp(4);
-                col.addView(t, lp);
-            }
-        }
+        col.setPadding(0, 0, 0, dp(32));
+        TextView ver = null;
+        if (inline) agregarSinopsis(col, c); else ver = portada(col, c);
+        if (c.serie != null) agregarCapitulos(col, c);
         if (esVod(c)) agregarSimilares(col, c);
         if (c.nota > 0 || c.l != null && c.l.contains("tmdb.org/t/p/")) {
-            TextView cr = new TextView(this); cr.setTextColor(Ui.SUAVE); cr.setTextSize(11); cr.setPadding(0, dp(16), 0, 0);
-            cr.setText("Cartel y calificación: TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB."); col.addView(cr);
+            TextView cr = Ui.texto(this, "Cartel y calificación: TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB.", Ui.MINI, Ui.SUAVE, false);
+            cr.setLineSpacing(0, 1.25f); cr.setPadding(margen(), dp(24), margen(), 0); col.addView(cr, new LinearLayout.LayoutParams(M, W));
         }
         sv.addView(col);
         if (!inline) { setContentView(sv); ver.requestFocus(); }
     }
 
-    private void titulo(LinearLayout col, String t) {
-        TextView h = new TextView(this); h.setText(t); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
-        h.setPadding(0, dp(22), 0, dp(8)); col.addView(h);
+    /** Margen lateral de la ficha: en TV, el borde que nunca corta el televisor. */
+    private int margen() { return dp(inline ? Ui.MARGEN : 48); }
+
+    /** TV: imagen a la derecha y, a la izquierda, titulo, datos, sinopsis y botones. Devuelve el boton principal. */
+    private TextView portada(LinearLayout col, final Datos.Canal c) {
+        final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
+        FrameLayout h = new FrameLayout(this); Ui.Fondo f = new Ui.Fondo(this, true); f.poner(c); h.addView(f, new FrameLayout.LayoutParams(M, dp(360)));
+        LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL); t.setClipChildren(false); t.setClipToPadding(false);
+        TextView tit = Ui.texto(this, c.nombre(), Ui.PORTADA, Ui.TEXTO, true); tit.setMaxLines(2); tit.setEllipsize(android.text.TextUtils.TruncateAt.END); t.addView(tit);
+        int n = c.serie != null ? datos.episodios(c.serie).size() : 0;
+        TextView meta = Ui.linea(Ui.texto(this, Ui.datos(c, c.estreno() > 0 ? String.valueOf(c.estreno()) : null, datos.genero(c), n > 0 ? n + (n == 1 ? " capítulo" : " capítulos") : null), Ui.DATO, Ui.LECTURA, false)); meta.setPadding(0, dp(8), 0, 0); t.addView(meta);
+        if (esVod(c)) agregarSinopsis(t, c);
+        LinearLayout bs = new LinearLayout(this); bs.setPadding(0, dp(20), 0, 0); bs.setClipChildren(false); bs.setClipToPadding(false);
+        final Datos.Canal objetivo = c.serie != null ? local.sigue(datos.episodios(c.serie)) : c;
+        boolean sigue = local.posicion(objetivo.i) > 10_000;
+        TextView ver = Ui.boton(this, c.serie != null ? (sigue ? "Continuar T" : "Ver T") + objetivo.temp + " E" + objetivo.ep : sigue ? "Continuar" : "Ver", R.drawable.ic_play, true);
+        ver.setOnClickListener(x -> reproducir(objetivo)); bs.addView(ver);
+        final TextView fav = Ui.boton(this, MainActivity.MI_LISTA, local.esFavorito(c.i) ? R.drawable.ic_listo : R.drawable.ic_agregar, false);
+        fav.setOnClickListener(x -> { alternarFavorito(c.i); Ui.ponerIcono(fav, local.esFavorito(c.i) ? R.drawable.ic_listo : R.drawable.ic_agregar); });
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(W, W); fp.leftMargin = dp(12); bs.addView(fav, fp);
+        t.addView(bs);
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(dp(Math.min(440, getResources().getConfiguration().screenWidthDp - 96)), W, Gravity.CENTER_VERTICAL | Gravity.START); tp.leftMargin = margen();
+        h.addView(t, tp); h.setClipChildren(false); h.setMinimumHeight(dp(360)); col.addView(h, new LinearLayout.LayoutParams(M, W));
+        return ver;
+    }
+
+    /** Capitulos de una temporada; si hay varias, se elige arriba con fichas. */
+    private void agregarCapitulos(LinearLayout col, final Datos.Canal c) {
+        final List<Datos.Canal> eps = datos.episodios(c.serie); final List<Integer> temps = new ArrayList<>();
+        for (Datos.Canal e : eps) if (!temps.contains(e.temp)) temps.add(e.temp);
+        titulo(col, "Capítulos", null);
+        final LinearLayout caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setClipChildren(false);
+        if (tempVista < 0 || !temps.contains(tempVista)) tempVista = (inline && actual != null && c.serie.equals(actual.serie) ? actual : local.sigue(eps)).temp;
+        if (temps.size() > 1) {
+            android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false);
+            final LinearLayout fs = new LinearLayout(this); fs.setPadding(margen(), dp(4), dp(8), dp(8)); hs.addView(fs); col.addView(hs);
+            pintarTemporadas(fs, caja, temps, eps);
+        }
+        pintarCapitulos(caja, eps);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(inline ? ViewGroup.LayoutParams.MATCH_PARENT : dp(560), ViewGroup.LayoutParams.WRAP_CONTENT); p.setMargins(margen() - dp(8), 0, inline ? margen() - dp(8) : 0, 0);
+        col.addView(caja, p);
+    }
+
+    private void pintarTemporadas(final LinearLayout fs, final LinearLayout caja, final List<Integer> temps, final List<Datos.Canal> eps) {
+        fs.removeAllViews();
+        for (final int n : temps) {
+            TextView t = Ui.ficha(this, "Temporada " + n, n == tempVista);
+            t.setOnClickListener(x -> { tempVista = n; pintarTemporadas(fs, caja, temps, eps); pintarCapitulos(caja, eps); fs.getChildAt(temps.indexOf(n)).requestFocus(); });
+            fs.addView(t);
+        }
+    }
+
+    private void pintarCapitulos(LinearLayout caja, List<Datos.Canal> eps) {
+        final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
+        caja.removeAllViews();
+        for (final Datos.Canal e : eps) {
+            if (e.temp != tempVista) continue;
+            final float pr = local.progreso(e.i); final boolean suena = inline && actual != null && actual.i == e.i, visto = pr >= 0.95f;
+            LinearLayout f = new LinearLayout(this); f.setGravity(Gravity.CENTER_VERTICAL); f.setMinimumHeight(dp(56)); f.setPadding(dp(8), dp(8), dp(8), dp(8)); f.setFocusable(true); f.setClickable(true); f.setBackground(Ui.tocable(this, suena ? Ui.PANEL : 0, Ui.RADIO));
+            ImageView ic = new ImageView(this); ic.setScaleType(ImageView.ScaleType.CENTER); ic.setBackground(Ui.forma(this, Ui.PANEL2, 20)); ic.setImageDrawable(Ui.icono(this, visto ? R.drawable.ic_listo : R.drawable.ic_play, suena ? Ui.ACENTO : visto ? Ui.SUAVE : Ui.TEXTO, 22));
+            f.addView(ic, new LinearLayout.LayoutParams(dp(40), dp(40)));
+            LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL);
+            t.addView(Ui.texto(this, "Capítulo " + e.ep, Ui.CUERPO, suena ? Ui.ACENTO : visto ? Ui.SUAVE : Ui.TEXTO, true));
+            String s = suena ? "Viendo ahora" : visto ? "Visto" : null;
+            if (s == null && pr > 0) { long min = Math.max(1, Math.round(local.posicion(e.i) * (1 - pr) / pr / 60_000f)); s = min == 1 ? "Queda 1 min" : "Quedan " + min + " min"; }
+            if (s != null) { TextView st = Ui.texto(this, s, Ui.DATO, Ui.SUAVE, false); st.setPadding(0, dp(4), 0, 0); t.addView(st); }
+            if (pr > 0 && !visto) { View b = new View(this); b.setBackground(Ui.avance(pr)); LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(M, dp(3)); bp.topMargin = dp(6); t.addView(b, bp); }
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, W, 1); tp.leftMargin = dp(12); f.addView(t, tp);
+            f.setOnClickListener(x -> { reproducir(e); if (inline) pintarCapitulos(caja, eps); });
+            caja.addView(f, new LinearLayout.LayoutParams(M, W));
+        }
+    }
+
+    /** Titulo de seccion alineado al margen, con "Ver todo" si lleva a una lista completa. */
+    private void titulo(LinearLayout col, String t, View.OnClickListener todo) {
+        LinearLayout c = new LinearLayout(this); c.setGravity(Gravity.CENTER_VERTICAL); c.setPadding(margen(), dp(todo == null ? 24 : 16), dp(8), dp(todo == null ? 12 : 4));
+        c.addView(Ui.seccion(this, t), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        if (todo != null) { TextView v = Ui.texto(this, "Ver todo", Ui.DATO, Ui.SUAVE, false); v.setPadding(dp(8), dp(8), dp(8), dp(8)); v.setFocusable(true); v.setClickable(true); v.setBackground(Ui.tocable(this, 0, Ui.RADIO)); v.setOnClickListener(todo); c.addView(v); }
+        col.addView(c, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private int sinopsisAbierta = -1; // titulo con la sinopsis desplegada (se mantiene al redibujar la ficha)
@@ -704,8 +713,9 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     /** Tres lineas y "Ver más"; el boton solo aparece si de verdad falta texto. */
     private TextView verMas(final TextView tx, final int titulo) {
         final TextView mas = new TextView(this);
-        mas.setTextColor(Ui.ACENTO); mas.setTextSize(14); mas.setTypeface(null, android.graphics.Typeface.BOLD);
-        mas.setPadding(0, dp(8), dp(16), dp(8)); mas.setFocusable(true); mas.setClickable(true); Ui.conFoco(mas, 1.06f);
+        mas.setTextColor(Ui.TEXTO); mas.setTextSize(Ui.DATO); mas.setTypeface(null, android.graphics.Typeface.BOLD);
+        mas.setPadding(0, dp(8), dp(16), dp(8)); mas.setFocusable(true); mas.setClickable(true);
+        if (!inline) mas.setOnFocusChangeListener((v, f) -> mas.setTextColor(f ? Ui.ACENTO : Ui.TEXTO));
         tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
         final Runnable pintar = () -> { boolean ab = sinopsisAbierta == titulo; tx.setMaxLines(ab ? Integer.MAX_VALUE : 3); mas.setText(ab ? "Ver menos" : "Ver más"); };
         View.OnClickListener al = v -> { sinopsisAbierta = sinopsisAbierta == titulo ? -1 : titulo; pintar.run(); };
@@ -724,12 +734,11 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     /** Sinopsis de Wikipedia: aparece sola cuando llega (guardada en el equipo para la proxima vez). */
     private void agregarSinopsis(LinearLayout col, final Datos.Canal c) {
         final LinearLayout caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setVisibility(View.GONE);
-        titulo(caja, "Sinopsis");
-        final TextView tx = new TextView(this); tx.setTextColor(0xFFC5D0E0); tx.setTextSize(15); tx.setLineSpacing(0, 1.2f);
+        caja.setPadding(inline ? margen() : 0, dp(16), inline ? margen() : 0, 0);
+        final TextView tx = Ui.texto(this, "", Ui.DATO, Ui.LECTURA, false); tx.setLineSpacing(0, 1.35f);
         caja.addView(tx);
         final TextView mas = verMas(tx, c.i); caja.addView(mas, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView fu = new TextView(this); fu.setText("Fuente: Wikipedia"); fu.setTextColor(Ui.SUAVE); fu.setTextSize(11); fu.setPadding(0, dp(6), 0, 0);
-        caja.addView(fu);
+        caja.addView(Ui.texto(this, "Fuente: Wikipedia", Ui.MINI, Ui.SUAVE, false));
         col.addView(caja);
         final String nombre = c.serie != null ? c.serie : c.t;
         String g = Sinopsis.guardada(this, nombre);
@@ -766,49 +775,31 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void agregarSimilares(LinearLayout col, Datos.Canal c) {
         final List<Datos.Canal> sim = similares(c);
         if (sim.isEmpty()) return;
-        titulo(col, c.serie != null ? "Series similares" : "Películas similares");
+        titulo(col, c.serie != null ? "Series similares" : "Películas similares", null);
         RecyclerView r = new RecyclerView(this);
         r.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(2), dp(4), dp(2), dp(8));
+        r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(margen(), dp(inline ? 0 : 8), dp(8), dp(8));
         r.setNestedScrollingEnabled(false);
         r.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @Override public int getItemCount() { return sim.size(); }
             @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-                Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, true, Ui.ANCHO_CARTEL);
-                ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0); tj.raiz.setTag(tj);
+                Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, true, Ui.ANCHO_CARTEL, Ui.SOLO);
+                ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0);
                 return new RecyclerView.ViewHolder(tj.raiz) { };
             }
             @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
                 Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
                 final Datos.Canal x = sim.get(pos);
-                Ui.nota(tj, x); tj.nombre.setText(x.serie != null ? x.serie : x.t);
-                Ui.imagen(tj, x.l, true, x.serie != null ? x.serie : x.t); Ui.progreso(tj, 0);
+                Ui.llenar(tj, x, local);
                 tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
             }
         });
         col.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
-    /** El capítulo que sigue: el primero con avance sin terminar, o el primero que no se ha visto. */
-    private Datos.Canal siguienteCapitulo(String serie) {
-        List<Datos.Canal> eps = datos.episodios(serie);
-        for (Datos.Canal e : eps) { float p = local.progreso(e.i); if (p > 0 && p < 0.95f) return e; }
-        Datos.Canal ultimo = null;
-        for (Datos.Canal e : eps) { if (local.progreso(e.i) >= 0.95f) ultimo = e; else if (ultimo != null) return e; }
-        return eps.get(0);
-    }
-
-    private String tiempo(long ms) {
-        long s = ms / 1000;
-        return s >= 3600 ? String.format("%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) : String.format("%d:%02d", s / 60, s % 60);
-    }
-
     private void reproducir(Datos.Canal c) {
         if (inline) { guardarAhora(); reproducirAqui(c); return; } // celular: el capitulo elegido suena arriba, sin salir de la ficha
         local.verReciente(c);
-        Intent i = new Intent(this, PlayerActivity.class);
-        i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", true);
-        if (c.serie != null) i.putExtra("serie", c.serie);
-        startActivity(i);
+        startActivity(PlayerActivity.abrir(this, c));
     }
 }

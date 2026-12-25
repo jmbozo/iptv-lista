@@ -1,7 +1,6 @@
 package cl.juan.iptv.claude;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.widget.Toast;
 
 import androidx.media3.common.C;
@@ -42,10 +41,10 @@ final class Pistas {
 
     static void menu(final Activity a, final ExoPlayer j, final Local local, final Runnable siguiente) {
         if (j == null) return;
-        String[] op = siguiente != null ? new String[]{"Audio", "Subtítulos", "Calidad", "Siguiente capítulo ▶"} : new String[]{"Audio", "Subtítulos", "Calidad"};
-        new AlertDialog.Builder(a).setItems(op, (d, w) -> {
+        String[] op = siguiente != null ? new String[]{"Audio", "Subtítulos", "Calidad", "Siguiente capítulo"} : new String[]{"Audio", "Subtítulos", "Calidad"};
+        Hoja.abrir(a, "Opciones", op, -1, w -> {
             if (w == 0) pista(a, j, local, C.TRACK_TYPE_AUDIO); else if (w == 1) pista(a, j, local, C.TRACK_TYPE_TEXT); else if (w == 2) calidad(a, j); else if (siguiente != null) siguiente.run();
-        }).show();
+        });
     }
 
     private static String nombre(Format f, int n) {
@@ -64,7 +63,7 @@ final class Pistas {
             for (int i = 0; i < g.length; i++) { n++; gs.add(g); is.add(i); ns.add(nombre(g.getTrackFormat(i), n)); if (g.isTrackSelected(i)) sel = gs.size() - 1; }
         }
         if (n < (texto ? 1 : 2)) { Toast.makeText(a, texto ? "Este video no trae subtítulos" : "Este video trae un solo audio", Toast.LENGTH_SHORT).show(); return; }
-        new AlertDialog.Builder(a).setTitle(texto ? "Subtítulos" : "Audio").setSingleChoiceItems(ns.toArray(new String[0]), sel, (d, w) -> {
+        Hoja.abrir(a, texto ? "Subtítulos" : "Audio", ns.toArray(new String[0]), sel, w -> {
             TrackSelectionParameters.Builder p = j.getTrackSelectionParameters().buildUpon();
             if (gs.get(w) == null) { p.clearOverridesOfType(tipo).setTrackTypeDisabled(tipo, true); local.pref("texto", "off"); }
             else {
@@ -72,8 +71,8 @@ final class Pistas {
                 String l = gs.get(w).getTrackFormat(is.get(w)).language;
                 if (texto) local.pref("texto", "on"); else if (l != null && !l.equals("und")) local.pref("audio", l);
             }
-            j.setTrackSelectionParameters(p.build()); d.dismiss();
-        }).show();
+            j.setTrackSelectionParameters(p.build());
+        });
     }
 
     private static void calidad(Activity a, final ExoPlayer j) {
@@ -96,11 +95,11 @@ final class Pistas {
         String[] ns = new String[op.size() + 1]; ns[0] = "Automática";
         int sel = 0, k = 1;
         for (Integer alto : porAlto.keySet()) { ns[k] = alto + "p"; if (manual && alto == selAlto) sel = k; k++; }
-        new AlertDialog.Builder(a).setTitle("Calidad").setSingleChoiceItems(ns, sel, (d, w) -> {
+        Hoja.abrir(a, "Calidad", ns, sel, w -> {
             TrackSelectionParameters.Builder p = j.getTrackSelectionParameters().buildUpon();
             if (w == 0) p.clearOverridesOfType(C.TRACK_TYPE_VIDEO);
             else { Object[] o = op.get(w - 1); p.setOverrideForType(new TrackSelectionOverride(((Tracks.Group) o[0]).getMediaTrackGroup(), (Integer) o[1])); }
-            j.setTrackSelectionParameters(p.build()); d.dismiss();
-        }).show();
+            j.setTrackSelectionParameters(p.build());
+        });
     }
 }

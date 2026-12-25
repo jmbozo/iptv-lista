@@ -6,6 +6,7 @@
 const Cat = require('./categorias.cjs')
 // Servidores de imagenes que mandan de http a https: Android no sigue ese salto y la imagen no aparece (medido 25-12-2026).
 const SOLO_HTTPS = /^http:\/\/((?:[\w.-]+\.)?(?:acsta\.net|allocine\.fr|postimg\.cc|imgur\.com|gkpb\.com\.br|m3u\.cl|jn19television\.com)\/)/i
+const CODIGO = /^\s*(?:LATAM|LAT|CINE|KIDS|SERIES|CUL|ENT|VAR|NOV|REL|INT|NOT|DEP|MUS|CL|CHI|MX|AR|CO|PE|PY|UY|EC|VE|BO|ES|US)\s*\|\s*(?=\S)/
 function armar(datos) {
   const Tit = require('./titulos.cjs'), cats = [], idx = new Map(), items = [], resp = {}
   let limpios = 0
@@ -20,6 +21,7 @@ function armar(datos) {
     if (x.f) o.f = x.f
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y
+    if (x.fb) o.b = x.fb // imagen horizontal sin texto (ruta de TMDB) para portadas grandes
     if (x.ca) { o.ca = x.ca; if (x.cq) o.cq = 1 } // calificacion de TMDB en decimas (78 = 7,8); cq = con muchos votos
     if (x.sy) o.sy = x.sy // año de estreno de la serie (IMDb), para ordenar series por lanzamiento
     if (x.d) o.d = 1
@@ -29,6 +31,10 @@ function armar(datos) {
     items.push(o)
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a
   })
+  // "CL | ESPN Premium" se muestra "ESPN Premium": solo en pantalla (la identidad del canal no cambia) y solo si ese nombre no lo usa otro canal.
+  const corto = o => o.t.replace(CODIGO, ''), usos = new Map()
+  for (const o of items) if (!o.tp) { const n = corto(o).toLowerCase(); usos.set(n, (usos.get(n) || 0) + 1) }
+  for (const o of items) if (!o.tp && CODIGO.test(o.t) && usos.get(corto(o).toLowerCase()) === 1) o.t = corto(o)
   const unidas = require('./identidad.cjs').unificar(items) // une nombres de la misma serie
   for (const o of items) if (o.sn) o.sn = Tit.escribir(o.sn)
   return { corto: { v: 1, n: items.length, cats, items, tl: limpios }, respaldos: resp, seriesUnidas: unidas }
