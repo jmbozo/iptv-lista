@@ -24,6 +24,7 @@ final class Datos {
         int i, k;
         String t, u, l, f, p, mp;
         boolean sinIdr;
+        int sy; // año de estreno de la serie (para ordenar)
         String tp; // p = pelicula, s = capitulo de serie, null = en vivo (lo decide el servidor)
         String serie; // nombre de la serie si el titulo es 'Nombre - T1 E2'
         int temp, ep, y;
@@ -113,7 +114,7 @@ final class Datos {
             Canal c = new Canal();
             c.i = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
-            c.y = x.optInt("y", 0);
+            c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
             c.tp = x.optString("tp", null);
             String sn = x.optString("sn", "");

@@ -2055,8 +2055,9 @@ async function run() {
   // Años: busca el de las peliculas que no lo traen (antes de categorizar, porque las categorias por año lo usan).
   try {
     const Cat0 = require('./categorias.cjs'), cacheAn = state.anios || (state.anios = {})
+    const gsA = Cat0.gruposSerie(catalog.datos), ordA = new Map()
     report.anios = await require('./anios.cjs').completar(catalog.datos, cacheAn, {
-      tipoFn: x => Cat0.tipo(x), max: LIMITES.aniosPorRonda || 150,
+      tipoFn: x => Cat0.tipo(x, gsA), serieFn: x => { const si = Cat0.serieInfo(x, gsA, ordA); return si ? require('./identidad.cjs').bonito(si.n) : '' }, max: LIMITES.aniosPorRonda || 150,
       fetchJson: imdbRonda // una sola consulta por titulo en la ronda, la comparten Portadas y Años
     })
     const ks = Object.keys(cacheAn); if (ks.length > 6000) for (const k of ks.sort((a, b) => cacheAn[a].t - cacheAn[b].t).slice(0, ks.length - 6000)) delete cacheAn[k]

@@ -196,6 +196,8 @@ public class MainActivity extends Activity {
             r.add(c);
             if (r.size() >= max) break;
         }
+        // Peliculas y series por fecha de estreno, de la mas nueva a la mas vieja (los sin año quedan al final; el orden previo se mantiene entre iguales).
+        if (!r.isEmpty() && esVod(r.get(0))) java.util.Collections.sort(r, (a, b) -> (b.sy > 0 ? b.sy : b.y) - (a.sy > 0 ? a.sy : a.y));
         return r;
     }
 

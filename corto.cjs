@@ -5,18 +5,21 @@
 'use strict'
 const Cat = require('./categorias.cjs')
 function armar(datos) {
-  const cats = [], idx = new Map(), items = [], resp = {}
+  const Tit = require('./titulos.cjs'), cats = [], idx = new Map(), items = [], resp = {}
+  let limpios = 0
   const gs = Cat.gruposSerie(datos), ord = new Map() // series sin numero en el titulo: se agrupan por el nombre del grupo
   datos.forEach((x, i) => {
     const c = x.cat || ''
     if (!idx.has(c)) { idx.set(c, cats.length); cats.push(c) }
     const o = { i, t: x.t, u: x.u, k: idx.get(c) }
+    const tp = Cat.tipo(x, gs) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
+    const lim = Tit.limpiar(x.t, tp === 'pelicula' ? 'p' : tp === 'serie' ? 's' : 'v', x.y); if (lim !== x.t) { o.t = lim; limpios++ } // titulo legible; el original sigue en catalogo.json
     if (x.l) o.l = x.l
     if (x.f) o.f = x.f
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y
+    if (x.sy) o.sy = x.sy // año de estreno de la serie (IMDb), para ordenar series por lanzamiento
     if (x.d) o.d = 1
-    const tp = Cat.tipo(x, gs) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
     if (tp === 'pelicula') o.tp = 'p'
     else if (tp === 'serie') { o.tp = 's'; const si = Cat.serieInfo(x, gs, ord); if (si) { o.sn = si.n; o.st = si.t; o.se = si.e } } // sn = nombre de la serie, st = temporada, se = capitulo
     if (x.appMec) o.mp = x.appMec // mecanismo que aprendio el cerebro para este canal (solo si hay datos)
@@ -24,7 +27,7 @@ function armar(datos) {
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a
   })
   const unidas = require('./identidad.cjs').unificar(items) // une nombres de la misma serie
-  return { corto: { v: 1, n: items.length, cats, items }, respaldos: resp, seriesUnidas: unidas }
+  return { corto: { v: 1, n: items.length, cats, items, tl: limpios }, respaldos: resp, seriesUnidas: unidas }
 }
 function escribir(datos, dir) {
   const fs = require('fs'), r = armar(datos)

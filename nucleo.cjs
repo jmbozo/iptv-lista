@@ -23,7 +23,7 @@ function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortad
 function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
 
 const FAMILIAS = [
-  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad'] },
+  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
   { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'respaldos'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
@@ -65,6 +65,7 @@ function armar({ informe, corto, respaldos, ahora }) {
     { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' : 'esperando reportes de las apps' },
     { id: 'buscador', nombre: 'Buscador de fuentes', estado: (r.candidatos || r.fuentes) ? 'ok' : 'aviso', dato: (r.candidatos || 0) + ' candidatos, ' + (r.nuevos || 0) + ' nuevos en la ronda' + limitesDato(r.limites) + (r.buscaRespaldos && r.buscaRespaldos.cobertura != null ? '; respaldos: cobertura ' + r.buscaRespaldos.cobertura + ' % (meta 80), ' + (r.buscaRespaldos.omitido ? 'en espera' : (r.buscaRespaldos.consultas || 0) + ' consultas, ' + (r.buscaRespaldos.nuevos || 0) + ' nuevos') + ', ritmo ' + r.buscaRespaldos.n + ' cada ' + r.buscaRespaldos.cadaMin + ' min' : '') },
     { id: 'anios', nombre: 'Años de películas', estado: r.anios ? (r.anios.pendientes > 0 ? 'trabajando' : 'ok') : 'espera', dato: r.anios ? r.anios.hallados + ' años hallados en la ronda, ' + r.anios.aplicados + ' aplicados, ' + (r.anios.corregidos || 0) + ' corregidos, ' + r.anios.pendientes + ' por buscar' : 'esperando la primera ronda con el motor' },
+    { id: 'titulos', nombre: 'Títulos legibles', estado: 'ok', dato: (corto.tl || 0) + ' de ' + corto.n + ' títulos limpiados (extensión, etiquetas, calidad, año repetido)' },
     { id: 'identidad', nombre: 'Identidad de series', estado: 'ok', dato: (corto.items.filter(x => x.tp === 's' && !x.sn).length) + ' capítulos sueltos sin nombre de serie' },
     { id: 'portadas', nombre: 'Portadas', estado: portadasEstado(r.portadas), dato: portadasDato(r.portadas) },
     { id: 'personalizacion', nombre: 'Personalización', estado: 'app', dato: 'vive en la app (favoritos, historial)' }
