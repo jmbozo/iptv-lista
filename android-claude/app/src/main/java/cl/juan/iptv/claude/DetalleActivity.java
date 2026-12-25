@@ -87,12 +87,12 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         datos = new Datos(this); datos.cargarLocal();
         local = new Local(this);
         id = getIntent().getIntExtra("i", -1);
-        // Celular en cualquier posicion. Una TV 1080p mide 960x540 dp, por eso se descarta por tipo de equipo y no solo por tamaño.
-        boolean esTv = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK) == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
-                || getPackageManager().hasSystemFeature("android.software.leanback");
-        inline = !esTv && getResources().getConfiguration().smallestScreenWidthDp < 600;
+        inline = Ui.celular(this);
+        Datos.Canal ini = datos.porId(id);
+        if (ini != null && !esVod(ini)) catVivo = categoria(ini);
         if (inline) montarInline();
         armar();
+        if (inline) { Guia.cargar(this, this::guiaNueva); ui.postDelayed(minuto, 60_000); }
     }
 
     @Override protected void onResume() {
@@ -110,13 +110,13 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         } else if (inline && jugador != null && actual != null) {
             tomarCast();
             boolean disp = cast != null && cast.isCastSessionAvailable();
-            if (disp && !remoto) pasarARemoto(); else if (!disp && remoto) volverALocal(); else if (!remoto) jugador.play();
+            if (disp && !remoto) pasarARemoto(); else if (!disp && remoto) volverALocal(); else if (!remoto) { retomarVivo(); jugador.play(); }
         }
     }
 
     @Override protected void onStop() {
-        super.onStop();
-        if (jugador != null) { if (!volviendo) guardarAhora(); ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); jugador.pause(); }
+        super.onStop(); parado = true;
+        if (jugador != null) { if (!volviendo) guardarAhora(); ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(reintento); jugador.pause(); }
     }
 
     @Override protected void onDestroy() {
@@ -156,6 +156,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             @Override public void onPlaybackStateChanged(int estado) {
                 ui.removeCallbacks(marcarEstancado);
                 if (estado == Player.STATE_BUFFERING) ui.postDelayed(marcarEstancado, 12_000);
+                if (estado == Player.STATE_ENDED && actual != null && !esVod(actual)) { siguienteFuente(); return; } // un canal en vivo no termina: se corto
                 if (estado == Player.STATE_ENDED && actual != null) { local.terminado(actual.i); siguienteCapitulo(); return; }
                 if (estado == Player.STATE_READY) {
                     if (!retomado) {
@@ -165,7 +166,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
                         ui.removeCallbacks(guardar); ui.post(guardar);
                     }
                     if (primerCuadroMs == 0 && inicioMs > 0) primerCuadroMs = android.os.SystemClock.elapsedRealtime() - inicioMs;
-                    ui.removeCallbacks(marcarOk); ui.postDelayed(marcarOk, 30_000);
+                    vueltas = 0; ui.removeCallbacks(marcarOk); ui.postDelayed(marcarOk, 30_000);
                     estadoFuente();
                 }
             }
@@ -227,6 +228,9 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false);
         pestanas = new LinearLayout(this); pestanas.setPadding(dp(12), 0, dp(4), 0); hs.addView(pestanas);
         panel.addView(hs, new LinearLayout.LayoutParams(M, W));
+        catsScroll = new android.widget.HorizontalScrollView(this); catsScroll.setHorizontalScrollBarEnabled(false);
+        cats = new LinearLayout(this); cats.setPadding(dp(12), 0, dp(4), 0); catsScroll.addView(cats);
+        panel.addView(catsScroll, new LinearLayout.LayoutParams(M, W));
         FrameLayout caja = new FrameLayout(this);
         caja.addView(svI, new FrameLayout.LayoutParams(M, M));
         grilla = new RecyclerView(this); grilla.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 3));
@@ -247,25 +251,141 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
 
     private static String simple(String s) { return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT); }
 
-    /** Lo escrito en el buscador manda; sin texto se ve la pestaña elegida. */
-    private void mostrarPanel() {
-        final String q = simple(buscar.getText().toString().trim());
-        final boolean busca = q.length() > 0;
+    // ---- canales en vivo ----
+    private LinearLayout cats, cajaAhora;
+    private android.widget.HorizontalScrollView catsScroll;
+    private String catVivo = "Chile";
+    private boolean panelLista = false; // solo canales: se ven en lista
+    private int vueltas = 0;            // veces que se repasaron todas las fuentes de un canal caido
+    private final Runnable reintento = () -> { if (jugador != null && actual != null) cargarFuente(); };
+    private final Runnable minuto = new Runnable() { @Override public void run() { pintarAhora(); ui.postDelayed(this, 60_000); } };
+
+    private String categoria(Datos.Canal c) { return c.k >= 0 && c.k < datos.cats.size() ? datos.cats.get(c.k) : ""; }
+
+    private void guiaNueva() {
+        if (isFinishing() || jugador == null) return;
+        if (actual != null && !esVod(actual)) armar();
+        if (panelLista && grilla.getAdapter() != null) grilla.getAdapter().notifyDataSetChanged();
+    }
+
+    /** Tras una pausa larga el punto donde quedo ya no existe: vuelve al presente. */
+    private boolean parado = false;
+    private void retomarVivo() { if (parado && actual != null && !esVod(actual) && !remoto) { jugador.seekToDefaultPosition(); if (jugador.getPlaybackState() == Player.STATE_IDLE) jugador.prepare(); } parado = false; }
+
+    /** Canales de una categoria: primero los que tienen logo y guia, luego los que tienen logo, luego el resto. */
+    private List<Datos.Canal> canalesDe(String cat) {
+        List<Datos.Canal> a = new ArrayList<>(), b = new ArrayList<>(), c = new ArrayList<>();
+        Set<Integer> fs = cat.equals("Favoritos") ? local.favoritos() : null;
+        int k = datos.cats.indexOf(cat);
+        for (Datos.Canal x : datos.canales) {
+            if (esVod(x) || (fs != null ? !fs.contains(x.i) : x.k != k)) continue;
+            if (!Ui.conPortada(x.l)) c.add(x); else if (Guia.ahora(x) != null) a.add(x); else b.add(x);
+        }
+        a.addAll(b); a.addAll(c);
+        return a;
+    }
+
+    private void pintarCategorias(boolean ver) {
+        catsScroll.setVisibility(ver ? View.VISIBLE : View.GONE);
+        if (!ver) return;
+        Set<Integer> con = new HashSet<>(), fs = local.favoritos(); boolean hayFav = false;
+        for (Datos.Canal x : datos.canales) if (!esVod(x)) { con.add(x.k); if (fs.contains(x.i)) hayFav = true; }
+        List<String> l = new ArrayList<>();
+        if (hayFav) l.add("Favoritos");
+        for (String n : MainActivity.ORDEN_FILAS) if (con.contains(datos.cats.indexOf(n))) l.add(n);
+        for (int k = 0; k < datos.cats.size(); k++) if (con.contains(k) && !l.contains(datos.cats.get(k))) l.add(datos.cats.get(k));
+        if (!l.contains(catVivo) && !l.isEmpty()) catVivo = l.get(0);
+        cats.removeAllViews();
+        for (final String n : l) {
+            TextView t = new TextView(this); boolean sel = n.equals(catVivo);
+            t.setText(n); t.setTextSize(14); t.setTextColor(sel ? Ui.ACENTO : Ui.SUAVE); if (sel) t.setTypeface(null, android.graphics.Typeface.BOLD);
+            t.setPadding(dp(2), dp(4), dp(16), dp(10)); t.setClickable(true); t.setFocusable(true);
+            t.setOnClickListener(v -> { catVivo = n; mostrarPanel(); });
+            cats.addView(t);
+            if (sel) cats.post(() -> catsScroll.smoothScrollTo(Math.max(0, t.getLeft() - dp(40)), 0));
+        }
+    }
+
+    private void cambiarCanal(int paso) {
+        if (actual == null || esVod(actual)) return;
+        List<Datos.Canal> l = canalesDe(catVivo);
+        int p = l.indexOf(actual);
+        if (p < 0) { l = canalesDe(categoria(actual)); p = l.indexOf(actual); }
+        if (p >= 0 && l.size() > 1) ponerTitulo(l.get((p + paso + l.size()) % l.size()));
+    }
+
+    /** Ficha de un canal: que dan ahora, que viene despues y otros canales de la misma categoria. */
+    private void armarCanal(LinearLayout col, Datos.Canal c) {
+        col.setPadding(dp(12), dp(8), dp(12), dp(24));
+        cajaAhora = new LinearLayout(this); cajaAhora.setOrientation(LinearLayout.VERTICAL); cajaAhora.setPadding(dp(4), 0, dp(4), 0);
+        col.addView(cajaAhora);
+        pintarAhora();
+        final String cat = catVivo.equals("Favoritos") && local.esFavorito(c.i) ? catVivo : categoria(c);
+        LinearLayout cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL); cab.setPadding(dp(4), dp(18), 0, dp(4));
+        TextView h = new TextView(this); h.setText(cat); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
+        cab.addView(h, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView v = new TextView(this); v.setText("Ver todos"); v.setTextColor(Ui.ACENTO); v.setTextSize(14); v.setPadding(dp(12), dp(8), dp(6), dp(8)); v.setClickable(true); v.setFocusable(true);
+        v.setOnClickListener(x -> { catVivo = cat; irA(VIVO); });
+        cab.addView(v); col.addView(cab);
+        List<Datos.Canal> l = canalesDe(cat);
+        int p = l.indexOf(c), desde = Math.max(0, Math.min(p, l.size() - 12)); // desde el que se esta viendo, para seguir con los de abajo
+        for (final Datos.Canal x : l.subList(desde, Math.min(l.size(), desde + 12))) {
+            Ui.FilaCanal f = Ui.filaCanal(this);
+            Ui.llenarFila(f, x, local.esFavorito(x.i), x.i == c.i, x.p);
+            f.raiz.setOnClickListener(y -> { if (x.i != id) ponerTitulo(x); });
+            col.addView(f.raiz, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+    }
+
+    private void pintarAhora() {
+        final Datos.Canal c = datos.porId(id);
+        if (cajaAhora == null || c == null || esVod(c)) return;
+        cajaAhora.removeAllViews();
+        Guia.Programa g = Guia.ahora(c);
+        if (g != null) {
+            TextView t = new TextView(this); t.setText(g.titulo); t.setTextColor(Ui.TEXTO); t.setTextSize(21); t.setTypeface(null, android.graphics.Typeface.BOLD); t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            cajaAhora.addView(t);
+            TextView q = new TextView(this); q.setTextColor(Ui.SUAVE); q.setTextSize(14); q.setPadding(0, dp(3), 0, dp(8));
+            q.setText(Guia.hora(g.ini) + " a " + Guia.hora(g.fin) + ", " + (g.quedan() == 1 ? "queda 1 minuto" : "quedan " + g.quedan() + " minutos"));
+            cajaAhora.addView(q);
+            View b = new View(this); b.setBackground(Ui.avance(g.avance())); cajaAhora.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
+        }
+        List<Guia.Programa> l = Guia.despues(c, 3);
+        for (int k = 0; k < l.size(); k++) {
+            LinearLayout r = new LinearLayout(this); r.setPadding(0, dp(k == 0 ? 14 : 6), 0, 0);
+            TextView h = new TextView(this); h.setText(Guia.hora(l.get(k).ini)); h.setTextColor(Ui.ACENTO); h.setTextSize(14); r.addView(h, new LinearLayout.LayoutParams(dp(56), ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView t = new TextView(this); t.setText(l.get(k).titulo); t.setTextColor(0xFFC5D0E0); t.setTextSize(14); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END); r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            cajaAhora.addView(r);
+        }
+    }
+
+    private void pintarPestanas() {
+        final boolean busca = buscar.length() > 0;
         pestanas.removeAllViews();
+        final Datos.Canal de = datos.porId(id);
         for (int k = 0; k < PESTANAS.length; k++) {
             final int n = k; boolean sel = !busca && modo == k;
-            TextView t = new TextView(this); t.setText(PESTANAS[k]); t.setTextSize(14); t.setTextColor(sel ? 0xFF06231F : Ui.TEXTO);
+            TextView t = new TextView(this); t.setText(k == FICHA && de != null && !esVod(de) ? "Canal" : PESTANAS[k]); t.setTextSize(14); t.setTextColor(sel ? 0xFF06231F : Ui.TEXTO);
             t.setPadding(dp(14), dp(8), dp(14), dp(8)); t.setClickable(true); t.setFocusable(true);
             GradientDrawable g = new GradientDrawable(); g.setColor(sel ? Ui.ACENTO : Ui.PANEL); g.setCornerRadius(dp(18)); t.setBackground(g);
             t.setOnClickListener(x -> irA(n));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(0, dp(8), dp(8), dp(8));
             pestanas.addView(t, lp);
         }
+    }
+
+    /** Lo escrito en el buscador manda; sin texto se ve la pestaña elegida. */
+    private void mostrarPanel() {
+        pintarPestanas();
+        final String q = simple(buscar.getText().toString().trim());
+        final boolean busca = q.length() > 0;
+        pintarCategorias(!busca && modo == VIVO);
         boolean ficha = !busca && modo == FICHA;
         svI.setVisibility(ficha ? View.VISIBLE : View.GONE);
         grilla.setVisibility(ficha ? View.GONE : View.VISIBLE);
         resultados.clear();
-        if (!ficha) {
+        if (!busca && modo == VIVO) resultados.addAll(canalesDe(catVivo));
+        else if (!ficha) {
             List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
             Set<String> vistas = new HashSet<>();
             if (!busca || q.length() >= 2) for (Datos.Canal x : datos.canales) {
@@ -279,10 +399,13 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         }
         panelPoster = false;
         for (Datos.Canal x : resultados) if (esVod(x)) { panelPoster = true; break; }
+        panelLista = !panelPoster && !resultados.isEmpty();
+        ((androidx.recyclerview.widget.GridLayoutManager) grilla.getLayoutManager()).setSpanCount(panelLista ? 1 : 3);
         vacio.setVisibility(!ficha && resultados.isEmpty() ? View.VISIBLE : View.GONE);
         vacio.setText(busca && q.length() < 2 ? "Escribe al menos 2 letras" : "Sin resultados");
         if (grilla.getAdapter() != null) grilla.getAdapter().notifyDataSetChanged();
-        grilla.scrollToPosition(0);
+        int p = !busca && modo == VIVO ? resultados.indexOf(datos.porId(id)) : 0; // la lista de canales se abre en el que se esta viendo
+        grilla.scrollToPosition(Math.max(0, p - 1));
     }
 
     private void irA(int n) {
@@ -297,7 +420,8 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         reproducirAqui(x.serie != null ? siguienteCapitulo(x.serie) : x);
         pintarFavorito(local.esFavorito(id));
         armar(); svI.scrollTo(0, 0);
-        if (esVod(x)) irA(FICHA); else cerrarTeclado();
+        if (esVod(x)) irA(FICHA);
+        else { cerrarTeclado(); pintarPestanas(); if (grilla.getAdapter() != null) grilla.getAdapter().notifyDataSetChanged(); } // sigue en la lista, con el canal nuevo marcado
     }
 
     @Override public void onBackPressed() {
@@ -306,14 +430,17 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
 
     private class Tarjetas extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return resultados.size(); }
-        @Override public int getItemViewType(int p) { return panelPoster ? 1 : 0; }
+        @Override public int getItemViewType(int p) { return panelLista ? 2 : panelPoster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+            if (t == 2) return new RecyclerView.ViewHolder(Ui.filaCanal(DetalleActivity.this).raiz) { };
             Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, t == 1, 0);
             ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(4)); tj.raiz.setTag(tj);
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int p) {
-            Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag(); final Datos.Canal x = resultados.get(p);
+            final Datos.Canal x = resultados.get(p);
+            if (h.itemView.getTag() instanceof Ui.FilaCanal) { Ui.llenarFila((Ui.FilaCanal) h.itemView.getTag(), x, local.esFavorito(x.i), x.i == id, x.p); h.itemView.setOnClickListener(v -> { if (x.i != id) ponerTitulo(x); }); return; }
+            Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
             tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
             Ui.imagen(tj, x.l, esVod(x), x.serie != null ? x.serie : x.t); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
             tj.raiz.setOnClickListener(v -> ponerTitulo(x));
@@ -357,13 +484,14 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         if (dur > 0 && p > 0) local.guardarProgreso(actual.i, p, dur);
     }
 
-    private void rotular() { barraTit.setText(actual.serie != null ? actual.serie + "  ·  T" + actual.temp + " E" + actual.ep : actual.t); estadoFuente(); }
+    private void rotular() { barraTit.setText(actual.serie != null ? actual.serie + "  ·  T" + actual.temp + " E" + actual.ep : actual.t); int v = esVod(actual) ? View.GONE : View.VISIBLE; btnAnt.setVisibility(v); btnSig.setVisibility(v); estadoFuente(); }
+    private ImageView btnAnt, btnSig; // canal anterior y siguiente (solo en vivo)
 
     private void pintarFavorito(boolean f) { btnFav.setImageResource(f ? R.drawable.ic_estrella_llena : R.drawable.ic_estrella); btnFav.setColorFilter(f ? Ui.ACENTO : Ui.TEXTO); }
 
-    /** Barra bajo el video: titulo, estado de la fuente y acciones (favorito, ampliar, opciones, cerrar). */
+    /** Barra bajo el video: titulo a todo el ancho y, debajo, las acciones repartidas por igual. */
     private View barra(final Datos.Canal c) {
-        LinearLayout b = new LinearLayout(this); b.setGravity(Gravity.CENTER_VERTICAL); b.setPadding(dp(14), dp(8), dp(8), dp(8));
+        LinearLayout b = new LinearLayout(this); b.setGravity(Gravity.CENTER_VERTICAL); b.setPadding(dp(14), dp(6), dp(8), dp(2));
         LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL);
         barraTit = new TextView(this); barraTit.setTextColor(Ui.TEXTO); barraTit.setTextSize(17); barraTit.setTypeface(null, android.graphics.Typeface.BOLD);
         barraTit.setSingleLine(true); barraTit.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -378,10 +506,16 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), m);
             transmitir = m;
         } catch (Throwable t2) { transmitir = null; }
-        View[] bs = {btnFav, icono(R.drawable.ic_ampliar, x -> pantallaCompleta()),
-                icono(R.drawable.ic_mas, x -> Pistas.menu(this, jugador, local, haySiguiente() ? () -> siguienteCapitulo() : null)), transmitir, icono(R.drawable.ic_cerrar, x -> finish())};
-        for (View v : bs) { if (v == null) continue; LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(42), dp(42)); p.leftMargin = dp(4); b.addView(v, p); }
-        return b;
+        btnAnt = icono(R.drawable.ic_anterior, x -> cambiarCanal(-1)); btnAnt.setContentDescription("Canal anterior");
+        btnSig = icono(R.drawable.ic_siguiente, x -> cambiarCanal(1)); btnSig.setContentDescription("Canal siguiente");
+        b.addView(icono(R.drawable.ic_cerrar, x -> finish()), new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout ac = new LinearLayout(this); ac.setPadding(dp(8), dp(4), dp(8), dp(2));
+        if (transmitir != null) transmitir.setBackground(Ui.fondo(this, false, 12));
+        View[] bs = {btnAnt, btnSig, btnFav, icono(R.drawable.ic_ampliar, x -> pantallaCompleta()),
+                icono(R.drawable.ic_mas, x -> Pistas.menu(this, jugador, local, haySiguiente() ? () -> siguienteCapitulo() : null)), transmitir};
+        for (View v : bs) { if (v == null) continue; LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(40), 1); p.setMargins(dp(4), 0, dp(4), 0); ac.addView(v, p); }
+        LinearLayout todo = new LinearLayout(this); todo.setOrientation(LinearLayout.VERTICAL); todo.addView(b); todo.addView(ac);
+        return todo;
     }
 
     private boolean haySiguiente() {
@@ -394,13 +528,13 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void estadoFuente() {
         if (barraEst == null || jugador == null) return;
         int alto = jugador.getVideoSize().height;
-        barraEst.setText((remoto ? "En el Chromecast" : alto > 0 ? alto + "p" : "Cargando…") + "  ·  Fuente " + (idx + 1) + " de " + Math.max(1, fuentes.size()));
+        barraEst.setText((actual != null && !esVod(actual) ? "En vivo  ·  " : "") + (remoto ? "En el Chromecast" : alto > 0 ? alto + "p" : "Cargando…") + "  ·  Fuente " + (idx + 1) + " de " + Math.max(1, fuentes.size()));
     }
 
     private void reproducirAqui(final Datos.Canal c) {
         if (jugador == null || c == null) return;
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(guardar); ui.postDelayed(guardar, 10_000);
-        actual = c; local.verReciente(c.i);
+        actual = c; local.verReciente(c.i); vueltas = 0; ui.removeCallbacks(reintento);
         fuentes.clear(); fuentes.add(c.u); idx = 0; retomado = false; pistasListas = false;
         rotular();
         hilo.execute(() -> { final List<String> r = datos.respaldosDe(c.i); ui.post(() -> { if (actual == c) for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); if (actual == c) estadoFuente(); }); });
@@ -434,7 +568,12 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         if (jugador == null) return;
         if (idx + 1 < fuentes.size()) { idx++; estadoFuente(); Toast.makeText(this, "Probando otra fuente…", Toast.LENGTH_SHORT).show(); retomado = false; cargarFuente(); }
-        else { jugador.stop(); Toast.makeText(this, remoto ? "El Chromecast no pudo reproducir este título" : "Este título no responde ahora. Prueba otro.", Toast.LENGTH_LONG).show(); }
+        else if (!remoto && actual != null && !esVod(actual) && vueltas < 5) { // canal caido: vuelve a empezar por la primera fuente, cada vez con mas espera
+            final int seg = new int[]{4, 8, 15, 30, 60}[vueltas++];
+            idx = 0; jugador.stop(); barraEst.setText("Sin señal. Reintento en " + seg + " s");
+            ui.removeCallbacks(reintento); ui.postDelayed(reintento, seg * 1000L);
+        }
+        else { jugador.stop(); if (barraEst != null && !remoto) barraEst.setText("Sin señal"); Toast.makeText(this, remoto ? "El Chromecast no pudo reproducir este título" : "Este título no responde ahora. Prueba otro.", Toast.LENGTH_LONG).show(); }
     }
 
     /** Al terminar un capitulo pasa solo al siguiente, aqui mismo. */
@@ -477,6 +616,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(dp(ang ? 16 : 28), dp(24), dp(ang ? 16 : 28), dp(24));
         col.setClipChildren(false);
+        if (inline && !esVod(c)) { armarCanal(col, c); sv.addView(col); return; }
 
         LinearLayout cab = new LinearLayout(this);
         cab.setOrientation(ang ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);

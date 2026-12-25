@@ -429,6 +429,14 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Pt.consulta('Ver Halo 4 Forward Unto Dawn') === 'halo 4 forward unto dawn' && Pt.consulta('LA SIRENITA 1') === 'la sirenita', 'portadas: consulta sin palabras de relleno')
   ok(require('./titulos.cjs').limpiar('Happy Gilmore 2-Latino', 'p') === 'Happy Gilmore 2', 'titulos: idioma pegado con guion')
 }
+// Guia "ahora / despues" de los canales (25-12-2026)
+{
+  const Gu = require('./guia.cjs'), z = Date.UTC(2026, 11, 25, 20, 10), pg = (c, a, b, t) => '<programme start="20261225' + a + '00 +0000" stop="20261225' + b + '00 +0000" channel="' + c + '"><title>' + t + '</title></programme>'
+  const xml = '<tv><channel id="CHV.cl"><display-name>CHV.cl</display-name></channel><channel id="Canal5.cl"><display-name>Canal 5</display-name></channel><channel id="Mega.cl"><display-name>Mega</display-name></channel>' + pg('CHV.cl', '2000', '2030', 'Noticias &amp; m&#225;s') + pg('CHV.cl', '2030', '2130', 'Pasapalabra') + pg('CHV.cl', '1800', '2000', 'Ya paso') + pg('Canal5.cl', '2000', '2100', 'X') + pg('Mega.cl', '2000', '2100', 'Canal no disponible') + '</tv>'
+  const g = Gu.cruzar([{ t: 'CHV ✪ | CL', p: 'Chile', u: 'a' }, { t: 'CHV', p: 'Perú', u: 'b' }, { t: 'Canal 5', p: 'Chile', u: 'c' }, { t: 'Mega', p: 'Chile', u: 'd' }, { t: 'CHV', p: 'Chile', u: 'e', tp: 'p' }], [{ xml, pais: 'Chile' }], z).guia
+  ok(Object.keys(g.c).join() === 'a' && g.p[g.c.a].length === 2 && g.p[g.c.a][0][2] === 'Noticias & más', 'guia: solo el canal del mismo pais, sin programas pasados')
+  ok(Gu.clave('Canal 5') === '' && Gu.minuto('20261225200000 -0300') === Date.UTC(2026, 11, 25, 23) / 60000, 'guia: nombre ambiguo no se adivina y la zona horaria se respeta')
+}
 // Carteles de series y dibujos (25-12-2026)
 {
   const Pt = require('./portadas.cjs'), sr = (l, id) => ({ l, y: 1999, qid: 'tvSeries', i: { imageUrl: 'https://m.media-amazon.com/images/M/' + id + '._V1_.jpg' } })

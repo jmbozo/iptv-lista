@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
         grilla.setLayoutManager(new GridLayoutManager(this, cols));
         grilla.setClipChildren(false); grilla.setClipToPadding(false);
         grillaAdapter = new GrillaAdapter();
-        grillaAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() { @Override public void onChanged() { grillaPoster = hayVod(resultados); } });
+        grillaAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() { @Override public void onChanged() { grillaPoster = hayVod(resultados); ajustarColumnas(); } });
         grilla.setAdapter(grillaAdapter);
         contenido.addView(grilla, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
@@ -182,7 +182,14 @@ public class MainActivity extends Activity {
         sincronizar();
     }
 
-    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); programarGiro(); }
+    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); programarGiro(); Guia.cargar(this, () -> { if (enLista()) grillaAdapter.notifyDataSetChanged(); }); }
+
+    private String catVivo = "Chile"; // categoria de En vivo que se estaba mirando
+
+    /** Celular con solo canales a la vista: se muestran en lista con lo que dan ahora, no en tarjetas. */
+    private boolean enLista() { return !ancho && Ui.celular(this) && !resultados.isEmpty() && !hayVod(resultados); }
+
+    private void ajustarColumnas() { ((GridLayoutManager) grilla.getLayoutManager()).setSpanCount(enLista() ? 1 : columnas(getResources().getConfiguration().screenWidthDp)); }
     @Override protected void onPause() { super.onPause(); ui.removeCallbacks(girar); }
 
     /** Tres columnas en el celular; en pantallas anchas, las que quepan de unos 132 dp. */
@@ -190,7 +197,7 @@ public class MainActivity extends Activity {
 
     @Override public void onConfigurationChanged(android.content.res.Configuration n) {
         super.onConfigurationChanged(n);
-        if (grilla != null) ((GridLayoutManager) grilla.getLayoutManager()).setSpanCount(columnas(n.screenWidthDp));
+        if (grilla != null) ajustarColumnas();
     }
 
     private int heroPos() {
@@ -211,7 +218,9 @@ public class MainActivity extends Activity {
     /** Redibuja sin sacar al usuario de la categoria abierta en cuadricula. */
     private void refrescar() { if (vistaTodo != null) grillaAdapter.notifyDataSetChanged(); else elegir(seccion); }
 
-    @Override public void onBackPressed() { if (vistaTodo != null) mostrarLista(); else super.onBackPressed(); }
+    private boolean vivoEnLista() { return seccion == VIVO && !ancho && Ui.celular(this); }
+
+    @Override public void onBackPressed() { if (vistaTodo != null && vivoEnLista()) elegir(INICIO); else if (vistaTodo != null) mostrarLista(); else super.onBackPressed(); }
 
     private void sincronizar() {
         hilo.execute(() -> {
@@ -219,7 +228,7 @@ public class MainActivity extends Activity {
             Reporte.de(this, datos).enviarAhora();
             ui.post(() -> {
                 if (cambio || filas.isEmpty() && resultados.isEmpty()) refrescar();
-                estado.setText(datos.canales.isEmpty() ? "Sin catálogo: revisa la conexión" : datos.canales.size() + " canales");
+                if (vistaTodo == null) estado.setText(datos.canales.isEmpty() ? "Sin catálogo: revisa la conexión" : datos.canales.size() + " canales");
             });
             ui.postDelayed(this::sincronizar, datos.cadaMin() * 60_000L);
         });
@@ -270,9 +279,17 @@ public class MainActivity extends Activity {
         if (f == null || f.fuente == null) return;
         vistaTodo = f.titulo;
         resultados.clear(); resultados.addAll(colapsar(f.fuente, 3000));
+        if (vivoEnLista()) { // primero los que tienen logo y programacion
+            List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
+            for (Datos.Canal c : resultados) (Ui.conPortada(c.l) && Guia.ahora(c) != null ? con : sin).add(c);
+            resultados.clear(); resultados.addAll(con); resultados.addAll(sin);
+        }
         lista.setVisibility(View.GONE); grilla.setVisibility(View.VISIBLE);
+        if (vivoEnLista()) { catVivo = f.titulo; estado.setText(resultados.size() + " canales"); } // las categorias ya estan en las fichas de arriba
+        else {
         estado.setText("‹   " + f.titulo + "  ·  " + resultados.size()); estado.setTextColor(Ui.ACENTO); estado.setTextSize(17);
         estado.setClickable(true); estado.setFocusable(true); estado.setOnClickListener(x -> mostrarLista());
+        }
         grillaAdapter.notifyDataSetChanged(); grilla.scrollToPosition(0);
         construirChips();
     }
@@ -280,7 +297,7 @@ public class MainActivity extends Activity {
     /** Fichas de filtro: Todos y las categorias de la seccion; tocar una abre su cuadricula. */
     private void construirChips() {
         chips.removeAllViews();
-        addChip("Todos", vistaTodo == null, null);
+        if (!vivoEnLista()) addChip("Todos", vistaTodo == null, null);
         int n = 0;
         for (final Fila f : filas) {
             if (f.fuente == null || f.titulo.isEmpty() || f.titulo.startsWith("Continuar") || f.titulo.startsWith("★")) continue;
@@ -358,6 +375,13 @@ public class MainActivity extends Activity {
             if (!f.items.isEmpty()) filas.add(f);
         }
         if (s == PELIS || s == SERIES) java.util.Collections.sort(filas, (a, b) -> a.titulo.equals(b.titulo) ? 0 : a.titulo.equals("Estrenos") ? -1 : b.titulo.equals("Estrenos") ? 1 : b.items.size() - a.items.size());
+        if (vivoEnLista()) { // En vivo en el celular: directo a la lista de canales de una categoria
+            Set<Integer> fs = local.favoritos(); Fila fav = new Fila(); fav.titulo = "Favoritos"; fav.fuente = new ArrayList<>();
+            for (Datos.Canal c : datos.canales) if (fs.contains(c.i) && !esVod(c)) fav.fuente.add(c);
+            if (!fav.fuente.isEmpty()) filas.add(0, fav);
+            for (Fila f : filas) if (f.titulo.equals(catVivo)) { verTodo(f); return; }
+            if (!filas.isEmpty()) { verTodo(filas.get(0)); return; }
+        }
         destacado = elegirDestacado();
         filasAdapter.notifyDataSetChanged();
         lista.scrollToPosition(0);
@@ -412,7 +436,7 @@ public class MainActivity extends Activity {
 
     private void abrir(Datos.Canal c) {
         if (c == null) return;
-        if (esVod(c)) { Intent i = new Intent(this, DetalleActivity.class); i.putExtra("i", c.i); startActivity(i); return; }
+        if (esVod(c) || Ui.celular(this)) { Intent i = new Intent(this, DetalleActivity.class); i.putExtra("i", c.i); startActivity(i); return; }
         local.verReciente(c.i);
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp);
@@ -568,13 +592,20 @@ public class MainActivity extends Activity {
     // ---- cuadrícula (favoritos y búsqueda) ----
     private class GrillaAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return resultados.size(); }
-        @Override public int getItemViewType(int pos) { return grillaPoster ? 1 : 0; }
+        @Override public int getItemViewType(int pos) { return enLista() ? 2 : grillaPoster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+            if (t == 2) return new RecyclerView.ViewHolder(Ui.filaCanal(MainActivity.this).raiz) { };
             Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, t == 1, 0);
             ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(4));
             tj.raiz.setTag(tj);
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }
-        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) { llenar((Ui.Tarjeta) h.itemView.getTag(), resultados.get(pos)); }
+        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
+            if (!(h.itemView.getTag() instanceof Ui.FilaCanal)) { llenar((Ui.Tarjeta) h.itemView.getTag(), resultados.get(pos)); return; }
+            final Datos.Canal c = resultados.get(pos);
+            Ui.llenarFila((Ui.FilaCanal) h.itemView.getTag(), c, local.esFavorito(c.i), false, c.p);
+            h.itemView.setOnClickListener(x -> abrir(c));
+            h.itemView.setOnLongClickListener(x -> { alternarFavorito(c); return true; });
+        }
     }
 }

@@ -2080,6 +2080,7 @@ async function run() {
   try { require('./categorias.cjs').aplicar(catalog.datos) } catch (e) { console.error('Aviso: categorías no aplicadas: ' + (e && e.message)) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
+  try { report.guia = { canales: require('./guia.cjs').escribir(require('./corto.cjs').armar(catalog.datos).corto.items, __dirname) } } catch (e) { errors.push('Guía: ' + (e && e.message || 'error')) }
   try { require('./nucleo.cjs').escribir(report, catalog.datos, __dirname) } catch (e) { console.error('Aviso: núcleo no generado: ' + (e && e.message)) }
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
