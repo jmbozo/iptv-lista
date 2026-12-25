@@ -12,6 +12,9 @@ const MECANISMOS = [
   { id: 'webview', uso: 'ultimo recurso; no sirve para canales sin IDR (d=1)', ordenSinIdr: null, orden: 2 }
 ]
 
+function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortada || 0)) + ' de ' + p.peliculas + ' películas con portada' : 'sin datos de portadas' }
+function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
+
 function armar({ informe, corto, respaldos, ahora }) {
   const r = informe || {}, c = r.canales || {}, cer = r.cerebro || {}
   const sCorto = JSON.stringify(corto), sResp = JSON.stringify(respaldos)
@@ -25,6 +28,8 @@ function armar({ informe, corto, respaldos, ahora }) {
     { id: 'reproduccion', nombre: 'Reproducción', estado: c.sinIdr ? 'aviso' : 'ok', dato: (c.sinIdr || 0) + ' canales sin cuadros IDR (solo Media3/VLC)' },
     { id: 'diagnostico', nombre: 'Diagnóstico', estado: (r.fases ? 'ok' : 'aviso'), dato: r.fases ? 'ronda ' + dur + ' s medida por fases' : 'esperando la primera medición por fases' },
     { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' : 'esperando reportes de las apps' },
+    { id: 'buscador', nombre: 'Buscador de fuentes', estado: (r.candidatos || r.fuentes) ? 'ok' : 'aviso', dato: (r.candidatos || 0) + ' candidatos, ' + (r.nuevos || 0) + ' nuevos en la ronda' + (r.buscaRespaldos && !r.buscaRespaldos.omitido ? '; respaldos: ' + (r.buscaRespaldos.consultas || 0) + ' consultas, ' + (r.buscaRespaldos.nuevos || 0) + ' nuevos' : '') },
+    { id: 'portadas', nombre: 'Portadas', estado: portadasEstado(r.portadas), dato: portadasDato(r.portadas) },
     { id: 'personalizacion', nombre: 'Personalización', estado: 'app', dato: 'vive en la app (favoritos, historial)' }
   ]
   return {
@@ -42,6 +47,11 @@ function escribir(informe, datos, dir) {
   const n = armar({ informe, corto: k.corto, respaldos: k.respaldos, ahora: Date.now() })
   // Direccion publica del receptor (tunel de Cloudflare): la deja tunel-receptor.ps1 en la carpeta de la ronda local, una carpeta arriba del repositorio.
   try { const u = fs.readFileSync(require('path').join(dir, '..', 'tunel-receptor.txt'), 'utf8').trim(); if (/^https:\/\/[a-z0-9.-]+$/i.test(u)) n.reportes.url = u + '/reporte' } catch {}
+  // Guardian de la ronda local (lo deja ronda.ps1 una carpeta arriba del repositorio).
+  try {
+    const g = JSON.parse(fs.readFileSync(require('path').join(dir, '..', 'guardian.json'), 'utf8'))
+    n.motores.push({ id: 'guardian', nombre: 'Guardián', estado: g.fallosSeguidos >= 2 ? 'aviso' : 'ok', dato: g.fallosSeguidos ? g.fallosSeguidos + ' rondas seguidas con fallo' : 'sin fallos' + (g.ultimoOk ? ', última ronda ok ' + g.ultimoOk : '') })
+  } catch {}
   fs.writeFileSync(dir + '/nucleo.json', JSON.stringify(n))
   return n
 }
