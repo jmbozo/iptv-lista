@@ -194,4 +194,80 @@ async function completar(live, cache, opt) {
   return { aplicar, consultados: hechos, hallados, porWiki, wikiEspera: !!fetchWiki && !wiki, limite, revisadas, rotas, enCache: Object.keys(cache).length }
 }
 
-module.exports = { claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }
+// ---- Series y dibujos animados ----
+const esSerieImdb = x => x && x.i && x.i.imageUrl && /^tv(Mini)?Series$/.test(x.qid || '')
+const esCaptura = l => !l || /archive\.org\/services\/img/.test(l)
+
+// Nombre de la serie cuando el titulo no lo separa: "Pucca - Temporada 1 - Capitulo 24C" o "S01E26 - Quizas soñar" (se usa el nombre del archivo en archive.org).
+function nombreSerie(x) {
+  const t = String(x.t || '')
+  let m = /^(.{2,60}?)\s*[-–|:]\s*(?:temporada|temp|season|cap[ií]tulo|episodio)\b/i.exec(t)
+  if (m) return m[1].trim()
+  if (/^\s*(?:s\d{1,2}\s*e\d{1,3}|\d{1,2}x\d{1,3})\b/i.test(t)) {
+    m = /archive\.org\/(?:download|services\/img|(?:\d+\/)?items)\/([^/?#]+)/i.exec((x.l || '') + ' ' + (x.u || ''))
+    if (m) return m[1].replace(/[-_.]+/g, ' ').replace(/\b(?:la serie|serie|temporada|completa|animada|latino|espanol|castellano|dvd|hd|\d+)\b.*$/i, s => /^la serie a/i.test(s) ? 'la serie animada' : '').trim()
+  }
+  return ''
+}
+function variantesSerie(n) {
+  const v = variantes(n).filter(s => !/\(película\)$/.test(s))
+  return [...new Set(v.flatMap(s => [s, s + ' (serie de televisión)', s + ' (anime)', s + ' (serie animada)']))]
+}
+const igual = (a, b) => llano(a) === llano(b)
+// Primero el nombre identico en IMDb; si IMDb responde el original, lo confirma Wikipedia.
+function elegirSerie(imdb, lote, nombre) {
+  const cand = ((imdb && imdb.d) || []).filter(esSerieImdb)
+  const exacto = cand.find(x => igual(x.l, nombre)) || cand.find(x => similitud(x.l, nombre) > 0.8 && entrega(x.l) === entrega(nombre))
+  if (exacto) return cartel(exacto)
+  const q = (lote && lote.query) || {}, paso = new Map([...(q.normalized || []), ...(q.redirects || [])].map(x => [x.from, x.to])), pags = new Map(Object.values(q.pages || {}).map(p => [p.title, p]))
+  for (let v of variantesSerie(nombre).reverse()) {
+    for (let k = 0; k < 4 && paso.has(v); k++) v = paso.get(v)
+    const p = pags.get(v); if (!p || p.missing !== undefined) continue
+    const des = String((p.terms && p.terms.description && p.terms.description[0]) || ''), en = String((p.langlinks && p.langlinks[0] && p.langlinks[0]['*']) || '')
+    if (!/serie|anime|manga|telenovela|programa|dibujos|personaje/i.test(des + ' ' + p.title)) continue
+    const x = cand.find(x => [en, p.title].some(o => o && similitud(o.replace(/\([^)]*\)/g, ' '), x.l) >= 0.75))
+    if (x) return cartel(x)
+  }
+  return ''
+}
+// AniList (anime): solo si el nombre es identico a uno de sus titulos o sinonimos.
+function elegirAnime(r, nombre) {
+  const l = (r && r.data && r.data.Page && r.data.Page.media) || []
+  const m = l.find(m => [m.title && m.title.romaji, m.title && m.title.english, ...(m.synonyms || [])].some(t => t && igual(t, nombre)))
+  return (m && m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || ''
+}
+function elegirTv(r, nombre) {
+  const m = (Array.isArray(r) ? r : []).slice(0, 3).find(x => x && x.show && x.show.image && (igual(x.show.name, nombre) || similitud(x.show.name, nombre) >= 0.75))
+  return m ? String(m.show.image.original || m.show.image.medium).replace(/^http:/, 'https:') : ''
+}
+// Pone cartel a las series que no traen uno (una busqueda por serie, no por capitulo). datos: entradas del catalogo { t, u, l }.
+async function completarSeries(datos, cache, opt) {
+  const { tipoFn, serieFn, fetchJson, fetchWiki, fetchAnime, fetchTv, ahora = Date.now(), max = 25, pausa = 700 } = opt
+  const info = { series: 0, consultadas: 0, halladas: 0, aplicadas: 0, sinCartel: [] }, grupos = new Map()
+  for (const x of datos) {
+    if (tipoFn(x) !== 'serie') continue
+    const n = serieFn(x) || nombreSerie(x) // siempre se llama: numera los capitulos en orden
+    if (!esCaptura(x.l) || !n || claveTitulo(n).length < 3) continue
+    const k = 'serie|' + claveTitulo(n); if (!grupos.has(k)) grupos.set(k, { n, l: [] }); grupos.get(k).l.push(x)
+  }
+  info.series = grupos.size
+  const pedir = async (f, a) => { try { return f && a ? await f(a) : null } catch { return null } finally { if (pausa) await new Promise(r => setTimeout(r, pausa)) } }
+  for (const [k, g] of grupos) {
+    const c = cache[k]
+    if (c && (c.u || c.v === VERSION) && ahora - c.t <= (c.u ? 90 : 7) * DIA) continue
+    if (info.consultadas >= max) break
+    info.consultadas++
+    let im = await pedir(fetchJson, urlBusqueda(g.n))
+    if (llano(g.n).length < 5) im = null // un nombre tan corto ("OVNI") calza con cualquier cosa
+    let u = elegirSerie(im, null, g.n)
+    if (!u && ((im && im.d) || []).some(esSerieImdb)) u = elegirSerie(im, await pedir(fetchWiki, urlWikiLote(variantesSerie(g.n))), g.n)
+    if (!u && llano(g.n).length >= 5) u = elegirAnime(await pedir(fetchAnime, consulta(g.n)), g.n)
+    if (!u && llano(g.n).length >= 5) u = elegirTv(await pedir(fetchTv, consulta(g.n)), g.n)
+    cache[k] = { u, t: ahora, v: VERSION }; if (u) info.halladas++
+  }
+  for (const [k, g] of grupos) { const u = (cache[k] || {}).u; if (u) { for (const x of g.l) x.l = u; info.aplicadas++ } else info.sinCartel.push(g.n) }
+  info.sinCartel = info.sinCartel.slice(0, 20)
+  return info
+}
+
+module.exports = { completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }

@@ -49,11 +49,14 @@ final class Ui {
     }
 
     /** Peliculas y series: la imagen llena la tarjeta. Canales: el logo entero, con aire alrededor. */
-    static void imagen(Tarjeta t, String url, boolean vod) {
+    static void imagen(Tarjeta t, String url, boolean vod, String titulo) {
         t.imagen.setScaleType(vod ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
         int p = vod ? 0 : dp(t.raiz.getContext(), 12);
         t.imagen.setPadding(p, p, p, p);
-        Imagenes.cargar(t.imagen, url);
+        // Sin cartel (o si el enlace no carga) queda la portada dibujada. Una captura del video nunca se usa como portada.
+        boolean hay = conPortada(url);
+        t.imagen.setBackground(vod || !hay ? new Cartel(t.raiz.getContext(), titulo) : null);
+        Imagenes.cargar(t.imagen, hay ? url : null);
     }
 
     static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre; View barraFondo; }

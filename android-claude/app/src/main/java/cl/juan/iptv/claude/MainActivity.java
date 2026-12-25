@@ -428,9 +428,9 @@ public class MainActivity extends Activity {
     private String nombreDe(Datos.Canal c) { return c.serie != null ? c.serie : c.t; }
 
     private void llenar(Ui.Tarjeta t, final Datos.Canal c) {
-        if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
+        if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); t.imagen.setBackground(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
         t.nombre.setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
-        Ui.imagen(t, c.l, esVod(c));
+        Ui.imagen(t, c.l, esVod(c), nombreDe(c));
         Ui.progreso(t, esVod(c) ? local.progreso(c.i) : 0);
         t.raiz.setOnClickListener(x -> abrir(c));
         t.raiz.setOnLongClickListener(x -> { alternarFavorito(c); return true; });

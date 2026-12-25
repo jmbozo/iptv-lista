@@ -2063,6 +2063,20 @@ async function run() {
     })
     const ks = Object.keys(cacheAn); if (ks.length > 6000) for (const k of ks.sort((a, b) => cacheAn[a].t - cacheAn[b].t).slice(0, ks.length - 6000)) delete cacheAn[k]
   } catch (e) { errors.push('Años: ' + (e && e.message || 'error')) }
+  // Carteles de series, dibujos y anime que solo traen una captura del video.
+  try {
+    const CatS = require('./categorias.cjs'), gsS = CatS.gruposSerie(catalog.datos), ordS = new Map()
+    report.portadasSeries = await Portadas.completarSeries(catalog.datos, state.portadas || (state.portadas = {}), {
+      tipoFn: x => CatS.tipo(x, gsS), serieFn: x => { const si = CatS.serieInfo(x, gsS, ordS); return si ? require('./identidad.cjs').bonito(si.n) : '' },
+      fetchJson: imdbRonda,
+      fetchWiki: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }),
+      fetchTv: q => getJson('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(q)),
+      fetchAnime: async q => {
+        const r = await fetch('https://graphql.anilist.co', { method: 'POST', signal: AbortSignal.timeout(9000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: 'query($s:String){Page(perPage:5){media(search:$s,type:ANIME){title{romaji english} synonyms coverImage{extraLarge large}}}}', variables: { s: q } }) })
+        return r.ok ? r.json() : null
+      }
+    })
+  } catch (e) { errors.push('Portadas de series: ' + (e && e.message || 'error')) }
   try { require('./categorias.cjs').aplicar(catalog.datos) } catch (e) { console.error('Aviso: categorías no aplicadas: ' + (e && e.message)) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }

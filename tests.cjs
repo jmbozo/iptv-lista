@@ -429,6 +429,15 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Pt.consulta('Ver Halo 4 Forward Unto Dawn') === 'halo 4 forward unto dawn' && Pt.consulta('LA SIRENITA 1') === 'la sirenita', 'portadas: consulta sin palabras de relleno')
   ok(require('./titulos.cjs').limpiar('Happy Gilmore 2-Latino', 'p') === 'Happy Gilmore 2', 'titulos: idioma pegado con guion')
 }
+// Carteles de series y dibujos (25-12-2026)
+{
+  const Pt = require('./portadas.cjs'), sr = (l, id) => ({ l, y: 1999, qid: 'tvSeries', i: { imageUrl: 'https://m.media-amazon.com/images/M/' + id + '._V1_.jpg' } })
+  ok(Pt.nombreSerie({ t: 'Pucca - Temporada 1 - Capítulo 24C (Gato No Encerrado)' }) === 'Pucca' && Pt.nombreSerie({ t: 'S01E26 - Quizás soñar', l: 'https://archive.org/services/img/batman-la-serie-animada-latino' }) === 'batman la serie animada', 'series: nombre desde el titulo o el archivo')
+  const lote = { query: { pages: { 1: { title: 'Coraje, el perro cobarde', langlinks: [{ '*': 'Courage the Cowardly Dog' }], terms: { description: ['serie de televisión animada'] } } }, redirects: [{ from: 'Coraje el perro cobarde', to: 'Coraje, el perro cobarde' }] } }
+  ok(Pt.elegirSerie({ d: [sr('Courage the Cowardly Dog', 'COR')] }, lote, 'Coraje el Perro Cobarde').includes('COR') && Pt.elegirSerie({ d: [sr('Otra Serie', 'X')] }, lote, 'Coraje el Perro Cobarde') === '', 'series: nombre original confirmado, y sin confirmar no hay cartel')
+  const ds = [{ t: 'Pucca T1 E1', l: 'https://archive.org/services/img/a' }, { t: 'Pucca T1 E2', l: '' }, { t: 'Pucca T1 E3', l: 'https://x/bueno.jpg' }]
+  Pt.completarSeries(ds, {}, { tipoFn: () => 'serie', serieFn: () => 'Pucca', pausa: 0, fetchJson: async () => ({ d: [sr('Pucca', 'PUC')] }) }).then(r => ok(r.consultadas === 1 && ds[0].l.includes('PUC') && ds[1].l.includes('PUC') && ds[2].l === 'https://x/bueno.jpg', 'series: una busqueda por serie y respeta el cartel que ya habia'))
+}
 // Regresion: relleno "sin señal", canales numerados dentro de Peliculas y años imposibles (21-12-2026)
 {
   ok(g.bloqueado('Paraguay', '2224 - Miranda Radio TV — SIN SEÑAL', 'x', 'py', 'https://a.io/Mi-IPTV/sin_senal/a.mp4', ''), 'bloqueo: relleno sin señal por titulo y URL')

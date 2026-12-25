@@ -315,7 +315,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int p) {
             Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag(); final Datos.Canal x = resultados.get(p);
             tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
-            Ui.imagen(tj, x.l, esVod(x)); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
+            Ui.imagen(tj, x.l, esVod(x), x.serie != null ? x.serie : x.t); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
             tj.raiz.setOnClickListener(v -> ponerTitulo(x));
         }
     }
@@ -483,7 +483,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         cab.setGravity(ang ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
         ImageView im = new ImageView(this); im.setScaleType(ImageView.ScaleType.FIT_CENTER); im.setBackground(Ui.fondo(this, false, 12));
         im.setPadding(dp(8), dp(8), dp(8), dp(8));
-        Imagenes.cargar(im, c.l);
+        if (Ui.conPortada(c.l)) Imagenes.cargar(im, c.l); else im.setImageDrawable(new Cartel(this, c.serie != null ? c.serie : c.t));
         boolean cartel = Ui.esCartel(c.l);
         if (!inline) cab.addView(im, ang ? new LinearLayout.LayoutParams(dp(cartel ? 150 : 240), dp(cartel ? 225 : 150)) : new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
         LinearLayout datosCol = new LinearLayout(this); datosCol.setOrientation(LinearLayout.VERTICAL);
@@ -634,7 +634,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
                 Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
                 final Datos.Canal x = sim.get(pos);
                 tj.nombre.setText(x.serie != null ? x.serie : x.t);
-                Ui.imagen(tj, x.l, true); Ui.progreso(tj, 0);
+                Ui.imagen(tj, x.l, true, x.serie != null ? x.serie : x.t); Ui.progreso(tj, 0);
                 tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
             }
         });
