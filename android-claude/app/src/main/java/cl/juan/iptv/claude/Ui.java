@@ -123,7 +123,16 @@ final class Ui {
         return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new android.graphics.drawable.ColorDrawable(0x33FFFFFF), clip});
     }
 
-    static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre; View barraFondo; }
+    static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre, nota; View barraFondo; }
+
+    static final int DORADO = 0xFFFFC83D;
+
+    /** Insignia con la calificacion en la esquina del cartel; sin nota no ocupa lugar. */
+    static void nota(Tarjeta t, Datos.Canal c) {
+        boolean hay = c != null && c.nota > 0;
+        t.nota.setVisibility(hay ? View.VISIBLE : View.GONE);
+        if (hay) { t.nota.setText(c.estrellas()); t.nota.setContentDescription("Calificación " + c.nota / 10 + "," + c.nota % 10 + " de 10"); }
+    }
 
     static final int ANCHO_CARTEL = 112, ANCHO_CANAL = 150;
 
@@ -146,6 +155,12 @@ final class Ui {
         caja.addView(t.imagen, new android.widget.FrameLayout.LayoutParams(M, W));
         t.barraFondo = new View(c);
         caja.addView(t.barraFondo, new android.widget.FrameLayout.LayoutParams(M, dp(c, 4), Gravity.BOTTOM));
+        t.nota = new TextView(c);
+        t.nota.setTextColor(DORADO); t.nota.setTextSize(11); t.nota.setTypeface(null, android.graphics.Typeface.BOLD); t.nota.setSingleLine(true);
+        t.nota.setPadding(dp(c, 6), dp(c, 2), dp(c, 6), dp(c, 2)); t.nota.setVisibility(View.GONE);
+        GradientDrawable nf = new GradientDrawable(); nf.setColor(0xD90B1220); nf.setCornerRadius(dp(c, 8)); t.nota.setBackground(nf);
+        android.widget.FrameLayout.LayoutParams np = new android.widget.FrameLayout.LayoutParams(W, W, Gravity.TOP | Gravity.END); np.setMargins(0, dp(c, 6), dp(c, 6), 0);
+        caja.addView(t.nota, np);
         f.addView(caja, new LinearLayout.LayoutParams(M, W));
         t.nombre = new TextView(c);
         t.nombre.setTextColor(TEXTO); t.nombre.setTextSize(12); t.nombre.setLines(2); t.nombre.setPadding(dp(c, 7), dp(c, 5), dp(c, 7), dp(c, 6));

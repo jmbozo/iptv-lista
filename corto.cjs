@@ -20,6 +20,7 @@ function armar(datos) {
     if (x.f) o.f = x.f
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y
+    if (x.ca) { o.ca = x.ca; if (x.cq) o.cq = 1 } // calificacion de TMDB en decimas (78 = 7,8); cq = con muchos votos
     if (x.sy) o.sy = x.sy // año de estreno de la serie (IMDb), para ordenar series por lanzamiento
     if (x.d) o.d = 1
     if (tp === 'pelicula') o.tp = 'p'

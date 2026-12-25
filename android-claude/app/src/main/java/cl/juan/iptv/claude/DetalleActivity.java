@@ -441,7 +441,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             final Datos.Canal x = resultados.get(p);
             if (h.itemView.getTag() instanceof Ui.FilaCanal) { Ui.llenarFila((Ui.FilaCanal) h.itemView.getTag(), x, local.esFavorito(x.i), x.i == id, x.p); h.itemView.setOnClickListener(v -> { if (x.i != id) ponerTitulo(x); }); return; }
             Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
-            tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
+            Ui.nota(tj, x); tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
             Ui.imagen(tj, x.l, esVod(x), x.serie != null ? x.serie : x.t); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
             tj.raiz.setOnClickListener(v -> ponerTitulo(x));
         }
@@ -636,7 +636,11 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         if (c.p != null && c.p.length() > 0) m.append("  ·  ").append(c.p);
         if (c.k >= 0 && c.k < datos.cats.size()) m.append("  ·  ").append(datos.cats.get(c.k));
         if (c.serie != null) m.append("  ·  ").append(datos.episodios(c.serie).size()).append(" capítulos");
-        meta.setText(m.toString());
+        if (c.nota > 0) { // la nota va primero y en dorado
+            String e = c.estrellas() + "/10"; android.text.SpannableString sp = new android.text.SpannableString(e + "  ·  " + m);
+            sp.setSpan(new android.text.style.ForegroundColorSpan(Ui.DORADO), 0, e.length(), 0); sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, e.length(), 0);
+            meta.setText(sp);
+        } else meta.setText(m.toString());
         if (ang) { tit.setGravity(Gravity.CENTER); tit.setTextSize(24); meta.setGravity(Gravity.CENTER); }
         if (!inline) datosCol.addView(tit); // en celular el titulo va en la barra bajo el video
         datosCol.addView(meta);
@@ -682,9 +686,9 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             }
         }
         if (esVod(c)) agregarSimilares(col, c);
-        if (c.l != null && c.l.contains("tmdb.org/t/p/")) {
+        if (c.nota > 0 || c.l != null && c.l.contains("tmdb.org/t/p/")) {
             TextView cr = new TextView(this); cr.setTextColor(Ui.SUAVE); cr.setTextSize(11); cr.setPadding(0, dp(16), 0, 0);
-            cr.setText("Cartel: TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB."); col.addView(cr);
+            cr.setText("Cartel y calificación: TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB."); col.addView(cr);
         }
         sv.addView(col);
         if (!inline) { setContentView(sv); ver.requestFocus(); }
@@ -777,7 +781,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
                 Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
                 final Datos.Canal x = sim.get(pos);
-                tj.nombre.setText(x.serie != null ? x.serie : x.t);
+                Ui.nota(tj, x); tj.nombre.setText(x.serie != null ? x.serie : x.t);
                 Ui.imagen(tj, x.l, true, x.serie != null ? x.serie : x.t); Ui.progreso(tj, 0);
                 tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
             }

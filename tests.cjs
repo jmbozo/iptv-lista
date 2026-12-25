@@ -438,6 +438,13 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Gu.clave('Canal 5') === '' && Gu.minuto('20261225200000 -0300') === Date.UTC(2026, 11, 25, 23) / 60000, 'guia: nombre ambiguo no se adivina y la zona horaria se respeta')
 }
 ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.web.img3.acsta.net/a.jpg' }, { t: 'B', u: 'http://a/2.mp4', l: 'http://otro.net/a.jpg' }]).corto.items.map(o => o.l).join() === 'https://es.web.img3.acsta.net/a.jpg,http://otro.net/a.jpg', 'corto: imagenes en https cuando el servidor lo exige')
+// Calificaciones (25-12-2026)
+{
+  const Pn = require('./portadas.cjs'), f = (v, t) => ({ results: [{ title: t || 'Coco', original_title: t || 'Coco', original_language: 'en', release_date: '2017-10-27', vote_count: v, vote_average: 8.21 }] })
+  ok(Pn.notaTmdb(f(20000), 'Coco', 2017).c === 82 && Pn.notaTmdb(f(20000), 'Coco', 2017).q === 1 && Pn.notaTmdb(f(30), 'Coco', 2017).q === 0 && !Pn.notaTmdb(f(5), 'Coco', 2017).c && !Pn.notaTmdb(f(900, 'Otra cosa'), 'Coco', 1990).c, 'calificacion: solo con votos y si es la misma obra')
+  const o = require('./corto.cjs').armar([{ t: 'Coco (2017)', u: 'http://a/1.mp4', y: 2017, ca: 82, cq: 1 }]).corto.items[0]
+  ok(o.ca === 82 && o.cq === 1, 'calificacion: llega al catalogo de la app')
+}
 // Idioma y escritura de titulos (25-12-2026)
 {
   const Ti = require('./titulos.cjs'), Pt3 = require('./portadas.cjs')

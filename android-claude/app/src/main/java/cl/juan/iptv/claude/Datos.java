@@ -29,6 +29,9 @@ final class Datos {
         String tp; // p = pelicula, s = capitulo de serie, null = en vivo (lo decide el servidor)
         String serie; // nombre de la serie si el titulo es 'Nombre - T1 E2'
         int temp, ep, y;
+        int nota; // calificacion de TMDB en decimas (78 = 7,8); 0 = sin nota
+        boolean muyVotada;
+        String estrellas() { return nota > 0 ? "★ " + nota / 10 + "," + nota % 10 : ""; }
     }
 
     private java.util.Map<Integer, Canal> porIdMapa = new java.util.HashMap<>();
@@ -121,7 +124,7 @@ final class Datos {
             Canal c = new Canal();
             c.n = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
-            c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0);
+            c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0); c.nota = x.optInt("ca", 0); c.muyVotada = x.optInt("cq", 0) == 1;
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
             c.tp = x.optString("tp", null);
             String sn = x.optString("sn", "");

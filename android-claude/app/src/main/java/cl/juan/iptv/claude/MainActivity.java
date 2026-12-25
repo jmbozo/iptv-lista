@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     private android.widget.HorizontalScrollView chipsScroll;
     private boolean grillaPoster = true; // toda la cuadricula con la misma medida
 
-    static final class Fila { String titulo; boolean poster; List<Datos.Canal> fuente; List<Datos.Canal> items = new ArrayList<>(); }
+    static final class Fila { String titulo; boolean poster, porNota; List<Datos.Canal> fuente; List<Datos.Canal> items = new ArrayList<>(); }
 
     private int dp(float v) { return Ui.dp(this, v); }
 
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
     private void verTodo(Fila f) {
         if (f == null || f.fuente == null) return;
         vistaTodo = f.titulo;
-        resultados.clear(); resultados.addAll(colapsar(f.fuente, 3000));
+        resultados.clear(); resultados.addAll(f.porNota ? f.fuente : colapsar(f.fuente, 3000));
         if (vivoEnLista()) { // primero los que tienen logo y programacion
             List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
             for (Datos.Canal c : resultados) (Ui.conPortada(c.l) && Guia.ahora(c) != null ? con : sin).add(c);
@@ -351,6 +351,16 @@ public class MainActivity extends Activity {
         return con;
     }
 
+    /** Peliculas o series con nota 7 o mas y muchos votos, de mayor a menor y sin repetir titulo. */
+    private List<Datos.Canal> mejores(int s) {
+        List<Datos.Canal> l = new ArrayList<>(), r = new ArrayList<>(); Set<String> ya = new HashSet<>();
+        for (Datos.Canal c : datos.canales) if (c.nota >= 70 && c.muyVotada && (s == PELIS ? esPeli(c) : c.serie != null)) l.add(c);
+        // a igual nota, primero la copia que trae cartel
+        java.util.Collections.sort(l, (a, b) -> b.nota != a.nota ? b.nota - a.nota : (Ui.conPortada(b.l) ? 1 : 0) - (Ui.conPortada(a.l) ? 1 : 0));
+        for (Datos.Canal c : l) if (ya.add(nombreDe(c).toLowerCase(Locale.ROOT)) && r.size() < 200) r.add(c);
+        return r;
+    }
+
     private void armarFilas(int s) {
         filas.clear();
         destacado = null;
@@ -377,6 +387,11 @@ public class MainActivity extends Activity {
             if (!f.items.isEmpty()) filas.add(f);
         }
         if (s == PELIS || s == SERIES) java.util.Collections.sort(filas, (a, b) -> a.titulo.equals(b.titulo) ? 0 : a.titulo.equals("Estrenos") ? -1 : b.titulo.equals("Estrenos") ? 1 : b.items.size() - a.items.size());
+        if (s == PELIS || s == SERIES) { // despues de Estrenos
+            Fila m = new Fila(); m.titulo = "Mejor calificadas"; m.porNota = true; m.poster = true; m.fuente = mejores(s);
+            m.items = new ArrayList<>(m.fuente.subList(0, Math.min(24, m.fuente.size())));
+            if (m.items.size() >= 4) filas.add(!filas.isEmpty() && filas.get(0).titulo.equals("Estrenos") ? 1 : 0, m);
+        }
         if (vivoEnLista()) { // En vivo en el celular: directo a la lista de canales de una categoria
             Set<Integer> fs = local.favoritos(); Fila fav = new Fila(); fav.titulo = "Favoritos"; fav.fuente = new ArrayList<>();
             for (Datos.Canal c : datos.canales) if (fs.contains(c.i) && !esVod(c)) fav.fuente.add(c);
@@ -454,6 +469,7 @@ public class MainActivity extends Activity {
     private String nombreDe(Datos.Canal c) { return c.serie != null ? c.serie : c.t; }
 
     private void llenar(Ui.Tarjeta t, final Datos.Canal c) {
+        Ui.nota(t, c);
         if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); t.imagen.setBackground(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
         t.nombre.setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
         Ui.imagen(t, c.l, esVod(c), nombreDe(c));

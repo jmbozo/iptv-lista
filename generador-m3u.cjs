@@ -2086,6 +2086,8 @@ async function run() {
   if (TMDB) try {
     const CatT = require('./categorias.cjs'), gsT = CatT.gruposSerie(catalog.datos)
     report.titulosEspanol = await Portadas.completarTitulos(catalog.datos, state.titulosEs || (state.titulosEs = {}), { esPeli: x => CatT.tipo(x, gsT) === 'pelicula', fetchTmdb: consultarTmdb })
+    const ordT = new Map()
+    report.notasSeries = await Portadas.notasSeries(catalog.datos, state.titulosEs, { serieFn: x => { if (CatT.tipo(x, gsT) !== 'serie') return ''; const si = CatT.serieInfo(x, gsT, ordT); return si ? require('./identidad.cjs').bonito(si.n) : '' }, fetchTmdb: consultarTmdb })
   } catch (e) { errors.push('Títulos: ' + (e && e.message || 'error')) }
   // Carteles de series, dibujos y anime que solo traen una captura del video.
   try {
