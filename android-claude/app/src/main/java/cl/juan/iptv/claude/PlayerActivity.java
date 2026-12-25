@@ -50,6 +50,9 @@ public class PlayerActivity extends Activity {
     private int maxIntentos = 12, estancadoSeg = 10;
     private String titulo;
     private boolean sinIdr;
+    private List<Datos.Canal> eps = new ArrayList<>();
+    private int epIdx = -1;
+    private Local local;
     private long inicio = 0, primerCuadroMs = 0;
     private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; };
     private final Runnable marcarEstancado = () -> {
@@ -73,6 +76,9 @@ public class PlayerActivity extends Activity {
         sinIdr = getIntent().getBooleanExtra("d", false);
         fuentes.add(getIntent().getStringExtra("u"));
         final int id = getIntent().getIntExtra("i", -1);
+        local = new Local(this);
+        String serie = getIntent().getStringExtra("serie");
+        if (serie != null) { eps = datos.episodios(serie); for (int k = 0; k < eps.size(); k++) if (eps.get(k).i == id) epIdx = k; }
 
         FrameLayout raiz = new FrameLayout(this);
         raiz.setBackgroundColor(Color.BLACK);
@@ -94,6 +100,7 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int estado) {
                 ui.removeCallbacks(marcarEstancado);
                 if (estado == Player.STATE_BUFFERING) ui.postDelayed(marcarEstancado, estancadoSeg * 1000L);
+                if (estado == Player.STATE_ENDED && epIdx >= 0 && epIdx + 1 < eps.size()) { siguiente(); return; }
                 if (estado == Player.STATE_READY) { if (primerCuadroMs == 0 && inicio > 0) primerCuadroMs = android.os.SystemClock.elapsedRealtime() - inicio; ui.removeCallbacks(marcarOk); ui.postDelayed(marcarOk, 30_000); }
             }
             @Override public void onPlayerError(PlaybackException e) {
@@ -110,6 +117,20 @@ public class PlayerActivity extends Activity {
             final List<String> r = datos.respaldosDe(id);
             ui.post(() -> { for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); });
         });
+    }
+
+    /** Pasa solo al capitulo siguiente de la serie. */
+    private void siguiente() {
+        ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
+        epIdx++;
+        Datos.Canal c = eps.get(epIdx);
+        fuentes.clear(); fuentes.add(c.u); idx = 0; intentos = 0;
+        titulo = c.t; sinIdr = c.sinIdr;
+        local.verReciente(c.i);
+        mostrar("Siguiente: " + c.t, 5000);
+        reproducir();
+        final int id = c.i;
+        hilo.execute(() -> { final List<String> r = datos.respaldosDe(id); ui.post(() -> { for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); }); });
     }
 
     private void mostrar(String t, long ms) {

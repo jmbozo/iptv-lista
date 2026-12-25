@@ -24,6 +24,17 @@ final class Datos {
         int i, k;
         String t, u, l, f, p, mp;
         boolean sinIdr;
+        String serie; // nombre de la serie si el titulo es 'Nombre - T1 E2'
+        int temp, ep;
+    }
+
+    private static final java.util.regex.Pattern SERIE = java.util.regex.Pattern.compile("^(.+?)\\s*[-\u2013]\\s*T(\\d+)\\s*E(\\d+)\\s*$", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private java.util.Map<String, List<Canal>> series = new java.util.HashMap<>();
+
+    /** Capitulos de una serie en orden de temporada y episodio. */
+    List<Canal> episodios(String serie) {
+        List<Canal> l = series.get(serie);
+        return l == null ? new ArrayList<Canal>() : l;
     }
 
     List<Canal> canales = new ArrayList<>();
@@ -98,8 +109,14 @@ final class Datos {
             c.i = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
+            java.util.regex.Matcher m = SERIE.matcher(c.t);
+            if (m.matches()) { c.serie = m.group(1).trim(); c.temp = Integer.parseInt(m.group(2)); c.ep = Integer.parseInt(m.group(3)); }
             if (c.t.length() > 0 && c.u.length() > 0) lista.add(c);
         }
+        java.util.Map<String, List<Canal>> ss = new java.util.HashMap<>();
+        for (Canal c : lista) if (c.serie != null) { List<Canal> l = ss.get(c.serie); if (l == null) { l = new ArrayList<>(); ss.put(c.serie, l); } l.add(c); }
+        for (List<Canal> l : ss.values()) java.util.Collections.sort(l, (a, b) -> a.temp != b.temp ? a.temp - b.temp : a.ep - b.ep);
+        series = ss;
         cats = cs; canales = lista;
         rev = nucleo != null ? nucleo.optJSONObject("catalogo") != null ? nucleo.getJSONObject("catalogo").optString("rev", "") : "" : "";
     }
