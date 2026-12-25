@@ -346,6 +346,9 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Mm(null, 0) === null && Mm({ webview: { ok: 3, mal: 0 }, media3: { ok: 1, mal: 0 } }, 0) === 'media3', 'mecanismo: sin datos null; entre los que funcionan gana el de mayor calidad')
   ok(Mm({ media3: { ok: 1, mal: 3 }, webview: { ok: 2, mal: 0 } }, 0) === 'webview' && Mm({ webview: { ok: 5, mal: 0 } }, 1) === null, 'mecanismo: el que falla baja; webview no vale para canales sin IDR')
   ok(Mm({ media3: { ok: 0, mal: 3 }, vlc: { ok: 0, mal: 1 } }, 1) === 'vlc', 'mecanismo: si ninguno tiene exito se evita el que falla de verdad')
+  const Rq = require('./retro.cjs')
+  ok(Rq.sanear({ u: 'http://a.io/x', e: 'ok', ms: 1800 }, 1e12).ms === 1800 && Rq.sanear({ u: 'http://a.io/x', e: 'falla', ms: 1800 }, 1e12).ms === undefined && Rq.sanear({ u: 'http://a.io/x', e: 'ok', ms: 9e9 }, 1e12).ms === undefined, 'retro: tiempo al primer cuadro solo en ok y dentro de rango')
+  { const it = { 'http://a.io/x': {} }, tx = [1000, 3000, 2000].map((ms, i) => JSON.stringify({ t: 1e12 - i, u: 'http://a.io/x', e: 'ok', m: 'media3', ms })).join('\n'); const rr = Rq.aplicar(it, Rq.parsear(tx, 1e12)); ok(rr.primerCuadroP50 === 2000 && rr.primerCuadroP95 === 3000 && rr.exitoPct === 100, 'retro: percentiles del primer cuadro y exito') }
   ok(Nu.motores.length === 7 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
   const Rt = require('./retro.cjs'), TR = 1e12
   ok(Rt.sanear({ u: 'http://x.io/a.m3u8', e: 'falla', t: TR }, TR) && !Rt.sanear({ u: 'javascript:x', e: 'falla' }, TR) && !Rt.sanear({ u: 'http://x.io/a', e: 'raro' }, TR), 'retro: solo acepta eventos validos')

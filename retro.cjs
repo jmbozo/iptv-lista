@@ -13,7 +13,10 @@ function sanear(ev, ahora) {
   let t = Number(ev.t)
   if (!Number.isFinite(t) || t > ahora + HORA || t < ahora - 7 * 24 * HORA) t = ahora
   const m = /^(media3|vlc|webview)$/.test(String(ev.m || '')) ? String(ev.m) : undefined // mecanismo de reproduccion usado (opcional)
-  return m ? { t: Math.round(t), u, e, m } : { t: Math.round(t), u, e }
+  const o = m ? { t: Math.round(t), u, e, m } : { t: Math.round(t), u, e }
+  const ms = Number(ev.ms) // tiempo hasta el primer cuadro de video (solo en eventos ok)
+  if (e === 'ok' && Number.isFinite(ms) && ms >= 50 && ms <= 120000) o.ms = Math.round(ms)
+  return o
 }
 
 // Texto JSONL -> Map url -> { ok, mal, t } dentro de la ventana (horas).
@@ -24,7 +27,7 @@ function parsear(texto, ahora, ventanaH = 72) {
     let ev; try { ev = JSON.parse(ln) } catch { continue }
     if (!ev || !EVENTOS.has(ev.e) || !ev.u || !(ev.t > ahora - ventanaH * HORA) || ev.t > ahora + HORA) continue
     const r = mapa.get(ev.u) || { ok: 0, mal: 0, t: 0 }
-    if (ev.e === 'ok') r.ok++; else r.mal++
+    if (ev.e === 'ok') { r.ok++; if (ev.ms > 0) (r.ms = r.ms || []).push(ev.ms) } else r.mal++
     r.t = Math.max(r.t, ev.t)
     if (/^(media3|vlc|webview)$/.test(ev.m || '')) { r.m = r.m || {}; const q = r.m[ev.m] || (r.m[ev.m] = { ok: 0, mal: 0 }); if (ev.e === 'ok') q.ok++; else q.mal++ }
     mapa.set(ev.u, r)
@@ -49,10 +52,12 @@ function mejorMecanismo(m, sinIdr) {
 // Marca en cada enlace lo que dijeron las apps. Falla real: al menos 2 malos y mas malos que buenos.
 function aplicar(items, mapa) {
   let eventos = 0, fallando = 0, conocidos = 0, aprendidos = 0
+  const tiempos = []
   const mecanismos = {}
   for (const it of Object.values(items)) { if (it.appMal !== undefined || it.appFalla || it.appMec) { delete it.appOk; delete it.appMal; delete it.appFalla; delete it.appMec } }
   for (const [u, r] of mapa) {
     eventos += r.ok + r.mal
+    if (r.ms) for (const x of r.ms) tiempos.push(x)
     const it = items[u]; if (!it) continue
     conocidos++
     it.appOk = r.ok; it.appMal = r.mal
@@ -63,7 +68,11 @@ function aplicar(items, mapa) {
       if (mp) { it.appMec = mp; aprendidos++ }
     }
   }
-  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos }
+  tiempos.sort((a, b) => a - b)
+  const pct = p => tiempos.length ? tiempos[Math.min(tiempos.length - 1, Math.floor(p * tiempos.length))] : null
+  const reproducciones = Object.values(mecanismos).reduce((s, q) => s + q.ok + q.mal, 0)
+  const exito = reproducciones ? Math.round(100 * Object.values(mecanismos).reduce((s, q) => s + q.ok, 0) / reproducciones) : null
+  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos, primerCuadroP50: pct(0.5), primerCuadroP95: pct(0.95), exitoPct: exito }
 }
 
 // Descarta lo viejo (para que el archivo no crezca sin fin). Devuelve el texto nuevo.

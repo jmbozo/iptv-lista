@@ -1,0 +1,157 @@
+package cl.juan.iptv.claude;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Núcleo, catálogo corto y respaldos: baja solo lo que cambió, guarda en el equipo y abre al instante. */
+final class Datos {
+    static final String BASE = "https://jmbozo.github.io/iptv-lista/";
+
+    static final class Canal {
+        int i, k;
+        String t, u, l, f, p, mp;
+        boolean sinIdr;
+    }
+
+    List<Canal> canales = new ArrayList<>();
+    List<String> cats = new ArrayList<>();
+    JSONObject nucleo;
+    String rev = "";
+    private JSONObject respaldos;
+    private final Context ctx;
+
+    Datos(Context c) { ctx = c.getApplicationContext(); }
+
+    // ---- red ----
+    static byte[] bajar(String u, int ms) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        c.setConnectTimeout(ms); c.setReadTimeout(ms * 3);
+        c.setRequestProperty("User-Agent", "IPTV-Claude/0.1");
+        if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+        try (InputStream in = c.getInputStream(); ByteArrayOutputStream o = new ByteArrayOutputStream(1 << 20)) {
+            byte[] b = new byte[16384]; int n;
+            while ((n = in.read(b)) > 0) o.write(b, 0, n);
+            return o.toByteArray();
+        } finally { c.disconnect(); }
+    }
+
+    static int enviar(String u, String json) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        c.setConnectTimeout(8000); c.setReadTimeout(15000);
+        c.setRequestMethod("POST"); c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json");
+        try (OutputStream o = c.getOutputStream()) { o.write(json.getBytes("UTF-8")); }
+        int code = c.getResponseCode();
+        c.disconnect();
+        return code;
+    }
+
+    // ---- disco ----
+    private File arch(String n) { return new File(ctx.getFilesDir(), n); }
+
+    private byte[] leer(String n) {
+        try (InputStream in = new java.io.FileInputStream(arch(n)); ByteArrayOutputStream o = new ByteArrayOutputStream()) {
+            byte[] b = new byte[16384]; int x;
+            while ((x = in.read(b)) > 0) o.write(b, 0, x);
+            return o.toByteArray();
+        } catch (IOException e) { return null; }
+    }
+
+    private void guardar(String n, byte[] d) throws IOException {
+        File t = arch(n + ".tmp");
+        try (FileOutputStream o = new FileOutputStream(t)) { o.write(d); }
+        if (!t.renameTo(arch(n))) { arch(n).delete(); t.renameTo(arch(n)); }
+    }
+
+    /** Lo guardado en el equipo. Devuelve false si todavía no hay nada. */
+    boolean cargarLocal() {
+        byte[] n = leer("nucleo.json"), c = leer("catalogo-corto.json");
+        try { if (n != null) nucleo = new JSONObject(new String(n, "UTF-8")); } catch (Exception ignored) { }
+        if (c == null) return false;
+        try { analizar(new String(c, "UTF-8")); } catch (Exception e) { return false; }
+        return !canales.isEmpty();
+    }
+
+    private void analizar(String texto) throws Exception {
+        JSONObject o = new JSONObject(texto);
+        List<String> cs = new ArrayList<>();
+        JSONArray ca = o.getJSONArray("cats");
+        for (int i = 0; i < ca.length(); i++) cs.add(ca.getString(i));
+        JSONArray it = o.getJSONArray("items");
+        List<Canal> lista = new ArrayList<>(it.length());
+        for (int j = 0; j < it.length(); j++) {
+            JSONObject x = it.getJSONObject(j);
+            Canal c = new Canal();
+            c.i = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
+            c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
+            c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
+            if (c.t.length() > 0 && c.u.length() > 0) lista.add(c);
+        }
+        cats = cs; canales = lista;
+        rev = nucleo != null ? nucleo.optJSONObject("catalogo") != null ? nucleo.getJSONObject("catalogo").optString("rev", "") : "" : "";
+    }
+
+    /** Pregunta al núcleo si hay catálogo nuevo y lo baja solo si cambió. Devuelve true si hubo cambio. */
+    boolean sincronizar() {
+        try {
+            byte[] nb = bajar(BASE + "nucleo.json", 15000);
+            JSONObject n = new JSONObject(new String(nb, "UTF-8"));
+            String nueva = n.getJSONObject("catalogo").optString("rev", "");
+            String actual = nucleo != null && nucleo.optJSONObject("catalogo") != null ? nucleo.getJSONObject("catalogo").optString("rev", "") : "";
+            boolean hayCatalogo = arch("catalogo-corto.json").exists();
+            guardar("nucleo.json", nb);
+            nucleo = n;
+            if (hayCatalogo && nueva.equals(actual)) return false;
+            byte[] cb = bajar(BASE + "catalogo-corto.json", 30000);
+            String txt = new String(cb, "UTF-8");
+            analizar(txt);
+            guardar("catalogo-corto.json", cb);
+            respaldos = null;
+            arch("catalogo-respaldos.json").delete();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    int cadaMin() {
+        try { return Math.max(10, nucleo.getJSONObject("sync").optInt("revisarCadaMin", 12)); } catch (Exception e) { return 12; }
+    }
+
+    JSONObject reproduccion() {
+        try { return nucleo.getJSONObject("reproduccion"); } catch (Exception e) { return new JSONObject(); }
+    }
+
+    String urlReportes() {
+        try {
+            String u = nucleo.getJSONObject("reportes").optString("url", "");
+            return u.startsWith("https://") ? u : null;
+        } catch (Exception e) { return null; }
+    }
+
+    /** Segundas fuentes del canal (se bajan la primera vez que hacen falta). */
+    synchronized List<String> respaldosDe(int i) {
+        List<String> r = new ArrayList<>();
+        try {
+            if (respaldos == null) {
+                byte[] b = leer("catalogo-respaldos.json");
+                if (b == null) { b = bajar(BASE + "catalogo-respaldos.json", 30000); guardar("catalogo-respaldos.json", b); }
+                respaldos = new JSONObject(new String(b, "UTF-8"));
+            }
+            JSONArray a = respaldos.optJSONArray(String.valueOf(i));
+            if (a != null) for (int j = 0; j < a.length(); j++) r.add(a.getString(j));
+        } catch (Exception ignored) { }
+        return r;
+    }
+}
