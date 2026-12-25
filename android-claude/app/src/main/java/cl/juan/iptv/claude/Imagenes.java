@@ -12,7 +12,7 @@ import java.util.concurrent.Executors;
 
 /** Logos y portadas: descarga en segundo plano, reduce el tamaño y guarda en memoria. Sin librerías externas. */
 final class Imagenes {
-    private static final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
+    private static final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>((int) Math.min(48L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6)) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
     private static final ExecutorService pool = Executors.newFixedThreadPool(4);
@@ -50,7 +50,7 @@ final class Imagenes {
                 o.inJustDecodeBounds = true;
                 BitmapFactory.decodeByteArray(d, 0, d.length, o);
                 int s = 1;
-                while (o.outWidth / (s * 2) >= 160 && o.outHeight / (s * 2) >= 160) s *= 2;
+                while (o.outWidth / (s * 2) >= 260 && o.outHeight / (s * 2) >= 260) s *= 2;
                 o = new BitmapFactory.Options();
                 o.inSampleSize = s;
                 final Bitmap x = BitmapFactory.decodeByteArray(d, 0, d.length, o);

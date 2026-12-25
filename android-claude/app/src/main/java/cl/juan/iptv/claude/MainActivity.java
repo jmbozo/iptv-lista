@@ -72,8 +72,7 @@ public class MainActivity extends Activity {
     private String vistaTodo;            // titulo de la categoria abierta en cuadricula ("Ver todo"); null = filas
     private LinearLayout chips;
     private android.widget.HorizontalScrollView chipsScroll;
-    private boolean gridPhone;           // celular: cuadricula de 3 columnas
-    private int wGrid;
+    private boolean grillaPoster = true; // toda la cuadricula con la misma medida
 
     static final class Fila { String titulo; boolean poster; List<Datos.Canal> fuente; List<Datos.Canal> items = new ArrayList<>(); }
 
@@ -159,12 +158,12 @@ public class MainActivity extends Activity {
         contenido.addView(lista, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         final int sw = getResources().getConfiguration().screenWidthDp;
-        gridPhone = !ancho && sw < 600; wGrid = (sw - 84) / 3;
-        int cols = gridPhone ? 3 : Math.max(2, sw / 172 - (ancho ? 1 : 0));
+        int cols = columnas(sw);
         grilla = new RecyclerView(this);
         grilla.setLayoutManager(new GridLayoutManager(this, cols));
         grilla.setClipChildren(false); grilla.setClipToPadding(false);
         grillaAdapter = new GrillaAdapter();
+        grillaAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() { @Override public void onChanged() { grillaPoster = hayVod(resultados); } });
         grilla.setAdapter(grillaAdapter);
         contenido.addView(grilla, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
@@ -185,6 +184,14 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); programarGiro(); }
     @Override protected void onPause() { super.onPause(); ui.removeCallbacks(girar); }
+
+    /** Tres columnas en el celular; en pantallas anchas, las que quepan de unos 132 dp. */
+    private int columnas(int sw) { return Math.max(3, (sw - (ancho ? 190 : 0) - 24) / 132); }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration n) {
+        super.onConfigurationChanged(n);
+        if (grilla != null) ((GridLayoutManager) grilla.getLayoutManager()).setSpanCount(columnas(n.screenWidthDp));
+    }
 
     private int heroPos() {
         if (heroRv == null || !(heroRv.getLayoutManager() instanceof LinearLayoutManager)) return 0;
@@ -423,7 +430,7 @@ public class MainActivity extends Activity {
     private void llenar(Ui.Tarjeta t, final Datos.Canal c) {
         if (c == null) { t.nombre.setText(""); t.imagen.setImageDrawable(null); Ui.progreso(t, 0); t.raiz.setOnClickListener(null); t.raiz.setOnLongClickListener(null); return; }
         t.nombre.setText((local.esFavorito(c.i) ? "★ " : "") + nombreDe(c));
-        Ui.imagen(t, c.l);
+        Ui.imagen(t, c.l, esVod(c));
         Ui.progreso(t, esVod(c) ? local.progreso(c.i) : 0);
         t.raiz.setOnClickListener(x -> abrir(c));
         t.raiz.setOnLongClickListener(x -> { alternarFavorito(c); return true; });
@@ -461,7 +468,7 @@ public class MainActivity extends Activity {
             TextView tit = new TextView(MainActivity.this);
             tit.setTextColor(Ui.TEXTO); tit.setTextSize(18); tit.setTypeface(null, android.graphics.Typeface.BOLD);
             tit.setPadding(dp(4), 0, 0, 0);
-            LinearLayout cabF = new LinearLayout(MainActivity.this); cabF.setGravity(Gravity.CENTER_VERTICAL); cabF.setPadding(0, dp(12), 0, dp(2));
+            LinearLayout cabF = new LinearLayout(MainActivity.this); cabF.setGravity(Gravity.CENTER_VERTICAL); cabF.setPadding(0, dp(ancho ? 12 : 6), 0, 0);
             cabF.addView(tit, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             TextView vt = new TextView(MainActivity.this); vt.setText("Ver todo  ›"); vt.setTextColor(Ui.ACENTO); vt.setTextSize(14);
             vt.setPadding(dp(10), dp(6), dp(10), dp(6)); vt.setFocusable(true); vt.setClickable(true); Ui.conFoco(vt, 1.1f);
@@ -469,9 +476,9 @@ public class MainActivity extends Activity {
             f.addView(cabF);
             RecyclerView r = new RecyclerView(MainActivity.this);
             r.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
-            r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(4), dp(10), dp(4), dp(14));
+            r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(4), dp(ancho ? 10 : 4), dp(4), dp(ancho ? 14 : 6));
             r.setItemViewCacheSize(8);
-            f.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(tipo == 2 ? 266 : 212)));
+            f.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             return new RecyclerView.ViewHolder(f) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
@@ -545,15 +552,13 @@ public class MainActivity extends Activity {
 
     private class TarjetasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         private final List<Datos.Canal> items;
-        TarjetasAdapter(List<Datos.Canal> l, boolean p) { items = l; }
+        private final boolean poster; // toda la fila con la misma medida
+        TarjetasAdapter(List<Datos.Canal> l, boolean p) { items = l; poster = p; }
         @Override public int getItemCount() { return items.size(); }
-        @Override public int getItemViewType(int pos) { return esVod(items.get(pos)) ? 1 : 0; } // cada tarjeta segun lo que es: cartel vertical o logo horizontal
+        @Override public int getItemViewType(int pos) { return poster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            final boolean poster = t == 1;
-            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, poster);
-            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(poster ? 124 : 162), ViewGroup.LayoutParams.WRAP_CONTENT);
-            rp.setMargins(0, 0, dp(8), 0);
-            tj.raiz.setLayoutParams(rp);
+            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, poster, poster ? Ui.ANCHO_CARTEL : Ui.ANCHO_CANAL);
+            ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0);
             tj.raiz.setTag(tj);
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }
@@ -563,12 +568,10 @@ public class MainActivity extends Activity {
     // ---- cuadrícula (favoritos y búsqueda) ----
     private class GrillaAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return resultados.size(); }
-        @Override public int getItemViewType(int pos) { return esVod(resultados.get(pos)) ? 1 : 0; }
+        @Override public int getItemViewType(int pos) { return grillaPoster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            Ui.Tarjeta tj = gridPhone ? Ui.tarjeta(MainActivity.this, t == 1, wGrid) : Ui.tarjeta(MainActivity.this, t == 1);
-            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rp.setMargins(dp(4), dp(8), dp(4), dp(8));
-            tj.raiz.setLayoutParams(rp);
+            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, t == 1, 0);
+            ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(4));
             tj.raiz.setTag(tj);
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }

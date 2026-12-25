@@ -61,7 +61,8 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private android.widget.EditText buscar;
     private RecyclerView grilla;
     private TextView vacio;
-    private int modo = FICHA, anchoTarjeta = 100;
+    private int modo = FICHA;
+    private boolean panelPoster = true; // toda la cuadricula con la misma medida
     private final List<Datos.Canal> resultados = new ArrayList<>();
     private androidx.media3.cast.CastPlayer cast; // null si el equipo no tiene Google Play Services
     private boolean remoto = false;               // true mientras se ve en el Chromecast
@@ -190,10 +191,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             marco.setLayoutParams(new LinearLayout.LayoutParams(M, getResources().getDisplayMetrics().widthPixels * 9 / 16));
             panel.setLayoutParams(new LinearLayout.LayoutParams(M, 0, 1));
         }
-        // Tres columnas que caben justo en el ancho del panel (cambia al girar).
-        float total = getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density;
-        anchoTarjeta = Math.max(60, (int) (((horiz ? total * 9 / 20 : total) - 24) / 3) - 22);
-        grilla.setAdapter(new Tarjetas());
+        if (grilla.getAdapter() == null) grilla.setAdapter(new Tarjetas()); // las tarjetas se ajustan solas a su columna
     }
 
     @Override public void onConfigurationChanged(android.content.res.Configuration nueva) {
@@ -232,7 +230,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         FrameLayout caja = new FrameLayout(this);
         caja.addView(svI, new FrameLayout.LayoutParams(M, M));
         grilla = new RecyclerView(this); grilla.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 3));
-        grilla.setPadding(dp(12), 0, dp(12), dp(12)); grilla.setClipToPadding(false);
+        grilla.setPadding(dp(8), 0, dp(8), dp(8)); grilla.setClipToPadding(false);
         caja.addView(grilla, new FrameLayout.LayoutParams(M, M));
         vacio = new TextView(this); vacio.setTextColor(Ui.SUAVE); vacio.setTextSize(15); vacio.setGravity(Gravity.CENTER); vacio.setPadding(dp(16), dp(24), dp(16), 0);
         caja.addView(vacio, new FrameLayout.LayoutParams(M, W));
@@ -279,6 +277,8 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             if (!busca && modo != VIVO) java.util.Collections.sort(con, (a, b) -> (b.sy > 0 ? b.sy : b.y) - (a.sy > 0 ? a.sy : a.y)); // lo mas nuevo primero
             resultados.addAll(con); resultados.addAll(sin);
         }
+        panelPoster = false;
+        for (Datos.Canal x : resultados) if (esVod(x)) { panelPoster = true; break; }
         vacio.setVisibility(!ficha && resultados.isEmpty() ? View.VISIBLE : View.GONE);
         vacio.setText(busca && q.length() < 2 ? "Escribe al menos 2 letras" : "Sin resultados");
         if (grilla.getAdapter() != null) grilla.getAdapter().notifyDataSetChanged();
@@ -306,17 +306,16 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
 
     private class Tarjetas extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return resultados.size(); }
-        @Override public int getItemViewType(int p) { return esVod(resultados.get(p)) ? 1 : 0; }
+        @Override public int getItemViewType(int p) { return panelPoster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, t == 1, anchoTarjeta);
-            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rp.setMargins(dp(4), dp(4), dp(4), dp(8)); tj.raiz.setLayoutParams(rp); tj.raiz.setTag(tj);
+            Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, t == 1, 0);
+            ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(4)); tj.raiz.setTag(tj);
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int p) {
             Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag(); final Datos.Canal x = resultados.get(p);
             tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
-            Ui.imagen(tj, x.l); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
+            Ui.imagen(tj, x.l, esVod(x)); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
             tj.raiz.setOnClickListener(v -> ponerTitulo(x));
         }
     }
@@ -627,20 +626,19 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         r.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @Override public int getItemCount() { return sim.size(); }
             @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-                Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, true);
-                RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(124), ViewGroup.LayoutParams.WRAP_CONTENT); rp.setMargins(0, 0, dp(8), 0);
-                tj.raiz.setLayoutParams(rp); tj.raiz.setTag(tj);
+                Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, true, Ui.ANCHO_CARTEL);
+                ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0); tj.raiz.setTag(tj);
                 return new RecyclerView.ViewHolder(tj.raiz) { };
             }
             @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
                 Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
                 final Datos.Canal x = sim.get(pos);
                 tj.nombre.setText(x.serie != null ? x.serie : x.t);
-                Ui.imagen(tj, x.l); Ui.progreso(tj, 0);
+                Ui.imagen(tj, x.l, true); Ui.progreso(tj, 0);
                 tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
             }
         });
-        col.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(236)));
+        col.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /** El capítulo que sigue: el primero con avance sin terminar, o el primero que no se ha visto. */

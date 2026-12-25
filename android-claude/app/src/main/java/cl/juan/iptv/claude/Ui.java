@@ -41,41 +41,52 @@ final class Ui {
     /** Tiene cartel o logo de verdad (una captura del video de archive.org no cuenta). */
     static boolean conPortada(String l) { return l != null && l.length() > 8 && !l.contains("archive.org/services/img"); }
 
-    /** Imagen de una tarjeta. En las verticales, una foto apaisada llena la tarjeta recortada en vez de quedar como una franja. */
-    static void imagen(final Tarjeta t, String url) {
-        t.imagen.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        final ViewGroup.LayoutParams p = t.imagen.getLayoutParams();
-        Imagenes.cargar(t.imagen, url, b -> t.imagen.setScaleType(p.height > p.width && b.getWidth() > b.getHeight() * 0.85f ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER));
+    /** Imagen que siempre conserva la misma proporcion (alto = ancho x r), sea cual sea la foto. */
+    static final class Portada extends ImageView {
+        private final float r;
+        Portada(Context c, float r) { super(c); this.r = r; }
+        @Override protected void onMeasure(int w, int h) { int a = MeasureSpec.getSize(w); setMeasuredDimension(a, Math.round(a * r)); }
     }
 
-    static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre; View barra; View barraFondo; }
+    /** Peliculas y series: la imagen llena la tarjeta. Canales: el logo entero, con aire alrededor. */
+    static void imagen(Tarjeta t, String url, boolean vod) {
+        t.imagen.setScaleType(vod ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+        int p = vod ? 0 : dp(t.raiz.getContext(), 12);
+        t.imagen.setPadding(p, p, p, p);
+        Imagenes.cargar(t.imagen, url);
+    }
 
-    /** Tarjeta de 150x100 con portada, título y barra de progreso. */
-    static Tarjeta tarjeta(Context c) { return tarjeta(c, false); }
+    static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre; View barraFondo; }
 
-    /** poster = true: tarjeta vertical de 112x168 para peliculas y series. */
-    static Tarjeta tarjeta(Context c, boolean poster) { return tarjeta(c, poster, poster ? 112 : 150); }
+    static final int ANCHO_CARTEL = 112, ANCHO_CANAL = 150;
 
-    /** Tarjeta de ancho w (dp): cartel 2:3 o logo 3:2. La cuadricula de 3 columnas del celular la usa para ajustarse al ancho. */
+    /**
+     * Tarjeta unica de toda la app: imagen de borde a borde (cartel 2:3 o canal 3:2) y titulo de dos lineas fijas, para que todas midan lo mismo.
+     * w en dp; 0 = ocupa el ancho de su columna.
+     */
     static Tarjeta tarjeta(Context c, boolean poster, int w) {
-        final int h = poster ? w * 3 / 2 : w * 2 / 3;
         Tarjeta t = new Tarjeta();
+        final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
         LinearLayout f = new LinearLayout(c);
-        f.setOrientation(LinearLayout.VERTICAL); f.setGravity(Gravity.CENTER_HORIZONTAL);
-        f.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6)); f.setFocusable(true); f.setClickable(true);
-        f.setBackground(fondo(c, false, 10));
-        t.imagen = new ImageView(c);
-        t.imagen.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        f.addView(t.imagen, new LinearLayout.LayoutParams(dp(c, w), dp(c, h)));
-        t.barraFondo = new View(c); t.barraFondo.setBackgroundColor(0x33FFFFFF);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(c, w), dp(c, 3));
-        bp.topMargin = dp(c, 3); f.addView(t.barraFondo, bp);
+        f.setOrientation(LinearLayout.VERTICAL); f.setFocusable(true); f.setClickable(true);
+        f.setBackground(fondo(c, false, 10)); f.setClipToOutline(true);
+        // La imagen tapa el fondo, asi que el foco del control se marca con un borde encima.
+        GradientDrawable borde = new GradientDrawable(); borde.setColor(0); borde.setCornerRadius(dp(c, 10)); borde.setStroke(dp(c, 3), ACENTO);
+        StateListDrawable foco = new StateListDrawable(); foco.addState(new int[]{android.R.attr.state_focused}, borde); foco.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0));
+        f.setForeground(foco);
+        android.widget.FrameLayout caja = new android.widget.FrameLayout(c);
+        t.imagen = new Portada(c, poster ? 1.5f : 2f / 3f);
+        caja.addView(t.imagen, new android.widget.FrameLayout.LayoutParams(M, W));
+        t.barraFondo = new View(c);
+        caja.addView(t.barraFondo, new android.widget.FrameLayout.LayoutParams(M, dp(c, 4), Gravity.BOTTOM));
+        f.addView(caja, new LinearLayout.LayoutParams(M, W));
         t.nombre = new TextView(c);
-        t.nombre.setTextColor(TEXTO); t.nombre.setTextSize(13); t.nombre.setMaxLines(2); t.nombre.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.nombre.setTextColor(TEXTO); t.nombre.setTextSize(12); t.nombre.setLines(2); t.nombre.setPadding(dp(c, 7), dp(c, 5), dp(c, 7), dp(c, 6));
         t.nombre.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        f.addView(t.nombre, new LinearLayout.LayoutParams(dp(c, w), ViewGroup.LayoutParams.WRAP_CONTENT));
+        f.addView(t.nombre, new LinearLayout.LayoutParams(M, W));
         t.raiz = f;
-        conFoco(f, 1.08f);
+        f.setLayoutParams(new androidx.recyclerview.widget.RecyclerView.LayoutParams(w > 0 ? dp(c, w) : M, W));
+        conFoco(f, 1.06f);
         return t;
     }
 
