@@ -342,6 +342,10 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Nu.reproduccion.mecanismos.length === 3 && Nu.reproduccion.mecanismos[0].id === 'media3' && Nu.reproduccion.cambiarSiFalla === true, 'nucleo: mecanismos de reproduccion con orden y cambio si falla')
   const Rm = require('./retro.cjs')
   ok(Rm.sanear({ u: 'http://a.io/x', e: 'ok', m: 'media3' }, 1e12).m === 'media3' && Rm.sanear({ u: 'http://a.io/x', e: 'ok', m: 'otro' }, 1e12).m === undefined, 'retro: acepta mecanismo conocido y descarta el desconocido')
+  const Mm = require('./retro.cjs').mejorMecanismo
+  ok(Mm(null, 0) === null && Mm({ webview: { ok: 3, mal: 0 }, media3: { ok: 1, mal: 0 } }, 0) === 'media3', 'mecanismo: sin datos null; entre los que funcionan gana el de mayor calidad')
+  ok(Mm({ media3: { ok: 1, mal: 3 }, webview: { ok: 2, mal: 0 } }, 0) === 'webview' && Mm({ webview: { ok: 5, mal: 0 } }, 1) === null, 'mecanismo: el que falla baja; webview no vale para canales sin IDR')
+  ok(Mm({ media3: { ok: 0, mal: 3 }, vlc: { ok: 0, mal: 1 } }, 1) === 'vlc', 'mecanismo: si ninguno tiene exito se evita el que falla de verdad')
   ok(Nu.motores.length === 7 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
   const Rt = require('./retro.cjs'), TR = 1e12
   ok(Rt.sanear({ u: 'http://x.io/a.m3u8', e: 'falla', t: TR }, TR) && !Rt.sanear({ u: 'javascript:x', e: 'falla' }, TR) && !Rt.sanear({ u: 'http://x.io/a', e: 'raro' }, TR), 'retro: solo acepta eventos validos')

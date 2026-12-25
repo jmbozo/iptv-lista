@@ -14,6 +14,7 @@ function armar(datos) {
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y
     if (x.d) o.d = 1
+    if (x.appMec) o.mp = x.appMec // mecanismo que aprendio el cerebro para este canal (solo si hay datos)
     items.push(o)
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a
   })

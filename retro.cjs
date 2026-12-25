@@ -26,27 +26,48 @@ function parsear(texto, ahora, ventanaH = 72) {
     const r = mapa.get(ev.u) || { ok: 0, mal: 0, t: 0 }
     if (ev.e === 'ok') r.ok++; else r.mal++
     r.t = Math.max(r.t, ev.t)
+    if (/^(media3|vlc|webview)$/.test(ev.m || '')) { r.m = r.m || {}; const q = r.m[ev.m] || (r.m[ev.m] = { ok: 0, mal: 0 }); if (ev.e === 'ok') q.ok++; else q.mal++ }
     mapa.set(ev.u, r)
   }
   return mapa
 }
 
+// Mecanismo de reproduccion que conviene a un canal. Orden de calidad: Media3, WebView, VLC (sin IDR: Media3, VLC; WebView no sirve).
+// Gana el de mayor calidad entre los que funcionan (algun ok y sin falla real). Sin datos devuelve null (la app usa el orden base).
+// Los datos viejos salen de la ventana de 72 h, asi que el de mayor calidad se vuelve a probar solo.
+const ORDEN = ['media3', 'webview', 'vlc'], ORDEN_SIN_IDR = ['media3', 'vlc']
+function mejorMecanismo(m, sinIdr) {
+  if (!m) return null
+  const orden = sinIdr ? ORDEN_SIN_IDR : ORDEN
+  const falla = q => q.mal >= 2 && q.mal > q.ok
+  const sirve = orden.filter(id => m[id] && m[id].ok >= 1 && !falla(m[id]))
+  if (sirve.length) return sirve[0]
+  const noFalla = orden.filter(id => !(m[id] && falla(m[id])))
+  return m && Object.keys(m).some(id => orden.includes(id)) && noFalla.length ? noFalla[0] : null
+}
+
 // Marca en cada enlace lo que dijeron las apps. Falla real: al menos 2 malos y mas malos que buenos.
 function aplicar(items, mapa) {
-  let eventos = 0, fallando = 0, conocidos = 0
-  for (const it of Object.values(items)) { if (it.appMal !== undefined || it.appFalla) { delete it.appOk; delete it.appMal; delete it.appFalla } }
+  let eventos = 0, fallando = 0, conocidos = 0, aprendidos = 0
+  const mecanismos = {}
+  for (const it of Object.values(items)) { if (it.appMal !== undefined || it.appFalla || it.appMec) { delete it.appOk; delete it.appMal; delete it.appFalla; delete it.appMec } }
   for (const [u, r] of mapa) {
     eventos += r.ok + r.mal
     const it = items[u]; if (!it) continue
     conocidos++
     it.appOk = r.ok; it.appMal = r.mal
     if (r.mal >= 2 && r.mal > r.ok) { it.appFalla = 1; fallando++ }
+    if (r.m) {
+      for (const [id, q] of Object.entries(r.m)) { const a = mecanismos[id] || (mecanismos[id] = { ok: 0, mal: 0 }); a.ok += q.ok; a.mal += q.mal }
+      const mp = mejorMecanismo(r.m, it.d)
+      if (mp) { it.appMec = mp; aprendidos++ }
+    }
   }
-  return { eventos, enlaces: mapa.size, conocidos, fallando }
+  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos }
 }
 
 // Descarta lo viejo (para que el archivo no crezca sin fin). Devuelve el texto nuevo.
 function recortar(texto, ahora, dias = 7) {
   return String(texto || '').split('\n').filter(ln => { try { return JSON.parse(ln).t > ahora - dias * 24 * HORA } catch { return false } }).join('\n') + '\n'
 }
-module.exports = { sanear, parsear, aplicar, recortar, EVENTOS }
+module.exports = { mejorMecanismo, sanear, parsear, aplicar, recortar, EVENTOS }
