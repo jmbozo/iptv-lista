@@ -492,8 +492,8 @@ public class MainActivity extends Activity {
             Fila fila = filas.get(pos - (destacado != null ? 1 : 0));
             LinearLayout f = (LinearLayout) h.itemView;
             LinearLayout cabF = (LinearLayout) f.getChildAt(0);
-            ((TextView) cabF.getChildAt(0)).setText(fila.titulo);
-            View vt = cabF.getChildAt(1);
+            ((TextView) cabF.getChildAt(1)).setText(fila.titulo); // 0 = tira de barras, 1 = titulo, 2 = Ver todo
+            View vt = cabF.getChildAt(2);
             vt.setVisibility(fila.fuente != null ? View.VISIBLE : View.GONE);
             vt.setOnClickListener(x -> verTodo(fila));
             ((RecyclerView) f.getChildAt(1)).setAdapter(new TarjetasAdapter(fila.items, fila.poster));
