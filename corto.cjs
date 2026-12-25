@@ -4,6 +4,8 @@
 // Funciones puras; escribir a disco lo hace el generador.
 'use strict'
 const Cat = require('./categorias.cjs')
+// Servidores de imagenes que mandan de http a https: Android no sigue ese salto y la imagen no aparece (medido 25-12-2026).
+const SOLO_HTTPS = /^http:\/\/((?:[\w.-]+\.)?(?:acsta\.net|allocine\.fr|postimg\.cc|imgur\.com|gkpb\.com\.br|m3u\.cl|jn19television\.com)\/)/i
 function armar(datos) {
   const Tit = require('./titulos.cjs'), cats = [], idx = new Map(), items = [], resp = {}
   let limpios = 0
@@ -14,7 +16,7 @@ function armar(datos) {
     const o = { i, t: x.t, u: x.u, k: idx.get(c) }
     const tp = Cat.tipo(x, gs) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
     const lim = Tit.limpiar(x.t, tp === 'pelicula' ? 'p' : tp === 'serie' ? 's' : 'v', x.y); const ver = tp === 'pelicula' ? Tit.escribir(x.te || lim) : tp === 'serie' ? Tit.escribir(lim) : lim; if (ver !== x.t) { o.t = ver; limpios++ } // titulo legible; el original sigue en catalogo.json
-    if (x.l) o.l = x.l
+    if (x.l) o.l = x.l.replace(SOLO_HTTPS, 'https://$1')
     if (x.f) o.f = x.f
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y

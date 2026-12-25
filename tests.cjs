@@ -437,6 +437,7 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Object.keys(g.c).join() === 'a' && g.p[g.c.a].length === 2 && g.p[g.c.a][0][2] === 'Noticias & más', 'guia: solo el canal del mismo pais, sin programas pasados')
   ok(Gu.clave('Canal 5') === '' && Gu.minuto('20261225200000 -0300') === Date.UTC(2026, 11, 25, 23) / 60000, 'guia: nombre ambiguo no se adivina y la zona horaria se respeta')
 }
+ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.web.img3.acsta.net/a.jpg' }, { t: 'B', u: 'http://a/2.mp4', l: 'http://otro.net/a.jpg' }]).corto.items.map(o => o.l).join() === 'https://es.web.img3.acsta.net/a.jpg,http://otro.net/a.jpg', 'corto: imagenes en https cuando el servidor lo exige')
 // Idioma y escritura de titulos (25-12-2026)
 {
   const Ti = require('./titulos.cjs'), Pt3 = require('./portadas.cjs')
