@@ -32,6 +32,17 @@ function agrupar(motores) {
   })
 }
 
+// Metas: apertura < 2 s, primer cuadro p50 < 3 s (p95 < 8 s), exito a 30 s >= 98 %, canales con respaldo >= 80 %.
+function metricas(r, c) {
+  const a = r.apps || {}
+  const respPct = c.total ? Math.round(100 * (c.conRespaldo || 0) / c.total) : null
+  return {
+    aperturaMs: a.aperturaP50 == null ? null : a.aperturaP50, primerCuadroMs: a.primerCuadroP50 == null ? null : a.primerCuadroP50, primerCuadroP95Ms: a.primerCuadroP95 == null ? null : a.primerCuadroP95,
+    exitoPct: a.exitoPct == null ? null : a.exitoPct, respaldoPct: respPct, eventos: a.eventos || 0,
+    metas: { aperturaMs: 2000, primerCuadroMs: 3000, primerCuadroP95Ms: 8000, exitoPct: 98, respaldoPct: 80 }
+  }
+}
+
 function armar({ informe, corto, respaldos, ahora }) {
   const r = informe || {}, c = r.canales || {}, cer = r.cerebro || {}
   const sCorto = JSON.stringify(corto), sResp = JSON.stringify(respaldos)
@@ -59,7 +70,9 @@ function armar({ informe, corto, respaldos, ahora }) {
     reproduccion: Object.assign({ mecanismos: MECANISMOS, cambiarSiFalla: true, reportarMecanismo: true }, REPRODUCCION),
     diagnostico: { validos: r.validos || 0, duracionSeg: dur, fases: r.fases || null, alertas: (cer.diagnostico || []).filter(d => d.nivel !== 'ok').map(d => d.texto), calidadAlerta: !!(r.controlCalidad && r.controlCalidad.alerta) },
     motores,
-    familias: agrupar(motores)
+    familias: agrupar(motores),
+    // Los 4 numeros que dicen si el sistema esta al nivel. null = todavia sin datos de las apps.
+    metricas: metricas(r, c)
   }
 }
 function escribir(informe, datos, dir) {
@@ -73,6 +86,8 @@ function escribir(informe, datos, dir) {
     n.motores.push({ id: 'guardian', nombre: 'Guardián', estado: g.fallosSeguidos >= 2 ? 'aviso' : 'ok', dato: g.fallosSeguidos ? g.fallosSeguidos + ' rondas seguidas con fallo' : 'sin fallos' + (g.ultimoOk ? ', última ronda ok ' + g.ultimoOk : '') })
   } catch {}
   n.familias = agrupar(n.motores)
+  // Reversion: si el exito de las apps cae tras una revision nueva, las apps vuelven a la estable.
+  try { require('./revision.cjs').aplicar(n, k, dir, informe) } catch (e) { console.error('Aviso: revision del catalogo no evaluada: ' + (e && e.message)) }
   fs.writeFileSync(dir + '/nucleo.json', JSON.stringify(n))
   return n
 }

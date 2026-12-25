@@ -339,6 +339,17 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
     const Id = require('./identidad.cjs'); const its = [{ sn: 'CHAINSAW MAN' }, { sn: 'Chainsaw Man' }, { sn: 'Chainsaw Man' }, { sn: 'Pucca' }, { sn: 'Pucca - Temporada 1' }, { sn: '17 Serial Experiments Lain Latino' }, { sn: 'Chernobyl T1' }]; Id.unificar(its)
     ok(its[0].sn === 'Chainsaw Man' && its[3].sn === its[4].sn && its[5].sn === 'Serial Experiments Lain' && its[6].sn === 'Chernobyl', 'identidad: une mayusculas, prefijos de tema y nombres con prefijo comun') }
   ok(Nu.motores.length === 11 && Nu.motores.some(m => m.id === 'buscador') && Nu.motores.some(m => m.id === 'portadas') && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
+  { const Rv = require('./revision.cjs'), H = 3600000; let r = Rv.decidir(null, 'A', null, 0, 0)
+    ok(r.accion === 'promover' && r.est.estable.rev === 'A', 'revision: la primera revision queda como estable')
+    r = Rv.decidir(r.est, 'B', null, 0, H); ok(r.accion === 'mantener', 'revision: sin datos de apps no se juzga')
+    r = Rv.decidir(r.est, 'B', 70, 100, 2 * H); ok(r.accion === 'vigilar' && r.est.malas === 1, 'revision: una caida se vigila')
+    r = Rv.decidir(r.est, 'C', 65, 100, 3 * H); ok(r.accion === 'revertir' && r.est.revirtiendo, 'revision: dos caidas seguidas revierten')
+    r = Rv.decidir(r.est, 'D', 95, 100, 4 * H); ok(r.accion === 'liberar' && !r.est.revirtiendo, 'revision: al recuperarse se libera')
+    r = Rv.decidir(r.est, 'E', 96, 100, 8 * H); ok(r.accion === 'promover' && r.est.estable.rev === 'E', 'revision: una revision buena pasa a estable pasadas 6 h')
+    const Rt2 = require('./retro.cjs'), ahora = Date.now(), tx = [{ t: ahora, u: 'http://ejemplo.cl/canal1', e: 'abre', ms: 1500 }, { t: ahora, u: 'http://ejemplo.cl/canal1', e: 'abre', ms: 2500 }, { t: ahora, u: 'http://ejemplo.cl/canal1', e: 'ok', m: 'media3', ms: 900 }].map(x => JSON.stringify(Rt2.sanear(x, ahora))).join('\n')
+    const ap = Rt2.aplicar({ 'http://ejemplo.cl/canal1': { u: 'http://ejemplo.cl/canal1' } }, Rt2.parsear(tx, ahora))
+    ok(ap.aperturaP50 === 2500 && ap.aperturas === 2 && ap.eventos === 1 && Rt2.sanear({ t: ahora, u: 'http://ejemplo.cl/canal1', e: 'abre' }, ahora) === null, 'retro: eventos abre dan la apertura sin contarse como reproduccion') }
+  ok(Nu.metricas && Nu.metricas.metas.exitoPct === 98 && Nu.metricas.exitoPct === null, 'nucleo: 4 metricas con metas; sin datos de apps quedan en null')
   ok(Nu.familias.length === 6 && Nu.motores.every(m => m.familia) && Nu.familias.find(f => f.id === 'enriquecimiento').motores.slice().sort().join() === 'anios,portadas' && Nu.familias.find(f => f.id === 'fuentes').estado === 'aviso', 'nucleo: motores agrupados en 6 familias con estado')
   const Rt = require('./retro.cjs'), TR = 1e12
   ok(Rt.sanear({ u: 'http://x.io/a.m3u8', e: 'falla', t: TR }, TR) && !Rt.sanear({ u: 'javascript:x', e: 'falla' }, TR) && !Rt.sanear({ u: 'http://x.io/a', e: 'raro' }, TR), 'retro: solo acepta eventos validos')

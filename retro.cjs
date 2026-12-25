@@ -3,7 +3,7 @@
 // Evento: { t: epoch ms, u: url del enlace, e: 'ok' | 'falla' | 'estanca' | 'decodifica' }
 'use strict'
 const HORA = 3600000
-const EVENTOS = new Set(['ok', 'falla', 'estanca', 'decodifica'])
+const EVENTOS = new Set(['ok', 'falla', 'estanca', 'decodifica', 'abre']) // abre: la app mostro su primera pantalla (ms = tiempo de apertura); u = cualquier enlace del catalogo
 
 // Valida un evento recibido de la red: devuelve la linea limpia o null.
 function sanear(ev, ahora) {
@@ -15,17 +15,20 @@ function sanear(ev, ahora) {
   const m = /^(media3|vlc|webview)$/.test(String(ev.m || '')) ? String(ev.m) : undefined // mecanismo de reproduccion usado (opcional)
   const o = m ? { t: Math.round(t), u, e, m } : { t: Math.round(t), u, e }
   const ms = Number(ev.ms) // tiempo hasta el primer cuadro de video (solo en eventos ok)
-  if (e === 'ok' && Number.isFinite(ms) && ms >= 50 && ms <= 120000) o.ms = Math.round(ms)
+  if ((e === 'ok' || e === 'abre') && Number.isFinite(ms) && ms >= 50 && ms <= 120000) o.ms = Math.round(ms)
+  if (e === 'abre' && !o.ms) return null
   return o
 }
 
 // Texto JSONL -> Map url -> { ok, mal, t } dentro de la ventana (horas).
 function parsear(texto, ahora, ventanaH = 72) {
   const mapa = new Map()
+  mapa.aperturas = [] // tiempos de apertura de la app (ms)
   for (const ln of String(texto || '').split('\n')) {
     if (!ln.trim()) continue
     let ev; try { ev = JSON.parse(ln) } catch { continue }
     if (!ev || !EVENTOS.has(ev.e) || !ev.u || !(ev.t > ahora - ventanaH * HORA) || ev.t > ahora + HORA) continue
+    if (ev.e === 'abre') { if (ev.ms > 0) mapa.aperturas.push(ev.ms); continue }
     const r = mapa.get(ev.u) || { ok: 0, mal: 0, t: 0 }
     if (ev.e === 'ok') { r.ok++; if (ev.ms > 0) (r.ms = r.ms || []).push(ev.ms) } else r.mal++
     r.t = Math.max(r.t, ev.t)
@@ -72,7 +75,9 @@ function aplicar(items, mapa) {
   const pct = p => tiempos.length ? tiempos[Math.min(tiempos.length - 1, Math.floor(p * tiempos.length))] : null
   const reproducciones = Object.values(mecanismos).reduce((s, q) => s + q.ok + q.mal, 0)
   const exito = reproducciones ? Math.round(100 * Object.values(mecanismos).reduce((s, q) => s + q.ok, 0) / reproducciones) : null
-  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos, primerCuadroP50: pct(0.5), primerCuadroP95: pct(0.95), exitoPct: exito }
+  const ap = (mapa.aperturas || []).slice().sort((a, b) => a - b)
+  const pa = p => ap.length ? ap[Math.min(ap.length - 1, Math.floor(p * ap.length))] : null
+  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos, primerCuadroP50: pct(0.5), primerCuadroP95: pct(0.95), exitoPct: exito, aperturaP50: pa(0.5), aperturaP95: pa(0.95), aperturas: ap.length }
 }
 
 // Descarta lo viejo (para que el archivo no crezca sin fin). Devuelve el texto nuevo.

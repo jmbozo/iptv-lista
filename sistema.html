@@ -124,6 +124,7 @@ details summary{cursor:pointer;font:700 15px var(--display)}
   .pasos h3{margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){.barra i{transition:none}}
+.tablero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.tablero .cel{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--linea,#333);border-radius:8px}.tablero .cel b{font-size:1.35em}.tablero .cel small{opacity:.7}
 </style>
 </head>
 <body>
@@ -302,7 +303,11 @@ async function pintarNucleo(){
     var pm=function(m){return '<li><span class="punto '+(niv[m.estado]||'espera')+'"></span><span><b>'+esc(m.nombre)+':</b> '+esc(m.dato)+'</span></li>'};
     var li=(n.familias&&n.familias.length)?n.familias.map(function(f){var ms=(n.motores||[]).filter(function(m){return m.familia===f.id});return ms.length?'<li class="fam"><span class="punto '+(niv[f.estado]||'espera')+'"></span><span><b>'+esc(f.nombre)+'</b></span></li>'+ms.map(pm).join(''):''}).join(''):(n.motores||[]).map(pm).join('');
     var fs=n.diagnostico&&n.diagnostico.fases,fl=fs?Object.keys(fs).map(function(k){return esc(k)+' '+esc(fs[k])+' s'}).join(' · '):'sin medir todavía';
-    $('nucleo').innerHTML='<div class="cer"><div><h3>Motores</h3><ul>'+li+'</ul></div><div><h3>Para las apps</h3><ul><li><span class="punto ok"></span><span>Revisión del catálogo <b>'+esc(n.catalogo.rev)+'</b>: '+fmt(n.catalogo.items)+' entradas, '+fmt(n.catalogo.conRespaldo)+' con respaldo</span></li><li><span class="punto ok"></span><span>Las apps preguntan cada <b>'+esc(n.sync.revisarCadaMin)+'</b> min</span></li><li><span class="punto espera"></span><span>Tiempo por fase: '+fl+'</span></li></ul></div></div>';
+    var mt=n.metricas||{},mm=mt.metas||{};
+    var cel=function(nom,val,meta,mayor,fmtv){var sd=val==null,ok=!sd&&(mayor?val>=meta:val<=meta);return '<div class="cel"><span class="punto '+(sd?'espera':ok?'ok':'aviso')+'"></span><b>'+(sd?'sin datos':fmtv(val))+'</b><small>'+esc(nom)+' (meta '+fmtv(meta)+')</small></div>'};
+    var sg=function(v){return (v/1000).toFixed(1).replace('.',',')+' s'},pc=function(v){return v+' %'};
+    var tab='<div class="tablero">'+cel('Apertura de la app',mt.aperturaMs,mm.aperturaMs,false,sg)+cel('Primer cuadro',mt.primerCuadroMs,mm.primerCuadroMs,false,sg)+cel('Éxito a 30 s',mt.exitoPct,mm.exitoPct,true,pc)+cel('Canales con respaldo',mt.respaldoPct,mm.respaldoPct,true,pc)+'</div>'+(n.revision?'<p class="vacio">Catálogo: '+(n.revision.estado==='revertida'?'las apps usan la revisión estable '+esc(n.revision.estable)+' ('+esc(n.revision.motivo)+')':n.revision.estado==='vigilando'?'se vigila la revisión nueva ('+esc(n.revision.motivo)+')':'revisión '+esc(n.revision.actual)+' en uso')+'.</p>':'');
+    $('nucleo').innerHTML=tab+'<div class="cer"><div><h3>Motores</h3><ul>'+li+'</ul></div><div><h3>Para las apps</h3><ul><li><span class="punto ok"></span><span>Revisión del catálogo <b>'+esc(n.catalogo.rev)+'</b>: '+fmt(n.catalogo.items)+' entradas, '+fmt(n.catalogo.conRespaldo)+' con respaldo</span></li><li><span class="punto ok"></span><span>Las apps preguntan cada <b>'+esc(n.sync.revisarCadaMin)+'</b> min</span></li><li><span class="punto espera"></span><span>Tiempo por fase: '+fl+'</span></li></ul></div></div>';
   }catch(e){}
 }
 async function leerEstado(forzar){

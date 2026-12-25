@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final long t0 = android.os.SystemClock.elapsedRealtime();
         datos = new Datos(this);
         local = new Local(this);
         ancho = getResources().getConfiguration().screenWidthDp >= 840;
@@ -141,6 +142,10 @@ public class MainActivity extends Activity {
         if (datos.cargarLocal()) { estado.setText(datos.canales.size() + " canales"); }
         else { estado.setText("Descargando catálogo…"); esqueleto(); }
         elegir(INICIO);
+        // Mide la apertura (de onCreate a la primera pantalla con canales) y la reporta; es una de las 4 metricas del nucleo.
+        getWindow().getDecorView().post(() -> {
+            if (!datos.canales.isEmpty()) Reporte.de(this, datos).add(datos.canales.get(0).u, "abre", null, android.os.SystemClock.elapsedRealtime() - t0);
+        });
         sincronizar();
     }
 

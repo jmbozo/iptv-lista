@@ -38,7 +38,7 @@ final class Reporte {
         hilo.execute(() -> {
             try {
                 JSONObject o = new JSONObject();
-                o.put("u", url); o.put("e", e); o.put("t", System.currentTimeMillis()); o.put("m", m); if (ms > 0 && "ok".equals(e)) o.put("ms", ms);
+                o.put("u", url); o.put("e", e); o.put("t", System.currentTimeMillis()); o.put("m", m); if (ms > 0 && ("ok".equals(e) || "abre".equals(e))) o.put("ms", ms);
                 synchronized (Reporte.this) {
                     List<String> l = leer();
                     l.add(o.toString());
