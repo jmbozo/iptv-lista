@@ -15,12 +15,18 @@ import android.widget.TextView;
 import androidx.media3.cast.CastPlayer;
 import androidx.media3.cast.SessionAvailabilityListener;
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.MimeTypes;
 import androidx.mediarouter.app.MediaRouteButton;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.TrackSelectionParameters;
+import androidx.media3.common.Tracks;
+import android.app.AlertDialog;
+import java.util.Locale;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -45,6 +51,8 @@ import java.util.concurrent.Executors;
 public class PlayerActivity extends FragmentActivity {
     private static final String MECANISMO = "media3";
     private ExoPlayer jugador;
+    private TextView btnPistas;      // "Audio y subtitulos": aparece solo si el video trae mas de un audio o subtitulos
+    private boolean autoAplicado = false;
     private CastPlayer cast;          // Chromecast (null si el equipo no tiene Google Play Services)
     private boolean remoto = false;   // true mientras se transmite al Chromecast
     private PlayerView vista;
@@ -106,10 +114,19 @@ public class PlayerActivity extends FragmentActivity {
         lp.setMargins(24, 24, 24, 24);
         raiz.addView(aviso, lp);
         iniciarCast(raiz);
+        btnPistas = new TextView(this);
+        btnPistas.setText("Audio y subtítulos"); btnPistas.setTextColor(Color.WHITE); btnPistas.setTextSize(13); btnPistas.setBackgroundColor(0x99000000);
+        btnPistas.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8)); btnPistas.setFocusable(true); btnPistas.setClickable(true);
+        btnPistas.setVisibility(View.GONE); btnPistas.setOnClickListener(x -> menuPistas());
+        FrameLayout.LayoutParams bpp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+        bpp.setMargins(0, Ui.dp(this, 18), Ui.dp(this, 70), 0);
+        raiz.addView(btnPistas, bpp);
         setContentView(raiz);
         mostrar(titulo, 4000);
 
         jugador = new ExoPlayer.Builder(this).build();
+        aplicarPreferencias();
+        jugador.addListener(new Player.Listener() { @Override public void onTracksChanged(Tracks t) { pistasListas(t); } });
         vista.setPlayer(remoto && cast != null ? cast : jugador); // si ya habia una sesion de Chromecast, los controles van al Chromecast
         jugador.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int estado) {
@@ -139,6 +156,75 @@ public class PlayerActivity extends FragmentActivity {
             final List<String> r = datos.respaldosDe(id);
             ui.post(() -> { for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); });
         });
+    }
+
+    // ---- Audio y subtitulos ----
+    private static boolean esEs(String l) { return l != null && (l.toLowerCase(Locale.ROOT).startsWith("es") || l.toLowerCase(Locale.ROOT).startsWith("spa")); }
+
+    /** Audio en español (latino primero) por defecto; subtitulos apagados salvo que el usuario los haya pedido antes. */
+    private void aplicarPreferencias() {
+        String a = local.pref("audio");
+        TrackSelectionParameters.Builder p = jugador.getTrackSelectionParameters().buildUpon()
+                .setPreferredTextLanguage("es")
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !"on".equals(local.pref("texto")));
+        if (a != null) p.setPreferredAudioLanguages(a, "es-419", "es", "spa"); else p.setPreferredAudioLanguages("es-419", "es", "spa");
+        jugador.setTrackSelectionParameters(p.build());
+    }
+
+    /** Llegan las pistas del video: muestra el boton si hay que elegir y, sin eleccion previa, activa subtitulos en español cuando el audio no lo esta. */
+    private void pistasListas(Tracks t) {
+        int audios = 0, textos = 0; boolean audioEs = false, textoEs = false;
+        for (Tracks.Group g : t.getGroups()) {
+            for (int i = 0; i < g.length; i++) {
+                String l = g.getTrackFormat(i).language;
+                if (g.getType() == C.TRACK_TYPE_AUDIO) { audios++; if (esEs(l)) audioEs = true; }
+                else if (g.getType() == C.TRACK_TYPE_TEXT) { textos++; if (esEs(l)) textoEs = true; }
+            }
+        }
+        if (btnPistas != null) btnPistas.setVisibility(!remoto && (audios > 1 || textos > 0) ? View.VISIBLE : View.GONE);
+        if (!autoAplicado && (audios > 0 || textos > 0)) {
+            autoAplicado = true;
+            if (local.pref("texto") == null && !audioEs && textoEs) jugador.setTrackSelectionParameters(jugador.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build());
+        }
+    }
+
+    private String nombrePista(Format f, int n) {
+        String nom = null;
+        if (f.language != null && !f.language.equals("und")) nom = Locale.forLanguageTag(f.language).getDisplayName(new Locale("es"));
+        if (nom == null || nom.isEmpty()) nom = f.label != null ? f.label : "Pista " + n;
+        else if (f.label != null && !f.label.equalsIgnoreCase(nom)) nom += " (" + f.label + ")";
+        return nom.substring(0, 1).toUpperCase(Locale.ROOT) + nom.substring(1);
+    }
+
+    private void menuPistas() {
+        new AlertDialog.Builder(this).setItems(new String[]{"Audio", "Subtítulos"}, (d, w) -> elegirPista(w == 0 ? C.TRACK_TYPE_AUDIO : C.TRACK_TYPE_TEXT)).show();
+    }
+
+    private void elegirPista(final int tipo) {
+        if (jugador == null) return;
+        final List<Tracks.Group> grupos = new ArrayList<>(); final List<Integer> idxs = new ArrayList<>(); final List<String> nombres = new ArrayList<>();
+        if (tipo == C.TRACK_TYPE_TEXT) { nombres.add("Sin subtítulos"); grupos.add(null); idxs.add(-1); }
+        int n = 0, sel = tipo == C.TRACK_TYPE_TEXT ? 0 : -1;
+        for (Tracks.Group g : jugador.getCurrentTracks().getGroups()) {
+            if (g.getType() != tipo) continue;
+            for (int i = 0; i < g.length; i++) {
+                n++; grupos.add(g); idxs.add(i); nombres.add(nombrePista(g.getTrackFormat(i), n));
+                if (g.isTrackSelected(i)) sel = grupos.size() - 1;
+            }
+        }
+        if (nombres.size() <= (tipo == C.TRACK_TYPE_TEXT ? 1 : 0)) { mostrar(tipo == C.TRACK_TYPE_TEXT ? "Este video no trae subtítulos" : "Este video trae un solo audio", 3000); return; }
+        new AlertDialog.Builder(this).setTitle(tipo == C.TRACK_TYPE_TEXT ? "Subtítulos" : "Audio")
+            .setSingleChoiceItems(nombres.toArray(new String[0]), sel, (d, w) -> {
+                TrackSelectionParameters.Builder p = jugador.getTrackSelectionParameters().buildUpon();
+                if (grupos.get(w) == null) { p.clearOverridesOfType(tipo).setTrackTypeDisabled(tipo, true); local.pref("texto", "off"); }
+                else {
+                    p.setTrackTypeDisabled(tipo, false).setOverrideForType(new TrackSelectionOverride(grupos.get(w).getMediaTrackGroup(), idxs.get(w)));
+                    String l = grupos.get(w).getTrackFormat(idxs.get(w)).language;
+                    if (tipo == C.TRACK_TYPE_AUDIO) { if (l != null && !l.equals("und")) local.pref("audio", l); } else local.pref("texto", "on");
+                }
+                jugador.setTrackSelectionParameters(p.build());
+                d.dismiss();
+            }).show();
     }
 
     // ---- Chromecast ----
@@ -175,6 +261,7 @@ public class PlayerActivity extends FragmentActivity {
         long pos = vod ? jugador.getCurrentPosition() : C.TIME_UNSET;
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         remoto = true;
+        if (btnPistas != null) btnPistas.setVisibility(View.GONE);
         jugador.pause();
         vista.setPlayer(cast);
         enviarACast(pos);
@@ -186,6 +273,7 @@ public class PlayerActivity extends FragmentActivity {
         long pos = vod && cast != null ? cast.getCurrentPosition() : C.TIME_UNSET;
         remoto = false;
         vista.setPlayer(jugador);
+        pistasListas(jugador.getCurrentTracks());
         retomado = true;
         reproducir();
         if (pos != C.TIME_UNSET && pos > 0) jugador.seekTo(pos);
@@ -240,6 +328,7 @@ public class PlayerActivity extends FragmentActivity {
     private void reproducir() {
         if (jugador == null) return;
         if (remoto) { enviarACast(C.TIME_UNSET); return; }
+        autoAplicado = false;
         String u = fuentes.get(idx);
         MediaItem item = MediaItem.fromUri(u);
         MediaSource ms;

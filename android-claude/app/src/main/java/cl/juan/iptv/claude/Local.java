@@ -17,6 +17,10 @@ final class Local {
 
     Local(Context c) { sp = c.getApplicationContext().getSharedPreferences("local", Context.MODE_PRIVATE); }
 
+    /** Preferencias simples (idioma de audio, subtitulos). */
+    String pref(String k) { return sp.getString("pref_" + k, null); }
+    void pref(String k, String v) { sp.edit().putString("pref_" + k, v).apply(); }
+
     boolean esFavorito(int i) { return sp.getStringSet("fav", new HashSet<String>()).contains(String.valueOf(i)); }
 
     /** Devuelve true si quedó como favorito. */
