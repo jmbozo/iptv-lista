@@ -1,6 +1,5 @@
 package cl.juan.iptv.claude;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -41,7 +40,7 @@ import java.util.Set;
 import java.util.List;
 
 /** Ficha de una película o serie: portada, datos, Ver o Continuar, favorito y, en series, la lista de capítulos con su avance. */
-public class DetalleActivity extends Activity {
+public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private Datos datos;
     private Local local;
     private int id;
@@ -55,6 +54,17 @@ public class DetalleActivity extends Activity {
     private TextView barraTit, barraEst;
     private ImageView btnFav;
     private boolean pistasListas = false;
+    // Panel junto al video: ficha del titulo, o catalogo y busqueda sin dejar de ver.
+    private static final int FICHA = 0, PELIS = 1, SERIES = 2, VIVO = 3;
+    private static final String[] PESTANAS = {"Ficha", "Películas", "Series", "En vivo"};
+    private LinearLayout panel, pestanas;
+    private android.widget.EditText buscar;
+    private RecyclerView grilla;
+    private TextView vacio;
+    private int modo = FICHA, anchoTarjeta = 100;
+    private final List<Datos.Canal> resultados = new ArrayList<>();
+    private androidx.media3.cast.CastPlayer cast; // null si el equipo no tiene Google Play Services
+    private boolean remoto = false;               // true mientras se ve en el Chromecast
     private Reporte reporte;
     private Datos.Canal actual;
     private final List<String> fuentes = new ArrayList<>();
@@ -66,7 +76,7 @@ public class DetalleActivity extends Activity {
     private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); };
     private final Runnable marcarEstancado = () -> { if (idx < fuentes.size()) reporte.add(fuentes.get(idx), "estanca", "media3"); siguienteFuente(); };
     private final Runnable guardar = new Runnable() { @Override public void run() {
-        if (jugador != null && actual != null) { long dur = jugador.getDuration(), p = jugador.getCurrentPosition(); if (dur > 0) local.guardarProgreso(actual.i, p, dur); ui.postDelayed(this, 10_000); }
+        if (jugador != null && actual != null) { guardarAhora(); ui.postDelayed(this, 10_000); }
     } };
 
     private int dp(float v) { return Ui.dp(this, v); }
@@ -88,19 +98,29 @@ public class DetalleActivity extends Activity {
         super.onResume(); armar();
         if (inline && volviendo && jugador != null) { // vuelve de pantalla completa: sigue donde quedo (o en el capitulo al que paso)
             volviendo = false;
+            tomarCast();
+            remoto = cast != null && cast.isCastSessionAvailable();
+            vista.setPlayer(remoto ? cast : jugador);
             List<Integer> rec = local.recientes();
             Datos.Canal n = !rec.isEmpty() ? datos.porId(rec.get(0)) : null;
-            reproducirAqui(n != null && actual != null && n.serie != null && n.serie.equals(actual.serie) ? n : actual);
-        } else if (inline && jugador != null && actual != null) jugador.play();
+            Datos.Canal sigue = n != null && actual != null && n.serie != null && n.serie.equals(actual.serie) ? n : actual;
+            if (remoto && cast.getMediaItemCount() > 0) { actual = sigue; rotular(); } // ya se ve en la TV: solo retoma los controles
+            else reproducirAqui(sigue);
+        } else if (inline && jugador != null && actual != null) {
+            tomarCast();
+            boolean disp = cast != null && cast.isCastSessionAvailable();
+            if (disp && !remoto) pasarARemoto(); else if (!disp && remoto) volverALocal(); else if (!remoto) jugador.play();
+        }
     }
 
     @Override protected void onStop() {
         super.onStop();
-        if (jugador != null) { if (actual != null && jugador.getDuration() > 0) local.guardarProgreso(actual.i, jugador.getCurrentPosition(), jugador.getDuration()); jugador.pause(); }
+        if (jugador != null) { if (!volviendo) guardarAhora(); ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); jugador.pause(); }
     }
 
     @Override protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
+        Emision.soltar(this); // la TV sigue reproduciendo
         if (jugador != null) { jugador.release(); jugador = null; }
         if (reporte != null) reporte.enviarAhora();
         super.onDestroy();
@@ -118,14 +138,17 @@ public class DetalleActivity extends Activity {
         vista.setFullscreenButtonClickListener(esFull -> pantallaCompleta());
         marco.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         izq.addView(marco);
-        izq.addView(barra(c));
         svI = new ScrollView(this);
-        raizI.addView(izq); raizI.addView(svI);
+        try { cast = Emision.jugador(this); remoto = cast.isCastSessionAvailable(); } catch (Throwable t) { cast = null; remoto = false; }
+        izq.addView(barra(c));
+        armarPanel();
+        raizI.addView(izq); raizI.addView(panel);
+        raizI.setFocusableInTouchMode(true); // que el buscador no abra el teclado solo
         acomodar();
         setContentView(raizI);
         jugador = new ExoPlayer.Builder(this).build();
         Pistas.aplicarPreferencias(jugador, local);
-        vista.setPlayer(jugador);
+        vista.setPlayer(remoto ? cast : jugador);
         jugador.addListener(new Player.Listener() {
             @Override public void onTracksChanged(androidx.media3.common.Tracks t) { if (!pistasListas && !t.getGroups().isEmpty()) { pistasListas = true; Pistas.auto(jugador, local, t); } }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize v) { estadoFuente(); }
@@ -137,7 +160,7 @@ public class DetalleActivity extends Activity {
                     if (!retomado) {
                         retomado = true;
                         long p = local.posicion(actual.i), dur = jugador.getDuration();
-                        if (p > 10_000 && dur > 0 && p < dur - 30_000) jugador.seekTo(p);
+                        if (esVod(actual) && p > 10_000 && dur > 0 && p < dur - 30_000) jugador.seekTo(p);
                         ui.removeCallbacks(guardar); ui.post(guardar);
                     }
                     if (primerCuadroMs == 0 && inicioMs > 0) primerCuadroMs = android.os.SystemClock.elapsedRealtime() - inicioMs;
@@ -161,12 +184,16 @@ public class DetalleActivity extends Activity {
         if (horiz) {
             izq.setLayoutParams(new LinearLayout.LayoutParams(0, M, 11));
             marco.setLayoutParams(new LinearLayout.LayoutParams(M, 0, 1));
-            svI.setLayoutParams(new LinearLayout.LayoutParams(0, M, 9));
+            panel.setLayoutParams(new LinearLayout.LayoutParams(0, M, 9));
         } else {
             izq.setLayoutParams(new LinearLayout.LayoutParams(M, W));
             marco.setLayoutParams(new LinearLayout.LayoutParams(M, getResources().getDisplayMetrics().widthPixels * 9 / 16));
-            svI.setLayoutParams(new LinearLayout.LayoutParams(M, 0, 1));
+            panel.setLayoutParams(new LinearLayout.LayoutParams(M, 0, 1));
         }
+        // Tres columnas que caben justo en el ancho del panel (cambia al girar).
+        float total = getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density;
+        anchoTarjeta = Math.max(60, (int) (((horiz ? total * 9 / 20 : total) - 24) / 3) - 22);
+        grilla.setAdapter(new Tarjetas());
     }
 
     @Override public void onConfigurationChanged(android.content.res.Configuration nueva) {
@@ -181,6 +208,158 @@ public class DetalleActivity extends Activity {
         return v;
     }
 
+    // ---- panel junto al video ----
+    private void armarPanel() {
+        final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
+        panel = new LinearLayout(this); panel.setOrientation(LinearLayout.VERTICAL);
+        buscar = new android.widget.EditText(this);
+        buscar.setHint("Buscar canal, película o serie"); buscar.setHintTextColor(Ui.SUAVE); buscar.setTextColor(Ui.TEXTO); buscar.setTextSize(15);
+        buscar.setSingleLine(true); buscar.setPadding(dp(14), dp(9), dp(14), dp(9));
+        GradientDrawable fb = new GradientDrawable(); fb.setColor(Ui.PANEL); fb.setCornerRadius(dp(12)); buscar.setBackground(fb);
+        // En horizontal el teclado no debe tapar todo con su propia pantalla.
+        buscar.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+        buscar.setOnEditorActionListener((v, a, e) -> { cerrarTeclado(); return true; });
+        buscar.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int c, int d) { }
+            public void onTextChanged(CharSequence s, int a, int c, int d) { }
+            public void afterTextChanged(android.text.Editable e) { mostrarPanel(); }
+        });
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(M, W); bp.setMargins(dp(12), dp(6), dp(12), 0);
+        panel.addView(buscar, bp);
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false);
+        pestanas = new LinearLayout(this); pestanas.setPadding(dp(12), 0, dp(4), 0); hs.addView(pestanas);
+        panel.addView(hs, new LinearLayout.LayoutParams(M, W));
+        FrameLayout caja = new FrameLayout(this);
+        caja.addView(svI, new FrameLayout.LayoutParams(M, M));
+        grilla = new RecyclerView(this); grilla.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 3));
+        grilla.setPadding(dp(12), 0, dp(12), dp(12)); grilla.setClipToPadding(false);
+        caja.addView(grilla, new FrameLayout.LayoutParams(M, M));
+        vacio = new TextView(this); vacio.setTextColor(Ui.SUAVE); vacio.setTextSize(15); vacio.setGravity(Gravity.CENTER); vacio.setPadding(dp(16), dp(24), dp(16), 0);
+        caja.addView(vacio, new FrameLayout.LayoutParams(M, W));
+        panel.addView(caja, new LinearLayout.LayoutParams(M, 0, 1));
+        mostrarPanel();
+    }
+
+    private void cerrarTeclado() {
+        ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(buscar.getWindowToken(), 0);
+        buscar.clearFocus();
+    }
+
+    private static boolean esVod(Datos.Canal c) { return c.serie != null || "p".equals(c.tp) || "s".equals(c.tp); }
+
+    private static String simple(String s) { return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT); }
+
+    /** Lo escrito en el buscador manda; sin texto se ve la pestaña elegida. */
+    private void mostrarPanel() {
+        final String q = simple(buscar.getText().toString().trim());
+        final boolean busca = q.length() > 0;
+        pestanas.removeAllViews();
+        for (int k = 0; k < PESTANAS.length; k++) {
+            final int n = k; boolean sel = !busca && modo == k;
+            TextView t = new TextView(this); t.setText(PESTANAS[k]); t.setTextSize(14); t.setTextColor(sel ? 0xFF06231F : Ui.TEXTO);
+            t.setPadding(dp(14), dp(8), dp(14), dp(8)); t.setClickable(true); t.setFocusable(true);
+            GradientDrawable g = new GradientDrawable(); g.setColor(sel ? Ui.ACENTO : Ui.PANEL); g.setCornerRadius(dp(18)); t.setBackground(g);
+            t.setOnClickListener(x -> irA(n));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(0, dp(8), dp(8), dp(8));
+            pestanas.addView(t, lp);
+        }
+        boolean ficha = !busca && modo == FICHA;
+        svI.setVisibility(ficha ? View.VISIBLE : View.GONE);
+        grilla.setVisibility(ficha ? View.GONE : View.VISIBLE);
+        resultados.clear();
+        if (!ficha) {
+            List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
+            Set<String> vistas = new HashSet<>();
+            if (!busca || q.length() >= 2) for (Datos.Canal x : datos.canales) {
+                if (busca) { if (!simple(x.serie != null ? x.serie : x.t).contains(q)) continue; }
+                else if (modo == SERIES ? x.serie == null : modo == PELIS ? !"p".equals(x.tp) || x.serie != null : esVod(x)) continue;
+                if (x.serie != null && !vistas.add(x.serie)) continue;
+                (x.l != null && x.l.length() > 8 ? con : sin).add(x);
+            }
+            if (!busca && modo != VIVO) java.util.Collections.sort(con, (a, b) -> (b.sy > 0 ? b.sy : b.y) - (a.sy > 0 ? a.sy : a.y)); // lo mas nuevo primero
+            resultados.addAll(con); resultados.addAll(sin);
+        }
+        vacio.setVisibility(!ficha && resultados.isEmpty() ? View.VISIBLE : View.GONE);
+        vacio.setText(busca && q.length() < 2 ? "Escribe al menos 2 letras" : "Sin resultados");
+        if (grilla.getAdapter() != null) grilla.getAdapter().notifyDataSetChanged();
+        grilla.scrollToPosition(0);
+    }
+
+    private void irA(int n) {
+        modo = n; cerrarTeclado();
+        if (buscar.length() > 0) buscar.setText(""); else mostrarPanel(); // vaciar el texto ya redibuja
+    }
+
+    /** Pone otro titulo en el mismo reproductor. Pelicula o serie: muestra su ficha. Canal en vivo: deja el catalogo a mano. */
+    private void ponerTitulo(Datos.Canal x) {
+        guardarAhora();
+        id = x.i;
+        reproducirAqui(x.serie != null ? siguienteCapitulo(x.serie) : x);
+        pintarFavorito(local.esFavorito(id));
+        armar(); svI.scrollTo(0, 0);
+        if (esVod(x)) irA(FICHA); else cerrarTeclado();
+    }
+
+    @Override public void onBackPressed() {
+        if (inline && buscar != null && (modo != FICHA || buscar.length() > 0)) irA(FICHA); else super.onBackPressed();
+    }
+
+    private class Tarjetas extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        @Override public int getItemCount() { return resultados.size(); }
+        @Override public int getItemViewType(int p) { return esVod(resultados.get(p)) ? 1 : 0; }
+        @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
+            Ui.Tarjeta tj = Ui.tarjeta(DetalleActivity.this, t == 1, anchoTarjeta);
+            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rp.setMargins(dp(4), dp(4), dp(4), dp(8)); tj.raiz.setLayoutParams(rp); tj.raiz.setTag(tj);
+            return new RecyclerView.ViewHolder(tj.raiz) { };
+        }
+        @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int p) {
+            Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag(); final Datos.Canal x = resultados.get(p);
+            tj.nombre.setText((local.esFavorito(x.i) ? "★ " : "") + (x.serie != null ? x.serie : x.t));
+            Imagenes.cargar(tj.imagen, x.l); Ui.progreso(tj, esVod(x) ? local.progreso(x.i) : 0);
+            tj.raiz.setOnClickListener(v -> ponerTitulo(x));
+        }
+    }
+
+    // ---- Chromecast ----
+    private void tomarCast() {
+        if (cast == null) return;
+        Emision.tomar(this, new androidx.media3.cast.SessionAvailabilityListener() {
+            @Override public void onCastSessionAvailable() { pasarARemoto(); }
+            @Override public void onCastSessionUnavailable() { volverALocal(); }
+        }, new Player.Listener() {
+            @Override public void onPlaybackStateChanged(int e) {
+                if (remoto && e == Player.STATE_ENDED && actual != null) { if (esVod(actual)) local.terminado(actual.i); siguienteCapitulo(); }
+            }
+            @Override public void onPlayerError(PlaybackException e) { if (remoto) siguienteFuente(); }
+        });
+    }
+
+    private void pasarARemoto() {
+        if (cast == null || jugador == null || actual == null || remoto) return;
+        guardarAhora();
+        ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
+        remoto = true; jugador.stop(); vista.setPlayer(cast);
+        cargarFuente(); estadoFuente();
+        Toast.makeText(this, "Transmitiendo al Chromecast", Toast.LENGTH_SHORT).show();
+    }
+
+    private void volverALocal() {
+        if (!remoto || jugador == null || actual == null) return;
+        guardarAhora();
+        remoto = false; retomado = false; vista.setPlayer(jugador);
+        cargarFuente(); estadoFuente();
+    }
+
+    private void guardarAhora() {
+        Player a = remoto && cast != null ? cast : jugador;
+        if (a == null || actual == null || !esVod(actual) || a.getPlaybackState() == Player.STATE_ENDED || a.getPlaybackState() == Player.STATE_IDLE) return;
+        long dur = a.getDuration(), p = a.getCurrentPosition();
+        if (dur > 0 && p > 0) local.guardarProgreso(actual.i, p, dur);
+    }
+
+    private void rotular() { barraTit.setText(actual.serie != null ? actual.serie + "  ·  T" + actual.temp + " E" + actual.ep : actual.t); estadoFuente(); }
+
     private void pintarFavorito(boolean f) { btnFav.setImageResource(f ? R.drawable.ic_estrella_llena : R.drawable.ic_estrella); btnFav.setColorFilter(f ? Ui.ACENTO : Ui.TEXTO); }
 
     /** Barra bajo el video: titulo, estado de la fuente y acciones (favorito, ampliar, opciones, cerrar). */
@@ -192,11 +371,17 @@ public class DetalleActivity extends Activity {
         barraEst = new TextView(this); barraEst.setTextColor(Ui.ACENTO); barraEst.setTextSize(13); barraEst.setSingleLine(true); barraEst.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(barraTit); t.addView(barraEst);
         b.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        btnFav = icono(R.drawable.ic_estrella, x -> { boolean f = local.alternarFavorito(c.i); pintarFavorito(f); Toast.makeText(this, f ? "Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show(); });
+        btnFav = icono(R.drawable.ic_estrella, x -> { boolean f = local.alternarFavorito(id); pintarFavorito(f); Toast.makeText(this, f ? "Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show(); });
         pintarFavorito(local.esFavorito(c.i));
-        ImageView[] bs = {btnFav, icono(R.drawable.ic_ampliar, x -> pantallaCompleta()),
-                icono(R.drawable.ic_mas, x -> Pistas.menu(this, jugador, local, haySiguiente() ? () -> siguienteCapitulo() : null)), icono(R.drawable.ic_cerrar, x -> finish())};
-        for (ImageView v : bs) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(44), dp(44)); p.leftMargin = dp(6); b.addView(v, p); }
+        View transmitir = null;
+        if (cast != null) try {
+            androidx.mediarouter.app.MediaRouteButton m = new androidx.mediarouter.app.MediaRouteButton(this);
+            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), m);
+            transmitir = m;
+        } catch (Throwable t2) { transmitir = null; }
+        View[] bs = {btnFav, icono(R.drawable.ic_ampliar, x -> pantallaCompleta()),
+                icono(R.drawable.ic_mas, x -> Pistas.menu(this, jugador, local, haySiguiente() ? () -> siguienteCapitulo() : null)), transmitir, icono(R.drawable.ic_cerrar, x -> finish())};
+        for (View v : bs) { if (v == null) continue; LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(42), dp(42)); p.leftMargin = dp(4); b.addView(v, p); }
         return b;
     }
 
@@ -210,20 +395,31 @@ public class DetalleActivity extends Activity {
     private void estadoFuente() {
         if (barraEst == null || jugador == null) return;
         int alto = jugador.getVideoSize().height;
-        barraEst.setText((alto > 0 ? alto + "p" : "Cargando…") + "  ·  Fuente " + (idx + 1) + " de " + Math.max(1, fuentes.size()));
+        barraEst.setText((remoto ? "En el Chromecast" : alto > 0 ? alto + "p" : "Cargando…") + "  ·  Fuente " + (idx + 1) + " de " + Math.max(1, fuentes.size()));
     }
 
     private void reproducirAqui(final Datos.Canal c) {
         if (jugador == null || c == null) return;
+        ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(guardar); ui.postDelayed(guardar, 10_000);
         actual = c; local.verReciente(c.i);
         fuentes.clear(); fuentes.add(c.u); idx = 0; retomado = false; pistasListas = false;
-        barraTit.setText(c.serie != null ? c.serie + "  ·  T" + c.temp + " E" + c.ep : c.t); estadoFuente();
+        rotular();
         hilo.execute(() -> { final List<String> r = datos.respaldosDe(c.i); ui.post(() -> { if (actual == c) for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); if (actual == c) estadoFuente(); }); });
         cargarFuente();
     }
 
     private void cargarFuente() {
         String u = fuentes.get(idx);
+        if (remoto && cast != null) {
+            boolean hls = u.toLowerCase().contains(".m3u8") || "hls".equals(actual.f);
+            MediaItem ci = new MediaItem.Builder().setUri(u).setMimeType(hls ? "application/x-mpegURL" : "video/mp4")
+                    .setMediaMetadata(new androidx.media3.common.MediaMetadata.Builder().setTitle(actual.serie != null ? actual.serie : actual.t).build()).build();
+            long p = esVod(actual) ? local.posicion(actual.i) : 0;
+            jugador.stop();
+            if (p > 10_000 && local.progreso(actual.i) < 0.97f) cast.setMediaItem(ci, p); else cast.setMediaItem(ci);
+            cast.prepare(); cast.setPlayWhenReady(true);
+            return;
+        }
         MediaItem item = MediaItem.fromUri(u);
         MediaSource ms;
         if (u.toLowerCase().contains(".m3u8") || "hls".equals(actual.f)) {
@@ -239,7 +435,7 @@ public class DetalleActivity extends Activity {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         if (jugador == null) return;
         if (idx + 1 < fuentes.size()) { idx++; estadoFuente(); Toast.makeText(this, "Probando otra fuente…", Toast.LENGTH_SHORT).show(); retomado = false; cargarFuente(); }
-        else { jugador.stop(); Toast.makeText(this, "Este título no responde ahora. Prueba otro.", Toast.LENGTH_LONG).show(); }
+        else { jugador.stop(); Toast.makeText(this, remoto ? "El Chromecast no pudo reproducir este título" : "Este título no responde ahora. Prueba otro.", Toast.LENGTH_LONG).show(); }
     }
 
     /** Al terminar un capitulo pasa solo al siguiente, aqui mismo. */
@@ -251,11 +447,12 @@ public class DetalleActivity extends Activity {
 
     private void pantallaCompleta() {
         if (jugador == null || actual == null) return;
-        if (jugador.getDuration() > 0) local.guardarProgreso(actual.i, jugador.getCurrentPosition(), jugador.getDuration());
+        if (remoto) { Toast.makeText(this, "Se está viendo en el Chromecast", Toast.LENGTH_SHORT).show(); return; }
+        guardarAhora();
         jugador.pause(); volviendo = true;
         Datos.Canal c = actual;
         Intent i = new Intent(this, PlayerActivity.class);
-        i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", true).putExtra("full", true);
+        i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", esVod(c)).putExtra("full", true);
         if (c.serie != null) i.putExtra("serie", c.serie);
         startActivity(i);
     }
@@ -295,7 +492,7 @@ public class DetalleActivity extends Activity {
         if (ang) datosCol.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView tit = new TextView(this); tit.setText(c.serie != null ? c.serie : c.t); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD);
         TextView meta = new TextView(this); meta.setTextColor(Ui.SUAVE); meta.setTextSize(14); meta.setPadding(0, dp(6), 0, 0);
-        StringBuilder m = new StringBuilder(c.serie != null ? "Serie" : "Película");
+        StringBuilder m = new StringBuilder(c.serie != null ? "Serie" : esVod(c) ? "Película" : "Canal en vivo");
         if (c.y > 0) m.append("  ·  ").append(c.y);
         if (c.p != null && c.p.length() > 0) m.append("  ·  ").append(c.p);
         if (c.k >= 0 && c.k < datos.cats.size()) m.append("  ·  ").append(datos.cats.get(c.k));
@@ -321,7 +518,7 @@ public class DetalleActivity extends Activity {
         if (!inline) datosCol.addView(acciones, ap); // en celular Favorito esta en la barra
         cab.addView(datosCol, ang ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         col.addView(cab);
-        agregarSinopsis(col, c);
+        if (esVod(c)) agregarSinopsis(col, c);
 
         if (c.serie != null) {
             TextView h = new TextView(this); h.setText("Capítulos"); h.setTextColor(Ui.TEXTO); h.setTextSize(18); h.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -345,7 +542,7 @@ public class DetalleActivity extends Activity {
                 col.addView(t, lp);
             }
         }
-        agregarSimilares(col, c);
+        if (esVod(c)) agregarSimilares(col, c);
         sv.addView(col);
         if (!inline) { setContentView(sv); ver.requestFocus(); }
     }
@@ -417,7 +614,7 @@ public class DetalleActivity extends Activity {
                 final Datos.Canal x = sim.get(pos);
                 tj.nombre.setText(x.serie != null ? x.serie : x.t);
                 Imagenes.cargar(tj.imagen, x.l); Ui.progreso(tj, 0);
-                tj.raiz.setOnClickListener(v -> { Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
+                tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
             }
         });
         col.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(236)));
@@ -438,7 +635,7 @@ public class DetalleActivity extends Activity {
     }
 
     private void reproducir(Datos.Canal c) {
-        if (inline) { reproducirAqui(c); return; } // celular: el capitulo elegido suena arriba, sin salir de la ficha
+        if (inline) { guardarAhora(); reproducirAqui(c); return; } // celular: el capitulo elegido suena arriba, sin salir de la ficha
         local.verReciente(c.serie != null ? c.i : c.i);
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", true);

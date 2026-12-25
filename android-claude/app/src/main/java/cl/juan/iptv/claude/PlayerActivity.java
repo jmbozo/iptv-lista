@@ -272,18 +272,16 @@ public class PlayerActivity extends FragmentActivity {
     /** Boton de Chromecast arriba a la derecha. Sin Google Play Services (algunos equipos) no aparece y la app sigue igual. */
     private void iniciarCast(FrameLayout raiz) {
         try {
-            com.google.android.gms.cast.framework.CastContext cc = com.google.android.gms.cast.framework.CastContext.getSharedInstance(this);
             MediaRouteButton btn = new MediaRouteButton(this);
             com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), btn);
             FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48), Gravity.TOP | Gravity.END);
             bp.setMargins(0, Ui.dp(this, 12), Ui.dp(this, 12), 0);
             raiz.addView(btn, bp);
-            cast = new CastPlayer(cc);
-            cast.setSessionAvailabilityListener(new SessionAvailabilityListener() {
+            cast = Emision.jugador(this);
+            Emision.tomar(this, new SessionAvailabilityListener() {
                 @Override public void onCastSessionAvailable() { pasarARemoto(); }
                 @Override public void onCastSessionUnavailable() { volverALocal(); }
-            });
-            cast.addListener(new Player.Listener() {
+            }, new Player.Listener() {
                 @Override public void onPlaybackStateChanged(int estado) {
                     if (!remoto) return;
                     if (estado == Player.STATE_ENDED && vod) local.terminado(idActual);
@@ -404,12 +402,12 @@ public class PlayerActivity extends FragmentActivity {
 
     @Override protected void onStop() {
         super.onStop();
-        if (jugador != null) { if (vod && jugador.getDuration() > 0) local.guardarProgreso(idActual, jugador.getCurrentPosition(), jugador.getDuration()); jugador.pause(); }
+        if (jugador != null) { Player a = actual(); if (vod && a.getDuration() > 0) local.guardarProgreso(idActual, a.getCurrentPosition(), a.getDuration()); jugador.pause(); }
     }
     @Override protected void onStart() { super.onStart(); if (jugador != null && !remoto) jugador.play(); }
     @Override protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
-        if (cast != null) { cast.setSessionAvailabilityListener(null); cast.release(); cast = null; } // la sesion del Chromecast sigue sin la pantalla
+        if (cast != null) { Emision.soltar(this); cast = null; } // la sesion del Chromecast sigue sin la pantalla
         if (jugador != null) { jugador.release(); jugador = null; }
         reporte.enviarAhora();
         super.onDestroy();

@@ -23,6 +23,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".DetalleActivity" android:exported="false"
+            android:theme="@style/TemaFicha" android:windowSoftInputMode="stateHidden|adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout" />
         <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="user"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout"
