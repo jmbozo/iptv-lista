@@ -1098,17 +1098,23 @@ async function discoverCode(state, errors) {
 async function descubrirRespaldos(state, items, errors) {
   const token = githubToken()
   if (!token) return { omitido: true, nuevos: 0, consultas: 0 }
-  if (state.lastRespaldos && now - state.lastRespaldos < 25 * 60000) return { omitido: true, nuevos: 0, consultas: 0 }
-  state.lastRespaldos = now
   const hist = state.respaldosBusq || (state.respaldosBusq = {})
   const mem = Cerebro.memoria(state)
   const vivos = Object.values(items).filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
   const mapa = Canales.escasos(vivos, claveRespaldo, now)
-  const n = Math.max(1, Math.round(4 * mem.busqueda))
+  // Intensidad automatica: la cobertura (canales con 2 o mas copias sanas) se compara con la meta del nucleo (80 %); mientras falte, busca mas y mas seguido.
+  const claves = new Set(); for (const x of vivos) { const k = claveRespaldo(x); if (k) claves.add(k) }
+  const cobertura = claves.size ? 1 - mapa.size / claves.size : 1
+  const inten = Canales.intensidadRespaldos(cobertura, 0.8, 4 * mem.busqueda)
+  if (state.lastRespaldos && now - state.lastRespaldos < inten.cadaMin * 60000) return { omitido: true, nuevos: 0, consultas: 0, cobertura: Math.round(cobertura * 100), ...inten }
+  state.lastRespaldos = now
+  const n = inten.n
   const consultas = Canales.consultasRespaldo(vivos, mapa, claveRespaldo, prioridadCanal, hist, now, n)
   let nuevos = 0
+  let hechas = 0
   for (const c of consultas) {
     hist[c.clave] = now
+    if (hechas++) await new Promise(r => setTimeout(r, 6300)) // el buscador de codigo de GitHub admite ~10 consultas por minuto
     try {
       const data = await getJson('https://api.github.com/search/code?q=' + encodeURIComponent(c.q) + '&per_page=20', { authorization: 'Bearer ' + token })
       for (const it of (data.items || [])) {
@@ -1125,7 +1131,7 @@ async function descubrirRespaldos(state, items, errors) {
   }
   for (const k of Object.keys(hist)) if (now - hist[k] > 14 * 24 * HOUR) delete hist[k]
   NUEVAS_RONDA += nuevos
-  return { omitido: false, nuevos, consultas: consultas.length, buscados: consultas.map(c => c.q.replace(' extension:m3u', '')).slice(0, 6) }
+  return { omitido: false, nuevos, consultas: consultas.length, cobertura: Math.round(cobertura * 100), ...inten, buscados: consultas.map(c => c.q.replace(' extension:m3u', '')).slice(0, 6) }
 }
 
 // Vecindario: desde los servidores que mejor funcionan, busca en GitHub otras listas que usan ese mismo servidor.

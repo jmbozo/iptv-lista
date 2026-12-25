@@ -79,4 +79,13 @@ function resumen(canales) {
   return { total, sinRespaldo: sin, unRespaldo: uno, conRespaldo: total - sin, respaldoMedio: medio }
 }
 
-module.exports = { claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }
+// Cuanto buscar segunda fuente: mas cuanto mas lejos esta la cobertura (canales con 2 o mas copias sanas) de la meta.
+// Devuelve cuantas consultas hacer y cada cuantos minutos. El buscador de codigo de GitHub admite ~10 consultas por minuto: tope 9 con pausa entre ellas.
+function intensidadRespaldos(cobertura, meta, base) {
+  const falta = Math.max(0, meta - (Number.isFinite(cobertura) ? cobertura : 0))
+  const n = Math.min(9, Math.max(1, Math.round(base * (1 + falta * 10))))
+  const cadaMin = falta > 0.4 ? 5 : falta > 0.2 ? 10 : falta > 0 ? 18 : 30
+  return { n, cadaMin, falta: Math.round(falta * 100) / 100 }
+}
+
+module.exports = { intensidadRespaldos, claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }
