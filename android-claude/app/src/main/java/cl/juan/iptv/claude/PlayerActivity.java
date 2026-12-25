@@ -106,6 +106,8 @@ public class PlayerActivity extends FragmentActivity {
         raiz.setBackgroundColor(Color.BLACK);
         vista = new PlayerView(this);
         vista.setKeepScreenOn(true);
+        // Icono de ampliar pantalla en los controles: alterna vertical y horizontal. Tambien gira solo si el equipo tiene la rotacion automatica.
+        vista.setFullscreenButtonClickListener(esFull -> setRequestedOrientation(esFull ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT));
         raiz.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         aviso = new TextView(this);
         aviso.setTextColor(Color.WHITE); aviso.setTextSize(16); aviso.setBackgroundColor(0x99000000);

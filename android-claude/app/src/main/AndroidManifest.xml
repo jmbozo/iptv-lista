@@ -24,7 +24,7 @@
         </activity>
         <activity android:name=".DetalleActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout" />
-        <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"
+        <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="user"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout"
             android:theme="@style/TemaReproductor" />
     </application>
