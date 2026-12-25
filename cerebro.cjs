@@ -6,7 +6,7 @@
 'use strict'
 const HORA = 3600000
 const META = 12000
-const ESCALA = { carga: [0.5, 1.6], busqueda: [0.4, 1.6] }
+const ESCALA = { carga: [0.8, 1.6], busqueda: [0.4, 1.6] }
 const acota = (v, [a, b]) => Math.max(a, Math.min(b, v))
 const mediana = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0 }
 
@@ -76,6 +76,8 @@ function prediccion(m, validos) {
 // obs: { ahora, ronda, validos, nuevos, comprobados, duracionSeg, errores:[...], rechazos:{...}, peliculas, alertaCalidad, fuentesNuevas }
 function pensar(m, obs) {
   const diag = [], dec = []
+  // El piso de carga subió a 0,8: una memoria vieja con menos se corrige sola.
+  if (m.carga < ESCALA.carga[0]) { dec.push({ que: 'carga', de: m.carga, a: ESCALA.carga[0], por: 'Carga por debajo del mínimo nuevo (0,8): se corrige.' }); m.carga = ESCALA.carga[0] }
   const limites = (obs.errores || []).filter(e => /429|403|limite|límite/i.test(String(e))).length
   const rech = Object.values(obs.rechazos || {}).reduce((a, b) => a + b, 0)
   const exito = obs.comprobados ? Math.max(0, 1 - rech / obs.comprobados) : null
@@ -93,6 +95,10 @@ function pensar(m, obs) {
     const a = +acota(m.carga * 0.9, ESCALA.carga).toFixed(2)
     if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'La ronda tardó ' + obs.duracionSeg + ' s (más de 10 min): se baja la validación un 10 %.' }); m.carga = a }
     diag.push({ nivel: 'medio', texto: 'Rondas lentas (' + obs.duracionSeg + ' s).' })
+  } else if (obs.duracionSeg >= 330 && m.carga < 1 && !limites && !(med && obs.validos < med * 0.85)) {
+    // Ronda moderada sin limites: la carga baja no ayudaba (la duracion no dependia de ella), se recupera de a poco hasta 1.
+    const a = +acota(m.carga * 1.05, [ESCALA.carga[0], 1]).toFixed(2)
+    if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'Ronda de ' + obs.duracionSeg + ' s sin límites: se recupera la validación un 5 %.' }); m.carga = a }
   } else if (obs.duracionSeg && obs.duracionSeg < 330 && !limites && !(med && obs.validos < med * 0.85)) {
     const a = +acota(m.carga * 1.1, ESCALA.carga).toFixed(2)
     if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'La ronda tardó solo ' + obs.duracionSeg + ' s y no hubo límites: se sube la validación un 10 %.' }); m.carga = a }

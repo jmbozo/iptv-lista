@@ -328,6 +328,12 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   for (let i = 4; i < 9; i++) C.pensar(m, { ahora: t0 + i * 6e5, ronda: i, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
   const caida = C.pensar(m, { ahora: t0 + 9e6, ronda: 20, validos: 5000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
   ok(caida.diagnostico.some(d => d.nivel === 'alto' && /Caída/.test(d.texto)) && m.carga === 1, 'cerebro: detecta la caida y vuelve a carga normal')
+  const mv = C.nuevaMemoria(); mv.carga = 0.5
+  C.pensar(mv, { ahora: t0, ronda: 1, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
+  ok(mv.carga >= 0.8, 'cerebro: una carga vieja bajo el minimo se corrige')
+  const mr = C.nuevaMemoria(); mr.carga = 0.8
+  C.pensar(mr, { ahora: t0, ronda: 1, validos: 7000, comprobados: 2000, duracionSeg: 450, errores: [], rechazos: {}, fuentesNuevas: 1 })
+  ok(mr.carga === 0.84, 'cerebro: ronda moderada sin limites recupera la carga')
   const m2 = C.nuevaMemoria()
   for (let i = 0; i < 12; i++) C.pensar(m2, { ahora: t0 + i * 36e5, ronda: i, validos: 6000 + i * 100, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 0 })
   ok(m2.explora === 0.5, 'cerebro: sin fuentes nuevas explora mas')
