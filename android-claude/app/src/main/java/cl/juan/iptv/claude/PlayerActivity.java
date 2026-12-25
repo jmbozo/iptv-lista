@@ -117,7 +117,7 @@ public class PlayerActivity extends FragmentActivity {
         raiz.addView(aviso, lp);
         iniciarCast(raiz);
         btnPistas = new TextView(this);
-        btnPistas.setText("Audio y subtítulos"); btnPistas.setTextColor(Color.WHITE); btnPistas.setTextSize(13); btnPistas.setBackgroundColor(0x99000000);
+        btnPistas.setText("Opciones"); btnPistas.setTextColor(Color.WHITE); btnPistas.setTextSize(13); btnPistas.setBackgroundColor(0x99000000);
         btnPistas.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8)); btnPistas.setFocusable(true); btnPistas.setClickable(true);
         btnPistas.setVisibility(View.GONE); btnPistas.setOnClickListener(x -> menuPistas());
         FrameLayout.LayoutParams bpp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
@@ -175,15 +175,16 @@ public class PlayerActivity extends FragmentActivity {
 
     /** Llegan las pistas del video: muestra el boton si hay que elegir y, sin eleccion previa, activa subtitulos en español cuando el audio no lo esta. */
     private void pistasListas(Tracks t) {
-        int audios = 0, textos = 0; boolean audioEs = false, textoEs = false;
+        int audios = 0, textos = 0, videos = 0; boolean audioEs = false, textoEs = false;
         for (Tracks.Group g : t.getGroups()) {
             for (int i = 0; i < g.length; i++) {
                 String l = g.getTrackFormat(i).language;
                 if (g.getType() == C.TRACK_TYPE_AUDIO) { audios++; if (esEs(l)) audioEs = true; }
                 else if (g.getType() == C.TRACK_TYPE_TEXT) { textos++; if (esEs(l)) textoEs = true; }
+                else if (g.getType() == C.TRACK_TYPE_VIDEO) videos++;
             }
         }
-        if (btnPistas != null) btnPistas.setVisibility(!remoto && (audios > 1 || textos > 0) ? View.VISIBLE : View.GONE);
+        if (btnPistas != null) btnPistas.setVisibility(!remoto && (audios > 1 || textos > 0 || videos > 1 || haySiguiente()) ? View.VISIBLE : View.GONE);
         if (!autoAplicado && (audios > 0 || textos > 0)) {
             autoAplicado = true;
             if (local.pref("texto") == null && !audioEs && textoEs) jugador.setTrackSelectionParameters(jugador.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build());
@@ -198,8 +199,45 @@ public class PlayerActivity extends FragmentActivity {
         return nom.substring(0, 1).toUpperCase(Locale.ROOT) + nom.substring(1);
     }
 
+    private boolean haySiguiente() { return epIdx >= 0 && epIdx + 1 < eps.size(); }
+
     private void menuPistas() {
-        new AlertDialog.Builder(this).setItems(new String[]{"Audio", "Subtítulos"}, (d, w) -> elegirPista(w == 0 ? C.TRACK_TYPE_AUDIO : C.TRACK_TYPE_TEXT)).show();
+        final String[] op = haySiguiente() ? new String[]{"Audio", "Subtítulos", "Calidad", "Siguiente capítulo ▶"} : new String[]{"Audio", "Subtítulos", "Calidad"};
+        new AlertDialog.Builder(this).setItems(op, (d, w) -> {
+            if (w == 0) elegirPista(C.TRACK_TYPE_AUDIO); else if (w == 1) elegirPista(C.TRACK_TYPE_TEXT); else if (w == 2) elegirCalidad(); else siguiente();
+        }).show();
+    }
+
+    /** Calidad de video: Automatica (la elige el reproductor segun la red) o una resolucion fija entre las que ofrece la señal. */
+    private void elegirCalidad() {
+        if (jugador == null) return;
+        final java.util.TreeMap<Integer, Object[]> porAlto = new java.util.TreeMap<>(java.util.Collections.reverseOrder());
+        int selAlto = -1;
+        for (Tracks.Group g : jugador.getCurrentTracks().getGroups()) {
+            if (g.getType() != C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < g.length; i++) {
+                Format f = g.getTrackFormat(i);
+                if (f.height <= 0) continue;
+                Object[] prev = porAlto.get(f.height);
+                if (prev == null || ((Format) prev[2]).bitrate < f.bitrate) porAlto.put(f.height, new Object[]{g, i, f});
+                if (g.isTrackSelected(i)) selAlto = f.height;
+            }
+        }
+        if (porAlto.size() < 2) { mostrar("Este video trae una sola calidad", 3000); return; }
+        boolean manual = false;
+        for (TrackSelectionOverride o : jugador.getTrackSelectionParameters().overrides.values()) if (o.getType() == C.TRACK_TYPE_VIDEO) manual = true;
+        final List<Object[]> op = new ArrayList<>(porAlto.values());
+        final String[] nombres = new String[op.size() + 1];
+        nombres[0] = "Automática";
+        int sel = 0, k = 1;
+        for (Integer alto : porAlto.keySet()) { nombres[k] = alto + "p"; if (manual && alto == selAlto) sel = k; k++; }
+        new AlertDialog.Builder(this).setTitle("Calidad").setSingleChoiceItems(nombres, sel, (d, w) -> {
+            TrackSelectionParameters.Builder p = jugador.getTrackSelectionParameters().buildUpon();
+            if (w == 0) p.clearOverridesOfType(C.TRACK_TYPE_VIDEO);
+            else { Object[] o = op.get(w - 1); p.setOverrideForType(new TrackSelectionOverride(((Tracks.Group) o[0]).getMediaTrackGroup(), (Integer) o[1])); }
+            jugador.setTrackSelectionParameters(p.build());
+            d.dismiss();
+        }).show();
     }
 
     private void elegirPista(final int tipo) {
