@@ -1658,6 +1658,9 @@ function podarItems(items, now, tope) {
 
 async function run() {
   const t0 = Date.now()
+  // Acelerador: cuanto dura cada fase de la ronda (segundos). Sin esto no se sabe donde se va el tiempo.
+  const fases = {}, tFase = { t: t0 }
+  const fase = nombre => { const a = Date.now(); fases[nombre] = Math.round((a - tFase.t) / 100) / 10; tFase.t = a }
   const state = loadState()
   if (!state.pin) state.pin = {}
   const podados = podarItems(state.items || (state.items = {}), Date.now(), MAX_ITEMS)
@@ -1689,6 +1692,7 @@ async function run() {
   const servidores = await buscarServidores(state, items, errors)
   const servidoresWeb = await buscarServidoresWeb(state, items, errors)
   const api = await discoverApi(state, items, errors)
+  fase('descubrir')
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
   const nasa = await ingestNasa(state, items, errors)
@@ -1702,6 +1706,7 @@ async function run() {
   const feedsPelis = activeFeeds.filter(esFeedPelis).slice(0, 40)
   const feedsRonda = [...feedsPelis, ...activeFeeds.filter(f => !feedsPelis.includes(f)).slice(0, LIMITES.feedsPorRonda)]
   await pool(feedsRonda, LIMITES.feedsPool, async f => { await processFeed(f, items) })
+  fase('fuentes')
 
   let due = []
   let estabilizador = {}
@@ -1794,7 +1799,9 @@ async function run() {
     }
   })
 
+  fase('validar')
   const reparacion = await repararEnlaces(items, state)
+  fase('reparar')
   const senuelosMarcados = detectarSenuelos(items, state, baseTitulo, now)
   const fijados = actualizarFijados(state.pin, items, now, baseTitulo)
 
@@ -1871,6 +1878,7 @@ async function run() {
     const claves = Object.keys(cachePort)
     if (claves.length > 8000) for (const k of claves.sort((a, b) => cachePort[a].t - cachePort[b].t).slice(0, claves.length - 8000)) delete cachePort[k]
   } catch (e) { errors.push('Portadas: ' + (e && e.message || 'error')) }
+  fase('portadas')
   const pelisLive = live.filter(x => tipoCandidato(x) === 'peliculas')
   const portadasResumen = { ...portadasInfo, aplicar: undefined, peliculas: pelisLive.length, sinPortada: pelisLive.filter(x => !PORTADA(x)).length }
   // Contador diario: peliculas validas hoy y cuantas se sumaron (primera vez vistas hoy). Se conservan 30 dias.
@@ -1896,6 +1904,7 @@ async function run() {
     epoch: now,
     ronda: state.round,
     duracionSeg: Math.round((Date.now() - t0) / 1000),
+    fases,
     fijados,
     peliculasPorDia: porDia,
     controlCalidad: controlCalidad(live),
