@@ -1,8 +1,9 @@
 // Catalogo corto para apps: lo justo para pintar y reproducir, sin los respaldos (van aparte y se piden al abrir un canal).
-//  - catalogo-corto.json: { v, n, cats, items: [{i,t,u,l,f,p,y,k,d}] }  (k = indice en cats)
+//  - catalogo-corto.json: { v, n, cats, items: [{i,t,u,l,f,p,y,k,d,tp,mp}] }  (k = indice en cats)
 //  - catalogo-respaldos.json: { "<i>": [urls] } solo para los canales que tienen respaldo
 // Funciones puras; escribir a disco lo hace el generador.
 'use strict'
+const Cat = require('./categorias.cjs')
 function armar(datos) {
   const cats = [], idx = new Map(), items = [], resp = {}
   datos.forEach((x, i) => {
@@ -14,6 +15,9 @@ function armar(datos) {
     if (x.p) o.p = x.p
     if (x.y) o.y = x.y
     if (x.d) o.d = 1
+    const tp = Cat.tipo(x) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
+    if (tp === 'pelicula') o.tp = 'p'
+    else if (tp === 'serie') { o.tp = 's'; const si = Cat.serieInfo(x); if (si) { o.sn = si.n; o.st = si.t; o.se = si.e } } // sn = nombre de la serie, st = temporada, se = capitulo
     if (x.appMec) o.mp = x.appMec // mecanismo que aprendio el cerebro para este canal (solo si hay datos)
     items.push(o)
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a

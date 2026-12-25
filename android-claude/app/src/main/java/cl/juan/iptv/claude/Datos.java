@@ -24,6 +24,7 @@ final class Datos {
         int i, k;
         String t, u, l, f, p, mp;
         boolean sinIdr;
+        String tp; // p = pelicula, s = capitulo de serie, null = en vivo (lo decide el servidor)
         String serie; // nombre de la serie si el titulo es 'Nombre - T1 E2'
         int temp, ep, y;
     }
@@ -114,8 +115,9 @@ final class Datos {
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
             c.y = x.optInt("y", 0);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
-            java.util.regex.Matcher m = SERIE.matcher(c.t);
-            if (m.matches()) { c.serie = m.group(1).trim(); c.temp = Integer.parseInt(m.group(2)); c.ep = Integer.parseInt(m.group(3)); }
+            c.tp = x.optString("tp", null);
+            String sn = x.optString("sn", "");
+            if (sn.length() > 0) { c.serie = sn; c.temp = x.optInt("st", 1); c.ep = x.optInt("se", 0); }
             if (c.t.length() > 0 && c.u.length() > 0) lista.add(c);
         }
         java.util.Map<String, List<Canal>> ss = new java.util.HashMap<>();

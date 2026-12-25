@@ -35,10 +35,17 @@ final class Ui {
         });
     }
 
+    /** Cartel de IMDb (vertical) o logo de la lista (cuadrado). */
+    static boolean esCartel(String l) { return l != null && l.contains("media-amazon.com"); }
+
     static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre; View barra; View barraFondo; }
 
     /** Tarjeta de 150x100 con portada, título y barra de progreso. */
-    static Tarjeta tarjeta(Context c) {
+    static Tarjeta tarjeta(Context c) { return tarjeta(c, false); }
+
+    /** poster = true: tarjeta vertical de 112x168 para peliculas y series. */
+    static Tarjeta tarjeta(Context c, boolean poster) {
+        final int w = poster ? 112 : 150, h = poster ? 168 : 100;
         Tarjeta t = new Tarjeta();
         LinearLayout f = new LinearLayout(c);
         f.setOrientation(LinearLayout.VERTICAL); f.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -46,14 +53,14 @@ final class Ui {
         f.setBackground(fondo(c, false, 10));
         t.imagen = new ImageView(c);
         t.imagen.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        f.addView(t.imagen, new LinearLayout.LayoutParams(dp(c, 150), dp(c, 100)));
+        f.addView(t.imagen, new LinearLayout.LayoutParams(dp(c, w), dp(c, h)));
         t.barraFondo = new View(c); t.barraFondo.setBackgroundColor(0x33FFFFFF);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(c, 150), dp(c, 3));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(c, w), dp(c, 3));
         bp.topMargin = dp(c, 3); f.addView(t.barraFondo, bp);
         t.nombre = new TextView(c);
         t.nombre.setTextColor(TEXTO); t.nombre.setTextSize(13); t.nombre.setMaxLines(2); t.nombre.setGravity(Gravity.CENTER_HORIZONTAL);
         t.nombre.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        f.addView(t.nombre, new LinearLayout.LayoutParams(dp(c, 150), ViewGroup.LayoutParams.WRAP_CONTENT));
+        f.addView(t.nombre, new LinearLayout.LayoutParams(dp(c, w), ViewGroup.LayoutParams.WRAP_CONTENT));
         t.raiz = f;
         conFoco(f, 1.08f);
         return t;

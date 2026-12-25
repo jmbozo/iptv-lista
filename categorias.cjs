@@ -6,6 +6,7 @@ const RE_EPISODIO = /\bs\d{1,2}\s*e\d{1,3}|\bt\d{1,2}\s*e\d{1,3}\b|\b\d{1,2}x\d{
 
 function tipo(x) {
   const t = String(x.t || ''), g = plano(x.g), envivo = x.f === 'hls' || x.f === 'ts', anio = x.y > 0
+  if (/\b24\s*x\s*7\b/i.test(t)) return 'vivo' // '24x7' es un canal continuo, no el capitulo 7 de la temporada 24
   if (RE_EPISODIO.test(t)) return 'serie'
   if (/^\s*\d{1,4}\s*[-–—]\s+\S/.test(t) && !anio) return 'vivo'
   if (/movie|pelicula|peli|cine|film|terror/.test(g) && (!envivo || anio)) return 'pelicula'
@@ -32,6 +33,17 @@ const SERIE = [
 ]
 const primera = (reglas, s) => (reglas.find(r => r[1].test(s)) || [])[0]
 
+// Nombre de la serie, temporada y capitulo de un titulo de serie. Devuelve null si no se puede separar.
+function serieInfo(x) {
+  const t = String(x.t || '').replace(/\s*\((?:19|20)\d\d\)\s*$/, '').trim()
+  const limpiar = n => n.replace(/[\s\-\u2013:]+$/, '').trim()
+  let m = /^(.+?)[\s\-\u2013:]*\bT(\d{1,2})\s*E(\d{1,3})\b/i.exec(t) || /^(.+?)[\s\-\u2013:]*\bS(\d{1,2})\s*E(\d{1,3})\b/i.exec(t) || /^(.+?)\s+(\d{1,2})x(\d{1,3})\b/i.exec(t)
+  if (m && limpiar(m[1]).length >= 2) return { n: limpiar(m[1]), t: +m[2], e: +m[3] }
+  m = /^(.+?)[\s\-\u2013:]*\b(?:cap|capitulo|cap\u00edtulo|episodio|episode)\.?\s*(\d{1,3})\b/i.exec(t)
+  if (m && limpiar(m[1]).length >= 2) return { n: limpiar(m[1]), t: 1, e: +m[2] }
+  return null
+}
+
 function categoria(x, anioActual = new Date().getFullYear()) {
   const g = plano(x.g), t = plano(x.t), s = g + ' ' + t
   const tp = tipo(x)
@@ -54,4 +66,4 @@ function aplicar(datos, anioActual) {
   return datos
 }
 
-module.exports = { tipo, categoria, aplicar }
+module.exports = { tipo, serieInfo, categoria, aplicar }

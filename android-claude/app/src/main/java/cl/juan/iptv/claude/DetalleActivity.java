@@ -57,7 +57,8 @@ public class DetalleActivity extends Activity {
         ImageView im = new ImageView(this); im.setScaleType(ImageView.ScaleType.FIT_CENTER); im.setBackground(Ui.fondo(this, false, 12));
         im.setPadding(dp(8), dp(8), dp(8), dp(8));
         Imagenes.cargar(im, c.l);
-        cab.addView(im, new LinearLayout.LayoutParams(dp(170), dp(170)));
+        boolean cartel = Ui.esCartel(c.l);
+        cab.addView(im, new LinearLayout.LayoutParams(dp(cartel ? 130 : 170), dp(cartel ? 195 : 170)));
         LinearLayout datosCol = new LinearLayout(this); datosCol.setOrientation(LinearLayout.VERTICAL);
         datosCol.setPadding(dp(22), 0, 0, 0);
         TextView tit = new TextView(this); tit.setText(c.serie != null ? c.serie : c.t); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD);

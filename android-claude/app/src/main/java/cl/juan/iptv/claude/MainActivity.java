@@ -58,17 +58,15 @@ public class MainActivity extends Activity {
     private final List<Datos.Canal> resultados = new ArrayList<>();
     private Datos.Canal destacado;
 
-    static final class Fila { String titulo; List<Datos.Canal> items = new ArrayList<>(); }
+    static final class Fila { String titulo; boolean poster; List<Datos.Canal> items = new ArrayList<>(); }
 
     private int dp(float v) { return Ui.dp(this, v); }
 
     // ---- clasificación (la misma lógica de categorías del servidor) ----
     private boolean esPeli(Datos.Canal c) {
-        if (c.serie != null) return false;
-        String cat = c.k >= 0 && c.k < datos.cats.size() ? datos.cats.get(c.k) : "";
-        return PELI_CATS.contains(cat) && !"hls".equals(c.f) || (c.f != null && c.f.matches("mp4|mkv|avi|webm") && c.serie == null);
+        return "p".equals(c.tp);
     }
-    private boolean esVod(Datos.Canal c) { return c.serie != null || esPeli(c); }
+    private boolean esVod(Datos.Canal c) { return c.serie != null || "p".equals(c.tp) || "s".equals(c.tp); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -218,28 +216,42 @@ public class MainActivity extends Activity {
             Fila rec = new Fila(); rec.titulo = "Continuar viendo";
             List<Datos.Canal> rl = new ArrayList<>();
             for (int id : local.recientes()) { Datos.Canal c = datos.porId(id); if (c != null) rl.add(c); }
-            rec.items = colapsar(rl, 20);
+            rec.items = colapsar(rl, 20); rec.poster = !rec.items.isEmpty() && esVod(rec.items.get(0));
             if (!rec.items.isEmpty()) filas.add(rec);
             Fila fav = new Fila(); fav.titulo = "★ Favoritos";
             Set<Integer> fs = local.favoritos();
             List<Datos.Canal> fl = new ArrayList<>();
             for (Datos.Canal c : datos.canales) if (fs.contains(c.i)) fl.add(c);
-            fav.items = colapsar(fl, 30);
+            fav.items = colapsar(fl, 30); fav.poster = !fav.items.isEmpty() && esVod(fav.items.get(0));
             if (!fav.items.isEmpty()) filas.add(fav);
         }
         List<String> nombres = new ArrayList<>();
-        if (s == PELIS) { for (String n : ORDEN_FILAS) if (PELI_CATS.contains(n)) nombres.add(n); for (String n : datos.cats) if (PELI_CATS.contains(n) && !nombres.contains(n)) nombres.add(n); }
-        else if (s == SERIES) { nombres.addAll(datos.cats); }
-        else nombres.addAll(Arrays.asList(ORDEN_FILAS));
+        if (s == PELIS || s == SERIES) nombres.addAll(datos.cats);
+        else { nombres.addAll(Arrays.asList(ORDEN_FILAS)); if (s == VIVO) for (String n : datos.cats) if (!nombres.contains(n)) nombres.add(n); }
         for (String nombre : nombres) {
             int modo = s == INICIO ? -1 : s;
             List<Datos.Canal> l = modo == -1 ? deCategoriaTodo(nombre) : deCategoria(nombre, modo);
-            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24);
+            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24); f.poster = !f.items.isEmpty() && esVod(f.items.get(0));
             if (!f.items.isEmpty()) filas.add(f);
         }
-        for (Fila f : filas) for (Datos.Canal c : f.items) if (destacado == null && c != null && c.l != null && c.l.length() > 8 && !f.titulo.startsWith("Continuar")) destacado = c;
+        if (s == PELIS || s == SERIES) java.util.Collections.sort(filas, (a, b) -> a.titulo.equals(b.titulo) ? 0 : a.titulo.equals("Estrenos") ? -1 : b.titulo.equals("Estrenos") ? 1 : b.items.size() - a.items.size());
+        destacado = elegirDestacado();
         filasAdapter.notifyDataSetChanged();
         lista.scrollToPosition(0);
+    }
+
+    /** Prefiere una pelicula o serie con cartel real; si no hay, cualquier canal con logo. */
+    private Datos.Canal elegirDestacado() {
+        Datos.Canal logo = null;
+        for (Fila f : filas) {
+            if (f.titulo.startsWith("Continuar")) continue;
+            for (Datos.Canal c : f.items) {
+                if (c == null) continue;
+                if (esVod(c) && Ui.esCartel(c.l)) return c;
+                if (logo == null && c.l != null && c.l.length() > 8) logo = c;
+            }
+        }
+        return logo;
     }
 
     private List<Datos.Canal> deCategoriaTodo(String nombre) {
@@ -297,15 +309,18 @@ public class MainActivity extends Activity {
     // ---- filas (con destacado arriba) ----
     private class FilasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return filas.size() + (destacado != null ? 1 : 0); }
-        @Override public int getItemViewType(int pos) { return destacado != null && pos == 0 ? 0 : 1; }
+        @Override public int getItemViewType(int pos) {
+            if (destacado != null && pos == 0) return 0;
+            return filas.get(pos - (destacado != null ? 1 : 0)).poster ? 2 : 1;
+        }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int tipo) {
             if (tipo == 0) {
                 FrameLayout h = new FrameLayout(MainActivity.this);
-                h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(210)));
+                h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(230)));
                 GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1B3B55, Ui.FONDO}); g.setCornerRadius(dp(14));
                 h.setBackground(g);
                 ImageView im = new ImageView(MainActivity.this); im.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(170), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
+                FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(190), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
                 h.addView(im, ip);
                 LinearLayout col = new LinearLayout(MainActivity.this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_VERTICAL);
                 col.setPadding(dp(24), 0, dp(260), 0);
@@ -333,7 +348,7 @@ public class MainActivity extends Activity {
             r.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
             r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(4), dp(10), dp(4), dp(14));
             r.setItemViewCacheSize(8);
-            f.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(212)));
+            f.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(tipo == 2 ? 266 : 212)));
             return new RecyclerView.ViewHolder(f) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
@@ -341,6 +356,9 @@ public class MainActivity extends Activity {
                 final Datos.Canal c = destacado;
                 FrameLayout fl = (FrameLayout) h.itemView;
                 Imagenes.cargar((ImageView) fl.getChildAt(0), c.l);
+                ImageView hi = (ImageView) fl.getChildAt(0);
+                FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) hi.getLayoutParams();
+                hp.width = dp(Ui.esCartel(c.l) ? 130 : 220); hp.height = dp(Ui.esCartel(c.l) ? 195 : 170); hi.setLayoutParams(hp);
                 LinearLayout col = (LinearLayout) fl.getChildAt(1);
                 ((TextView) col.getChildAt(0)).setText(esVod(c) ? (c.serie != null ? "Serie destacada" : "Película destacada") : "En vivo ahora");
                 ((TextView) col.getChildAt(1)).setText(nombreDe(c));
@@ -350,17 +368,18 @@ public class MainActivity extends Activity {
             Fila fila = filas.get(pos - (destacado != null ? 1 : 0));
             LinearLayout f = (LinearLayout) h.itemView;
             ((TextView) f.getChildAt(0)).setText(fila.titulo);
-            ((RecyclerView) f.getChildAt(1)).setAdapter(new TarjetasAdapter(fila.items));
+            ((RecyclerView) f.getChildAt(1)).setAdapter(new TarjetasAdapter(fila.items, fila.poster));
         }
     }
 
     private class TarjetasAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         private final List<Datos.Canal> items;
-        TarjetasAdapter(List<Datos.Canal> l) { items = l; }
+        private final boolean poster;
+        TarjetasAdapter(List<Datos.Canal> l, boolean p) { items = l; poster = p; }
         @Override public int getItemCount() { return items.size(); }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this);
-            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(162), ViewGroup.LayoutParams.WRAP_CONTENT);
+            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, poster);
+            RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(dp(poster ? 124 : 162), ViewGroup.LayoutParams.WRAP_CONTENT);
             rp.setMargins(0, 0, dp(8), 0);
             tj.raiz.setLayoutParams(rp);
             tj.raiz.setTag(tj);
@@ -372,8 +391,9 @@ public class MainActivity extends Activity {
     // ---- cuadrícula (favoritos y búsqueda) ----
     private class GrillaAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return resultados.size(); }
+        @Override public int getItemViewType(int pos) { return esVod(resultados.get(pos)) ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this);
+            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, t == 1);
             RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             rp.setMargins(dp(4), dp(8), dp(4), dp(8));
             tj.raiz.setLayoutParams(rp);
