@@ -128,8 +128,26 @@ function elegir(respuesta, titulo, anio) {
 }
 
 // Completa las portadas que faltan. cache: objeto persistente { clave: { u, t } }. fetchJson(url) -> objeto.
+// ---- Wikidata: titulo en español -> codigo de IMDb, decenas de titulos por consulta ----
+const capital = s => s.toLowerCase().replace(/(^|\s)(\S)/g, (a, b, c) => b + c.toUpperCase())
+const nombresDatos = t => [...new Set(variantes(t).filter(s => !/\(película\)$/.test(s)).flatMap(s => [s, capital(s)]))]
+function consultaDatos(titulos) {
+  const l = [...new Set(titulos.flatMap(nombresDatos))].map(s => '"' + s.replace(/["\\\n\r]/g, '') + '"@es')
+  return l.length ? 'SELECT ?l ?id (MIN(YEAR(?d)) AS ?y) (MAX(?s) AS ?n) WHERE { VALUES ?l { ' + l.join(' ') + ' } ?f rdfs:label|skos:altLabel ?l ; wdt:P345 ?id ; wikibase:sitelinks ?s . FILTER(STRSTARTS(?id,"tt")) OPTIONAL { ?f wdt:P577|wdt:P580 ?d } } GROUP BY ?l ?id' : ''
+}
+// Codigo de IMDb solo si no hay duda: mismo año (±1) si se sabe, y una unica obra con ese titulo o una 5 veces mas conocida que las demas (idiomas de Wikipedia que la tienen).
+function elegirDatos(r, titulo, anio) {
+  const n = new Set(nombresDatos(titulo)), obras = new Map()
+  for (const b of (r && r.results && r.results.bindings) || []) if (n.has(b.l.value)) obras.set(b.id.value, [b.y ? +b.y.value : 0, b.n ? +b.n.value : 0])
+  const l = [...obras].filter(([, [y]]) => !anio || (y && Math.abs(y - anio) <= 1)).sort((a, b) => b[1][1] - a[1][1])
+  const claro = l.length === 1 || (l.length > 1 && l[0][1][1] >= 10 && l[0][1][1] >= 5 * l[1][1][1])
+  return claro && /^tt\d+$/.test(l[0][0]) ? l[0][0] : ''
+}
+const urlId = id => 'https://v2.sg.media-imdb.com/suggestion/t/' + id + '.json'
+const cartelDeId = (r, id, tipo) => { const x = ((r && r.d) || []).find(x => x.id === id && tipo(x) && x.i && x.i.imageUrl); return x ? cartel(x) : '' }
+
 async function completar(live, cache, opt) {
-  const { tipoFn, anioFn, fetchJson, fetchWiki, fetchImg, ahora = Date.now(), max = 30, pausa = 350, verificar = 120, maxBusquedas = 12 } = opt
+  const { tipoFn, anioFn, fetchJson, fetchWiki, fetchImg, ahora = Date.now(), max = 30, pausa = 350, verificar = 120, maxBusquedas = 4, fetchDatos, lotesDatos = 3 } = opt
   const peliculas = live.filter(x => tipoFn(x) === 'peliculas')
   // 1) Verifica que las portadas que traen las listas carguen (aciertos se revisan cada 14 dias, fallos cada 3).
   let revisadas = 0, rotas = 0
@@ -143,9 +161,29 @@ async function completar(live, cache, opt) {
       }))
     }
   }
-  const logoBueno = x => { const l = x.tvg && x.tvg.logo; if (!l) return ''; const v = cache['_v|' + l]; return v && v.ok === false ? '' : l }
+  const logoBueno = x => { const l = x.tvg && x.tvg.logo; if (!l || esCaptura(l)) return ''; const v = cache['_v|' + l]; return v && v.ok === false ? '' : l }
   const cand = peliculas.filter(x => !logoBueno(x))
   const claveDe = x => claveTitulo(x.title) + '|' + (anioFn(x) || 0)
+  // Wikidata primero: es barato y resuelve los titulos en español. Un error no se anota: se reintenta en la proxima ronda.
+  let porDatos = 0, datosError = ''
+  if (fetchDatos) {
+    const cola = new Map()
+    for (const x of cand.slice().sort((a, b) => (anioFn(b) || 0) - (anioFn(a) || 0))) { const k = claveDe(x), c = cache[k] || {}; if (claveTitulo(x.title) && !c.u && !(ahora - (c.wd || 0) < 30 * DIA) && !cola.has(k)) cola.set(k, x) }
+    const l = [...cola].slice(0, lotesDatos * 60)
+    try {
+      for (let i = 0; i < l.length; i += 60) {
+        const g = l.slice(i, i + 60), q = consultaDatos(g.map(([, x]) => x.title)), r = q ? await fetchDatos(q) : null
+        for (const [k, x] of g) {
+          const id = elegirDatos(r, x.title, anioFn(x)); let u = ''
+          if (id) { u = cartelDeId(await fetchJson(urlId(id)), id, esPeli); if (pausa) await new Promise(r => setTimeout(r, 150)) }
+          cache[k] = u ? { u, t: ahora, v: VERSION, wd: ahora } : { u: '', t: 0, ...cache[k], wd: ahora }
+          if (u) porDatos++
+        }
+        if (pausa) await new Promise(r => setTimeout(r, 1000))
+      }
+    } catch (e) { datosError = String((e && e.message) || 'error').slice(0, 80) }
+  }
+  const guardar = (k, u, t = ahora) => { const wd = cache[k] && cache[k].wd; cache[k] = { u, t, v: VERSION }; if (wd) cache[k].wd = wd }
   const pendientes = cand.filter(x => {
     const c = cache[claveDe(x)]; if (!claveTitulo(x.title)) return false
     return !c || (!c.u && c.v !== VERSION) || ahora - c.t > (c.u ? 90 : 7) * DIA // un fallo de reglas antiguas se reintenta ya
@@ -162,17 +200,17 @@ async function completar(live, cache, opt) {
       const r = u ? await fetchJson(u) : null
       const img = elegir(r, x.title, anioFn(x))
       if (!img && fetchWiki && ((r && r.d) || []).some(esPeli)) { dudosos.push({ x, k, r }); continue } // se confirma con Wikipedia mas abajo
-      cache[k] = { u: img, t: ahora, v: VERSION }
+      guardar(k, img)
       if (img) hallados++
     } catch (e) {
       if (e && (e.status === 429 || e.status === 403)) { limite = true; break }
-      cache[k] = { u: '', t: ahora, v: VERSION }
+      // un corte de red no significa que no exista: queda para la proxima ronda
     }
     if (pausa) await new Promise(r => setTimeout(r, pausa))
   }
   // Confirmacion con Wikipedia: primero por lotes (12 titulos por consulta) y lo que quede, unas pocas busquedas sueltas.
   // Si pide esperar, lo pendiente queda para la proxima ronda y no cuenta como fallo.
-  const poner = (d, img) => { cache[d.k] = { u: img, t: ahora, v: VERSION }; d.listo = true; if (img) { hallados++; porWiki++ } }
+  const poner = (d, img) => { guardar(d.k, img); d.listo = true; if (img) { hallados++; porWiki++ } }
   for (let i = 0; wiki && i < dudosos.length; i += 12) {
     const g = dudosos.slice(i, i + 12), tit = [...new Set(g.flatMap(d => variantes(d.x.title)))].slice(0, 50)
     if (!tit.length) continue
@@ -185,16 +223,17 @@ async function completar(live, cache, opt) {
   for (const d of dudosos.filter(d => !d.listo).slice(0, maxBusquedas)) {
     if (!wiki) break
     try { poner(d, elegirConWiki(d.r, await fetchWiki(urlWiki(d.x.title)), d.x.title, anioFn(d.x))) } catch { wiki = false }
-    await espera(1500)
+    await espera(3000)
   }
   // Paso por el lote y no alcanzo la busqueda suelta: se reintenta en 2 dias, para no repetir siempre los mismos y dar turno al resto.
-  for (const d of dudosos) if (!d.listo && d.lote) cache[d.k] = { u: '', t: ahora - 5 * DIA, v: VERSION }
+  for (const d of dudosos) if (!d.listo && d.lote) guardar(d.k, '', ahora - 5 * DIA)
   // Orden de preferencia al publicar: logo de la lista > cartel de IMDb > miniatura de archive.org.
-  const aplicar = x => logoBueno(x) || (cache[claveDe(x)] || {}).u || portadaArchive(x.url) || ''
-  return { aplicar, consultados: hechos, hallados, porWiki, wikiEspera: !!fetchWiki && !wiki, limite, revisadas, rotas, enCache: Object.keys(cache).length }
+  const aplicar = x => logoBueno(x) || (cache[claveDe(x)] || {}).u || portadaArchive(x.url) || (x.tvg && esCaptura(x.tvg.logo) && x.tvg.logo) || ''
+  return { aplicar, consultados: hechos, hallados, porWiki, porDatos, datosError, wikiEspera: !!fetchWiki && !wiki, limite, revisadas, rotas, enCache: Object.keys(cache).length }
 }
 
 // ---- Series y dibujos animados ----
+const VSERIES = 3 // subirlo reintenta ya las series que quedaron sin cartel
 const esSerieImdb = x => x && x.i && x.i.imageUrl && /^tv(Mini)?Series$/.test(x.qid || '')
 const esCaptura = l => !l || /archive\.org\/services\/img/.test(l)
 
@@ -242,7 +281,7 @@ function elegirTv(r, nombre) {
 }
 // Pone cartel a las series que no traen uno (una busqueda por serie, no por capitulo). datos: entradas del catalogo { t, u, l }.
 async function completarSeries(datos, cache, opt) {
-  const { tipoFn, serieFn, fetchJson, fetchWiki, fetchAnime, fetchTv, ahora = Date.now(), max = 25, pausa = 700 } = opt
+  const { tipoFn, serieFn, fetchJson, fetchWiki, fetchAnime, fetchTv, fetchDatos, ahora = Date.now(), max = 25, pausa = 700 } = opt
   const info = { series: 0, consultadas: 0, halladas: 0, aplicadas: 0, sinCartel: [] }, grupos = new Map()
   for (const x of datos) {
     if (tipoFn(x) !== 'serie') continue
@@ -251,23 +290,28 @@ async function completarSeries(datos, cache, opt) {
     const k = 'serie|' + claveTitulo(n); if (!grupos.has(k)) grupos.set(k, { n, l: [] }); grupos.get(k).l.push(x)
   }
   info.series = grupos.size
-  const pedir = async (f, a) => { try { return f && a ? await f(a) : null } catch { return null } finally { if (pausa) await new Promise(r => setTimeout(r, pausa)) } }
-  for (const [k, g] of grupos) {
-    const c = cache[k]
-    if (c && (c.u || c.v === VERSION) && ahora - c.t <= (c.u ? 90 : 7) * DIA) continue
-    if (info.consultadas >= max) break
+  let fallo = false // alguna fuente no respondio: un "no hay" de esa serie no es de fiar
+  const pedir = async (f, a) => { try { return f && a ? await f(a) : null } catch { fallo = true; return null } finally { if (pausa) await new Promise(r => setTimeout(r, pausa)) } }
+  const vigente = c => c && (c.u || c.v === VSERIES) && ahora - c.t <= (c.u ? 90 : 7) * DIA
+  const faltan = [...grupos].filter(([k]) => !vigente(cache[k])).slice(0, max)
+  const datosWd = faltan.length ? await pedir(fetchDatos, consultaDatos(faltan.map(([, g]) => g.n))) : null, falloWd = fallo
+  for (const [k, g] of faltan) {
+    fallo = falloWd
     info.consultadas++
-    let im = await pedir(fetchJson, urlBusqueda(g.n))
+    const id = elegirDatos(datosWd, g.n, 0)
+    let u = id ? cartelDeId(await pedir(fetchJson, urlId(id)), id, esSerieImdb) : ''
+    let im = u ? null : await pedir(fetchJson, urlBusqueda(g.n))
     if (llano(g.n).length < 5) im = null // un nombre tan corto ("OVNI") calza con cualquier cosa
-    let u = elegirSerie(im, null, g.n)
+    if (!u) u = elegirSerie(im, null, g.n)
     if (!u && ((im && im.d) || []).some(esSerieImdb)) u = elegirSerie(im, await pedir(fetchWiki, urlWikiLote(variantesSerie(g.n))), g.n)
     if (!u && llano(g.n).length >= 5) u = elegirAnime(await pedir(fetchAnime, consulta(g.n)), g.n)
     if (!u && llano(g.n).length >= 5) u = elegirTv(await pedir(fetchTv, consulta(g.n)), g.n)
-    cache[k] = { u, t: ahora, v: VERSION }; if (u) info.halladas++
+    if (u || !fallo) cache[k] = { u, t: ahora, v: VSERIES }; else info.reintentar = (info.reintentar || 0) + 1
+    if (u) info.halladas++
   }
   for (const [k, g] of grupos) { const u = (cache[k] || {}).u; if (u) { for (const x of g.l) x.l = u; info.aplicadas++ } else info.sinCartel.push(g.n) }
   info.sinCartel = info.sinCartel.slice(0, 20)
   return info
 }
 
-module.exports = { completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }
+module.exports = { consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }

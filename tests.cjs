@@ -437,6 +437,16 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Object.keys(g.c).join() === 'a' && g.p[g.c.a].length === 2 && g.p[g.c.a][0][2] === 'Noticias & más', 'guia: solo el canal del mismo pais, sin programas pasados')
   ok(Gu.clave('Canal 5') === '' && Gu.minuto('20261225200000 -0300') === Date.UTC(2026, 11, 25, 23) / 60000, 'guia: nombre ambiguo no se adivina y la zona horaria se respeta')
 }
+// Carteles por Wikidata y errores que no se anotan como "no existe" (25-12-2026)
+{
+  const Pd = require('./portadas.cjs'), fila = (l, id, y) => ({ l: { value: l }, id: { value: id }, y: { value: String(y) } }), wd = (...b) => ({ results: { bindings: b } })
+  ok(Pd.elegirDatos(wd(fila('Herida', 'tt0104237', 1992)), 'Herida', 2021) === '' && Pd.elegirDatos(wd(fila('Sin Límites', 'tt1', 1998), fila('Sin Límites', 'tt2', 2011)), 'Sin Límites', 2011) === 'tt2' && Pd.elegirDatos(wd(fila('La Granja', 'tt1', 2007), fila('La Granja', 'tt2', 1989)), 'La Granja', 0) === '', 'wikidata: mismo año, y ante la duda ninguno')
+  const im = id => ({ d: [{ id, qid: 'movie', l: 'X', i: { imageUrl: 'https://m.media-amazon.com/images/M/' + id + '._V1_.jpg' } }] }), c1 = {}, pel = [{ title: 'El Séptimo Sello (1957)', url: 'https://archive.org/download/a/a.mp4', tvg: { logo: 'https://archive.org/services/img/a' } }]
+  const base = { tipoFn: () => 'peliculas', anioFn: () => 1957, pausa: 0, max: 0 }
+  Pd.completar(pel, c1, { ...base, fetchDatos: async () => wd(fila('El Séptimo Sello', 'tt0050976', 1957)), fetchJson: async u => im(/tt\d+/.exec(u)[0]) }).then(r => ok(r.porDatos === 1 && r.aplicar(pel[0]).includes('tt0050976'), 'wikidata: el cartel real reemplaza a la captura de la lista'))
+  const c2 = {}, ser = [{ t: 'Coraje T1 E1', l: '' }]
+  Pd.completarSeries(ser, c2, { tipoFn: () => 'serie', serieFn: () => 'Coraje el Perro Cobarde', pausa: 0, fetchJson: async () => ({ d: [] }), fetchDatos: async () => { throw new Error('429') } }).then(r => ok(Object.keys(c2).length === 0 && r.reintentar === 1, 'series: si una fuente falla no se anota como sin cartel'))
+}
 // Carteles de series y dibujos (25-12-2026)
 {
   const Pt = require('./portadas.cjs'), sr = (l, id) => ({ l, y: 1999, qid: 'tvSeries', i: { imageUrl: 'https://m.media-amazon.com/images/M/' + id + '._V1_.jpg' } })
@@ -496,4 +506,4 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   const rep = I.candidatosReparar({ a: it('http://c.tv/index.m3u8', { fails: 3, ok: 5 }), b: it('https://c.tv/otro.ts', { fails: 3, ok: 5 }), c: it('http://d.tv/index.m3u8', { fails: 1, ok: 5 }), d: it('http://e.tv/index.m3u8', { fails: 3, ok: 5, reparado: 'x' }) }, {}, now2, 10)
   ok(rep.length === 1 && rep[0].url === 'http://c.tv/index.m3u8', 'reparar: solo caidos reales con variante y sin reparar')
 }
-console.log('Pruebas OK:', n)
+process.on('exit', c => { if (!c) console.log('Pruebas OK:', n) }) // al salir, para contar tambien las asincronas
