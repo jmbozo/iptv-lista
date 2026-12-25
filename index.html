@@ -331,7 +331,7 @@ body{background:var(--sala);font-family:system-ui,sans-serif}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var q=$('q'),sr=$('sr'),sp=$('sp'),sg=$('sg'),grid=$('grid'),vista=$('vista'),cuenta=$('cuenta'),video=$('video'),player=$('player'),app=$('app'),titulo=$('titulo'),subtitulo=$('subtitulo'),estadoEl=$('estado'),proxyInput=$('proxy'),masBtn=$('mas');
-var datos=[],nav='vivo',genSel='',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={},ANIO=new Date().getFullYear();
+var datos=[],nav='vivo',genSel='',catSel='',hls=null,mp=null,actual=null,filtrados=[],ultimo=null,limite=0,PAGINA=240,candidatos=[],candIdx=0,cambiando=false,gen=0,pass=0,fallidos={},verif={},ANIO=new Date().getFullYear();
 var norm=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 proxyInput.value=localStorage.getItem('proxyIptv')||(window.IPTV_PROXY||'');
@@ -602,6 +602,7 @@ function visibles(){
   if(nav==='estrenos'){if(!esEstreno(x))continue}
   else if(nav!=='todo'&&t!==nav)continue;
   if(nav==='vivo'&&genSel&&(genSel==='247'?!es247(x):generoDe(x)!==genSel))continue;
+  if(nav==='vivo'&&catSel&&catVivo(x.cat)!==catSel)continue;
   if(sr.value&&x.r!==sr.value)continue;
   if(sp.value&&x.p!==sp.value)continue;
   if(sg.value&&!(esCine(x)&&GEN_CINE[sg.value].test(norm(x.g+' '+x.t))))continue;
@@ -700,7 +701,25 @@ function tarjeta(x){if(x._carpeta)return tarjetaSerie(x);var live=typeOf(x)==='v
 }
 var ORDEN_FILAS=['noticias','deportes','cine','novelas','infantil','musica','documentales','series','cocina','religion','otro'];
 // Inicio estilo carrusel: una fila horizontal por categoria con las primeras 24 y 'Ver todo'.
+// Modo TV: las filas del inicio salen de la categoria unificada (campo cat del catalogo), si el catalogo la trae.
+var ORDEN_CAT=['Chile','Noticias','Deportes','Cine y series','Infantil','Música','Documentales y cultura','Novelas','Cocina y estilo','Religión','Variedades','Internacional'];
+// Un canal en vivo puede traer una categoria de cine o series (la clasificacion del catalogo y la de la web difieren en pocos casos): se lleva a su fila de TV mas cercana.
+var CAT_VIVO={'Telenovelas':'Novelas','Infantil y anime':'Infantil','Animación e infantil':'Infantil','Documentales':'Documentales y cultura'};
+function catVivo(c){c=c||'Internacional';c=CAT_VIVO[c]||c;return ORDEN_CAT.indexOf(c)<0?'Cine y series':c}
+function usaCat(){return document.documentElement.classList.contains('tv')&&datos.some(function(x){return x.cat})}
+function filasCat(){
+ var por={},h='';
+ for(var i=0;i<filtrados.length;i++){var x=filtrados[i];if(fallidos[x.u])continue;var c=catVivo(x.cat);(por[c]=por[c]||[]).push(x)}
+ var orden=ORDEN_CAT;
+ orden.forEach(function(c){var a=por[c];if(!a||!a.length)return;
+  if(c==='Cine y series')a=ordenarCine(a);
+  h+='<section class="fila"><div class="fila-cab"><h3>'+esc(c)+'</h3><span>'+a.length+'</span><button type="button" class="ver" data-cat="'+esc(c)+'">Ver todo ›</button></div>'+
+   '<div class="fila-wrap"><button type="button" class="flecha izq" aria-label="Anterior">‹</button><div class="carril">'+a.slice(0,24).map(tarjeta).join('')+'</div><button type="button" class="flecha der" aria-label="Siguiente">›</button></div></section>'});
+ return h;
+}
+window.iptvLimpiarCat=function(){if(!catSel)return false;catSel='';render();window.scrollTo(0,0);return true};
 function filasInicio(){
+ if(usaCat())return filasCat();
  var por={},h='';
  for(var i=0;i<filtrados.length;i++){var x=filtrados[i];if(fallidos[x.u])continue;var g=generoDe(x);(por[g]=por[g]||[]).push(x)}
  ORDEN_FILAS.forEach(function(g){var a=por[g];if(!a||!a.length)return;
@@ -712,11 +731,11 @@ function filasInicio(){
 function render(reset){
  if(reset!==false){limite=PAGINA;serieAbierta=null}
  filtrados=visibles();
- vista.textContent=nombresNav[nav]||'Todos';
+ vista.textContent=(nav==='vivo'&&catSel)?catSel:(nombresNav[nav]||'Todos');
  cuenta.textContent=filtrados.length+(filtrados.length===1?' resultado':' resultados');
  if(nav==='series'&&serieAbierta){var ca=filtrados.find(function(x){return x._carpeta&&x.k===serieAbierta});if(ca){grid.classList.remove('inicio');grid.innerHTML=vistaSerie(ca);cuenta.textContent=ca.eps.length+' capítulos';masBtn.classList.add('hidden');return}serieAbierta=null}
  var n=Math.min(limite,filtrados.length),html='';
- var inicio=nav==='vivo'&&!q.value&&!genSel&&!sr.value&&!sp.value&&!sg.value&&filtrados.length>0;
+ var inicio=nav==='vivo'&&!q.value&&!genSel&&!catSel&&!sr.value&&!sp.value&&!sg.value&&filtrados.length>0;
  grid.classList.toggle('inicio',inicio);
  if(inicio){
   html=filasInicio();n=filtrados.length
@@ -735,7 +754,7 @@ function marcarActivo(){
 }
 grid.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var lg=im.parentNode,h=lg.dataset.h||0;lg.style.background='hsl('+h+',35%,22%)';lg.innerHTML='<span style="color:hsl('+h+',70%,78%)">'+esc(lg.dataset.l||'?')+'</span>'},true);
 grid.addEventListener('click',function(e){
- var v=e.target.closest('.ver');if(v){genSel=v.dataset.gen;marcarChips();render();window.scrollTo(0,0);return}
+ var v=e.target.closest('.ver');if(v){if(v.dataset.cat){catSel=v.dataset.cat;genSel=''}else{catSel='';genSel=v.dataset.gen}marcarChips();render();window.scrollTo(0,0);return}
  var f=e.target.closest('.flecha');if(f){var c2=f.parentNode.querySelector('.carril');c2.scrollBy({left:(f.classList.contains('izq')?-1:1)*c2.clientWidth*.85,behavior:'smooth'});return}
  var cs=e.target.closest('[data-serie]');if(cs){abrirSerie(cs.dataset.serie);window.scrollTo(0,0);return}
  var vb=e.target.closest('.volver-serie');if(vb){serieAbierta=null;render();return}
@@ -1152,7 +1171,7 @@ document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeE
 var tabs=document.querySelectorAll('.tab');
 for(var b=0;b<tabs.length;b++){tabs[b].addEventListener('click',function(){nav=this.dataset.nav;for(var k=0;k<tabs.length;k++)tabs[k].setAttribute('aria-selected',tabs[k].dataset.nav===nav?'true':'false');document.getElementById('generos').classList.toggle('hidden',nav!=='vivo');render()})}
 var chipsBox=document.getElementById('generos');
-chipsBox.addEventListener('click',function(e){var b=e.target.closest('.gen');if(!b)return;genSel=b.dataset.gen;marcarChips();render()});
+chipsBox.addEventListener('click',function(e){var b=e.target.closest('.gen');if(!b)return;catSel='';genSel=b.dataset.gen;marcarChips();render()});
 function marcarChips(){var cs=chipsBox.querySelectorAll('.gen');for(var k=0;k<cs.length;k++)cs[k].setAttribute('aria-pressed',cs[k].dataset.gen===genSel?'true':'false')}
 async function cargar(silencioso){
  marcarCargando(true);

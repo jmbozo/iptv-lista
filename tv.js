@@ -76,6 +76,7 @@
     if (pop) { try { pop.hidePopover() } catch (e) {} ; return true }
     if (playerAbierto()) { var c = document.getElementById('cerrar'); if (c) { c.click(); setTimeout(enfocarInicio, 150); return true } }
     var v = document.querySelector('.volver-serie'); if (v) { v.click(); return true }
+    if (window.iptvLimpiarCat && window.iptvLimpiarCat()) { setTimeout(enfocarInicio, 150); return true }
     return false
   }
 
