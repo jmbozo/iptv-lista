@@ -29,6 +29,8 @@ function armar({ informe, corto, respaldos, ahora }) {
     { id: 'diagnostico', nombre: 'Diagnóstico', estado: (r.fases ? 'ok' : 'aviso'), dato: r.fases ? 'ronda ' + dur + ' s medida por fases' : 'esperando la primera medición por fases' },
     { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' : 'esperando reportes de las apps' },
     { id: 'buscador', nombre: 'Buscador de fuentes', estado: (r.candidatos || r.fuentes) ? 'ok' : 'aviso', dato: (r.candidatos || 0) + ' candidatos, ' + (r.nuevos || 0) + ' nuevos en la ronda' + (r.buscaRespaldos && !r.buscaRespaldos.omitido ? '; respaldos: ' + (r.buscaRespaldos.consultas || 0) + ' consultas, ' + (r.buscaRespaldos.nuevos || 0) + ' nuevos' : '') },
+    { id: 'anios', nombre: 'Años de películas', estado: r.anios ? (r.anios.pendientes > 0 ? 'trabajando' : 'ok') : 'espera', dato: r.anios ? r.anios.hallados + ' años hallados en la ronda, ' + r.anios.aplicados + ' aplicados, ' + r.anios.pendientes + ' por buscar' : 'esperando la primera ronda con el motor' },
+    { id: 'identidad', nombre: 'Identidad de series', estado: 'ok', dato: (corto.items.filter(x => x.tp === 's' && !x.sn).length) + ' capítulos sueltos sin nombre de serie' },
     { id: 'portadas', nombre: 'Portadas', estado: portadasEstado(r.portadas), dato: portadasDato(r.portadas) },
     { id: 'personalizacion', nombre: 'Personalización', estado: 'app', dato: 'vive en la app (favoritos, historial)' }
   ]

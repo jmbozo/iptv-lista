@@ -23,12 +23,13 @@ function armar(datos) {
     items.push(o)
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a
   })
-  return { corto: { v: 1, n: items.length, cats, items }, respaldos: resp }
+  const unidas = require('./identidad.cjs').unificar(items) // une nombres de la misma serie
+  return { corto: { v: 1, n: items.length, cats, items }, respaldos: resp, seriesUnidas: unidas }
 }
 function escribir(datos, dir) {
   const fs = require('fs'), r = armar(datos)
   fs.writeFileSync(dir + '/catalogo-corto.json', JSON.stringify(r.corto))
   fs.writeFileSync(dir + '/catalogo-respaldos.json', JSON.stringify(r.respaldos))
-  return { items: r.corto.n, conRespaldo: Object.keys(r.respaldos).length }
+  return { items: r.corto.n, conRespaldo: Object.keys(r.respaldos).length, seriesUnidas: r.seriesUnidas }
 }
 module.exports = { armar, escribir }
