@@ -83,9 +83,17 @@
   // La app Android llama a esto con el boton Atras del control: devuelve true si la pagina lo uso.
   window.iptvAtras = function () { return atras() }
 
+  // Controles de Samsung (Tizen) y LG (webOS): llegan con codigo de tecla y sin nombre. Se traducen a los nombres estandar.
+  var TV_CODIGOS = { 10009: 'GoBack', 461: 'GoBack', 415: 'MediaPlay', 19: 'MediaPause', 10252: 'MediaPlayPause', 413: 'MediaStop', 417: 'MediaFastForward', 412: 'MediaRewind', 427: 'ChannelUp', 428: 'ChannelDown' }
+  function nombreTecla(e) {
+    var c = TV_CODIGOS[e.keyCode]
+    if (c && !/^(Arrow|Enter)/.test(e.key || '')) return c
+    if (esTele && (e.keyCode === 33 || e.keyCode === 34) && /Tizen|Web0S|WebOS/i.test(navigator.userAgent)) return e.keyCode === 33 ? 'ChannelUp' : 'ChannelDown'
+    return e.key
+  }
   document.addEventListener('keydown', function (e) {
     if (!activo || e.altKey || e.ctrlKey || e.metaKey) return
-    var k = e.key, el = document.activeElement, video = document.getElementById('video')
+    var k = nombreTecla(e), el = document.activeElement, video = document.getElementById('video')
     // Atras
     if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || e.keyCode === 4 || (k === 'Backspace' && !esTexto(el))) {
       if (atras()) e.preventDefault(); return
@@ -93,6 +101,8 @@
     // Teclas multimedia y de canal
     if (playerAbierto()) {
       if (k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause') { e.preventDefault(); if (video.paused) video.play(); else video.pause(); return }
+      if ((k === 'MediaFastForward' || k === 'MediaRewind') && isFinite(video.duration) && video.duration > 0) { e.preventDefault(); video.currentTime = Math.max(0, video.currentTime + (k === 'MediaFastForward' ? 30 : -30)); return }
+      if (k === 'MediaStop') { if (atras()) e.preventDefault(); return }
       if (k === 'MediaTrackNext' || k === 'ChannelUp') { var n = document.getElementById('next'); if (n) { e.preventDefault(); n.click() } return }
       if (k === 'MediaTrackPrevious' || k === 'ChannelDown') { var p = document.getElementById('prev'); if (p) { e.preventDefault(); p.click() } return }
       if (el === video || el === document.body) {
