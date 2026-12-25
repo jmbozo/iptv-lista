@@ -147,7 +147,7 @@ function obraTmdb(r, titulo, anio) {
   } else {
     e = iguales.length ? claro(iguales, q.length < 5 ? 1000 : 5) : conSub.length ? claro(conSub, 50) : l.length === 1 && l[0].v >= 100 ? l[0] : null
   }
-  return e ? { ...e, seguro: anio > 0 || iguales.includes(e) } : null
+  return e ? { ...e, seguro: anio > 0 || iguales.includes(e), identica: iguales.includes(e) && (anio > 0 ? !iguales.some(x => x !== e && cerca(x) && x.v * 4 >= e.v) : e.v >= 200) } : null
 }
 function elegirTmdb(r, titulo, anio) {
   const e = obraTmdb(r, titulo, anio)
@@ -167,32 +167,38 @@ function notaTmdb(r, titulo, anio) {
   const e = obraTmdb(r, titulo, anio)
   return e && e.seguro && e.v >= 20 && e.a > 0 ? { c: Math.round(e.a * 10), q: e.v >= 500 ? 1 : 0 } : {}
 }
+// Cartel de TMDB que puede reemplazar al que trae la lista (muchos vienen con sellos o cortados): solo con titulo identico y mismo año o, sin año, una obra muy votada.
+function cartelSeguro(r, titulo, anio) {
+  const e = obraTmdb(r, titulo, anio)
+  return e && e.identica && /^\/[\w.-]+$/.test(e.p || '') ? e.p : ''
+}
+const ponerCartel = (l, c) => { if (!c || !c.p) return 0; const u = 'https://image.tmdb.org/t/p/w500' + c.p; let n = 0; for (const x of l) if (x.l !== u) { x.l = u; n = 1 } return n }
 const ponerNota = (l, c) => { if (!c || !c.c) return 0; for (const x of l) { x.ca = c.c; if (c.q) x.cq = 1 } return 1 }
 // Series: una consulta por serie; la nota va en todos sus capitulos.
 async function notasSeries(datos, cache, { serieFn, fetchTmdb, ahora = Date.now(), max = 60, pausa = 100 }) {
-  const info = { series: 0, consultadas: 0, conNota: 0, error: '' }, grupos = new Map()
+  const info = { series: 0, consultadas: 0, conNota: 0, carteles: 0, error: '' }, grupos = new Map()
   for (const x of datos) { const n = serieFn(x); if (!n || claveTitulo(n).length < 2) continue; const k = 'serie|' + claveTitulo(n); if (!grupos.has(k)) grupos.set(k, { n, l: [] }); grupos.get(k).l.push(x) }
   info.series = grupos.size
-  for (const [k, g] of [...grupos].filter(([k]) => !cache[k] || ahora - cache[k].t > 30 * DIA).slice(0, max)) {
-    try { cache[k] = { ...notaTmdb(await fetchTmdb('tv', nombreTmdb(g.n)), g.n, 0), t: ahora }; info.consultadas++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80); break }
+  for (const [k, g] of [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 3 || ahora - cache[k].t > 30 * DIA).slice(0, max)) {
+    try { const r = await fetchTmdb('tv', nombreTmdb(g.n)); cache[k] = { ...notaTmdb(r, g.n, 0), p: cartelSeguro(r, g.n, 0), t: ahora, v: 3 }; info.consultadas++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80); break }
     if (pausa) await new Promise(r => setTimeout(r, pausa))
   }
-  for (const [k, g] of grupos) info.conNota += ponerNota(g.l, cache[k])
+  for (const [k, g] of grupos) { info.conNota += ponerNota(g.l, cache[k]); info.carteles += ponerCartel(g.l, cache[k]) }
   return info
 }
 async function completarTitulos(datos, cache, { esPeli, fetchTmdb, ahora = Date.now(), max = 900, pausa = 100, tope = 90000 }) {
-  const info = { peliculas: 0, consultados: 0, conTitulo: 0, conNota: 0, error: '' }, grupos = new Map(), inicio = Date.now()
+  const info = { peliculas: 0, consultados: 0, conTitulo: 0, conNota: 0, carteles: 0, error: '' }, grupos = new Map(), inicio = Date.now()
   for (const x of datos) { if (!esPeli(x) || claveTitulo(x.t).length < 2) continue; const k = claveTitulo(x.t) + '|' + (x.y || 0); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x) }
   info.peliculas = grupos.size
-  const cola = [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 2 || ahora - cache[k].t > (cache[k].n || cache[k].c ? 60 : 30) * DIA).slice(0, max); let i = 0
+  const cola = [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 3 || ahora - cache[k].t > (cache[k].n || cache[k].c ? 60 : 30) * DIA).slice(0, max); let i = 0
   await Promise.all([1, 2, 3, 4].map(async () => {
     while (i < cola.length && !info.error && Date.now() - inicio < tope) { // si TMDB anda lento, sigue en la proxima ronda
       const [k, l] = cola[i++]
-      try { const r = await fetchTmdb('movie', nombreTmdb(l[0].t)); cache[k] = { n: tituloTmdb(r, l[0].t, l[0].y || 0), ...notaTmdb(r, l[0].t, l[0].y || 0), t: ahora, v: 2 }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
+      try { const r = await fetchTmdb('movie', nombreTmdb(l[0].t)); cache[k] = { n: tituloTmdb(r, l[0].t, l[0].y || 0), ...notaTmdb(r, l[0].t, l[0].y || 0), p: cartelSeguro(r, l[0].t, l[0].y || 0), t: ahora, v: 3 }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
       if (pausa) await new Promise(r => setTimeout(r, pausa))
     }
   }))
-  for (const [k, l] of grupos) info.conNota += ponerNota(l, cache[k])
+  for (const [k, l] of grupos) { info.conNota += ponerNota(l, cache[k]); info.carteles += ponerCartel(l, cache[k]) }
   for (const [k, l] of grupos) if (cache[k] && cache[k].n) { for (const x of l) x.te = cache[k].n; info.conTitulo++ }
   for (const k of Object.keys(cache)) if (ahora - cache[k].t > 200 * DIA) delete cache[k]
   return info
@@ -403,4 +409,4 @@ async function completarSeries(datos, cache, opt) {
   return info
 }
 
-module.exports = { notaTmdb, notasSeries, elegirTmdb, tituloTmdb, completarTitulos, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }
+module.exports = { cartelSeguro, notaTmdb, notasSeries, elegirTmdb, tituloTmdb, completarTitulos, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }

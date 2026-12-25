@@ -442,6 +442,8 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
 {
   const Pn = require('./portadas.cjs'), f = (v, t) => ({ results: [{ title: t || 'Coco', original_title: t || 'Coco', original_language: 'en', release_date: '2017-10-27', vote_count: v, vote_average: 8.21 }] })
   ok(Pn.notaTmdb(f(20000), 'Coco', 2017).c === 82 && Pn.notaTmdb(f(20000), 'Coco', 2017).q === 1 && Pn.notaTmdb(f(30), 'Coco', 2017).q === 0 && !Pn.notaTmdb(f(5), 'Coco', 2017).c && !Pn.notaTmdb(f(900, 'Otra cosa'), 'Coco', 1990).c, 'calificacion: solo con votos y si es la misma obra')
+  const g = (v, t) => { const r = f(v, t); r.results[0].poster_path = '/a.jpg'; return r }
+  ok(Pn.cartelSeguro(g(20), 'Coco', 2017) === '/a.jpg' && Pn.cartelSeguro(g(2000), 'Coco', 0) === '/a.jpg' && !Pn.cartelSeguro(g(20), 'Coco', 0) && !Pn.cartelSeguro(g(900, 'Coco y su banda'), 'Coco', 2017) && !Pn.cartelSeguro(g(900), 'Coco', 1990) && !Pn.cartelSeguro({ results: [...g(900).results, ...g(600).results] }, 'Coco', 2017), 'cartel de TMDB reemplaza al de la lista solo si es la misma obra')
   const o = require('./corto.cjs').armar([{ t: 'Coco (2017)', u: 'http://a/1.mp4', y: 2017, ca: 82, cq: 1 }]).corto.items[0]
   ok(o.ca === 82 && o.cq === 1, 'calificacion: llega al catalogo de la app')
 }
