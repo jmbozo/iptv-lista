@@ -28,6 +28,8 @@ var D = (function () {
 
   function analizar(txt) {
     const o = JSON.parse(txt), s = new Map(), m = new Map()
+    // Una pagina segura no puede abrir video http: en el navegador se muestra solo lo que si abre. La app instalada muestra todo.
+    if (location.protocol === 'https:' && !(window.webapis && window.webapis.avplay)) o.items = o.items.filter(c => !/^http:/i.test(c.u))
     for (const c of o.items) { if (!m.has(c.u)) m.set(c.u, c); if (c.sn) { if (!s.has(c.sn)) s.set(c.sn, []); s.get(c.sn).push(c) } }
     s.forEach(l => l.sort((a, b) => (a.st || 1) - (b.st || 1) || (a.se || 0) - (b.se || 0)))
     items = o.items; cats = o.cats; series = s; porU = m
