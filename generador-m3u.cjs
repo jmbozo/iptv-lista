@@ -639,7 +639,7 @@ async function segmentoCompleto(url) {
 // Codecs de un segmento MPEG-TS (tabla PMT). Devuelve { video, h264, audio } o null si no es TS / no trae PMT.
 const TS_TIPOS = { 0x01: 'mpeg1v', 0x02: 'mpeg2v', 0x1b: 'h264', 0x24: 'hevc', 0x10: 'mpeg4v', 0x03: 'mpeg1a', 0x04: 'mpeg2a', 0x0f: 'aac', 0x11: 'aac', 0x81: 'ac3', 0x87: 'eac3' }
 // Cuadros de video H.264 de un segmento TS: un flujo conforme empieza cada segmento en un cuadro IDR (NAL 5). Los que solo traen
-// cuadros intermedios (refresco intra con SEI) no los puede decodificar un navegador, aunque VLC o TiviMate si.
+// cuadros intermedios (refresco intra con SEI) no los puede decodificar un navegador, aunque VLC si.
 // Solo cuenta bytes del PID de video (PAT -> PMT -> stream_type 0x1b): en bruto aparecian falsos IDR dentro de otros paquetes.
 function videoPidTS(buf) {
   let pmt = -1
@@ -1615,7 +1615,7 @@ mark{background:#254a45;color:#fff;border-radius:3px;padding:0 2px}
 </style></head><body>
 <header><h1>Mi lista IPTV</h1>
 <p>Actualizada: ${fecha} &middot; ${datos.length} titulos validos &middot; ordenada por region y pais</p>
-<div class="links"><a href="./">Reproductor</a><a href="sistema.html">Panel</a><a href="lista.m3u">Descargar lista.m3u</a><a href="lista-tivimate.m3u">Lista TiviMate</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
+<div class="links"><a href="./">Reproductor</a><a href="sistema.html">Panel</a><a href="lista.m3u">Descargar lista.m3u</a><a href="epg/chile.xml.gz">EPG Chile</a><a href="epg/mundo.xml.gz">EPG Mundo</a><a href="generador-informe.json">Informe</a></div></header>
 <main><section class="filtros"><input id="q" type="search" placeholder="Buscar titulo o grupo" aria-label="Buscar"><select id="r" aria-label="Region"><option value="">Todas las regiones</option>${opt(regiones)}</select><select id="p" aria-label="Pais"><option value="">Todos los paises</option>${opt(paises)}</select><select id="g" aria-label="Grupo"><option value="">Todos los grupos</option>${opt(grupos)}</select></section>
 <output id="resumen"></output><div id="lista"></div></main>
 <script id="datos" type="application/json">${json}</script>
@@ -2006,7 +2006,6 @@ async function run() {
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
   try { require('./nucleo.cjs').escribir(report, catalog.datos, __dirname) } catch (e) { console.error('Aviso: núcleo no generado: ' + (e && e.message)) }
-  try { require('./tivimate.cjs').main(__dirname) } catch (e) { console.error('Aviso: lista TiviMate no generada: ' + (e && e.message)) } // lista ordenada para TiviMate
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
   console.log(JSON.stringify({ ronda: report.ronda, candidatos: report.candidatos, comprobados: report.comprobados, validos: report.validos, publicacion: report.publicacion, porGrupo: report.porGrupo, rechazos: report.rechazosRonda }).slice(0, 700))

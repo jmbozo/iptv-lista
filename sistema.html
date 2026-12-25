@@ -267,7 +267,7 @@ function pintarPanel(inf,edad,conservada){
   al.push([!po.peliculas?'espera':(sinPor>0.15?'mal':(sinPor>0.05?'aviso':'ok')),'Portadas',po.peliculas?fmt(po.peliculas-po.sinPortada)+' de '+fmt(po.peliculas)+' con portada ('+Math.round(100*(1-sinPor))+'%).':'Sin dato todavía.']);
   var ca=inf.canales;
   al.push([!ca?'espera':(ca.sinRespaldo/ca.total>0.9?'aviso':'ok'),'Respaldo de canales',ca?fmt(ca.conRespaldo)+' de '+fmt(ca.total)+' canales en vivo tienen servidor de reserva (media '+ca.respaldoMedio+'). Sin reserva, una caída no tiene cómo recuperarse.':'Disponible desde la próxima ronda.']);
-  if(ca&&ca.sinIdr!=null)al.push(['espera','Canales no decodificables en navegador',fmt(ca.sinIdr)+' canales en vivo usan un formato (sin cuadros IDR) que solo abre bien TiviMate o VLC; en la web van al final de la fila.']);
+  if(ca&&ca.sinIdr!=null)al.push(['espera','Canales no decodificables en navegador',fmt(ca.sinIdr)+' canales en vivo usan un formato (sin cuadros IDR) que solo abre bien en apps nativas (Media3, VLC); en la web van al final de la fila.']);
   al.push([errs>20?'mal':(errs>5?'aviso':'ok'),'Errores de la ronda',errs?fmt(errs)+' errores, la mayoría límites de servidores externos.':'Sin errores.']);
   al.push([cambio==null?'espera':(cambio<0?'aviso':'ok'),'Crecimiento de películas',cambio==null?'Primer día medido: la comparación con ayer aparece mañana.':(cambio>=0?'+':'')+fmt(cambio)+' películas frente a ayer.']);
   al.push([(it.servidoresMuertos||0)>0?'ok':'espera','Servidores muertos apartados',fmt(it.servidoresMuertos||0)+' de '+fmt(it.servidores||0)+' servidores; '+fmt(it.enCuarentenaOmitidos||0)+' reintentos inútiles evitados en la ronda.']);

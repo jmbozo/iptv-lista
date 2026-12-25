@@ -253,26 +253,6 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   const plan = g.planEstabilizacion(items, {}, now, base, { anioFn: x => x.year })
   ok(plan.confirmar.map(x => x.title).join() === 'Nueva,Media,Vieja', 'estabilizador: peliculas del anio nuevo al viejo')
 }
-// Lista para TiviMate: grupos limpios y en orden
-{
-  const tv = require('./tivimate.cjs')
-  const cat = [
-    { t: 'Canal Cualquiera', u: 'http://a/1.m3u8', g: 'TV', r: 'Internacional', p: 'Internacional', f: 'hls' },
-    { t: 'HBO Latin America HD', u: 'http://a/2.m3u8', g: 'Movies', r: 'Latinoamérica', p: 'México', f: 'hls' },
-    { t: 'TVN', u: 'http://a/3.m3u8', g: 'Chile', r: 'Chile', p: 'Chile', f: 'hls' },
-    { t: 'Peli Vieja (1985)', u: 'http://a/4.mp4', g: 'Películas', r: 'Latinoamérica', p: 'México', f: 'mp4', y: 1985 },
-    { t: 'Peli Nueva (' + new Date().getFullYear() + ')', u: 'http://a/5.mp4', g: 'Películas', r: 'Latinoamérica', p: 'México', f: 'mp4', y: new Date().getFullYear() },
-    { t: 'Mi Serie 1x2 Segundo', u: 'http://a/6.mp4', g: 'Series', r: 'Latinoamérica', p: 'México', f: 'mp4' },
-    { t: 'Mi Serie 1x1 Primero', u: 'http://a/7.mp4', g: 'Series', r: 'Latinoamérica', p: 'México', f: 'mp4' }
-  ]
-  const r = tv.generar(cat, '#EXTM3U\n#EXTINF:-1 tvg-id="TVN.cl" group-title="x",TVN\nhttp://a/3.m3u8\n')
-  const grupos = r.texto.split('\n').filter(l => l.startsWith('#EXTINF')).map(l => /group-title="([^"]+)"/.exec(l)[1])
-  ok(grupos[0].includes('Chile') && grupos[1].includes('Cine premium'), 'tivimate: Chile primero y luego Cine premium')
-  ok(grupos.findIndex(g => g.includes('Películas ' + new Date().getFullYear())) < grupos.findIndex(g => g.includes('clásicas')), 'tivimate: peliculas del año actual antes que las clásicas')
-  const t = r.texto.split('\n')
-  ok(t.indexOf('http://a/7.mp4') < t.indexOf('http://a/6.mp4'), 'tivimate: capitulos en orden de temporada y capitulo')
-  ok(/tvg-id="TVN.cl"[^\n]*group-title="🇨🇱 Chile"/.test(r.texto) && r.texto.includes('url-tvg='), 'tivimate: conserva tvg-id y declara la guia EPG')
-}
 // IDR: deteccion de flujos que el navegador no decodifica
 {
   const G2 = require('./generador-m3u.cjs')
