@@ -339,8 +339,16 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Object.keys(Co.respaldos).join() === '0' && Co.respaldos[0].length === 2, 'corto: los respaldos van aparte y solo de quien los tiene')
   const Nu = require('./nucleo.cjs').armar({ informe: { ronda: 7, validos: 100, duracionSeg: 700, canales: { total: 10, sinRespaldo: 8, conRespaldo: 2, sinIdr: 3 }, fases: { validar: 400 }, cerebro: { diagnostico: [{ nivel: 'medio', texto: 'lento' }, { nivel: 'ok', texto: 'bien' }] } }, corto: Co.corto, respaldos: Co.respaldos, ahora: 0 })
   ok(Nu.catalogo.rev.length === 12 && Nu.sync.revisarCadaMin === 14 && Nu.reproduccion.reintentoSeg.length === 6, 'nucleo: revision, cadencia de sincronizacion y reglas de reproduccion')
-  ok(Nu.motores.length === 6 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
+  ok(Nu.motores.length === 7 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
+  const Rt = require('./retro.cjs'), TR = 1e12
+  ok(Rt.sanear({ u: 'http://x.io/a.m3u8', e: 'falla', t: TR }, TR) && !Rt.sanear({ u: 'javascript:x', e: 'falla' }, TR) && !Rt.sanear({ u: 'http://x.io/a', e: 'raro' }, TR), 'retro: solo acepta eventos validos')
+  const txt = [{ t: TR - 1000, u: 'http://a/1', e: 'falla' }, { t: TR - 900, u: 'http://a/1', e: 'estanca' }, { t: TR - 800, u: 'http://a/2', e: 'ok' }, { t: TR - 9e8, u: 'http://a/3', e: 'falla' }].map(e => JSON.stringify(e)).join('\n')
+  const its = { 'http://a/1': { url: 'http://a/1' }, 'http://a/2': { url: 'http://a/2' }, 'http://a/9': { url: 'http://a/9', appFalla: 1, appMal: 3 } }
+  const rs = Rt.aplicar(its, Rt.parsear(txt, TR))
+  ok(its['http://a/1'].appFalla === 1 && !its['http://a/2'].appFalla && !its['http://a/9'].appFalla && rs.fallando === 1 && rs.eventos === 3, 'retro: dos fallos sin exitos marcan el enlace; lo viejo y lo que ya no se reporta se limpia')
+  ok(Rt.recortar(txt, TR, 1).split('\n').filter(Boolean).length === 3, 'retro: recorta lo viejo')
   const Cn = require('./canales.cjs'), H = 3600000, T = 1e12
+  ok(Cn.respaldos('http://p.io/x', [{ url: 'http://a.io/x', ok: T - H, fails: 0 }, { url: 'http://b.io/x', ok: T - H, fails: 0, appFalla: 1 }], () => 0, T).join() === 'http://a.io/x', 'retro: un respaldo que las apps vieron fallar no se ofrece')
   ok(Cn.nombreBusqueda('CL | TNT Sports Premium HD (Opc. 2)') === 'TNT Sports Premium' && Cn.nombreBusqueda('AB') === '', 'respaldos: nombre buscable sin pais ni calidad')
   const lis = [{ title: 'CL | TNT Sports', k: 'tnt', p: 9 }, { title: 'Canal Uno', k: 'uno', p: 1 }, { title: 'Dos', k: 'dos', p: 5 }, { title: 'Canal Tres HD', k: 'tres', p: 3 }]
   const cq = Cn.consultasRespaldo(lis, new Map([['tnt', 2], ['uno', 1], ['tres', 2], ['dos', 2]]), x => x.k, x => x.p, { tres: T - H }, T, 5)

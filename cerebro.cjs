@@ -120,6 +120,10 @@ function pensar(m, obs) {
   if (sinNuevas && m.explora < 0.5) { dec.push({ que: 'explora', de: m.explora, a: 0.5, por: '12 rondas sin fuentes nuevas: se explora más con consultas poco usadas.' }); m.explora = 0.5; diag.push({ nivel: 'medio', texto: 'La búsqueda de fuentes se estancó.' }) }
   else if (!sinNuevas && m.explora > 0.25) { dec.push({ que: 'explora', de: m.explora, a: 0.25, por: 'Volvieron a aparecer fuentes nuevas: se vuelve a explorar menos.' }); m.explora = 0.25 }
 
+  // 4b) Lo que reportan las apps al reproducir de verdad.
+  if (obs.app && obs.app.fallando) diag.push({ nivel: 'medio', texto: 'Las apps vieron fallar de verdad ' + obs.app.fallando + ' enlaces: bajan de prioridad y se buscan respaldos.' })
+  else if (obs.app && obs.app.eventos) diag.push({ nivel: 'ok', texto: 'Las apps reportaron ' + obs.app.eventos + ' eventos de reproducción sin fallos graves.' })
+
   // 5) Calidad de peliculas.
   if (obs.alertaCalidad) diag.push({ nivel: 'alto', texto: 'El control de calidad marcó películas sospechosas.' })
   if (exito !== null && exito < 0.55) diag.push({ nivel: 'medio', texto: 'Solo ' + Math.round(exito * 100) + ' % de lo comprobado funcionó (normal con muchas fuentes nuevas).' })

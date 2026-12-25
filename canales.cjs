@@ -19,7 +19,7 @@ function respaldos(principal, grupo, calidad, ahora, max = 10) {
   const vistos = new Set([principal])
   const sanas = [], flacas = []
   for (const x of grupo) {
-    if (!x || !x.url || vistos.has(x.url)) continue
+    if (!x || !x.url || vistos.has(x.url) || x.appFalla) continue // appFalla: las apps lo vieron fallar
     vistos.add(x.url)
     const edad = ahora - (x.ok || 0)
     if (!x.fails && edad <= 72 * HORA) sanas.push(x)

@@ -4,6 +4,7 @@ const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura
 let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
 const Canales = require('./canales.cjs') // identidad de canal y respaldos
 const Cerebro = require('./cerebro.cjs') // memoria, aprendizaje de busquedas, autoajuste, prediccion y decisiones
+let RETRO_INFO = null // lo que reportaron las apps (retro.cjs)
 let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
@@ -1719,6 +1720,16 @@ async function run() {
   NUEVAS_RONDA = 0
   MAX_VALIDAR = Math.max(60, Math.round(MAX_VALIDAR_BASE * Cerebro.memoria(state).carga)) // el cerebro decide cuanto validar
   SALUD = Intel.saludServidores(items, now)
+  // Retroalimentacion: lo que las apps vieron de verdad al reproducir (archivo fuera del repositorio, lo llena receptor.cjs).
+  RETRO_INFO = null
+  try {
+    const Retro = require('./retro.cjs'), fr = process.env.IPTV_REPORTES || path.join(__dirname, '..', 'reportes-app.jsonl')
+    if (fs.existsSync(fr)) {
+      const txt = fs.readFileSync(fr, 'utf8')
+      RETRO_INFO = Retro.aplicar(items, Retro.parsear(txt, now))
+      if (txt.length > 1e6) fs.writeFileSync(fr, Retro.recortar(txt, now))
+    }
+  } catch (e) { errors.push('Retro: ' + (e && e.message || 'error')) }
   const muertos = Intel.servidoresMuertos(SALUD)
   const cuarentena = Intel.crearCuarentena(muertos, 3)
   const code = await discoverCode(state, errors)
@@ -1862,6 +1873,7 @@ async function run() {
     const it = items[u]
     return (isHttps(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
       (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5 -
+      (it && it.appFalla ? 30 : 0) - // las apps reportaron fallos reales
       (it && it.sinIdr ? 50 : 0) // sin cuadros IDR: el navegador no lo decodifica; va despues de cualquier copia que si
   }
   const live = []
@@ -1978,11 +1990,12 @@ async function run() {
 
   if (CANALES_INFO) report.canales = CANALES_INFO
   if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
+  report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }
   try {
     report.cerebro = Cerebro.pensar(Cerebro.memoria(state), {
       ahora: now, ronda: report.ronda, validos: report.validos, nuevos: report.nuevos, comprobados: report.comprobados, duracionSeg: report.duracionSeg,
       errores: report.errores, rechazos: roundReasons, peliculas: report.peliculasPorDia && report.peliculasPorDia.peliculas,
-      alertaCalidad: !!(report.controlCalidad && report.controlCalidad.alerta), fuentesNuevas: NUEVAS_RONDA
+      alertaCalidad: !!(report.controlCalidad && report.controlCalidad.alerta), fuentesNuevas: NUEVAS_RONDA, app: report.apps
     })
     report.cerebro.cargaValidar = MAX_VALIDAR
   } catch (e) { errors.push('Cerebro: ' + (e && e.message || 'error')) }

@@ -1,0 +1,51 @@
+// Retroalimentacion de las apps: lo que pasa de verdad al reproducir llega al cerebro, sin credenciales ni servidor en internet.
+//  App -> (red local) receptor.cjs en el PC -> reportes-app.jsonl (fuera del repositorio) -> cada ronda el generador lo lee y baja la prioridad de lo que falla.
+// Evento: { t: epoch ms, u: url del enlace, e: 'ok' | 'falla' | 'estanca' | 'decodifica' }
+'use strict'
+const HORA = 3600000
+const EVENTOS = new Set(['ok', 'falla', 'estanca', 'decodifica'])
+
+// Valida un evento recibido de la red: devuelve la linea limpia o null.
+function sanear(ev, ahora) {
+  if (!ev || typeof ev !== 'object') return null
+  const u = String(ev.u || ''), e = String(ev.e || '')
+  if (!/^https?:\/\/[^\s]{4,480}$/i.test(u) || !EVENTOS.has(e)) return null
+  let t = Number(ev.t)
+  if (!Number.isFinite(t) || t > ahora + HORA || t < ahora - 7 * 24 * HORA) t = ahora
+  return { t: Math.round(t), u, e }
+}
+
+// Texto JSONL -> Map url -> { ok, mal, t } dentro de la ventana (horas).
+function parsear(texto, ahora, ventanaH = 72) {
+  const mapa = new Map()
+  for (const ln of String(texto || '').split('\n')) {
+    if (!ln.trim()) continue
+    let ev; try { ev = JSON.parse(ln) } catch { continue }
+    if (!ev || !EVENTOS.has(ev.e) || !ev.u || !(ev.t > ahora - ventanaH * HORA) || ev.t > ahora + HORA) continue
+    const r = mapa.get(ev.u) || { ok: 0, mal: 0, t: 0 }
+    if (ev.e === 'ok') r.ok++; else r.mal++
+    r.t = Math.max(r.t, ev.t)
+    mapa.set(ev.u, r)
+  }
+  return mapa
+}
+
+// Marca en cada enlace lo que dijeron las apps. Falla real: al menos 2 malos y mas malos que buenos.
+function aplicar(items, mapa) {
+  let eventos = 0, fallando = 0, conocidos = 0
+  for (const it of Object.values(items)) { if (it.appMal !== undefined || it.appFalla) { delete it.appOk; delete it.appMal; delete it.appFalla } }
+  for (const [u, r] of mapa) {
+    eventos += r.ok + r.mal
+    const it = items[u]; if (!it) continue
+    conocidos++
+    it.appOk = r.ok; it.appMal = r.mal
+    if (r.mal >= 2 && r.mal > r.ok) { it.appFalla = 1; fallando++ }
+  }
+  return { eventos, enlaces: mapa.size, conocidos, fallando }
+}
+
+// Descarta lo viejo (para que el archivo no crezca sin fin). Devuelve el texto nuevo.
+function recortar(texto, ahora, dias = 7) {
+  return String(texto || '').split('\n').filter(ln => { try { return JSON.parse(ln).t > ahora - dias * 24 * HORA } catch { return false } }).join('\n') + '\n'
+}
+module.exports = { sanear, parsear, aplicar, recortar, EVENTOS }

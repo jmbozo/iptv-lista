@@ -17,11 +17,13 @@ function armar({ informe, corto, respaldos, ahora }) {
     { id: 'sincronizacion', nombre: 'Sincronización', estado: 'ok', dato: 'catálogo corto ' + Math.round(Buffer.byteLength(sCorto) / 1024) + ' KB, respaldos ' + Math.round(Buffer.byteLength(sResp) / 1024) + ' KB' },
     { id: 'reproduccion', nombre: 'Reproducción', estado: c.sinIdr ? 'aviso' : 'ok', dato: (c.sinIdr || 0) + ' canales sin cuadros IDR (solo Media3/VLC)' },
     { id: 'diagnostico', nombre: 'Diagnóstico', estado: (r.fases ? 'ok' : 'aviso'), dato: r.fases ? 'ronda ' + dur + ' s medida por fases' : 'esperando la primera medición por fases' },
+    { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' : 'esperando reportes de las apps' },
     { id: 'personalizacion', nombre: 'Personalización', estado: 'app', dato: 'vive en la app (favoritos, historial)' }
   ]
   return {
     v: 1, fecha: new Date(ahora || Date.now()).toISOString(), ronda: r.ronda || 0,
     catalogo: { rev, items: corto.n, conRespaldo: Object.keys(respaldos).length, archivos: { corto: 'catalogo-corto.json', respaldos: 'catalogo-respaldos.json', completo: 'catalogo.json' } },
+    reportes: { puerto: 8780, ruta: '/reporte', evento: '{u: url, e: ok|falla|estanca|decodifica, t: epoch ms}', lote: 'hasta 200 eventos' },
     sync: { revisarCadaMin: Math.max(10, Math.ceil(dur / 60) + 2) },
     reproduccion: REPRODUCCION,
     diagnostico: { validos: r.validos || 0, duracionSeg: dur, fases: r.fases || null, alertas: (cer.diagnostico || []).filter(d => d.nivel !== 'ok').map(d => d.texto), calidadAlerta: !!(r.controlCalidad && r.controlCalidad.alerta) },
