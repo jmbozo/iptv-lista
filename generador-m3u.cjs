@@ -4,6 +4,7 @@ const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura
 let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
 const Canales = require('./canales.cjs') // identidad de canal y respaldos
 const Cerebro = require('./cerebro.cjs') // memoria, aprendizaje de busquedas, autoajuste, prediccion y decisiones
+let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
@@ -1081,6 +1082,40 @@ async function discoverCode(state, errors) {
   return { omitido: false, nuevos: added }
 }
 
+// Buscador de respaldos: para canales con una sola copia sana busca por nombre listas de GitHub que traigan otra fuente.
+async function descubrirRespaldos(state, items, errors) {
+  const token = githubToken()
+  if (!token) return { omitido: true, nuevos: 0, consultas: 0 }
+  if (state.lastRespaldos && now - state.lastRespaldos < 25 * 60000) return { omitido: true, nuevos: 0, consultas: 0 }
+  state.lastRespaldos = now
+  const hist = state.respaldosBusq || (state.respaldosBusq = {})
+  const mem = Cerebro.memoria(state)
+  const vivos = Object.values(items).filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
+  const mapa = Canales.escasos(vivos, claveRespaldo, now)
+  const n = Math.max(1, Math.round(4 * mem.busqueda))
+  const consultas = Canales.consultasRespaldo(vivos, mapa, claveRespaldo, prioridadCanal, hist, now, n)
+  let nuevos = 0
+  for (const c of consultas) {
+    hist[c.clave] = now
+    try {
+      const data = await getJson('https://api.github.com/search/code?q=' + encodeURIComponent(c.q) + '&per_page=20', { authorization: 'Bearer ' + token })
+      for (const it of (data.items || [])) {
+        const repo = it.repository && it.repository.full_name, p = it.path || ''
+        if (!repo || !/\.m3u8?$/i.test(p) || /(^|\/)(node_modules|\.git|test|tests)\//i.test(p)) continue
+        const raw = 'https://raw.githubusercontent.com/' + repo + '/HEAD/' + p.split('/').map(encodeURIComponent).join('/')
+        if (addFeed(state, { url: raw, origen: 'respaldo:' + c.clave, grupo: 'TV', cap: 150, confianza: 0 })) nuevos++
+      }
+    } catch (e) {
+      const lim = e && (e.status === 403 || e.status === 429)
+      errors.push('Respaldos: ' + (lim ? 'limite' : (e && e.message || 'error')))
+      if (lim) break
+    }
+  }
+  for (const k of Object.keys(hist)) if (now - hist[k] > 14 * 24 * HOUR) delete hist[k]
+  NUEVAS_RONDA += nuevos
+  return { omitido: false, nuevos, consultas: consultas.length, buscados: consultas.map(c => c.q.replace(' extension:m3u', '')).slice(0, 6) }
+}
+
 // Vecindario: desde los servidores que mejor funcionan, busca en GitHub otras listas que usan ese mismo servidor.
 async function descubrirVecindario(state, errors) {
   const token = githubToken()
@@ -1688,6 +1723,7 @@ async function run() {
   const cuarentena = Intel.crearCuarentena(muertos, 3)
   const code = await discoverCode(state, errors)
   const vecindario = await descubrirVecindario(state, errors)
+  RESPALDOS_INFO = await descubrirRespaldos(state, items, errors).catch(e => { errors.push('Respaldos: ' + (e && e.message || 'error')); return null })
   const peliculasDesc = await discoverPeliculas(state, errors)
   const servidores = await buscarServidores(state, items, errors)
   const servidoresWeb = await buscarServidoresWeb(state, items, errors)
@@ -1732,7 +1768,7 @@ async function run() {
     // Motor de respaldos: entre igual prioridad, primero los candidatos de canales con una sola copia sana (o ninguna).
     let escasez = () => 0
     try {
-      const mapa = Canales.escasos(items.filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x))), claveRespaldo, now)
+      const mapa = Canales.escasos(Object.values(items).filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x))), claveRespaldo, now)
       escasez = x => mapa.get(claveRespaldo(x)) || 0
     } catch {}
     const cubos = { tv: [], peliculas: [], series: [] }
@@ -1941,6 +1977,7 @@ async function run() {
   }
 
   if (CANALES_INFO) report.canales = CANALES_INFO
+  if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
   try {
     report.cerebro = Cerebro.pensar(Cerebro.memoria(state), {
       ahora: now, ronda: report.ronda, validos: report.validos, nuevos: report.nuevos, comprobados: report.comprobados, duracionSeg: report.duracionSeg,

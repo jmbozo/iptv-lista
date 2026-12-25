@@ -51,6 +51,25 @@ function escasos(items, claveFn, ahora) {
   return out
 }
 
+// Nombre buscable de un canal: sin pais, sin parentesis ni sufijos de calidad.
+function nombreBusqueda(titulo) {
+  const n = String(titulo || '').replace(PREFIJO, '').replace(/[([{].*?[)\]}]/g, ' ').replace(/\b(?:fhd|uhd|hd|sd|4k|hevc|opc\.?\s*\d+|opcion\s*\d+)\b/gi, ' ').replace(/["'`]/g, '').replace(/\s+/g, ' ').trim()
+  return n.length >= 4 && n.length <= 40 ? n : ''
+}
+
+// Que canales buscar a mano: los de una sola copia sana (o ninguna), por prioridad y sin repetir antes de 48 h.
+function consultasRespaldo(lista, escasez, claveFn, prioFn, hist, ahora, n) {
+  const rep = new Map()
+  for (const x of lista) {
+    const k = claveFn(x), urg = escasez.get(k)
+    if (!k || !urg) continue
+    if (hist[k] && ahora - hist[k] < 48 * HORA) continue
+    const p = prioFn(x), a = rep.get(k)
+    if (!a || p > a.p) rep.set(k, { k, x, p, urg })
+  }
+  return [...rep.values()].sort((a, b) => b.p - a.p || b.urg - a.urg).map(c => ({ clave: c.k, nombre: nombreBusqueda(c.x.title), urg: c.urg })).filter(c => c.nombre).slice(0, n).map(c => ({ clave: c.clave, urg: c.urg, q: '"' + c.nombre + '" extension:m3u' }))
+}
+
 function resumen(canales) {
   // canales: [{alt:[...]}] solo canales en vivo
   const total = canales.length
@@ -60,4 +79,4 @@ function resumen(canales) {
   return { total, sinRespaldo: sin, unRespaldo: uno, conRespaldo: total - sin, respaldoMedio: medio }
 }
 
-module.exports = { claveCanal, respaldos, resumen, escasos, PREFIJO }
+module.exports = { claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }

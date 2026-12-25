@@ -341,6 +341,10 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Nu.catalogo.rev.length === 12 && Nu.sync.revisarCadaMin === 14 && Nu.reproduccion.reintentoSeg.length === 6, 'nucleo: revision, cadencia de sincronizacion y reglas de reproduccion')
   ok(Nu.motores.length === 6 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
   const Cn = require('./canales.cjs'), H = 3600000, T = 1e12
+  ok(Cn.nombreBusqueda('CL | TNT Sports Premium HD (Opc. 2)') === 'TNT Sports Premium' && Cn.nombreBusqueda('AB') === '', 'respaldos: nombre buscable sin pais ni calidad')
+  const lis = [{ title: 'CL | TNT Sports', k: 'tnt', p: 9 }, { title: 'Canal Uno', k: 'uno', p: 1 }, { title: 'Dos', k: 'dos', p: 5 }, { title: 'Canal Tres HD', k: 'tres', p: 3 }]
+  const cq = Cn.consultasRespaldo(lis, new Map([['tnt', 2], ['uno', 1], ['tres', 2], ['dos', 2]]), x => x.k, x => x.p, { tres: T - H }, T, 5)
+  ok(cq.map(c => c.clave).join() === 'tnt,uno' && cq[0].q === '"TNT Sports" extension:m3u', 'respaldos: busca primero por prioridad, salta nombres cortos y los buscados hace poco')
   const k = x => x.k
   const esc = Cn.escasos([{ k: 'a', url: 'u1', ok: T - H }, { k: 'b', url: 'u2', ok: T - H }, { k: 'b', url: 'u3', ok: T - H }, { k: 'c', url: 'u4', ok: T - 100 * H }, { k: 'd', url: 'u5', ok: T - H, fails: 2 }], k, T)
   ok(esc.get('a') === 2 && !esc.has('b') && esc.get('c') === 1 && esc.get('d') === 1, 'respaldos: urgencia 2 con una copia sana, 1 sin copias sanas, nada con dos')
