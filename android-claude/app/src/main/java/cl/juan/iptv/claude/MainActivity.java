@@ -172,7 +172,9 @@ public class MainActivity extends Activity {
         setContentView(raiz);
 
         // Abre al instante con lo guardado; mientras no hay nada muestra la forma de la pantalla (esqueleto).
-        if (datos.cargarLocal()) { estado.setText(datos.canales.size() + " canales"); }
+        boolean hay = datos.cargarLocal();
+        local.migrar(datos, hay);
+        if (hay) { estado.setText(datos.canales.size() + " canales"); }
         else { estado.setText("Descargando catálogo…"); esqueleto(); }
         elegir(INICIO);
         // Mide la apertura (de onCreate a la primera pantalla con canales) y la reporta; es una de las 4 metricas del nucleo.
@@ -354,9 +356,9 @@ public class MainActivity extends Activity {
         destacado = null;
         if (s == INICIO) {
             Fila rec = new Fila(); rec.titulo = "Continuar viendo";
-            List<Datos.Canal> rl = new ArrayList<>();
-            for (int id : local.recientes()) { Datos.Canal c = datos.porId(id); if (c != null) rl.add(c); }
-            rec.items = colapsar(rl, 20); rec.poster = hayVod(rec.items); rec.fuente = rl;
+            Set<String> ya = new HashSet<>(); // solo peliculas y series, una tarjeta por serie, lo ultimo visto primero
+            for (int id : local.vistos()) { Datos.Canal c = datos.porId(id); if (c != null && esVod(c) && (c.serie == null || ya.add(c.serie)) && rec.items.size() < 20) rec.items.add(c); }
+            rec.poster = true;
             if (!rec.items.isEmpty()) filas.add(rec);
             Fila fav = new Fila(); fav.titulo = "★ Favoritos";
             Set<Integer> fs = local.favoritos();
@@ -437,7 +439,7 @@ public class MainActivity extends Activity {
     private void abrir(Datos.Canal c) {
         if (c == null) return;
         if (esVod(c) || Ui.celular(this)) { Intent i = new Intent(this, DetalleActivity.class); i.putExtra("i", c.i); startActivity(i); return; }
-        local.verReciente(c.i);
+        local.verReciente(c);
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp);
         startActivity(i);

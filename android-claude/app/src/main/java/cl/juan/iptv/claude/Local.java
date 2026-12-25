@@ -39,14 +39,43 @@ final class Local {
     }
 
     /** Pone el canal primero en recientes (máximo 40). */
-    void verReciente(int i) {
-        List<Integer> l = recientes();
+    void verReciente(int i) { anotar("rec", i); }
+
+    /** Peliculas y series vistas, en su propia lista: cambiar de canal muchas veces no las borra. */
+    void verReciente(Datos.Canal c) { anotar("rec", c.i); if (c.serie != null || c.tp != null) anotar("recv", c.i); }
+
+    private void anotar(String lista, int i) {
+        List<Integer> l = leer(lista);
         l.remove(Integer.valueOf(i));
         l.add(0, i);
         while (l.size() > 40) l.remove(l.size() - 1);
         JSONArray a = new JSONArray();
         for (int x : l) a.put(x);
-        sp.edit().putString("rec", a.toString()).apply();
+        sp.edit().putString(lista, a.toString()).apply();
+    }
+
+    /** Una sola vez: lo guardado por posicion (version 2.4 y anteriores) pasa al numero propio de cada titulo. */
+    void migrar(Datos datos, boolean hayCatalogo) {
+        if (sp.getInt("claves", 1) >= 2) return;
+        SharedPreferences.Editor e = sp.edit().putInt("claves", 2);
+        java.util.Map<Integer, Datos.Canal> por = new java.util.HashMap<>();
+        if (hayCatalogo) for (Datos.Canal c : datos.canales) por.put(c.n, c);
+        Set<String> fav = new HashSet<>();
+        for (int i : favoritos()) { Datos.Canal c = por.get(i); if (c != null) fav.add(String.valueOf(c.i)); }
+        JSONArray rec = new JSONArray(), vod = new JSONArray();
+        for (int i : recientes()) { Datos.Canal c = por.get(i); if (c == null) continue; rec.put(c.i); if (c.serie != null || c.tp != null) vod.put(c.i); }
+        java.util.Map<String, Long> nuevos = new java.util.HashMap<>();
+        for (java.util.Map.Entry<String, ?> x : sp.getAll().entrySet()) {
+            if (!x.getKey().matches("[pd]\\d{1,9}") || !(x.getValue() instanceof Long)) continue;
+            e.remove(x.getKey());
+            Datos.Canal c = por.get(Integer.parseInt(x.getKey().substring(1)));
+            if (c != null) nuevos.put(x.getKey().charAt(0) + String.valueOf(c.i), (Long) x.getValue());
+        }
+        // Se escribe en dos pasos: en un mismo cambio, borrar y poner la misma clave no tiene orden garantizado.
+        e.putStringSet("fav", fav).putString("rec", rec.toString()).putString("recv", vod.toString()).commit();
+        SharedPreferences.Editor e2 = sp.edit();
+        for (java.util.Map.Entry<String, Long> x : nuevos.entrySet()) e2.putLong(x.getKey(), x.getValue());
+        e2.apply();
     }
 
     /** Progreso de reproduccion (peliculas y capitulos): minuto donde quedo y duracion. */
@@ -65,10 +94,13 @@ final class Local {
         return d > 0 && p > 5000 ? Math.min(1f, (float) p / d) : 0f;
     }
 
-    List<Integer> recientes() {
+    List<Integer> recientes() { return leer("rec"); }
+    List<Integer> vistos() { return leer("recv"); }
+
+    private List<Integer> leer(String lista) {
         List<Integer> l = new ArrayList<>();
         try {
-            JSONArray a = new JSONArray(sp.getString("rec", "[]"));
+            JSONArray a = new JSONArray(sp.getString(lista, "[]"));
             for (int k = 0; k < a.length(); k++) l.add(a.getInt(k));
         } catch (Exception ignored) { }
         return l;

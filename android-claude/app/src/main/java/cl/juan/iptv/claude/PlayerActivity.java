@@ -337,7 +337,7 @@ public class PlayerActivity extends FragmentActivity {
         Datos.Canal c = eps.get(epIdx);
         fuentes.clear(); fuentes.add(c.u); idx = 0; intentos = 0;
         titulo = c.t; sinIdr = c.sinIdr; idActual = c.i; retomado = false;
-        local.verReciente(c.i);
+        local.verReciente(c);
         mostrar("Siguiente: " + c.t, 5000);
         reproducir();
         final int id = c.i;

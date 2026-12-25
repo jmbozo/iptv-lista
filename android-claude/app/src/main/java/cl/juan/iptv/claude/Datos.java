@@ -22,6 +22,7 @@ final class Datos {
 
     static final class Canal {
         int i, k;
+        int n;    // posicion en el catalogo del servidor: cambia entre rondas, solo sirve para pedir los respaldos
         String t, u, l, f, p, mp;
         boolean sinIdr;
         int sy; // año de estreno de la serie (para ordenar)
@@ -31,6 +32,12 @@ final class Datos {
     }
 
     private java.util.Map<Integer, Canal> porIdMapa = new java.util.HashMap<>();
+
+    static int clave(String u) {
+        java.util.zip.CRC32 h = new java.util.zip.CRC32();
+        h.update(u.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return Math.max(1, (int) (h.getValue() & 0x7fffffffL));
+    }
 
     Canal porId(int i) { return porIdMapa.get(i); }
 
@@ -112,7 +119,7 @@ final class Datos {
         for (int j = 0; j < it.length(); j++) {
             JSONObject x = it.getJSONObject(j);
             Canal c = new Canal();
-            c.i = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
+            c.n = x.optInt("i", j); c.t = x.optString("t"); c.u = x.optString("u"); c.k = x.optInt("k", -1);
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
             c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
@@ -126,7 +133,8 @@ final class Datos {
         for (List<Canal> l : ss.values()) java.util.Collections.sort(l, (a, b) -> a.temp != b.temp ? a.temp - b.temp : a.ep - b.ep);
         series = ss;
         java.util.Map<Integer, Canal> pi = new java.util.HashMap<>();
-        for (Canal c : lista) pi.put(c.i, c);
+        // Numero propio de cada titulo, sacado de su enlace: no cambia aunque el catalogo se reordene (favoritos y avance dependen de el).
+        for (Canal c : lista) { int k = clave(c.u); while (pi.containsKey(k)) k = k == Integer.MAX_VALUE ? 1 : k + 1; c.i = k; pi.put(k, c); }
         porIdMapa = pi;
         cats = cs; canales = lista;
         rev = nucleo != null ? nucleo.optJSONObject("catalogo") != null ? nucleo.getJSONObject("catalogo").optString("rev", "") : "" : "";
@@ -169,8 +177,11 @@ final class Datos {
     }
 
     /** Segundas fuentes del canal (se bajan la primera vez que hacen falta). */
-    synchronized List<String> respaldosDe(int i) {
+    synchronized List<String> respaldosDe(int id) {
         List<String> r = new ArrayList<>();
+        Canal de = porId(id);
+        if (de == null) return r;
+        final int i = de.n;
         try {
             if (respaldos == null) {
                 byte[] b = leer("catalogo-respaldos.json");

@@ -534,7 +534,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void reproducirAqui(final Datos.Canal c) {
         if (jugador == null || c == null) return;
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(guardar); ui.postDelayed(guardar, 10_000);
-        actual = c; local.verReciente(c.i); vueltas = 0; ui.removeCallbacks(reintento);
+        actual = c; local.verReciente(c); vueltas = 0; ui.removeCallbacks(reintento);
         fuentes.clear(); fuentes.add(c.u); idx = 0; retomado = false; pistasListas = false;
         rotular();
         hilo.execute(() -> { final List<String> r = datos.respaldosDe(c.i); ui.post(() -> { if (actual == c) for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); if (actual == c) estadoFuente(); }); });
@@ -801,7 +801,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
 
     private void reproducir(Datos.Canal c) {
         if (inline) { guardarAhora(); reproducirAqui(c); return; } // celular: el capitulo elegido suena arriba, sin salir de la ficha
-        local.verReciente(c.serie != null ? c.i : c.i);
+        local.verReciente(c);
         Intent i = new Intent(this, PlayerActivity.class);
         i.putExtra("i", c.i).putExtra("t", c.t).putExtra("u", c.u).putExtra("f", c.f).putExtra("d", c.sinIdr).putExtra("mp", c.mp).putExtra("vod", true);
         if (c.serie != null) i.putExtra("serie", c.serie);
