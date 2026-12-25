@@ -1,9 +1,11 @@
 'use strict'
 const Versiones = require('./versiones.js')
+const Limites = require('./limites.cjs') // limites y ritmo de cada fuente de busqueda
 const Portadas = require('./portadas.cjs') // carteles: lista > IMDb > miniatura de archive.org
 let PORTADA = x => (x.tvg && x.tvg.logo) || '' // se reemplaza cada ronda por Portadas.completar(...).aplicar
 const Canales = require('./canales.cjs') // identidad de canal y respaldos
 const Cerebro = require('./cerebro.cjs') // memoria, aprendizaje de busquedas, autoajuste, prediccion y decisiones
+let NEC = 1 // ampliacion de la busqueda segun la necesidad (1 a 2.5), la fija cada ronda
 let COBERTURA_RESP = 1 // canales con 2 o mas copias sanas / canales (lo calcula el buscador de respaldos; decide cuanta validacion se dedica a respaldos)
 let RETRO_INFO = null // lo que reportaron las apps (retro.cjs)
 let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
@@ -533,9 +535,15 @@ async function request(url, { headers = {}, signal, redirects = 5 } = {}) {
   throw new Error('Demasiadas redirecciones')
 }
 
-function httpError(status) {
+function httpError(status, headers) {
   const e = new Error('HTTP ' + status)
   e.status = status
+  if (headers && headers.get) { // pistas de limite que informa la fuente
+    const ra = Number(headers.get('retry-after')), rs = Number(headers.get('x-ratelimit-reset')), rem = headers.get('x-ratelimit-remaining')
+    if (ra > 0) e.retryAfter = ra
+    if (rs > 0) e.resetEpoch = rs
+    if (rem !== null && rem !== undefined && rem !== '' && Number(rem) === 0) e.restantes = 0
+  }
   return e
 }
 
@@ -549,7 +557,7 @@ async function getText(url, timeout = 15000, headers = {}) {
   const { r } = res
   if (!r.ok) {
     if (r.body) await r.body.cancel().catch(() => {})
-    throw httpError(r.status)
+    throw httpError(r.status, r.headers)
   }
   const ct = (r.headers.get('content-type') || '').toLowerCase()
   if (ct.includes('text/html')) {
@@ -573,8 +581,19 @@ function imdbRonda(u) {
   return p
 }
 
+let LIM = null // registro de limites por fuente (state.limites), se asigna al iniciar la ronda
 async function getJson(url, headers = {}, timeout = 18000) {
-  return JSON.parse(await getText(url, timeout, { accept: 'application/vnd.github+json, application/json', ...headers }))
+  const f = LIM ? Limites.fuenteDe(url) : null
+  // Fuente en espera por un limite: no se le consulta (ahorra la consulta y evita agravar el limite).
+  if (f && !Limites.libre(LIM, f, now)) { const e = new Error('limite en espera'); e.status = 429; e.espera = true; throw e }
+  try {
+    const j = JSON.parse(await getText(url, timeout, { accept: 'application/vnd.github+json, application/json', ...headers }))
+    if (f) Limites.exito(LIM, f, now)
+    return j
+  } catch (e) {
+    if (f && Limites.esLimite(e) && !e.espera) Limites.limite(LIM, f, now, e)
+    throw e
+  }
 }
 
 async function getRawText(url, timeout = 20000, max = 3000000) {
@@ -978,11 +997,12 @@ function addFeed(state, feed) {
 
 async function discoverGitHub(state, errors) {
   if (state.search && now - state.search < 40 * 60000) return { omitido: true }
+  if (!Limites.libre(LIM, 'github-busqueda', now)) return { omitido: true, espera: true }
   state.search = now
   const token = githubToken()
   const headers = token ? { authorization: 'Bearer ' + token } : {}
   const queries = []
-  for (let i = 0; i < LIMITES.githubConsultas; i++) {
+  for (let i = 0; i < Limites.consultas(LIMITES.githubConsultas, NEC, LIM, 'github-busqueda', 20); i++) {
     queries.push(QUERIES[(state.queryIndex || 0) % QUERIES.length])
     state.queryIndex = ((state.queryIndex || 0) + 1) % QUERIES.length
   }
@@ -1065,6 +1085,7 @@ async function discoverCode(state, errors) {
   const token = githubToken()
   if (!token) return { omitido: true, nuevos: 0 }
   if (state.lastCode && now - state.lastCode < 30 * 60000) return { omitido: true, nuevos: 0 }
+  if (!Limites.libre(LIM, 'github-codigo', now)) return { omitido: true, nuevos: 0, espera: true }
   state.lastCode = now
   const headers = { authorization: 'Bearer ' + token }
   let added = 0
@@ -1107,8 +1128,9 @@ async function descubrirRespaldos(state, items, errors) {
   // Intensidad automatica: la cobertura (canales con 2 o mas copias sanas) se compara con la meta del nucleo (80 %); mientras falte, busca mas y mas seguido.
   const claves = new Set(); for (const x of vivos) { const k = claveRespaldo(x); if (k) claves.add(k) }
   const cobertura = claves.size ? 1 - mapa.size / claves.size : 1
-  COBERTURA_RESP = cobertura
-  const inten = Canales.intensidadRespaldos(cobertura, 0.8, 4 * mem.busqueda)
+  COBERTURA_RESP = cobertura; state.coberturaResp = cobertura
+  const inten = Canales.intensidadRespaldos(cobertura, 0.8, 4 * mem.busqueda * Limites.ritmo(LIM, 'github-codigo'))
+  if (!Limites.libre(LIM, 'github-codigo', now)) return { omitido: true, nuevos: 0, consultas: 0, espera: true, cobertura: Math.round(cobertura * 100), ...inten }
   if (state.lastRespaldos && now - state.lastRespaldos < inten.cadaMin * 60000) return { omitido: true, nuevos: 0, consultas: 0, cobertura: Math.round(cobertura * 100), ...inten }
   state.lastRespaldos = now
   const n = inten.n
@@ -1142,9 +1164,10 @@ async function descubrirVecindario(state, errors) {
   const token = githubToken()
   if (!token) return { omitido: true, nuevos: 0, consultas: 0 }
   if (state.lastVecindario && now - state.lastVecindario < 20 * 60000) return { omitido: true, nuevos: 0, consultas: 0 }
+  if (!Limites.libre(LIM, 'github-codigo', now)) return { omitido: true, nuevos: 0, consultas: 0, espera: true }
   state.lastVecindario = now
   const hist = state.vecindario || (state.vecindario = {})
-  const consultas = Intel.consultasVecindario(SALUD, hist, now, 2)
+  const consultas = Intel.consultasVecindario(SALUD, hist, now, Limites.consultas(2, NEC, LIM, 'github-codigo', 6))
   let nuevos = 0
   for (const c of consultas) {
     hist[c.host] = now
@@ -1740,6 +1763,9 @@ async function run() {
   NUEVAS_RONDA = 0
   MAX_VALIDAR = Math.max(60, Math.round(MAX_VALIDAR_BASE * Cerebro.memoria(state).carga)) // el cerebro decide cuanto validar
   SALUD = Intel.saludServidores(items, now)
+  LIM = state.limites || (state.limites = {}); Limites.limpiar(LIM, now)
+  COBERTURA_RESP = state.coberturaResp != null ? state.coberturaResp : 1
+  NEC = Limites.necesidad(COBERTURA_RESP, 0.8) // cuanto ampliar la busqueda de fuentes y servidores
   // Retroalimentacion: lo que las apps vieron de verdad al reproducir (archivo fuera del repositorio, lo llena receptor.cjs).
   RETRO_INFO = null
   try {
@@ -2013,6 +2039,7 @@ async function run() {
 
   if (CANALES_INFO) report.canales = CANALES_INFO
   if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
+  report.limites = { necesidad: NEC, cobertura: Math.round(COBERTURA_RESP * 100), fuentes: Limites.resumen(LIM, now) } // limites y ritmo de cada fuente
   report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }
   try {
     report.cerebro = Cerebro.pensar(Cerebro.memoria(state), {
@@ -2102,9 +2129,10 @@ function titulosObjetivo(items, pin, now, baseFn, tipoFn, buscados, max) {
 async function buscarServidores(state, items, errors) {
   const token = githubToken()
   if (!token) return { omitido: true, nuevos: 0 }
+  if (!Limites.libre(LIM, 'github-codigo', now)) return { omitido: true, nuevos: 0, espera: true }
   if (!state.buscados) state.buscados = {}
   for (const k of Object.keys(state.buscados)) if (now - state.buscados[k] > 7 * 24 * HOUR) delete state.buscados[k]
-  const objetivos = titulosObjetivo(items, state.pin || {}, now, baseTitulo, tipoCandidato, state.buscados, LIMITES.servidoresConsultas || 6)
+  const objetivos = titulosObjetivo(items, state.pin || {}, now, baseTitulo, tipoCandidato, state.buscados, Limites.consultas(LIMITES.servidoresConsultas || 6, NEC, LIM, 'github-codigo', 14))
   const headers = { authorization: 'Bearer ' + token }
   let nuevos = 0
   for (const o of objetivos) {
@@ -2153,7 +2181,7 @@ async function listaForja(base, state, errors, q, nombre) {
         const grupo = /movie|pelicula|película|cine|film|estreno/.test(lp) ? 'Películas' : /serie|tvshow/.test(lp) ? 'Series' : 'TV'
         if (addFeed(state, { url: raw, origen: nombre + ':' + r.full, grupo, cap: grupo === 'TV' ? 200 : 1500, confianza: 0 })) nuevos++
       }
-    } catch (e) { if (e && (e.status === 429 || e.status === 403)) { errors.push(nombre + ' limite'); break } }
+    } catch (e) { if (e && (e.status === 429 || e.status === 403)) { if (!e.espera) errors.push(nombre + ' limite'); break } }
   }
   return nuevos
 }
@@ -2188,13 +2216,14 @@ async function buscarServidoresWeb(state, items, errors) {
   let gitlab = 0, codeberg = 0, gitea = 0, archive = 0
   const consultas = []
   const mem = Cerebro.memoria(state)
-  for (const q of Cerebro.elegir(WEB_QUERIES, mem.consultas.web, Math.max(1, Math.round(2 * mem.busqueda)), now, Math.random, mem.explora)) {
+  for (const q of Cerebro.elegir(WEB_QUERIES, mem.consultas.web, Limites.consultas(2 * mem.busqueda, NEC, LIM, 'gitlab', 6), now, Math.random, mem.explora)) {
     state.webIdx = (state.webIdx || 0) + 1
     const antes = gitlab + codeberg + gitea
     consultas.push(q)
-    try { gitlab += await listaForja('gitlab', state, errors, q, 'gitlab') } catch (e) { errors.push('GitLab: ' + (e && e.message || 'error')) }
-    try { codeberg += await listaForja('codeberg', state, errors, q, 'codeberg') } catch (e) { errors.push('Codeberg: ' + (e && e.message || 'error')) }
-    try { gitea += await listaForja('gitea', state, errors, q, 'gitea') } catch (e) { errors.push('Gitea: ' + (e && e.message || 'error')) }
+    // Cada forja con su propio reloj: la que esta en espera por un limite se salta y las demas siguen.
+    if (Limites.libre(LIM, 'gitlab', now)) { try { gitlab += await listaForja('gitlab', state, errors, q, 'gitlab') } catch (e) { if (!e.espera) errors.push('GitLab: ' + (e && e.message || 'error')) } }
+    if (Limites.libre(LIM, 'codeberg', now)) { try { codeberg += await listaForja('codeberg', state, errors, q, 'codeberg') } catch (e) { if (!e.espera) errors.push('Codeberg: ' + (e && e.message || 'error')) } }
+    if (Limites.libre(LIM, 'gitea', now)) { try { gitea += await listaForja('gitea', state, errors, q, 'gitea') } catch (e) { if (!e.espera) errors.push('Gitea: ' + (e && e.message || 'error')) } }
     Cerebro.registrar(mem.consultas.web, q, gitlab + codeberg + gitea - antes, now); NUEVAS_RONDA += gitlab + codeberg + gitea - antes
     await new Promise(r => setTimeout(r, 1500))
   }

@@ -352,6 +352,15 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   { const Cn = require('./canales.cjs'); const lejos = Cn.intensidadRespaldos(0.16, 0.8, 4), cerca = Cn.intensidadRespaldos(0.78, 0.8, 4), listo = Cn.intensidadRespaldos(0.9, 0.8, 4)
     ok(lejos.n === 9 && lejos.cadaMin === 5 && cerca.n < lejos.n && cerca.cadaMin === 18 && listo.n === 4 && listo.cadaMin === 30, 'respaldos: busca mas y mas seguido mientras la cobertura este lejos de la meta, con tope de 9') }
   { const Cn2 = require('./canales.cjs'); ok(Cn2.cuotaRespaldo(0.16, 0.8, 1000) === 400 && Cn2.cuotaRespaldo(0.7, 0.8, 1000) === 80 && Cn2.cuotaRespaldo(0.9, 0.8, 1000) === 0, 'respaldos: la validacion reserva hasta 40 % para canales con una sola copia segun la cobertura') }
+  { const L = require('./limites.cjs'), H = 3600000, ahora = 1e12, r = {}
+    ok(L.fuenteDe('https://api.github.com/search/code?q=x') === 'github-codigo' && L.fuenteDe('https://gitlab.com/api/v4/projects') === 'gitlab' && L.fuenteDe('https://raw.githubusercontent.com/a/b') === null, 'limites: cada fuente tiene su propio cupo')
+    ok(L.esLimite({ status: 429 }) && L.esLimite({ status: 403, restantes: 0 }) && !L.esLimite({ status: 403 }) && !L.esLimite({ status: 404 }), 'limites: un 403 normal no cuenta como limite')
+    ok(L.libre(r, 'gitlab', ahora), 'limites: sin registro la fuente esta libre')
+    const h1 = L.limite(r, 'gitlab', ahora, { retryAfter: 60 }); ok(h1 === ahora + 65000 && !L.libre(r, 'gitlab', ahora + 1000) && L.libre(r, 'gitlab', h1) && L.libre(r, 'github', ahora), 'limites: espera la hora que informa la fuente y las demas siguen libres')
+    const h2 = L.limite(r, 'gitea', ahora, null), h3 = L.limite(r, 'gitea', ahora, null); ok(h2 === ahora + 10 * 60000 + 5000 && h3 === ahora + 20 * 60000 + 5000, 'limites: sin hora informada espera 10, 20, 40 min')
+    ok(r.gitlab.ritmo < 1 && (L.exito(r, 'gitlab', ahora), r.gitlab.seguidos === 0), 'limites: un limite baja el ritmo y un exito reinicia la cuenta')
+    ok(L.necesidad(0.16, 0.8) === 2.5 && L.necesidad(0.9, 0.8) === 1 && L.consultas(4, 2.5, {}, 'x', 12) === 10 && L.consultas(4, 1, { x: { ritmo: 0.25 } }, 'x') === 1, 'limites: la necesidad amplia la busqueda y el ritmo propio la frena')
+    ok(L.resumen(r, ahora).find(f => f.fuente === 'gitea').estado === 'espera', 'limites: el resumen muestra quien espera') }
   ok(Nu.metricas && Nu.metricas.metas.exitoPct === 98 && Nu.metricas.exitoPct === null, 'nucleo: 4 metricas con metas; sin datos de apps quedan en null')
   ok(Nu.familias.length === 6 && Nu.motores.every(m => m.familia) && Nu.familias.find(f => f.id === 'enriquecimiento').motores.slice().sort().join() === 'anios,portadas' && Nu.familias.find(f => f.id === 'fuentes').estado === 'aviso', 'nucleo: motores agrupados en 6 familias con estado')
   const Rt = require('./retro.cjs'), TR = 1e12

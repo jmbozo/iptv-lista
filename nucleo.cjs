@@ -12,6 +12,13 @@ const MECANISMOS = [
   { id: 'webview', uso: 'ultimo recurso; no sirve para canales sin IDR (d=1)', ordenSinIdr: null, orden: 2 }
 ]
 
+// Estado de los limites de cada fuente de busqueda (registro limites.cjs): cuales esperan y cuanto se amplio la busqueda.
+function limitesDato(l) {
+  if (!l || !l.fuentes) return ''
+  const espera = l.fuentes.filter(f => f.estado === 'espera').map(f => f.fuente + ' ' + f.hastaMin + ' min')
+  return '; ' + (espera.length ? 'en espera: ' + espera.join(', ') : 'ninguna fuente en espera') + '; ampliación x' + l.necesidad
+}
+
 function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortada || 0)) + ' de ' + p.peliculas + ' películas con portada' : 'sin datos de portadas' }
 function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
 
@@ -56,7 +63,7 @@ function armar({ informe, corto, respaldos, ahora }) {
     { id: 'reproduccion', nombre: 'Reproducción', estado: c.sinIdr ? 'aviso' : 'ok', dato: (c.sinIdr || 0) + ' canales sin cuadros IDR (solo Media3/VLC)' },
     { id: 'diagnostico', nombre: 'Diagnóstico', estado: (r.fases ? 'ok' : 'aviso'), dato: r.fases ? 'ronda ' + dur + ' s medida por fases' : 'esperando la primera medición por fases' },
     { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' : 'esperando reportes de las apps' },
-    { id: 'buscador', nombre: 'Buscador de fuentes', estado: (r.candidatos || r.fuentes) ? 'ok' : 'aviso', dato: (r.candidatos || 0) + ' candidatos, ' + (r.nuevos || 0) + ' nuevos en la ronda' + (r.buscaRespaldos && r.buscaRespaldos.cobertura != null ? '; respaldos: cobertura ' + r.buscaRespaldos.cobertura + ' % (meta 80), ' + (r.buscaRespaldos.omitido ? 'en espera' : (r.buscaRespaldos.consultas || 0) + ' consultas, ' + (r.buscaRespaldos.nuevos || 0) + ' nuevos') + ', ritmo ' + r.buscaRespaldos.n + ' cada ' + r.buscaRespaldos.cadaMin + ' min' : '') },
+    { id: 'buscador', nombre: 'Buscador de fuentes', estado: (r.candidatos || r.fuentes) ? 'ok' : 'aviso', dato: (r.candidatos || 0) + ' candidatos, ' + (r.nuevos || 0) + ' nuevos en la ronda' + limitesDato(r.limites) + (r.buscaRespaldos && r.buscaRespaldos.cobertura != null ? '; respaldos: cobertura ' + r.buscaRespaldos.cobertura + ' % (meta 80), ' + (r.buscaRespaldos.omitido ? 'en espera' : (r.buscaRespaldos.consultas || 0) + ' consultas, ' + (r.buscaRespaldos.nuevos || 0) + ' nuevos') + ', ritmo ' + r.buscaRespaldos.n + ' cada ' + r.buscaRespaldos.cadaMin + ' min' : '') },
     { id: 'anios', nombre: 'Años de películas', estado: r.anios ? (r.anios.pendientes > 0 ? 'trabajando' : 'ok') : 'espera', dato: r.anios ? r.anios.hallados + ' años hallados en la ronda, ' + r.anios.aplicados + ' aplicados, ' + (r.anios.corregidos || 0) + ' corregidos, ' + r.anios.pendientes + ' por buscar' : 'esperando la primera ronda con el motor' },
     { id: 'identidad', nombre: 'Identidad de series', estado: 'ok', dato: (corto.items.filter(x => x.tp === 's' && !x.sn).length) + ' capítulos sueltos sin nombre de serie' },
     { id: 'portadas', nombre: 'Portadas', estado: portadasEstado(r.portadas), dato: portadasDato(r.portadas) },
