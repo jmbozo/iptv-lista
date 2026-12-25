@@ -682,6 +682,10 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             }
         }
         if (esVod(c)) agregarSimilares(col, c);
+        if (c.l != null && c.l.contains("tmdb.org/t/p/")) {
+            TextView cr = new TextView(this); cr.setTextColor(Ui.SUAVE); cr.setTextSize(11); cr.setPadding(0, dp(16), 0, 0);
+            cr.setText("Cartel: TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB."); col.addView(cr);
+        }
         sv.addView(col);
         if (!inline) { setContentView(sv); ver.requestFocus(); }
     }

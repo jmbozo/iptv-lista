@@ -437,6 +437,13 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Object.keys(g.c).join() === 'a' && g.p[g.c.a].length === 2 && g.p[g.c.a][0][2] === 'Noticias & más', 'guia: solo el canal del mismo pais, sin programas pasados')
   ok(Gu.clave('Canal 5') === '' && Gu.minuto('20261225200000 -0300') === Date.UTC(2026, 11, 25, 23) / 60000, 'guia: nombre ambiguo no se adivina y la zona horaria se respeta')
 }
+// Carteles por TMDB (25-12-2026)
+{
+  const Pm = require('./portadas.cjs'), z = (title, y, v, p = '/' + y + '.jpg') => ({ title, release_date: y + '-01-01', vote_count: v, poster_path: p }), r = (...l) => ({ results: l })
+  ok(Pm.elegirTmdb(r(z('El rey león', 1994, 20611), z('El rey león', 2019, 11087)), 'El Rey León', 2019).endsWith('/2019.jpg') && Pm.elegirTmdb(r(z('Volver al Futuro', 1985, 23038), z('Volver al Futuro 2', 1989, 14692)), 'Volver al Futuro', 0).endsWith('/1985.jpg'), 'tmdb: año exacto y titulo identico')
+  ok(Pm.elegirTmdb(r(z('John Wick 3: Parabellum', 2019, 12441)), 'John wick 3', 0).endsWith('/2019.jpg') && Pm.elegirTmdb(r(z('8 Mile: Calle de ilusiones', 2002, 8164)), '8 millas', 0).endsWith('/2002.jpg'), 'tmdb: subtitulo y titulo alternativo unico')
+  ok([Pm.elegirTmdb(r(z('Asia', 2010, 0), z('Love Asia', 2006, 2)), 'Asia', 0), Pm.elegirTmdb(r(z('La máquina del tiempo', 2002, 2769), z('La máquina del tiempo', 1960, 984)), 'La maquina del tiempo', 0), Pm.elegirTmdb(r(z('Gamer: Juego letal', 2009, 2791), z('Disparo letal', 2015, 94)), 'Juego letal', 0), Pm.elegirTmdb(r(z('Herida', 1992, 500)), 'Herida', 2021), Pm.elegirTmdb(r(z('Zombies Nazis 2', 2014, 762), z('Mutantz', 2013, 3)), 'Zombies nazis', 0)].every(u => u === ''), 'tmdb: ante la duda, ningun cartel')
+}
 // Carteles por Wikidata y errores que no se anotan como "no existe" (25-12-2026)
 {
   const Pd = require('./portadas.cjs'), fila = (l, id, y) => ({ l: { value: l }, id: { value: id }, y: { value: String(y) } }), wd = (...b) => ({ results: { bindings: b } })

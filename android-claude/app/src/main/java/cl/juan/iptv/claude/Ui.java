@@ -36,7 +36,7 @@ final class Ui {
     }
 
     /** Cartel de IMDb (vertical) o logo de la lista (cuadrado). */
-    static boolean esCartel(String l) { return l != null && l.contains("media-amazon.com"); }
+    static boolean esCartel(String l) { return l != null && (l.contains("media-amazon.com") || l.contains("tmdb.org/t/p/") || l.contains("themoviedb.org/t/p/")); }
 
     /** Tiene cartel o logo de verdad (una captura del video de archive.org no cuenta). */
     static boolean conPortada(String l) { return l != null && l.length() > 8 && !l.contains("archive.org/services/img"); }

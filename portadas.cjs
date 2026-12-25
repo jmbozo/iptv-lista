@@ -128,6 +128,25 @@ function elegir(respuesta, titulo, anio) {
 }
 
 // Completa las portadas que faltan. cache: objeto persistente { clave: { u, t } }. fetchJson(url) -> objeto.
+// ---- TMDB: busca por titulo en español (necesita clave; sin ella se salta) ----
+const nombreTmdb = t => variantes(t)[0] || consulta(t)
+// Cartel solo si no hay duda: titulo identico y mismo año; sin año, la obra claramente dominante; o el titulo con su subtitulo ("John Wick 3" = "John Wick 3: Parabellum").
+function elegirTmdb(r, titulo, anio) {
+  const q = llano(nombreTmdb(titulo)); if (q.length < 2) return ''
+  const l = ((r && r.results) || []).map(x => ({ n: [x.title, x.name, x.original_title, x.original_name].filter(Boolean).map(llano), y: +String(x.release_date || x.first_air_date || '').slice(0, 4) || 0, v: +x.vote_count || 0, p: x.poster_path }))
+  const cerca = x => x.y && Math.abs(x.y - anio) <= 1, porVotos = a => a.slice().sort((a, b) => b.v - a.v)
+  const claro = (a, min) => { const s = porVotos(a); return s.length && s[0].v >= min && (s.length === 1 || s[0].v >= 4 * s[1].v) ? s[0] : null }
+  const iguales = l.filter(x => x.n.includes(q)), conSub = q.length >= 8 && q.includes(' ') ? l.filter(x => x.n.some(n => n.startsWith(q + ' ') && !/^(?:\d|ii|iii|iv|v|vi|parte)\b/.test(n.slice(q.length + 1)))) : []
+  let e = null
+  if (anio) {
+    e = porVotos(iguales.filter(cerca))[0] || null
+    if (!e) { const c = [...new Set([...conSub.filter(cerca), ...(l.length <= 3 ? l.filter(cerca) : [])])]; if (c.length === 1) e = c[0] } // otro nombre de la misma obra: TMDB lo encontro por sus titulos alternativos
+  } else {
+    e = iguales.length ? claro(iguales, q.length < 5 ? 1000 : 5) : conSub.length ? claro(conSub, 50) : l.length === 1 && l[0].v >= 100 ? l[0] : null
+  }
+  return e && /^\/[\w.-]+$/.test(e.p || '') ? 'https://image.tmdb.org/t/p/w500' + e.p : ''
+}
+
 // ---- Wikidata: titulo en español -> codigo de IMDb, decenas de titulos por consulta ----
 const capital = s => s.toLowerCase().replace(/(^|\s)(\S)/g, (a, b, c) => b + c.toUpperCase())
 const nombresDatos = t => [...new Set(variantes(t).filter(s => !/\(película\)$/.test(s)).flatMap(s => [s, capital(s)]))]
@@ -147,7 +166,7 @@ const urlId = id => 'https://v2.sg.media-imdb.com/suggestion/t/' + id + '.json'
 const cartelDeId = (r, id, tipo) => { const x = ((r && r.d) || []).find(x => x.id === id && tipo(x) && x.i && x.i.imageUrl); return x ? cartel(x) : '' }
 
 async function completar(live, cache, opt) {
-  const { tipoFn, anioFn, fetchJson, fetchWiki, fetchImg, ahora = Date.now(), max = 30, pausa = 350, verificar = 120, maxBusquedas = 4, fetchDatos, lotesDatos = 3 } = opt
+  const { tipoFn, anioFn, fetchJson, fetchWiki, fetchImg, ahora = Date.now(), max = 30, pausa = 350, verificar = 120, maxBusquedas = 4, fetchDatos, lotesDatos = 3, fetchTmdb, maxTmdb = 400 } = opt
   const peliculas = live.filter(x => tipoFn(x) === 'peliculas')
   // 1) Verifica que las portadas que traen las listas carguen (aciertos se revisan cada 14 dias, fallos cada 3).
   let revisadas = 0, rotas = 0
@@ -164,7 +183,25 @@ async function completar(live, cache, opt) {
   const logoBueno = x => { const l = x.tvg && x.tvg.logo; if (!l || esCaptura(l)) return ''; const v = cache['_v|' + l]; return v && v.ok === false ? '' : l }
   const cand = peliculas.filter(x => !logoBueno(x))
   const claveDe = x => claveTitulo(x.title) + '|' + (anioFn(x) || 0)
-  // Wikidata primero: es barato y resuelve los titulos en español. Un error no se anota: se reintenta en la proxima ronda.
+  // TMDB primero: es la que mas titulos en español conoce. Un error corta la tanda y no se anota.
+  let porTmdb = 0, tmdbConsultados = 0, tmdbError = ''
+  if (fetchTmdb) {
+    const cola = new Map()
+    for (const x of cand.slice().sort((a, b) => (anioFn(b) || 0) - (anioFn(a) || 0))) { const k = claveDe(x), c = cache[k] || {}; if (claveTitulo(x.title) && !c.u && !(ahora - (c.tm || 0) < 30 * DIA) && !cola.has(k)) cola.set(k, x) }
+    const l = [...cola].slice(0, maxTmdb); let i = 0
+    await Promise.all([1, 2, 3, 4].map(async () => {
+      while (i < l.length && !tmdbError) {
+        const [k, x] = l[i++]
+        try {
+          const u = elegirTmdb(await fetchTmdb('movie', nombreTmdb(x.title)), x.title, anioFn(x)); tmdbConsultados++
+          cache[k] = u ? { u, t: ahora, v: VERSION, tm: ahora } : { u: '', t: 0, ...cache[k], tm: ahora }
+          if (u) porTmdb++
+        } catch (e) { tmdbError = String((e && e.message) || 'error').slice(0, 80) }
+        if (pausa) await new Promise(r => setTimeout(r, 100))
+      }
+    }))
+  }
+  // Wikidata: es barato y resuelve los titulos en español. Un error no se anota: se reintenta en la proxima ronda.
   let porDatos = 0, datosError = ''
   if (fetchDatos) {
     const cola = new Map()
@@ -183,7 +220,7 @@ async function completar(live, cache, opt) {
       }
     } catch (e) { datosError = String((e && e.message) || 'error').slice(0, 80) }
   }
-  const guardar = (k, u, t = ahora) => { const wd = cache[k] && cache[k].wd; cache[k] = { u, t, v: VERSION }; if (wd) cache[k].wd = wd }
+  const guardar = (k, u, t = ahora) => { const { wd, tm } = cache[k] || {}; cache[k] = { u, t, v: VERSION }; if (wd) cache[k].wd = wd; if (tm) cache[k].tm = tm }
   const pendientes = cand.filter(x => {
     const c = cache[claveDe(x)]; if (!claveTitulo(x.title)) return false
     return !c || (!c.u && c.v !== VERSION) || ahora - c.t > (c.u ? 90 : 7) * DIA // un fallo de reglas antiguas se reintenta ya
@@ -229,11 +266,11 @@ async function completar(live, cache, opt) {
   for (const d of dudosos) if (!d.listo && d.lote) guardar(d.k, '', ahora - 5 * DIA)
   // Orden de preferencia al publicar: logo de la lista > cartel de IMDb > miniatura de archive.org.
   const aplicar = x => logoBueno(x) || (cache[claveDe(x)] || {}).u || portadaArchive(x.url) || (x.tvg && esCaptura(x.tvg.logo) && x.tvg.logo) || ''
-  return { aplicar, consultados: hechos, hallados, porWiki, porDatos, datosError, wikiEspera: !!fetchWiki && !wiki, limite, revisadas, rotas, enCache: Object.keys(cache).length }
+  return { aplicar, consultados: hechos, hallados, porWiki, porTmdb, tmdbConsultados, tmdbError, porDatos, datosError, wikiEspera: !!fetchWiki && !wiki, limite, revisadas, rotas, enCache: Object.keys(cache).length }
 }
 
 // ---- Series y dibujos animados ----
-const VSERIES = 3 // subirlo reintenta ya las series que quedaron sin cartel
+const VSERIES = 4 // subirlo reintenta ya las series que quedaron sin cartel
 const esSerieImdb = x => x && x.i && x.i.imageUrl && /^tv(Mini)?Series$/.test(x.qid || '')
 const esCaptura = l => !l || /archive\.org\/services\/img/.test(l)
 
@@ -281,7 +318,7 @@ function elegirTv(r, nombre) {
 }
 // Pone cartel a las series que no traen uno (una busqueda por serie, no por capitulo). datos: entradas del catalogo { t, u, l }.
 async function completarSeries(datos, cache, opt) {
-  const { tipoFn, serieFn, fetchJson, fetchWiki, fetchAnime, fetchTv, fetchDatos, ahora = Date.now(), max = 25, pausa = 700 } = opt
+  const { tipoFn, serieFn, fetchJson, fetchWiki, fetchAnime, fetchTv, fetchDatos, fetchTmdb, ahora = Date.now(), max = 25, pausa = 700 } = opt
   const info = { series: 0, consultadas: 0, halladas: 0, aplicadas: 0, sinCartel: [] }, grupos = new Map()
   for (const x of datos) {
     if (tipoFn(x) !== 'serie') continue
@@ -298,8 +335,9 @@ async function completarSeries(datos, cache, opt) {
   for (const [k, g] of faltan) {
     fallo = falloWd
     info.consultadas++
-    const id = elegirDatos(datosWd, g.n, 0)
-    let u = id ? cartelDeId(await pedir(fetchJson, urlId(id)), id, esSerieImdb) : ''
+    let u = fetchTmdb ? elegirTmdb(await pedir(q => fetchTmdb('tv', q), nombreTmdb(g.n)), g.n, 0) : ''
+    const id = u ? '' : elegirDatos(datosWd, g.n, 0)
+    if (!u) u = id ? cartelDeId(await pedir(fetchJson, urlId(id)), id, esSerieImdb) : ''
     let im = u ? null : await pedir(fetchJson, urlBusqueda(g.n))
     if (llano(g.n).length < 5) im = null // un nombre tan corto ("OVNI") calza con cualquier cosa
     if (!u) u = elegirSerie(im, null, g.n)
@@ -314,4 +352,4 @@ async function completarSeries(datos, cache, opt) {
   return info
 }
 
-module.exports = { consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }
+module.exports = { elegirTmdb, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }

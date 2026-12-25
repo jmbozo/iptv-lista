@@ -572,6 +572,13 @@ async function getText(url, timeout = 15000, headers = {}) {
 
 // Consultas al buscador de IMDb de la ronda: Portadas y Años comparten las respuestas (una consulta por titulo). Un limite (429/403) se informa igual a ambos.
 const IMDB_MEMO = new Map()
+// TMDB: la clave es personal y nunca va en el repositorio. Se lee de TMDB_TOKEN o de tmdb.txt en la carpeta que contiene al clon; sin clave, el motor sigue con las demas fuentes.
+const TMDB = (() => { try { return (process.env.TMDB_TOKEN || fs.readFileSync(path.join(__dirname, '..', 'tmdb.txt'), 'utf8')).trim() } catch { return '' } })()
+async function consultarTmdb(tipo, q) {
+  const r = await fetch('https://api.themoviedb.org/3/search/' + tipo + '?include_adult=false&language=es-MX&query=' + encodeURIComponent(q), { signal: AbortSignal.timeout(9000), headers: { authorization: 'Bearer ' + TMDB, accept: 'application/json' } })
+  if (!r.ok) throw httpError(r.status, r.headers)
+  return r.json()
+}
 // Wikidata: titulos en español con su codigo de IMDb (consulta por lotes).
 async function consultarWikidata(q) {
   const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', signal: AbortSignal.timeout(25000), headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)', accept: 'application/sparql-results+json', 'content-type': 'application/x-www-form-urlencoded' }, body: 'query=' + encodeURIComponent(q) })
@@ -1975,6 +1982,7 @@ async function run() {
     portadasInfo = await Portadas.completar(live, cachePort, {
       tipoFn: tipoCandidato, anioFn: anioDe, max: LIMITES.portadasPorRonda || 60,
       fetchImg: async u => { const r = await fetch(u, { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'Mozilla/5.0' } }); const b = Buffer.from(await r.arrayBuffer()); return r.ok && /image/i.test(r.headers.get('content-type') || '') && b.length > 1500 },
+      fetchTmdb: TMDB ? consultarTmdb : undefined,
       fetchDatos: consultarWikidata,
       fetchJson: imdbRonda, // una sola consulta por titulo en la ronda, la comparten Portadas y Años
       fetchWiki: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }) // testigo para titulos en español
@@ -2075,6 +2083,7 @@ async function run() {
     const CatS = require('./categorias.cjs'), gsS = CatS.gruposSerie(catalog.datos), ordS = new Map()
     report.portadasSeries = await Portadas.completarSeries(catalog.datos, state.portadas || (state.portadas = {}), {
       tipoFn: x => CatS.tipo(x, gsS), serieFn: x => { const si = CatS.serieInfo(x, gsS, ordS); return si ? require('./identidad.cjs').bonito(si.n) : '' },
+      fetchTmdb: TMDB ? consultarTmdb : undefined,
       fetchDatos: consultarWikidata,
       fetchJson: imdbRonda,
       fetchWiki: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }),
