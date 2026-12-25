@@ -51,6 +51,8 @@
         if (f.grupo && f.grupo === filas[k].grupo) filas[k].j = Math.min(f.j, filas[k].n - 1)
         i = k; P.colocar(); P.deslizar(i); P.enfocar(); return true
       },
+      /** Puntero: pone el foco en ese elemento sin mover la pantalla. */
+      apuntar(el) { for (const k in vivas) if (vivas[k].contains(el)) { const j = Array.prototype.indexOf.call(P.its(k), el); if (j < 0) return false; i = +k; filas[i].j = j; P.enfocar(); return true } return false },
       ok() { const f = filas[i]; if (f && f.n) f.ok(f.j) }, largo() { const f = filas[i]; if (f && f.largo) f.largo(f.j) },
       donde: () => i, filas: () => filas, viva: k => vivas[k], repintar(k) { if (!vivas[k]) return; const e = filas[k].crear(); e.classList.add('fila'); e.style.top = off[k] + 'px'; rollo.replaceChild(e, vivas[k]); vivas[k] = e; P.deslizar(k); if (activa && k === i) P.enfocar() }
     }
@@ -102,7 +104,8 @@
     el.classList.remove('oculta'); const os = el.querySelectorAll('.op'), caja = el.querySelector('.ops')
     const ver = () => { foco(os[j]); caja.scrollTop = Math.max(0, os[j].offsetTop - 352) }; ver()
     const cerrar = () => { el.classList.add('oculta'); vistas.pop(); foco(antes) }
-    vistas.push({ tecla(t) { if (t === ARR || t === ABA) { j = Math.max(0, Math.min(ops.length - 1, j + (t === ABA ? 1 : -1))); ver() } else if (t === OK) { cerrar(); al(j) } }, atras: cerrar })
+    const cual = e => { const o = e.target.closest('.op'); return o ? Array.prototype.indexOf.call(os, o) : -1 }
+    vistas.push({ apuntar(e) { const k = cual(e); if (k >= 0) { j = k; foco(os[j]) } }, tocar(e) { const k = cual(e); if (k >= 0) { cerrar(); al(k) } else if (e.target === el) cerrar() }, tecla(t) { if (t === ARR || t === ABA) { j = Math.max(0, Math.min(ops.length - 1, j + (t === ABA ? 1 : -1))); ver() } else if (t === OK) { cerrar(); al(j) } }, atras: cerrar })
   }
 
   // ---- menu lateral ----
@@ -156,6 +159,14 @@
       if (seccion === 'buscar') { if (!Busca.tecla(t) && t === IZQ) alRiel(true); return }
       if (t === OK) pila.ok(); else if (!pila.mover(t) && t === IZQ) alRiel(true)
     },
+    apuntar(e) {
+      const m = e.target.closest('#riel > div'), el = e.target.closest('.it,.tc')
+      if (m) { if (!enRiel) alRiel(true); r = Array.prototype.indexOf.call($('riel').children, m); foco(m); return true }
+      if (!el) return false
+      if (enRiel) alRiel(false)
+      return seccion === 'buscar' ? Busca.apuntar(el) : !!pila && pila.apuntar(el)
+    },
+    tocar(e) { if (Principal.apuntar(e)) Principal.tecla(OK); else if (enRiel) alRiel(false) },
     largo() { if (!enRiel && pila) { pila.largo(); if (seccion === 'lista') { mostrar('lista', false); if (!D.miLista().length) alRiel(true) } } },
     atras() { if (enCat) { mostrar(seccion, false); return } if (enRiel) { if (seccion === 'inicio') salir(); else { mostrar('inicio'); alRiel(false) } return } if (seccion !== 'inicio') { alRiel(true); return } if (pila && pila.donde() > 0) { lugares.inicio = null; mostrar('inicio', false); return } alRiel(true) },
     volver() { if (firma !== D.firma() && seccion !== 'buscar' && !enCat) mostrar(seccion, (lugares[seccion] = lugar(), false)); else if (seccion === 'buscar') Busca.enfocar(); else pila.enfocar() }
@@ -178,6 +189,10 @@
       abrir(c) { en = 't'; c.innerHTML = '<div id="halla"></div><div id="teclas"><div id="caja"></div>' + TEC.map(f => '<div class="rt">' + f.map(k => '<div class="tc' + (k.length > 1 ? ' dos' : '') + '">' + esc(k) + '</div>').join('') + '</div>').join('') + '</div>'; caja(); resultados(); if (!enRiel) this.enfocar() },
       enfocar() { if (en === 'r' && halla && halla.filas().some(f => f.n)) halla.enfocar(); else { en = 't'; if (halla) halla.soltar(); foco(tecEl()) } },
       escribir: pon,
+      apuntar(el) {
+        if (el.className.indexOf('tc') !== 0) { if (!halla || !halla.apuntar(el)) return false; en = 'r'; return true }
+        const rt = el.parentNode; y = Array.prototype.indexOf.call($('teclas').querySelectorAll('.rt'), rt); x = Array.prototype.indexOf.call(rt.children, el); en = 't'; if (halla) halla.soltar(); foco(el); return true
+      },
       tecla(t) {
         if (en === 'r') { if (t === OK) halla.ok(); else if (!halla.mover(t) && t === IZQ) { en = 't'; this.enfocar() } return true }
         if (t === OK) { pon(TEC[y][x]); return true }
@@ -214,6 +229,7 @@
     function poner(x) { c = x; sin = ''; temp = c.sn ? obj().st || 1 : 1; armar(0); D.sinopsis(c).then(s => { if (c === x && s && !sin) { sin = s; if (p.donde() === 0 && vistas[vistas.length - 1] === V) armar(0, p.filas()[0].j); else p.repintarLuego = true } }) }
     const V = {
       tecla(t) { if (t === OK) p.ok(); else p.mover(t) }, largo() { p.largo() },
+      apuntar(e) { const el = e.target.closest('.it'); return !!el && p.apuntar(el) }, tocar(e) { if (V.apuntar(e)) p.ok() },
       atras() { if (atrasDe.length) { poner(atrasDe.pop()); return } c = null; $('ficha').classList.add('oculta'); $('ficha').innerHTML = ''; vistas.pop(); vistas[vistas.length - 1].volver() },
       volver() { temp = c.sn ? obj().st || 1 : 1; armar(0) }
     }
@@ -223,7 +239,7 @@
   // ---- reproductor ----
   function reproducir(c, lista, inicio) { Rep.abrir(c, lista, inicio) }
   const Rep = (function () {
-    let c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo
+    let c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras
     const vivo = () => !D.vod(c), h = s => { s = Math.max(0, Math.floor(s / 1000)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + D.dos(m % 60) : m) + ':' + D.dos(s % 60) }
     const cap = () => c.sn ? D.episodios(c.sn) : [], sigCap = () => { const l = cap(), k = l.indexOf(c); return k >= 0 ? l[k + 1] : null }
     const decir = (t, ms) => { msj.textContent = t; msj.classList.toggle('oculta', !t); clearTimeout(decir.t); if (t && ms) decir.t = setTimeout(() => msj.classList.add('oculta'), ms) }
@@ -233,11 +249,12 @@
     const proteger = si => { try { const a = window.webapis.appcommon; a.setScreenSaver(si ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON) } catch (e) { /* navegador */ } }
 
     function poner(x, desde) {
-      parar(); c = x; fuentes = [x.u]; fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''
-      D.respaldosDe(x).then(l => { if (c === x) { for (const u of l) if (fuentes.indexOf(u) < 0) fuentes.push(u); if (visible) pintar() } })
-      cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl()
+      parar(); c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''
+      D.respaldosDe(x).then(l => { if (c === x) { for (const u of l) if (fuentes.indexOf(u) < 0) fuentes.push(u); if (visible) pintar(); if (!seguras) { const k = fuentes.findIndex(u => !Motor.bloqueada(u)); if (k >= 0) { fi = k; cargarFuente(D.avance(x) < 0.95 ? D.pos(x) : 0) } else soloApp() } } })
+      if (seguras) cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl()
       tGuardar = setInterval(guardar, 10000)
     }
+    function soloApp() { gira(false); decir('Este título no abre desde un navegador. Necesita la app instalada en la TV.') }
     function vigilar() { clearTimeout(tEstanca); tEstanca = setTimeout(() => otraFuente(), empezo ? 15000 : 25000) } // AVPlay a veces se queda cargando sin avisar
     function cargarFuente(pos) {
       empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
@@ -251,6 +268,7 @@
     function otraFuente() {
       clearTimeout(tOk); clearTimeout(tEstanca); const pos = empezo && !vivo() ? Motor.pos() : D.pos(c); guardar(); Motor.cerrar(); empezo = false
       if (fi + 1 < fuentes.length) { fi++; decir('Probando otra fuente', 3000); cargarFuente(pos); return }
+      if (fuentes.every(Motor.bloqueada)) { soloApp(); return }
       if (vivo() && vueltas < 5) { const s = [4, 8, 15, 30, 60][vueltas++]; fi = 0; gira(false); decir('Sin señal. Reintento en ' + s + ' segundos'); tReint = setTimeout(() => { decir(''); cargarFuente(0) }, s * 1000); return }
       gira(false); decir(vivo() ? 'Este canal no tiene señal ahora. Cambia de canal con las flechas arriba y abajo.' : 'Este título no responde ahora. Vuelve atrás y prueba otro.')
     }
@@ -310,7 +328,13 @@
         if (t === IZQ || t === DER) { bj = Math.max(0, Math.min(bs.length - 1, bj + (t === DER ? 1 : -1))); enfocar() } else if (t === OK) bs[bj][2](); else if (t === ARR && !vivo()) { zona = 'barra'; enfocar() } else ocultar()
       },
       media(n) { if (n === 'ChannelUp') { if (vivo()) zapear(1) } else if (n === 'ChannelDown') { if (vivo()) zapear(-1) } else if (n === 'MediaStop') cerrar(); else if (n === 'MediaFastForward') saltar(30); else if (n === 'MediaRewind') saltar(-30); else if (!vivo() && (n === 'MediaPlayPause' || n === 'MediaPlay' && Motor.pausado() || n === 'MediaPause' && !Motor.pausado())) pausa() },
-      atras() { if (visible && empezo) ocultar(); else cerrar() },
+      atras() { if (visible && empezo) ocultar(); else cerrar() }, sinRueda: true,
+      apuntar(e) { if (!visible) { mostrarCtl('botones'); return } demorar(); const b = e.target.closest('.bt'); if (b) { zona = 'botones'; bj = Array.prototype.indexOf.call($('ctl').querySelectorAll('.bt'), b); enfocar() } },
+      tocar(e) {
+        if (!visible) { mostrarCtl('botones'); return }
+        const b = e.target.closest('.bt'), q = $('barra').getBoundingClientRect(), d = Motor.dur()
+        if (b) { V.apuntar(e); bs[bj][2]() } else if (!vivo() && d && Math.abs(e.clientY - q.top) < 24 && e.clientX >= q.left && e.clientX <= q.right) { destino = 0; saltar.n = 0; ultimo = 0; saltar((e.clientX - q.left) / q.width * d / 1000) } else if (!e.target.closest('#ctl')) ocultar()
+      },
       fondo(o) { if (o) guardar(); Motor.fondo(o); if (!o && vivo()) { clearTimeout(tReint); cargarFuente(0) } }
     }
     return {
@@ -326,7 +350,7 @@
   const vistas = [Principal], arriba = () => vistas[vistas.length - 1]
   const MEDIA = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind', 'ChannelUp', 'ChannelDown'], porCodigo = { 10252: 'MediaPlayPause', 415: 'MediaPlay', 19: 'MediaPause', 413: 'MediaStop', 417: 'MediaFastForward', 412: 'MediaRewind', 427: 'ChannelUp', 428: 'ChannelDown' }
   try { MEDIA.forEach(k => { try { window.tizen.tvinputdevice.registerKey(k) } catch (e) { /* ese control no la tiene */ } }) } catch (e) { /* navegador */ }
-  let okDesde = 0, okLargo = false
+  let okDesde = 0, okLargo = false, tMovio = 0, tToque = 0, tEspera = 0, px = -1, py = -1, tMando
   document.addEventListener('keydown', e => {
     const t = e.keyCode, v = arriba(); tecla = Date.now()
     if (v === Principal && seccion === 'buscar' && !enRiel && e.key && e.key.length === 1 && /[a-zñ0-9 .:&'-]/i.test(e.key)) { e.preventDefault(); Busca.escribir(e.key.toLowerCase()); return } // teclado USB o Bluetooth
@@ -334,9 +358,35 @@
     if (ATRAS[t]) { e.preventDefault(); if (!e.repeat) v.atras(); return }
     if (porCodigo[t]) { e.preventDefault(); if (v.media) v.media(porCodigo[t]); return }
     if (t === OK) { e.preventDefault(); if (!okDesde) { okDesde = Date.now(); okLargo = false } else if (!okLargo && Date.now() - okDesde > 700 && v.largo) { okLargo = true; v.largo() } return } // OK actua al soltar, para distinguir la pulsacion larga
-    if (t >= IZQ && t <= ABA) { e.preventDefault(); v.tecla(t) }
+    if (t >= IZQ && t <= ABA) { e.preventDefault(); if (Date.now() - tMovio > 300) v.tecla(t) } // en el navegador de la TV las flechas mueven el puntero
   })
-  document.addEventListener('keyup', e => { if (e.keyCode !== OK) return; const corto = okDesde && !okLargo; okDesde = 0; if (corto) arriba().tecla(OK) })
+  // Con puntero a la vista, OK llega como clic y a veces ademas como tecla: se espera un instante para no abrir dos veces.
+  document.addEventListener('keyup', e => {
+    if (e.keyCode !== OK) return
+    const corto = okDesde && !okLargo; okDesde = 0; if (!corto || Date.now() - tToque < 400) return
+    if ($('mando').classList.contains('oculta')) arriba().tecla(OK); else { clearTimeout(tEspera); tEspera = setTimeout(() => arriba().tecla(OK), 250) }
+  })
+
+  // ---- puntero: navegador de la TV o mouse ----
+  $('mando').innerHTML = [['atras', 'M20,11H7.8l5.6-5.6L12,4l-8,8 8,8 1.4-1.4L7.8,13H20z'], [IZQ, 'M15.4,7.4L14,6l-6,6 6,6 1.4-1.4L10.8,12z'], [DER, 'M8.6,16.6L10,18l6-6-6-6-1.4,1.4L13.2,12z'], [ARR, 'M7.4,15.4L12,10.8l4.6,4.6L18,14l-6-6-6,6z'], [ABA, 'M7.4,8.6L12,13.2l4.6-4.6L18,10l-6,6-6-6z']].map(b => '<div data-t="' + b[0] + '"><svg class="svg" width="48" height="48" viewBox="0 0 24 24"><path d="' + b[1] + '"/></svg></div>').join('')
+  const verMando = () => { $('mando').classList.remove('oculta'); clearTimeout(tMando); tMando = setTimeout(() => { if (arriba().sinRueda) $('mando').classList.add('oculta'); else verMando() }, 6000) } // solo estorban sobre el video
+  document.addEventListener('mousemove', e => {
+    if (e.clientX === px && e.clientY === py) return // el navegador avisa tambien cuando se mueve la pagina y no el puntero
+    const primera = px < 0; px = e.clientX; py = e.clientY; if (primera) return
+    tMovio = tecla = Date.now(); verMando(); if (!e.target.closest('#mando') && arriba().apuntar) arriba().apuntar(e)
+  })
+  document.addEventListener('click', e => {
+    e.preventDefault(); tToque = tecla = Date.now(); clearTimeout(tEspera); verMando()
+    const b = e.target.closest('#mando div'), v = arriba()
+    if (b) { const t = b.getAttribute('data-t'); if (t === 'atras') v.atras(); else v.tecla(+t) } else if (v.tocar) v.tocar(e)
+  })
+  let tRueda = 0
+  document.addEventListener('wheel', e => { if (arriba().sinRueda || Date.now() - tRueda < 140 || !e.deltaY) return; tRueda = tecla = Date.now(); arriba().tecla(e.deltaY > 0 ? ABA : ARR) })
+  if (!Motor.nativo) {
+    document.documentElement.classList.add('web')
+    const ajustar = () => { const w = window.innerWidth, a = window.innerHeight, k = Math.min(w / 1920, a / 1080); document.body.style.transform = 'translate(' + Math.round((w - 1920 * k) / 2) + 'px,' + Math.round((a - 1080 * k) / 2) + 'px) scale(' + k + ')' }
+    window.addEventListener('resize', ajustar); ajustar()
+  }
   document.addEventListener('visibilitychange', () => { okDesde = 0; const v = arriba(); if (v.fondo) v.fondo(document.hidden); else if (!document.hidden) sincronizar() })
 
   // ---- arranque ----

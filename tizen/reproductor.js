@@ -40,19 +40,25 @@ var Motor = (function () {
     fondo(oculto) { probar(() => { if (oculto) av.suspend(); else av.restore() }) }
   }
 
+  // El navegador de una TV abre HLS por si mismo y asi no depende de los permisos (CORS) del servidor; hls.js queda de segundo intento.
+  const enTv = /Tizen|Web0S|SMART-TV/i.test(navigator.userAgent) && !!vid.canPlayType('application/vnd.apple.mpegurl')
   const W = {
+    bloqueada: u => location.protocol === 'https:' && /^http:/i.test(u),
     abrir(url, pos, o) {
       const v = ++vez, vigente = f => () => { if (v === vez) f() }; cb = o; W.soltar()
       const esHls = /\.m3u8|\/play\//i.test(url)
-      vid.onwaiting = vigente(() => cb.carga(true)); vid.onplaying = vigente(() => { cb.carga(false) }); vid.ontimeupdate = vigente(() => cb.tiempo(vid.currentTime * 1000)); vid.onended = vigente(() => cb.fin()); vid.onerror = vigente(() => cb.falla('video'))
+      if (W.bloqueada(url)) { setTimeout(vigente(() => cb.falla('http')), 0); return }
+      vid.onwaiting = vigente(() => cb.carga(true)); vid.onplaying = vigente(() => { cb.carga(false) }); vid.ontimeupdate = vigente(() => cb.tiempo(vid.currentTime * 1000)); vid.onended = vigente(() => cb.fin()); vid.onerror = vigente(() => { if (esHls && enTv && !hls && window.Hls) conHls(); else cb.falla('video') })
       vid.onloadedmetadata = vigente(() => { if (pos > 10000 && pos < W.dur() - 30000) vid.currentTime = pos / 1000; vid.play().catch(nada); cb.listo() })
-      if (esHls && window.Hls) { hls = new window.Hls(); hls.on('hlsError', (e, d) => { if (v === vez && d.fatal) cb.falla(d.details) }); hls.loadSource(url); hls.attachMedia(vid) } else vid.src = url
+      const conHls = () => { hls = new window.Hls(); hls.on('hlsError', (e, d) => { if (v === vez && d.fatal) cb.falla(d.details) }); hls.loadSource(url); hls.attachMedia(vid) }
+      if (esHls && window.Hls && !enTv) conHls(); else vid.src = url
     },
     soltar() { if (hls) { hls.destroy(); hls = null } vid.onerror = vid.onended = null; vid.removeAttribute('src'); vid.load() },
     cerrar() { vez++; W.soltar() }, pausa() { vid.pause() }, seguir() { vid.play().catch(nada) }, pausado: () => vid.paused, ir(ms) { vid.currentTime = ms / 1000 },
     dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
   }
   if (!nativo) { const s = document.createElement('script'); s.src = '../vendor/hls.min.js'; document.head.appendChild(s) }
+  N.bloqueada = () => false
   const m = nativo ? N : W; m.nativo = nativo
   return m
 })()
