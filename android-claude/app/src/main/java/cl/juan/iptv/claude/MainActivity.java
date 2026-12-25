@@ -38,6 +38,8 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, FAVS = 4, BUSCAR = 5;
     static final String[] MENU_CORTO = {"Inicio", "Vivo", "Pelis", "Series", "Favs", "Buscar"}; // barra inferior de celular: una palabra corta por boton
+    static final String[] MENU_BARRA = {"Inicio", "En vivo", "Películas", "Series", "Mi lista"}; // barra inferior del celular (la busqueda va arriba)
+    static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_vivo, R.drawable.ic_pelis, R.drawable.ic_series, R.drawable.ic_lista};
     static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", "★ Favoritos", "Buscar"};
     static final String[] ORDEN_FILAS = {"Estrenos", "Chile", "Noticias", "Deportes", "Cine y series", "Infantil", "Música", "Documentales y cultura", "Novelas", "Cocina y estilo", "Religión", "Variedades", "Internacional"};
     static final Set<String> PELI_CATS = new HashSet<>(Arrays.asList("Estrenos", "Más películas", "Comedia", "Drama", "Romance", "Terror", "Acción y aventura", "Ciencia ficción y fantasía", "Suspenso y policial", "Animación e infantil", "Años 2000", "Años 2010", "Años 2020", "Clásicos"));
@@ -58,8 +60,13 @@ public class MainActivity extends Activity {
     private final List<Fila> filas = new ArrayList<>();
     private final List<Datos.Canal> resultados = new ArrayList<>();
     private Datos.Canal destacado;
+    private String vistaTodo;            // titulo de la categoria abierta en cuadricula ("Ver todo"); null = filas
+    private LinearLayout chips;
+    private android.widget.HorizontalScrollView chipsScroll;
+    private boolean gridPhone;           // celular: cuadricula de 3 columnas
+    private int wGrid;
 
-    static final class Fila { String titulo; boolean poster; List<Datos.Canal> items = new ArrayList<>(); }
+    static final class Fila { String titulo; boolean poster; List<Datos.Canal> fuente; List<Datos.Canal> items = new ArrayList<>(); }
 
     private int dp(float v) { return Ui.dp(this, v); }
 
@@ -83,7 +90,7 @@ public class MainActivity extends Activity {
         menu = new LinearLayout(this);
         menu.setOrientation(ancho ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         menu.setBackgroundColor(Ui.LATERAL);
-        menu.setPadding(dp(10), dp(ancho ? 18 : 6), dp(10), dp(ancho ? 18 : 6));
+        menu.setPadding(dp(10), dp(ancho ? 18 : 2), dp(10), dp(ancho ? 18 : 2));
         if (ancho) {
             TextView logo = new TextView(this);
             logo.setText("IPTV"); logo.setTextColor(Ui.ACENTO); logo.setTextSize(24); logo.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -91,20 +98,35 @@ public class MainActivity extends Activity {
             menu.addView(logo);
         }
         for (int i = 0; i < MENU.length; i++) {
+            if (!ancho && i == BUSCAR) continue; // en celular la busqueda es la lupa de arriba
             final int s = i;
             TextView t = new TextView(this);
-            t.setText(ancho ? MENU[i] : MENU_CORTO[i]); t.setTextColor(Ui.TEXTO); t.setTextSize(ancho ? 17 : 12); t.setGravity(ancho ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
-            t.setSingleLine(true); t.setPadding(dp(ancho ? 14 : 2), dp(ancho ? 10 : 6), dp(ancho ? 14 : 2), dp(ancho ? 10 : 6)); t.setFocusable(true); t.setClickable(true);
+            t.setText(ancho ? MENU[i] : MENU_BARRA[i]); t.setTextColor(Ui.TEXTO); t.setTextSize(ancho ? 17 : 11); t.setGravity(ancho ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
+            t.setSingleLine(true); t.setPadding(dp(ancho ? 14 : 2), dp(ancho ? 10 : 4), dp(ancho ? 14 : 2), dp(ancho ? 10 : 4)); t.setFocusable(true); t.setClickable(true);
+            if (!ancho) { t.setCompoundDrawablesWithIntrinsicBounds(0, ICONOS[i], 0, 0); t.setCompoundDrawablePadding(dp(2)); }
             t.setTag(i);
             t.setOnClickListener(v -> elegir(s));
-            LinearLayout.LayoutParams lp = ancho ? new LinearLayout.LayoutParams(dp(170), dp(46)) : new LinearLayout.LayoutParams(0, dp(48), 1);
+            LinearLayout.LayoutParams lp = ancho ? new LinearLayout.LayoutParams(dp(170), dp(46)) : new LinearLayout.LayoutParams(0, dp(52), 1);
             lp.setMargins(0, dp(2), 0, dp(2));
             menu.addView(t, lp);
         }
 
         LinearLayout contenido = new LinearLayout(this);
         contenido.setOrientation(LinearLayout.VERTICAL);
-        contenido.setPadding(dp(16), dp(10), dp(8), 0);
+        contenido.setPadding(dp(ancho ? 16 : 12), dp(10), dp(ancho ? 8 : 12), 0);
+        if (!ancho) {
+            // Cabecera del celular: nombre y lupa de busqueda.
+            LinearLayout cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL);
+            TextView marca = new TextView(this); marca.setText("◉  IPTV"); marca.setTextColor(Ui.ACENTO); marca.setTextSize(20); marca.setTypeface(null, android.graphics.Typeface.BOLD);
+            cab.addView(marca, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            ImageView lupa = new ImageView(this); lupa.setImageResource(R.drawable.ic_buscar); lupa.setColorFilter(Ui.TEXTO); lupa.setPadding(dp(10), dp(10), dp(10), dp(10));
+            lupa.setFocusable(true); lupa.setClickable(true); lupa.setOnClickListener(v -> { elegir(BUSCAR); buscar.requestFocus(); });
+            cab.addView(lupa, new LinearLayout.LayoutParams(dp(44), dp(44)));
+            contenido.addView(cab);
+        }
+        chipsScroll = new android.widget.HorizontalScrollView(this); chipsScroll.setHorizontalScrollBarEnabled(false); chipsScroll.setVisibility(View.GONE);
+        chips = new LinearLayout(this); chipsScroll.addView(chips);
+        contenido.addView(chipsScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         buscar = new EditText(this);
         buscar.setHint("Buscar canal, película o serie"); buscar.setHintTextColor(Ui.SUAVE); buscar.setTextColor(Ui.TEXTO);
         buscar.setSingleLine(true); buscar.setTextSize(16);
@@ -127,7 +149,9 @@ public class MainActivity extends Activity {
         lista.setAdapter(filasAdapter);
         contenido.addView(lista, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        int cols = Math.max(2, (int) (getResources().getConfiguration().screenWidthDp / 172) - (ancho ? 1 : 0));
+        final int sw = getResources().getConfiguration().screenWidthDp;
+        gridPhone = !ancho && sw < 600; wGrid = (sw - 84) / 3;
+        int cols = gridPhone ? 3 : Math.max(2, sw / 172 - (ancho ? 1 : 0));
         grilla = new RecyclerView(this);
         grilla.setLayoutManager(new GridLayoutManager(this, cols));
         grilla.setClipChildren(false); grilla.setClipToPadding(false);
@@ -136,7 +160,7 @@ public class MainActivity extends Activity {
         contenido.addView(grilla, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         if (ancho) { raiz.addView(menu, new LinearLayout.LayoutParams(dp(190), ViewGroup.LayoutParams.MATCH_PARENT)); raiz.addView(contenido, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1)); }
-        else { raiz.addView(contenido, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1)); raiz.addView(menu, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56))); }
+        else { raiz.addView(contenido, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1)); raiz.addView(menu, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60))); }
         setContentView(raiz);
 
         // Abre al instante con lo guardado; mientras no hay nada muestra la forma de la pantalla (esqueleto).
@@ -150,14 +174,19 @@ public class MainActivity extends Activity {
         sincronizar();
     }
 
-    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) elegir(seccion); }
+    @Override protected void onResume() { super.onResume(); if (!datos.canales.isEmpty()) refrescar(); }
+
+    /** Redibuja sin sacar al usuario de la categoria abierta en cuadricula. */
+    private void refrescar() { if (vistaTodo != null) grillaAdapter.notifyDataSetChanged(); else elegir(seccion); }
+
+    @Override public void onBackPressed() { if (vistaTodo != null) mostrarLista(); else super.onBackPressed(); }
 
     private void sincronizar() {
         hilo.execute(() -> {
             final boolean cambio = datos.sincronizar();
             Reporte.de(this, datos).enviarAhora();
             ui.post(() -> {
-                if (cambio || filas.isEmpty() && resultados.isEmpty()) elegir(seccion);
+                if (cambio || filas.isEmpty() && resultados.isEmpty()) refrescar();
                 estado.setText(datos.canales.isEmpty() ? "Sin catálogo: revisa la conexión" : datos.canales.size() + " canales");
             });
             ui.postDelayed(this::sincronizar, datos.cadaMin() * 60_000L);
@@ -173,10 +202,14 @@ public class MainActivity extends Activity {
 
     private void elegir(int s) {
         seccion = s;
+        vistaTodo = null; restaurarEstado();
+        chipsScroll.setVisibility(!ancho && s <= SERIES ? View.VISIBLE : View.GONE);
         for (int i = 0; i < menu.getChildCount(); i++) {
             View v = menu.getChildAt(i);
             if (v.getTag() == null) continue;
-            v.setBackground(Ui.fondo(this, ((Integer) v.getTag()) == s, 10));
+            boolean sel = ((Integer) v.getTag()) == s;
+            if (ancho) v.setBackground(Ui.fondo(this, sel, 10));
+            else { TextView tv = (TextView) v; tv.setTextColor(sel ? Ui.ACENTO : Ui.SUAVE); android.graphics.drawable.Drawable ic = tv.getCompoundDrawables()[1]; if (ic != null) ic.mutate().setTint(sel ? Ui.ACENTO : Ui.SUAVE); }
         }
         buscar.setVisibility(s == BUSCAR ? View.VISIBLE : View.GONE);
         boolean usaGrilla = s == FAVS || s == BUSCAR;
@@ -186,6 +219,53 @@ public class MainActivity extends Activity {
         if (s == FAVS) mostrarFavoritos();
         else if (s == BUSCAR) mostrarBusqueda();
         else armarFilas(s);
+    }
+
+    private void restaurarEstado() {
+        estado.setTextColor(Ui.SUAVE); estado.setTextSize(12); estado.setOnClickListener(null); estado.setClickable(false);
+        estado.setText(datos.canales.isEmpty() ? "" : datos.canales.size() + " canales");
+    }
+
+    /** Vuelve de la cuadricula de una categoria a las filas. */
+    private void mostrarLista() {
+        vistaTodo = null; restaurarEstado();
+        lista.setVisibility(View.VISIBLE); grilla.setVisibility(View.GONE);
+        construirChips();
+    }
+
+    /** "Ver todo": toda la categoria en cuadricula, con el titulo como boton para volver. */
+    private void verTodo(Fila f) {
+        if (f == null || f.fuente == null) return;
+        vistaTodo = f.titulo;
+        resultados.clear(); resultados.addAll(colapsar(f.fuente, 3000));
+        lista.setVisibility(View.GONE); grilla.setVisibility(View.VISIBLE);
+        estado.setText("‹   " + f.titulo + "  ·  " + resultados.size()); estado.setTextColor(Ui.ACENTO); estado.setTextSize(17);
+        estado.setClickable(true); estado.setFocusable(true); estado.setOnClickListener(x -> mostrarLista());
+        grillaAdapter.notifyDataSetChanged(); grilla.scrollToPosition(0);
+        construirChips();
+    }
+
+    /** Fichas de filtro: Todos y las categorias de la seccion; tocar una abre su cuadricula. */
+    private void construirChips() {
+        chips.removeAllViews();
+        addChip("Todos", vistaTodo == null, null);
+        int n = 0;
+        for (final Fila f : filas) {
+            if (f.fuente == null || f.titulo.isEmpty() || f.titulo.startsWith("Continuar") || f.titulo.startsWith("★")) continue;
+            if (++n > 16) break;
+            addChip(f.titulo, f.titulo.equals(vistaTodo), f);
+        }
+    }
+
+    private void addChip(String texto, boolean sel, final Fila f) {
+        TextView c = new TextView(this);
+        c.setText(texto); c.setTextSize(14); c.setSingleLine(true); c.setTextColor(sel ? 0xFF06231F : Ui.TEXTO);
+        c.setPadding(dp(14), dp(8), dp(14), dp(8)); c.setFocusable(true); c.setClickable(true);
+        GradientDrawable g = new GradientDrawable(); g.setColor(sel ? Ui.ACENTO : Ui.PANEL); g.setCornerRadius(dp(18)); c.setBackground(g);
+        c.setOnClickListener(x -> { if (f == null) mostrarLista(); else verTodo(f); });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(8), dp(8), dp(4));
+        chips.addView(c, lp);
     }
 
     /** Una tarjeta por serie: se queda con el primer capítulo. */
@@ -227,13 +307,13 @@ public class MainActivity extends Activity {
             Fila rec = new Fila(); rec.titulo = "Continuar viendo";
             List<Datos.Canal> rl = new ArrayList<>();
             for (int id : local.recientes()) { Datos.Canal c = datos.porId(id); if (c != null) rl.add(c); }
-            rec.items = colapsar(rl, 20); rec.poster = hayVod(rec.items);
+            rec.items = colapsar(rl, 20); rec.poster = hayVod(rec.items); rec.fuente = rl;
             if (!rec.items.isEmpty()) filas.add(rec);
             Fila fav = new Fila(); fav.titulo = "★ Favoritos";
             Set<Integer> fs = local.favoritos();
             List<Datos.Canal> fl = new ArrayList<>();
             for (Datos.Canal c : datos.canales) if (fs.contains(c.i)) fl.add(c);
-            fav.items = colapsar(fl, 30); fav.poster = hayVod(fav.items);
+            fav.items = colapsar(fl, 30); fav.poster = hayVod(fav.items); fav.fuente = fl;
             if (!fav.items.isEmpty()) filas.add(fav);
         }
         List<String> nombres = new ArrayList<>();
@@ -242,13 +322,14 @@ public class MainActivity extends Activity {
         for (String nombre : nombres) {
             int modo = s == INICIO ? -1 : s;
             List<Datos.Canal> l = modo == -1 ? deCategoriaTodo(nombre) : deCategoria(nombre, modo);
-            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24); f.poster = hayVod(f.items);
+            Fila f = new Fila(); f.titulo = nombre; f.items = colapsar(l, 24); f.poster = hayVod(f.items); f.fuente = l;
             if (!f.items.isEmpty()) filas.add(f);
         }
         if (s == PELIS || s == SERIES) java.util.Collections.sort(filas, (a, b) -> a.titulo.equals(b.titulo) ? 0 : a.titulo.equals("Estrenos") ? -1 : b.titulo.equals("Estrenos") ? 1 : b.items.size() - a.items.size());
         destacado = elegirDestacado();
         filasAdapter.notifyDataSetChanged();
         lista.scrollToPosition(0);
+        construirChips();
     }
 
     /** Prefiere una pelicula o serie con cartel real; si no hay, cualquier canal con logo. */
@@ -303,7 +384,7 @@ public class MainActivity extends Activity {
     private void alternarFavorito(Datos.Canal c) {
         boolean fav = local.alternarFavorito(c.i);
         Toast.makeText(this, fav ? "★ Agregado a favoritos" : "Quitado de favoritos", Toast.LENGTH_SHORT).show();
-        elegir(seccion);
+        refrescar();
     }
 
     private String nombreDe(Datos.Canal c) { return c.serie != null ? c.serie : c.t; }
@@ -353,8 +434,13 @@ public class MainActivity extends Activity {
             f.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView tit = new TextView(MainActivity.this);
             tit.setTextColor(Ui.TEXTO); tit.setTextSize(18); tit.setTypeface(null, android.graphics.Typeface.BOLD);
-            tit.setPadding(dp(4), dp(12), 0, dp(2));
-            f.addView(tit);
+            tit.setPadding(dp(4), 0, 0, 0);
+            LinearLayout cabF = new LinearLayout(MainActivity.this); cabF.setGravity(Gravity.CENTER_VERTICAL); cabF.setPadding(0, dp(12), 0, dp(2));
+            cabF.addView(tit, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            TextView vt = new TextView(MainActivity.this); vt.setText("Ver todo  ›"); vt.setTextColor(Ui.ACENTO); vt.setTextSize(14);
+            vt.setPadding(dp(10), dp(6), dp(10), dp(6)); vt.setFocusable(true); vt.setClickable(true); Ui.conFoco(vt, 1.1f);
+            cabF.addView(vt);
+            f.addView(cabF);
             RecyclerView r = new RecyclerView(MainActivity.this);
             r.setLayoutManager(new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false));
             r.setClipChildren(false); r.setClipToPadding(false); r.setPadding(dp(4), dp(10), dp(4), dp(14));
@@ -385,7 +471,11 @@ public class MainActivity extends Activity {
             }
             Fila fila = filas.get(pos - (destacado != null ? 1 : 0));
             LinearLayout f = (LinearLayout) h.itemView;
-            ((TextView) f.getChildAt(0)).setText(fila.titulo);
+            LinearLayout cabF = (LinearLayout) f.getChildAt(0);
+            ((TextView) cabF.getChildAt(0)).setText(fila.titulo);
+            View vt = cabF.getChildAt(1);
+            vt.setVisibility(fila.fuente != null ? View.VISIBLE : View.GONE);
+            vt.setOnClickListener(x -> verTodo(fila));
             ((RecyclerView) f.getChildAt(1)).setAdapter(new TarjetasAdapter(fila.items, fila.poster));
         }
     }
@@ -412,7 +502,7 @@ public class MainActivity extends Activity {
         @Override public int getItemCount() { return resultados.size(); }
         @Override public int getItemViewType(int pos) { return esVod(resultados.get(pos)) ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, t == 1);
+            Ui.Tarjeta tj = gridPhone ? Ui.tarjeta(MainActivity.this, t == 1, wGrid) : Ui.tarjeta(MainActivity.this, t == 1);
             RecyclerView.LayoutParams rp = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             rp.setMargins(dp(4), dp(8), dp(4), dp(8));
             tj.raiz.setLayoutParams(rp);

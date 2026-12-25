@@ -44,8 +44,11 @@ final class Ui {
     static Tarjeta tarjeta(Context c) { return tarjeta(c, false); }
 
     /** poster = true: tarjeta vertical de 112x168 para peliculas y series. */
-    static Tarjeta tarjeta(Context c, boolean poster) {
-        final int w = poster ? 112 : 150, h = poster ? 168 : 100;
+    static Tarjeta tarjeta(Context c, boolean poster) { return tarjeta(c, poster, poster ? 112 : 150); }
+
+    /** Tarjeta de ancho w (dp): cartel 2:3 o logo 3:2. La cuadricula de 3 columnas del celular la usa para ajustarse al ancho. */
+    static Tarjeta tarjeta(Context c, boolean poster, int w) {
+        final int h = poster ? w * 3 / 2 : w * 2 / 3;
         Tarjeta t = new Tarjeta();
         LinearLayout f = new LinearLayout(c);
         f.setOrientation(LinearLayout.VERTICAL); f.setGravity(Gravity.CENTER_HORIZONTAL);
