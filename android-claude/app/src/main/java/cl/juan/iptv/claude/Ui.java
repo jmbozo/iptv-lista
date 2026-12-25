@@ -13,14 +13,41 @@ import android.widget.TextView;
 
 /** Piezas visuales compartidas: colores, foco con animación, tarjetas con portada y barra de progreso. */
 final class Ui {
-    static final int FONDO = 0xFF0B1220, LATERAL = 0xFF0E1629, PANEL = 0xFF16213A, ACENTO = 0xFF2DD4BF, TEXTO = 0xFFE6EDF7, SUAVE = 0xFF8FA0BC;
+    // Identidad "carta de ajuste": noche indigo, amarillo de señal, texto blanco fosforo y la tira de 7 barras de color como firma.
+    static final int FONDO = 0xFF0B0E2A, LATERAL = 0xFF0F1336, PANEL = 0xFF171C4A, SELECCION = 0xFF2A3180, ACENTO = 0xFFF2C230, SOBRE = 0xFF14122B, MAGENTA = 0xFFE2467F, TEXTO = 0xFFF1EEDC, SUAVE = 0xFF9AA0C8;
+    static final android.graphics.Typeface TITULO = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD);        // titulos: serif de cine
+    static final android.graphics.Typeface LECTURA = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL);   // sinopsis
+    static final android.graphics.Typeface COND = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL); // datos y etiquetas
+
+    /** La firma: siete barras de color, como la carta de ajuste de la television. */
+    static final class Barras extends android.graphics.drawable.Drawable {
+        static final int[] COLORES = {0xFFE8E4D0, 0xFFF2C230, 0xFF3FD0E0, 0xFF43C27A, 0xFFE2467F, 0xFFE5483C, 0xFF4E5BD8};
+        private final android.graphics.Paint p = new android.graphics.Paint();
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds(); float w = b.width() / (float) COLORES.length;
+            for (int i = 0; i < COLORES.length; i++) { p.setColor(COLORES[i]); c.drawRect(b.left + i * w, b.top, b.left + (i + 1) * w, b.bottom, p); }
+        }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
+    }
+    static View barras(Context c) { View v = new View(c); v.setBackground(new Barras()); return v; }
+
+    /** Marca del boton activo de la barra inferior: una linea amarilla arriba. */
+    static android.graphics.drawable.Drawable lineaSuperior(Context c) {
+        GradientDrawable g = new GradientDrawable(); g.setColor(ACENTO);
+        android.graphics.drawable.LayerDrawable l = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{g});
+        l.setLayerGravity(0, Gravity.TOP); l.setLayerHeight(0, dp(c, 3));
+        return l;
+    }
 
     static int dp(Context c, float v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()); }
 
     static StateListDrawable fondo(Context c, boolean sel, float radio) {
         StateListDrawable s = new StateListDrawable();
+        radio = Math.min(radio, 5); // esquinas casi rectas: la identidad es de pantalla, no de pastilla
         GradientDrawable f = new GradientDrawable(); f.setColor(ACENTO); f.setCornerRadius(dp(c, radio));
-        GradientDrawable n = new GradientDrawable(); n.setColor(sel ? 0xFF1F7A70 : PANEL); n.setCornerRadius(dp(c, radio));
+        GradientDrawable n = new GradientDrawable(); n.setColor(sel ? SELECCION : PANEL); n.setCornerRadius(dp(c, radio));
         s.addState(new int[]{android.R.attr.state_focused}, f);
         s.addState(new int[]{android.R.attr.state_pressed}, f);
         s.addState(new int[]{}, n);
