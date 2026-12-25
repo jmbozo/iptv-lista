@@ -18,15 +18,21 @@ function elegirAnio(respuesta, titulo) {
 // datos: items del catalogo (t, y, g, f). tipoFn(x) devuelve 'pelicula' para las peliculas. cache: { clave: { y, t } } persistente.
 async function completar(datos, cache, opt) {
   const { tipoFn, fetchJson, ahora = Date.now(), max = 40, pausa = 350 } = opt
-  const info = { consultados: 0, hallados: 0, aplicados: 0, pendientes: 0, limite: false }
+  const info = { consultados: 0, hallados: 0, aplicados: 0, pendientes: 0, corregidos: 0, limite: false }
   const clave = x => P.claveTitulo(x.t)
+  // Autocorreccion: si el mismo titulo aparece con un año explicito distinto al guardado, el cache se descarta y el titulo queda como ambiguo (sin año).
+  for (const x of datos) {
+    if (!(x.y > 0)) continue
+    const k = clave(x), v = cache[k]
+    if (v && v.y && v.y !== x.y) { cache[k] = { y: 0, t: ahora, amb: true }; info.corregidos++ }
+  }
   const sin = datos.filter(x => !(x.y > 0) && tipoFn(x) === 'pelicula' && clave(x).length >= 3)
   const vistas = new Set(), cola = []
   for (const x of sin) {
     const k = clave(x), v = cache[k]
     if (vistas.has(k)) continue
     vistas.add(k)
-    if (v && ahora - v.t < (v.y ? 90 : 14) * DIA) continue
+    if (v && ahora - v.t < (v.y ? 90 : v.amb ? 60 : 14) * DIA) continue
     cola.push(x)
   }
   info.pendientes = cola.length

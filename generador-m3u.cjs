@@ -2006,7 +2006,7 @@ async function run() {
   try {
     const Cat0 = require('./categorias.cjs'), cacheAn = state.anios || (state.anios = {})
     report.anios = await require('./anios.cjs').completar(catalog.datos, cacheAn, {
-      tipoFn: x => Cat0.tipo(x), max: LIMITES.aniosPorRonda || 40,
+      tipoFn: x => Cat0.tipo(x), max: LIMITES.aniosPorRonda || 150,
       fetchJson: async u => { try { return await getJson(u, { 'user-agent': 'Mozilla/5.0' }) } catch (e) { const m = /\b(429|403)\b/.exec(String(e && e.message)); if (m) { const er = new Error('limite'); er.status = +m[1]; throw er } throw e } }
     })
     const ks = Object.keys(cacheAn); if (ks.length > 6000) for (const k of ks.sort((a, b) => cacheAn[a].t - cacheAn[b].t).slice(0, ks.length - 6000)) delete cacheAn[k]
