@@ -183,7 +183,12 @@ const FIXED_FEEDS = [
   { url: 'https://iptv-org.github.io/iptv/countries/mx.m3u', origen: 'iptv-org', grupo: 'TV', cap: 120, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/ar.m3u', origen: 'iptv-org', grupo: 'TV', cap: 120, confianza: 2 },
   { url: 'https://iptv-org.github.io/iptv/countries/co.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
-  { url: 'https://iptv-org.github.io/iptv/countries/pe.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 }
+  { url: 'https://iptv-org.github.io/iptv/countries/pe.m3u', origen: 'iptv-org', grupo: 'TV', cap: 100, confianza: 2 },
+  // Ampliación: solo señales gratuitas y públicas
+  { url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8', origen: 'iptv-org', grupo: 'TV', cap: 800, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/ni.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/pr.m3u', origen: 'iptv-org', grupo: 'TV', cap: 60, confianza: 2 },
+  { url: 'https://iptv-org.github.io/iptv/countries/gq.m3u', origen: 'iptv-org', grupo: 'TV', cap: 20, confianza: 2 }
 ]
 const QUERIES = [
   'm3u playlist in:name,description pushed:>2025-06-01',
@@ -1932,6 +1937,7 @@ async function run() {
   const ok = publish(live, state, report)
   const catalog = buildCatalog(ordenarLive(live), report, now)
   save('catalogo.html', catalog.html)
+  try { require('./categorias.cjs').aplicar(catalog.datos) } catch (e) { console.error('Aviso: categorías no aplicadas: ' + (e && e.message)) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./tivimate.cjs').main(__dirname) } catch (e) { console.error('Aviso: lista TiviMate no generada: ' + (e && e.message)) } // lista ordenada para TiviMate
   save(FILES.state, JSON.stringify(state))
