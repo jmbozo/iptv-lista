@@ -1,6 +1,6 @@
 package cl.juan.iptv.claude;
 
-import android.app.Activity;
+import androidx.fragment.app.FragmentActivity;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,6 +12,13 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.media3.cast.CastPlayer;
+import androidx.media3.cast.SessionAvailabilityListener;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.MimeTypes;
+import androidx.mediarouter.app.MediaRouteButton;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
@@ -35,9 +42,11 @@ import java.util.concurrent.Executors;
  * Reproductor con Media3. Sigue las reglas de nucleo.json: reintentos con espera creciente, cambio a otra fuente si una cae,
  * tolerancia a canales sin cuadros IDR, y reporte de lo que pasa (ok tras 30 s sostenidos, falla, estanca, decodifica).
  */
-public class PlayerActivity extends Activity {
+public class PlayerActivity extends FragmentActivity {
     private static final String MECANISMO = "media3";
     private ExoPlayer jugador;
+    private CastPlayer cast;          // Chromecast (null si el equipo no tiene Google Play Services)
+    private boolean remoto = false;   // true mientras se transmite al Chromecast
     private PlayerView vista;
     private TextView aviso;
     private Datos datos;
@@ -96,11 +105,12 @@ public class PlayerActivity extends Activity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
         lp.setMargins(24, 24, 24, 24);
         raiz.addView(aviso, lp);
+        iniciarCast(raiz);
         setContentView(raiz);
         mostrar(titulo, 4000);
 
         jugador = new ExoPlayer.Builder(this).build();
-        vista.setPlayer(jugador);
+        vista.setPlayer(remoto && cast != null ? cast : jugador); // si ya habia una sesion de Chromecast, los controles van al Chromecast
         jugador.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int estado) {
                 ui.removeCallbacks(marcarEstancado);
@@ -131,6 +141,68 @@ public class PlayerActivity extends Activity {
         });
     }
 
+    // ---- Chromecast ----
+    /** Boton de Chromecast arriba a la derecha. Sin Google Play Services (algunos equipos) no aparece y la app sigue igual. */
+    private void iniciarCast(FrameLayout raiz) {
+        try {
+            com.google.android.gms.cast.framework.CastContext cc = com.google.android.gms.cast.framework.CastContext.getSharedInstance(this);
+            MediaRouteButton btn = new MediaRouteButton(this);
+            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), btn);
+            FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48), Gravity.TOP | Gravity.END);
+            bp.setMargins(0, Ui.dp(this, 12), Ui.dp(this, 12), 0);
+            raiz.addView(btn, bp);
+            cast = new CastPlayer(cc);
+            cast.setSessionAvailabilityListener(new SessionAvailabilityListener() {
+                @Override public void onCastSessionAvailable() { pasarARemoto(); }
+                @Override public void onCastSessionUnavailable() { volverALocal(); }
+            });
+            cast.addListener(new Player.Listener() {
+                @Override public void onPlaybackStateChanged(int estado) {
+                    if (!remoto) return;
+                    if (estado == Player.STATE_ENDED && vod) local.terminado(idActual);
+                    if (estado == Player.STATE_ENDED && epIdx >= 0 && epIdx + 1 < eps.size()) siguiente();
+                }
+                @Override public void onPlayerError(PlaybackException e) {
+                    mostrar("El Chromecast no pudo reproducir este canal. Prueba «Transmitir pantalla» del sistema.", 8000);
+                }
+            });
+            if (cast.isCastSessionAvailable()) remoto = true;
+        } catch (Throwable t) { cast = null; }
+    }
+
+    private void pasarARemoto() {
+        if (cast == null || jugador == null) return;
+        long pos = vod ? jugador.getCurrentPosition() : C.TIME_UNSET;
+        ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
+        remoto = true;
+        jugador.pause();
+        vista.setPlayer(cast);
+        enviarACast(pos);
+        mostrar("Transmitiendo al Chromecast", 4000);
+    }
+
+    private void volverALocal() {
+        if (!remoto || jugador == null) return;
+        long pos = vod && cast != null ? cast.getCurrentPosition() : C.TIME_UNSET;
+        remoto = false;
+        vista.setPlayer(jugador);
+        retomado = true;
+        reproducir();
+        if (pos != C.TIME_UNSET && pos > 0) jugador.seekTo(pos);
+        mostrar("Volviste a este equipo", 3000);
+    }
+
+    private void enviarACast(long pos) {
+        if (cast == null) return;
+        String u = fuentes.get(idx);
+        boolean hls = u.toLowerCase().contains(".m3u8") || "hls".equals(getIntent().getStringExtra("f"));
+        MediaItem ci = new MediaItem.Builder().setUri(u).setMimeType(hls ? MimeTypes.APPLICATION_M3U8 : MimeTypes.VIDEO_MP4)
+                .setMediaMetadata(new MediaMetadata.Builder().setTitle(titulo).build()).build();
+        if (pos != C.TIME_UNSET && pos > 0) cast.setMediaItem(ci, pos); else cast.setMediaItem(ci);
+        cast.prepare();
+        cast.setPlayWhenReady(true);
+    }
+
     /** Pasa solo al capitulo siguiente de la serie. */
     private void siguiente() {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
@@ -146,10 +218,13 @@ public class PlayerActivity extends Activity {
     }
 
     /** Guarda el minuto cada 10 s para poder continuar despues. */
+    private Player actual() { return remoto && cast != null ? cast : jugador; }
+
     private final Runnable guardar = new Runnable() {
         @Override public void run() {
             if (jugador != null && vod) {
-                long d = jugador.getDuration(), p = jugador.getCurrentPosition();
+                Player a = actual();
+                long d = a.getDuration(), p = a.getCurrentPosition();
                 if (d > 0) local.guardarProgreso(idActual, p, d);
                 ui.postDelayed(this, 10_000);
             }
@@ -164,6 +239,7 @@ public class PlayerActivity extends Activity {
 
     private void reproducir() {
         if (jugador == null) return;
+        if (remoto) { enviarACast(C.TIME_UNSET); return; }
         String u = fuentes.get(idx);
         MediaItem item = MediaItem.fromUri(u);
         MediaSource ms;
@@ -186,6 +262,7 @@ public class PlayerActivity extends Activity {
 
     private void fallo(String msg) {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
+        if (remoto) return; // en el Chromecast no hay reintentos locales
         idx++;
         if (idx < fuentes.size()) { mostrar(msg, 3000); reproducir(); return; }
         idx = 0; intentos++;
@@ -199,9 +276,10 @@ public class PlayerActivity extends Activity {
         super.onStop();
         if (jugador != null) { if (vod && jugador.getDuration() > 0) local.guardarProgreso(idActual, jugador.getCurrentPosition(), jugador.getDuration()); jugador.pause(); }
     }
-    @Override protected void onStart() { super.onStart(); if (jugador != null) jugador.play(); }
+    @Override protected void onStart() { super.onStart(); if (jugador != null && !remoto) jugador.play(); }
     @Override protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
+        if (cast != null) { cast.setSessionAvailabilityListener(null); cast.release(); cast = null; } // la sesion del Chromecast sigue sin la pantalla
         if (jugador != null) { jugador.release(); jugador = null; }
         reporte.enviarAhora();
         super.onDestroy();
