@@ -129,7 +129,10 @@ function elegir(respuesta, titulo, anio) {
 
 // Completa las portadas que faltan. cache: objeto persistente { clave: { u, t } }. fetchJson(url) -> objeto.
 // ---- TMDB: busca por titulo en español (necesita clave; sin ella se salta) ----
-const nombreTmdb = t => variantes(t)[0] || consulta(t)
+const sinRuido = t => require('./titulos.cjs').limpiar(t, 'p', 0)
+const nombreTmdb = t => variantes(sinRuido(t))[0] || consulta(sinRuido(t))
+// Titulos con firma o etiquetas ("Volver al Futuro 3 | REGIOFLIX"): lo buscado antes con el nombre sucio no vale.
+const sucio = t => claveTitulo(sinRuido(t)) !== claveTitulo(t)
 // Cartel solo si no hay duda: titulo identico y mismo año; sin año, la obra claramente dominante; o el titulo con su subtitulo ("John Wick 3" = "John Wick 3: Parabellum").
 function obraTmdb(r, titulo, anio) {
   const q = llano(nombreTmdb(titulo)); if (q.length < 2) return null
@@ -163,11 +166,11 @@ async function completarTitulos(datos, cache, { esPeli, fetchTmdb, ahora = Date.
   const info = { peliculas: 0, consultados: 0, conTitulo: 0, error: '' }, grupos = new Map()
   for (const x of datos) { if (!esPeli(x) || claveTitulo(x.t).length < 2) continue; const k = claveTitulo(x.t) + '|' + (x.y || 0); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x) }
   info.peliculas = grupos.size
-  const cola = [...grupos].filter(([k]) => !cache[k] || ahora - cache[k].t > (cache[k].n ? 150 : 30) * DIA).slice(0, max); let i = 0
+  const cola = [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 1 || ahora - cache[k].t > (cache[k].n ? 150 : 30) * DIA).slice(0, max); let i = 0
   await Promise.all([1, 2, 3, 4].map(async () => {
     while (i < cola.length && !info.error) {
       const [k, l] = cola[i++]
-      try { cache[k] = { n: tituloTmdb(await fetchTmdb('movie', nombreTmdb(l[0].t)), l[0].t, l[0].y || 0), t: ahora }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
+      try { cache[k] = { n: tituloTmdb(await fetchTmdb('movie', nombreTmdb(l[0].t)), l[0].t, l[0].y || 0), t: ahora, v: 1 }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
       if (pausa) await new Promise(r => setTimeout(r, pausa))
     }
   }))
@@ -216,14 +219,14 @@ async function completar(live, cache, opt) {
   let porTmdb = 0, tmdbConsultados = 0, tmdbError = ''
   if (fetchTmdb) {
     const cola = new Map()
-    for (const x of cand.slice().sort((a, b) => (anioFn(b) || 0) - (anioFn(a) || 0))) { const k = claveDe(x), c = cache[k] || {}; if (claveTitulo(x.title) && !c.u && !(ahora - (c.tm || 0) < 30 * DIA) && !cola.has(k)) cola.set(k, x) }
+    for (const x of cand.slice().sort((a, b) => (anioFn(b) || 0) - (anioFn(a) || 0))) { const k = claveDe(x), c = cache[k] || {}; if (claveTitulo(x.title) && !c.u && (!(ahora - (c.tm || 0) < 30 * DIA) || (!c.lm && sucio(x.title))) && !cola.has(k)) cola.set(k, x) }
     const l = [...cola].slice(0, maxTmdb); let i = 0
     await Promise.all([1, 2, 3, 4].map(async () => {
       while (i < l.length && !tmdbError) {
         const [k, x] = l[i++]
         try {
           const u = elegirTmdb(await fetchTmdb('movie', nombreTmdb(x.title)), x.title, anioFn(x)); tmdbConsultados++
-          cache[k] = u ? { u, t: ahora, v: VERSION, tm: ahora } : { u: '', t: 0, ...cache[k], tm: ahora }
+          cache[k] = u ? { u, t: ahora, v: VERSION, tm: ahora } : { u: '', t: 0, ...cache[k], tm: ahora, lm: 1 }
           if (u) porTmdb++
         } catch (e) { tmdbError = String((e && e.message) || 'error').slice(0, 80) }
         if (pausa) await new Promise(r => setTimeout(r, 100))
@@ -249,7 +252,7 @@ async function completar(live, cache, opt) {
       }
     } catch (e) { datosError = String((e && e.message) || 'error').slice(0, 80) }
   }
-  const guardar = (k, u, t = ahora) => { const { wd, tm } = cache[k] || {}; cache[k] = { u, t, v: VERSION }; if (wd) cache[k].wd = wd; if (tm) cache[k].tm = tm }
+  const guardar = (k, u, t = ahora) => { const { wd, tm, lm } = cache[k] || {}; cache[k] = { u, t, v: VERSION }; if (wd) cache[k].wd = wd; if (tm) cache[k].tm = tm; if (lm) cache[k].lm = lm }
   const pendientes = cand.filter(x => {
     const c = cache[claveDe(x)]; if (!claveTitulo(x.title)) return false
     return !c || (!c.u && c.v !== VERSION) || ahora - c.t > (c.u ? 90 : 7) * DIA // un fallo de reglas antiguas se reintenta ya

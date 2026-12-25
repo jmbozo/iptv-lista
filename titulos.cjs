@@ -32,6 +32,35 @@ function comun(s) {
   return s
 }
 
+// ---- lo que no es parte del nombre de una pelicula: firma de quien la subio, audio, calidad y genero ----
+const RUIDO = '(?:dual|audio|aud|subs?|esp|eng|jap|lat|latino|latina|latin|american|castellano|espa[ñn]ol|spanish|english|ingl[eé]s|subtitulad[oa]s?|doblad[oa]|multi|fullscreen|widescreen|cam|hdcam|hq|dvd|iso|tv ?rip|vhs|rip|editado|calidad|anime|kids|\\d{3,4} ?p|(?:19|20)\\d{2}|terror|horror|infantil|ciencia|ficci[oó]n|drama|comedia|acci[oó]n|animaci[oó]n|aventuras?|romance|suspen[sc][eo]|documental|familia|familiar|fantas[ií]a|misterio|crimen|intriga|thriller|b[eé]lica|western|m[uú]sica|historia|y|&)'
+const PAREN_TODO = new RegExp('\\s*\\((?:\\s*' + RUIDO + '(?![\\p{L}\\p{N}])[\\s,.+/&-]*)+\\)', 'giu')
+const TRAS_ANIO = new RegExp('(\\((?:19|20)\\d{2}\\))(?:[\\s,.+/&-]*' + RUIDO + '(?![\\p{L}\\p{N}]))+\\s*$', 'iu')
+const COLA_TECNICA = /\s+(?:fullscreen|widescreen|multi|dvd|iso|LAT|ESP|CAM|SUB)\s*$/
+function sinFirma(s, y) {
+  s = s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D▶►★☆•●]/gu, ' ').replace(/\s{2,}/g, ' ')
+  s = s.replace(/\s*\|\s*[^\s|]+\s*$/, ' ')                                          // "Your Name | ronnyjaguar", "| Phoenix'DreamsTV"
+  s = s.replace(/\s+by\s+[\p{L}\d.]*\p{Ll}\p{Lu}[\p{L}\d.]*\s*$/u, ' ')            // "by ElMillorAnime"
+  s = s.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim()
+  s = s.normalize('NFC').replace(TRAS_ANIO, '$1')
+  s = s.replace(PAREN_TODO, m => /^\s*\((?:19|20)\d{2}\)$/.test(m) ? m : ' ').trim()     // el año solo se queda: lo quita quien sabe el año
+  for (let k = 0; k < 4 && COLA_TECNICA.test(s); k++) s = s.replace(COLA_TECNICA, '')
+  if (y > 0) { const r = s.replace(new RegExp('[\\s.,-]*(?:\\(' + y + '\\)+|(?<![\\p{L}\\p{N}])' + y + ')\\s*$', 'u'), ''); if ((r.match(/\p{L}/gu) || []).length >= 3) s = r.replace(/\s*\(\s*$/, '') } // "Poseidon 2006"
+  return s
+}
+// "ni�os": prueba cada letra perdida y la repone solo si una unica palabra en español calza.
+function reponer(s) {
+  if (!s.includes('\ufffd')) return s
+  cargar()
+  return s.replace(/[\p{L}\p{M}\ufffd]*\ufffd[\p{L}\p{M}\ufffd]*/gu, w => {
+    if ((w.match(/\ufffd/g) || []).length > 2) return w
+    let l = [w.toLowerCase()]
+    while (l[0].includes('\ufffd')) l = l.flatMap(x => [...'áéíóúñü'].map(c => x.replace('\ufffd', c)))
+    l = l.filter(x => COMUNES.has(x) || PROPIOS.has(x)); if (l.length !== 1) return w
+    return w.replace('\ufffd', '') === w.replace('\ufffd', '').toUpperCase() && w.length > 2 ? l[0].toUpperCase() : /^\p{Lu}/u.test(w) ? l[0][0].toUpperCase() + l[0].slice(1) : l[0]
+  })
+}
+
 // tipo: 'p' pelicula, 's' capitulo de serie, 'v' en vivo. y: año ya separado (se quita del final del titulo si coincide).
 function limpiar(titulo, tipo, y) {
   const orig = String(titulo || '')
@@ -39,7 +68,8 @@ function limpiar(titulo, tipo, y) {
   s = s.replace(CALIDAD, ' ')
   if (tipo === 'p' || tipo === 's') {
     s = s.replace(/\s*\((?:dual|latino|castellano|español|espanol|spanish|sub|subtitulado)\)/gi, ' ')
-    s = s.replace(GENEROS, ' ').replace(/\s*\|\s*[\w.]+\s*$/, ' ')
+    s = reponer(s.replace(GENEROS, ' '))
+    if (tipo === 'p') s = sinFirma(s, y)
     s = colas(s.replace(/\s{2,}/g, ' ').trim())
     if (y > 0) s = s.replace(new RegExp('\\s*\\(' + y + '\\)\\s*$'), '')   // el año va en su propio campo
     s = s.replace(/\s*-\s*(?:latino|castellano|español|espanol|dual|sub)\s*$/i, '')
