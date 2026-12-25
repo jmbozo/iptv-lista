@@ -437,6 +437,15 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(Object.keys(g.c).join() === 'a' && g.p[g.c.a].length === 2 && g.p[g.c.a][0][2] === 'Noticias & más', 'guia: solo el canal del mismo pais, sin programas pasados')
   ok(Gu.clave('Canal 5') === '' && Gu.minuto('20261225200000 -0300') === Date.UTC(2026, 11, 25, 23) / 60000, 'guia: nombre ambiguo no se adivina y la zona horaria se respeta')
 }
+// Idioma y escritura de titulos (25-12-2026)
+{
+  const Ti = require('./titulos.cjs'), Pt3 = require('./portadas.cjs')
+  ok(['Okko e Os Espíritos', 'O Espírito do Natal', 'Segredos de uma Novela', 'As Grandes Histórias de Jim Bridger', 'Predestinação'].every(Ti.esPortugues) && !['El espíritu de la Navidad', 'A DOS METROS DE TI', 'Chucky El MuÃ±eco Diabolico', 'Yo soy Betty, la fea', 'Oppenheimer', 'Orgullo y prejuicio'].some(Ti.esPortugues), 'idioma: portugues fuera, español dentro')
+  ok(Ti.escribir('LA SIRENITA 3') === 'La sirenita 3' && Ti.escribir('El Señor De Los Anillos: el Retorno Del Rey') === 'El señor de los anillos: El retorno del rey' && Ti.escribir('HARRY POTTER Y LA PIEDRA FILOSOFAL') === 'Harry Potter y la piedra filosofal' && Ti.escribir('Rocky II') === 'Rocky II', 'titulos: escritura uniforme con nombres propios')
+  ok(Ti.escribir('Chucky El MuÃ±eco') === 'Chucky el muñeco' && Ti.limpiar('Huérfana (2009) (Terror Suspense Misterio)', 'p', 2009) === 'Huérfana', 'titulos: letras rotas y generos entre parentesis')
+  const rt = { results: [{ title: 'Charlie y la fábrica de chocolate', original_title: 'Charlie and the Chocolate Factory', original_language: 'en', release_date: '2005-07-13', vote_count: 9000 }] }
+  ok(Pt3.tituloTmdb(rt, 'Charlie and the Chocolate Factory', 0) === 'Charlie y la fábrica de chocolate' && Pt3.tituloTmdb({ results: [{ title: 'Dune', original_title: 'Dune', original_language: 'en', release_date: '2021-01-01', vote_count: 900 }] }, 'Dune (Parte 2)', 0) === '', 'titulos: nombre en español de TMDB sin perder la parte')
+}
 // Carteles por TMDB (25-12-2026)
 {
   const Pm = require('./portadas.cjs'), z = (title, y, v, p = '/' + y + '.jpg') => ({ title, release_date: y + '-01-01', vote_count: v, poster_path: p }), r = (...l) => ({ results: l })

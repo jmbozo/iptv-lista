@@ -13,7 +13,7 @@ function armar(datos) {
     if (!idx.has(c)) { idx.set(c, cats.length); cats.push(c) }
     const o = { i, t: x.t, u: x.u, k: idx.get(c) }
     const tp = Cat.tipo(x, gs) // tipo decidido en el servidor para que las apps no adivinen: p = pelicula, s = serie capitulo; sin campo = en vivo
-    const lim = Tit.limpiar(x.t, tp === 'pelicula' ? 'p' : tp === 'serie' ? 's' : 'v', x.y); if (lim !== x.t) { o.t = lim; limpios++ } // titulo legible; el original sigue en catalogo.json
+    const lim = Tit.limpiar(x.t, tp === 'pelicula' ? 'p' : tp === 'serie' ? 's' : 'v', x.y); const ver = tp === 'pelicula' ? Tit.escribir(x.te || lim) : tp === 'serie' ? Tit.escribir(lim) : lim; if (ver !== x.t) { o.t = ver; limpios++ } // titulo legible; el original sigue en catalogo.json
     if (x.l) o.l = x.l
     if (x.f) o.f = x.f
     if (x.p) o.p = x.p
@@ -27,6 +27,7 @@ function armar(datos) {
     if (Array.isArray(x.a) && x.a.length) resp[i] = x.a
   })
   const unidas = require('./identidad.cjs').unificar(items) // une nombres de la misma serie
+  for (const o of items) if (o.sn) o.sn = Tit.escribir(o.sn)
   return { corto: { v: 1, n: items.length, cats, items, tl: limpios }, respaldos: resp, seriesUnidas: unidas }
 }
 function escribir(datos, dir) {

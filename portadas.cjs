@@ -131,9 +131,9 @@ function elegir(respuesta, titulo, anio) {
 // ---- TMDB: busca por titulo en español (necesita clave; sin ella se salta) ----
 const nombreTmdb = t => variantes(t)[0] || consulta(t)
 // Cartel solo si no hay duda: titulo identico y mismo año; sin año, la obra claramente dominante; o el titulo con su subtitulo ("John Wick 3" = "John Wick 3: Parabellum").
-function elegirTmdb(r, titulo, anio) {
-  const q = llano(nombreTmdb(titulo)); if (q.length < 2) return ''
-  const l = ((r && r.results) || []).map(x => ({ n: [x.title, x.name, x.original_title, x.original_name].filter(Boolean).map(llano), y: +String(x.release_date || x.first_air_date || '').slice(0, 4) || 0, v: +x.vote_count || 0, p: x.poster_path }))
+function obraTmdb(r, titulo, anio) {
+  const q = llano(nombreTmdb(titulo)); if (q.length < 2) return null
+  const l = ((r && r.results) || []).map(x => ({ n: [x.title, x.name, x.original_title, x.original_name].filter(Boolean).map(llano), y: +String(x.release_date || x.first_air_date || '').slice(0, 4) || 0, v: +x.vote_count || 0, p: x.poster_path, t: x.title || x.name || '', traducido: (x.title || x.name) !== (x.original_title || x.original_name) || x.original_language === 'es' || x.original_language === 'en' }))
   const cerca = x => x.y && Math.abs(x.y - anio) <= 1, porVotos = a => a.slice().sort((a, b) => b.v - a.v)
   const claro = (a, min) => { const s = porVotos(a); return s.length && s[0].v >= min && (s.length === 1 || s[0].v >= 4 * s[1].v) ? s[0] : null }
   const iguales = l.filter(x => x.n.includes(q)), conSub = q.length >= 8 && q.includes(' ') ? l.filter(x => x.n.some(n => n.startsWith(q + ' ') && !/^(?:\d|ii|iii|iv|v|vi|parte)\b/.test(n.slice(q.length + 1)))) : []
@@ -144,7 +144,36 @@ function elegirTmdb(r, titulo, anio) {
   } else {
     e = iguales.length ? claro(iguales, q.length < 5 ? 1000 : 5) : conSub.length ? claro(conSub, 50) : l.length === 1 && l[0].v >= 100 ? l[0] : null
   }
+  return e ? { ...e, seguro: anio > 0 || iguales.includes(e) } : null
+}
+function elegirTmdb(r, titulo, anio) {
+  const e = obraTmdb(r, titulo, anio)
   return e && /^\/[\w.-]+$/.test(e.p || '') ? 'https://image.tmdb.org/t/p/w500' + e.p : ''
+}
+// Titulo en español de la obra, solo si es seguro que es la misma y no se pierde un numero de parte ("Dune 2" no puede quedar en "Dune").
+function tituloTmdb(r, titulo, anio) {
+  const e = obraTmdb(r, titulo, anio), nums = s => (String(s).replace(/\b(?:19|20)\d{2}\b/g, ' ').match(/\d+|\b(?:II|III|IV|VI?|VII|VIII)\b/g) || []).join()
+  if (!e || !e.seguro || !e.traducido || !/^[\p{Script=Latin}\p{P}\p{N}\p{S}\s]+$/u.test(e.t)) return ''
+  // Si el nuestro ya esta en español solo se acepta para corregir tildes: en cada pais se llama distinto y el que trae la lista vale.
+  const limpio = String(titulo).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+  if (llano(nombreTmdb(titulo)) !== llano(e.t) && (require('./titulos.cjs').enEspanol(limpio) || /[áéíóúñ¿¡]/i.test(limpio) || /(?:^|\s)(?:el|la|los|las|de|del|en|y|un|una|con|al|por|mi|tu|su|sin|para|que)(?=\s)/i.test(limpio))) return ''
+  return /\bpart[e]?\b/i.test(titulo) !== /\bpart[e]?\b/i.test(e.t) || nums(titulo) !== nums(e.t) ? '' : e.t.trim()
+}
+async function completarTitulos(datos, cache, { esPeli, fetchTmdb, ahora = Date.now(), max = 400, pausa = 100 }) {
+  const info = { peliculas: 0, consultados: 0, conTitulo: 0, error: '' }, grupos = new Map()
+  for (const x of datos) { if (!esPeli(x) || claveTitulo(x.t).length < 2) continue; const k = claveTitulo(x.t) + '|' + (x.y || 0); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x) }
+  info.peliculas = grupos.size
+  const cola = [...grupos].filter(([k]) => !cache[k] || ahora - cache[k].t > (cache[k].n ? 150 : 30) * DIA).slice(0, max); let i = 0
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    while (i < cola.length && !info.error) {
+      const [k, l] = cola[i++]
+      try { cache[k] = { n: tituloTmdb(await fetchTmdb('movie', nombreTmdb(l[0].t)), l[0].t, l[0].y || 0), t: ahora }; info.consultados++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80) }
+      if (pausa) await new Promise(r => setTimeout(r, pausa))
+    }
+  }))
+  for (const [k, l] of grupos) if (cache[k] && cache[k].n) { for (const x of l) x.te = cache[k].n; info.conTitulo++ }
+  for (const k of Object.keys(cache)) if (ahora - cache[k].t > 200 * DIA) delete cache[k]
+  return info
 }
 
 // ---- Wikidata: titulo en español -> codigo de IMDb, decenas de titulos por consulta ----
@@ -352,4 +381,4 @@ async function completarSeries(datos, cache, opt) {
   return info
 }
 
-module.exports = { elegirTmdb, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }
+module.exports = { elegirTmdb, tituloTmdb, completarTitulos, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }

@@ -64,6 +64,7 @@ function senuelosReportados(archivo) {
   } catch { return [] }
 }
 const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const Titulos = require('./titulos.cjs')
 // Exclusiones definidas por el usuario (generador-bloqueo.json): fuentes, grupos y titulos que no deben publicarse.
 const BLOQUEO = (() => {
   try {
@@ -78,7 +79,8 @@ const BLOQUEO = (() => {
       soloEspanol: !!j.soloEspanol,
       fuentesEs: (j.fuentesEspanol || []).map(x => String(x).toLowerCase()).filter(Boolean),
       paisesEs: new Set((j.paisesEspanol || []).map(x => String(x).toLowerCase())),
-      palabrasEs: rx(j.palabrasEspanol)
+      // \b no conoce las tildes ("Espírito" pasaba por "esp"): se cambia por un borde de palabra que si las conoce.
+      palabrasEs: (() => { const L = '[\\p{L}\\p{N}_]'; try { return new RegExp(j.palabrasEspanol.replace(/\\b/g, '(?:(?<!' + L + ')(?=' + L + ')|(?<=' + L + ')(?!' + L + '))'), 'iu') } catch { return rx(j.palabrasEspanol) } })()
     }
   } catch { return { fuentes: [], grupos: null, titulos: null, urls: null, escrituras: null, paises: new Set(), soloEspanol: false, fuentesEs: [], paisesEs: new Set(), palabrasEs: null } }
 })()
@@ -87,10 +89,12 @@ const fuenteBloqueada = u => { const t = String(u || '').toLowerCase(); return !
 const noEspanol = (group, title, pais, region, fuente) => {
   if (!BLOQUEO.soloEspanol) return false
   const fu = String(fuente || '').toLowerCase()
+  if (!(pais && BLOQUEO.paisesEs.has(String(pais).toLowerCase())) && Titulos.esPortugues(title)) return true
   if (fu && BLOQUEO.fuentesEs.some(f => fu.includes(f))) return false
   if (pais && BLOQUEO.paisesEs.has(String(pais).toLowerCase())) return false
   // La region 'Latinoamerica' incluye Brasil: solo se usa cuando el pais es desconocido.
   if (!pais && /chile|latinoam|espa[nñ]a|espa[nñ]ol/i.test(String(region || ''))) return false
+  if (Titulos.grupoPortugues(group) && !/[ñ¿¡]|(?:^|\s)(?:el|los|las|del|y)\s/i.test(String(title || ''))) return true
   return !(BLOQUEO.palabrasEs && BLOQUEO.palabrasEs.test(String(title || '') + ' ' + String(group || '')))
 }
 const bloqueado = (group, title, fuente, pais, url, region) =>
@@ -2078,6 +2082,11 @@ async function run() {
     })
     const ks = Object.keys(cacheAn); if (ks.length > 6000) for (const k of ks.sort((a, b) => cacheAn[a].t - cacheAn[b].t).slice(0, ks.length - 6000)) delete cacheAn[k]
   } catch (e) { errors.push('Años: ' + (e && e.message || 'error')) }
+  // Titulo oficial en español de las peliculas (x.te), para mostrar.
+  if (TMDB) try {
+    const CatT = require('./categorias.cjs'), gsT = CatT.gruposSerie(catalog.datos)
+    report.titulosEspanol = await Portadas.completarTitulos(catalog.datos, state.titulosEs || (state.titulosEs = {}), { esPeli: x => CatT.tipo(x, gsT) === 'pelicula', fetchTmdb: consultarTmdb })
+  } catch (e) { errors.push('Títulos: ' + (e && e.message || 'error')) }
   // Carteles de series, dibujos y anime que solo traen una captura del video.
   try {
     const CatS = require('./categorias.cjs'), gsS = CatS.gruposSerie(catalog.datos), ordS = new Map()
