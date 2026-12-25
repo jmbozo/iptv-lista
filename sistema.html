@@ -299,7 +299,8 @@ async function pintarNucleo(){
   try{
     var r=await fetch('nucleo.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     var n=await r.json(),niv={ok:'ok',aviso:'aviso',app:'espera'};
-    var li=(n.motores||[]).map(function(m){return '<li><span class="punto '+(niv[m.estado]||'espera')+'"></span><span><b>'+esc(m.nombre)+':</b> '+esc(m.dato)+'</span></li>'}).join('');
+    var pm=function(m){return '<li><span class="punto '+(niv[m.estado]||'espera')+'"></span><span><b>'+esc(m.nombre)+':</b> '+esc(m.dato)+'</span></li>'};
+    var li=(n.familias&&n.familias.length)?n.familias.map(function(f){var ms=(n.motores||[]).filter(function(m){return m.familia===f.id});return ms.length?'<li class="fam"><span class="punto '+(niv[f.estado]||'espera')+'"></span><span><b>'+esc(f.nombre)+'</b></span></li>'+ms.map(pm).join(''):''}).join(''):(n.motores||[]).map(pm).join('');
     var fs=n.diagnostico&&n.diagnostico.fases,fl=fs?Object.keys(fs).map(function(k){return esc(k)+' '+esc(fs[k])+' s'}).join(' · '):'sin medir todavía';
     $('nucleo').innerHTML='<div class="cer"><div><h3>Motores</h3><ul>'+li+'</ul></div><div><h3>Para las apps</h3><ul><li><span class="punto ok"></span><span>Revisión del catálogo <b>'+esc(n.catalogo.rev)+'</b>: '+fmt(n.catalogo.items)+' entradas, '+fmt(n.catalogo.conRespaldo)+' con respaldo</span></li><li><span class="punto ok"></span><span>Las apps preguntan cada <b>'+esc(n.sync.revisarCadaMin)+'</b> min</span></li><li><span class="punto espera"></span><span>Tiempo por fase: '+fl+'</span></li></ul></div></div>';
   }catch(e){}

@@ -560,6 +560,17 @@ async function getText(url, timeout = 15000, headers = {}) {
   return txt
 }
 
+// Consultas al buscador de IMDb de la ronda: Portadas y Años comparten las respuestas (una consulta por titulo). Un limite (429/403) se informa igual a ambos.
+const IMDB_MEMO = new Map()
+function imdbRonda(u) {
+  if (IMDB_MEMO.has(u)) return IMDB_MEMO.get(u)
+  const p = (async () => { try { return await getJson(u, { 'user-agent': 'Mozilla/5.0' }) } catch (e) { const m = /\b(429|403)\b/.exec(String(e && e.message)); if (m) { const er = new Error('limite'); er.status = +m[1]; throw er } throw e } })()
+  if (IMDB_MEMO.size > 3000) IMDB_MEMO.clear()
+  IMDB_MEMO.set(u, p)
+  p.catch(() => IMDB_MEMO.delete(u))
+  return p
+}
+
 async function getJson(url, headers = {}, timeout = 18000) {
   return JSON.parse(await getText(url, timeout, { accept: 'application/vnd.github+json, application/json', ...headers }))
 }
@@ -1920,7 +1931,7 @@ async function run() {
     portadasInfo = await Portadas.completar(live, cachePort, {
       tipoFn: tipoCandidato, anioFn: anioDe, max: LIMITES.portadasPorRonda || 60,
       fetchImg: async u => { const r = await fetch(u, { signal: AbortSignal.timeout(9000), headers: { 'user-agent': 'Mozilla/5.0' } }); const b = Buffer.from(await r.arrayBuffer()); return r.ok && /image/i.test(r.headers.get('content-type') || '') && b.length > 1500 },
-      fetchJson: async u => { try { return await getJson(u, { 'user-agent': 'Mozilla/5.0' }) } catch (e) { const m = /\b(429|403)\b/.exec(String(e && e.message)); if (m) { const er = new Error('limite'); er.status = +m[1]; throw er } throw e } }
+      fetchJson: imdbRonda // una sola consulta por titulo en la ronda, la comparten Portadas y Años
     })
     PORTADA = portadasInfo.aplicar
     const claves = Object.keys(cachePort)
@@ -2007,7 +2018,7 @@ async function run() {
     const Cat0 = require('./categorias.cjs'), cacheAn = state.anios || (state.anios = {})
     report.anios = await require('./anios.cjs').completar(catalog.datos, cacheAn, {
       tipoFn: x => Cat0.tipo(x), max: LIMITES.aniosPorRonda || 150,
-      fetchJson: async u => { try { return await getJson(u, { 'user-agent': 'Mozilla/5.0' }) } catch (e) { const m = /\b(429|403)\b/.exec(String(e && e.message)); if (m) { const er = new Error('limite'); er.status = +m[1]; throw er } throw e } }
+      fetchJson: imdbRonda // una sola consulta por titulo en la ronda, la comparten Portadas y Años
     })
     const ks = Object.keys(cacheAn); if (ks.length > 6000) for (const k of ks.sort((a, b) => cacheAn[a].t - cacheAn[b].t).slice(0, ks.length - 6000)) delete cacheAn[k]
   } catch (e) { errors.push('Años: ' + (e && e.message || 'error')) }

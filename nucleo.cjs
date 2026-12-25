@@ -15,6 +15,23 @@ const MECANISMOS = [
 function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortada || 0)) + ' de ' + p.peliculas + ' películas con portada' : 'sin datos de portadas' }
 function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
 
+const FAMILIAS = [
+  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad'] },
+  { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
+  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'respaldos'] },
+  { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
+  { id: 'aprendizaje', nombre: 'Aprendizaje', motores: ['retroalimentacion', 'personalizacion'] },
+  { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'diagnostico', 'sincronizacion'] }
+]
+// Agrupa los motores en familias (marca cada motor con su familia) y calcula el estado de cada familia.
+function agrupar(motores) {
+  return FAMILIAS.map(f => {
+    const ms = motores.filter(m => f.motores.includes(m.id)); ms.forEach(m => { m.familia = f.id })
+    const estado = ms.some(m => m.estado === 'aviso') ? 'aviso' : ms.some(m => m.estado === 'trabajando') ? 'trabajando' : ms.every(m => m.estado === 'espera' || m.estado === 'app') ? 'espera' : 'ok'
+    return { id: f.id, nombre: f.nombre, estado, motores: ms.map(m => m.id) }
+  })
+}
+
 function armar({ informe, corto, respaldos, ahora }) {
   const r = informe || {}, c = r.canales || {}, cer = r.cerebro || {}
   const sCorto = JSON.stringify(corto), sResp = JSON.stringify(respaldos)
@@ -41,7 +58,8 @@ function armar({ informe, corto, respaldos, ahora }) {
     sync: { revisarCadaMin: Math.max(10, Math.ceil(dur / 60) + 2) },
     reproduccion: Object.assign({ mecanismos: MECANISMOS, cambiarSiFalla: true, reportarMecanismo: true }, REPRODUCCION),
     diagnostico: { validos: r.validos || 0, duracionSeg: dur, fases: r.fases || null, alertas: (cer.diagnostico || []).filter(d => d.nivel !== 'ok').map(d => d.texto), calidadAlerta: !!(r.controlCalidad && r.controlCalidad.alerta) },
-    motores
+    motores,
+    familias: agrupar(motores)
   }
 }
 function escribir(informe, datos, dir) {
@@ -54,6 +72,7 @@ function escribir(informe, datos, dir) {
     const g = JSON.parse(fs.readFileSync(require('path').join(dir, '..', 'guardian.json'), 'utf8'))
     n.motores.push({ id: 'guardian', nombre: 'Guardián', estado: g.fallosSeguidos >= 2 ? 'aviso' : 'ok', dato: g.fallosSeguidos ? g.fallosSeguidos + ' rondas seguidas con fallo' : 'sin fallos' + (g.ultimoOk ? ', última ronda ok ' + g.ultimoOk : '') })
   } catch {}
+  n.familias = agrupar(n.motores)
   fs.writeFileSync(dir + '/nucleo.json', JSON.stringify(n))
   return n
 }
