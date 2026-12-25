@@ -1,0 +1,37 @@
+// Nucleo: lo que el cerebro le dice a las apps en cada ronda (nucleo.json, chico). Las apps lo leen primero y deciden si bajar el catalogo.
+// Funcion pura: recibe el informe de la ronda y el catalogo corto ya armado.
+'use strict'
+const crypto = require('crypto')
+
+const REPRODUCCION = { reintentoSeg: [6, 12, 20, 30, 45, 60], intentos: 12, estancadoSeg: 10, flagsHls: ['FLAG_ALLOW_NON_IDR_KEYFRAMES', 'FLAG_DETECT_ACCESS_UNITS'], respaldos: 'catalogo-respaldos.json (clave = i del item)' }
+
+function armar({ informe, corto, respaldos, ahora }) {
+  const r = informe || {}, c = r.canales || {}, cer = r.cerebro || {}
+  const sCorto = JSON.stringify(corto), sResp = JSON.stringify(respaldos)
+  const rev = crypto.createHash('sha1').update(sCorto).digest('hex').slice(0, 12)
+  const conCat = corto.items.filter(x => corto.cats[x.k]).length
+  const dur = r.duracionSeg || 600
+  const motores = [
+    { id: 'catalogo', nombre: 'Catálogo', estado: conCat === corto.n ? 'ok' : 'aviso', dato: conCat + ' de ' + corto.n + ' con categoría' },
+    { id: 'respaldos', nombre: 'Respaldos', estado: c.total && c.sinRespaldo / c.total > 0.5 ? 'aviso' : 'ok', dato: (c.conRespaldo || 0) + ' de ' + (c.total || 0) + ' canales con respaldo' },
+    { id: 'sincronizacion', nombre: 'Sincronización', estado: 'ok', dato: 'catálogo corto ' + Math.round(Buffer.byteLength(sCorto) / 1024) + ' KB, respaldos ' + Math.round(Buffer.byteLength(sResp) / 1024) + ' KB' },
+    { id: 'reproduccion', nombre: 'Reproducción', estado: c.sinIdr ? 'aviso' : 'ok', dato: (c.sinIdr || 0) + ' canales sin cuadros IDR (solo Media3/VLC)' },
+    { id: 'diagnostico', nombre: 'Diagnóstico', estado: (r.fases ? 'ok' : 'aviso'), dato: r.fases ? 'ronda ' + dur + ' s medida por fases' : 'esperando la primera medición por fases' },
+    { id: 'personalizacion', nombre: 'Personalización', estado: 'app', dato: 'vive en la app (favoritos, historial)' }
+  ]
+  return {
+    v: 1, fecha: new Date(ahora || Date.now()).toISOString(), ronda: r.ronda || 0,
+    catalogo: { rev, items: corto.n, conRespaldo: Object.keys(respaldos).length, archivos: { corto: 'catalogo-corto.json', respaldos: 'catalogo-respaldos.json', completo: 'catalogo.json' } },
+    sync: { revisarCadaMin: Math.max(10, Math.ceil(dur / 60) + 2) },
+    reproduccion: REPRODUCCION,
+    diagnostico: { validos: r.validos || 0, duracionSeg: dur, fases: r.fases || null, alertas: (cer.diagnostico || []).filter(d => d.nivel !== 'ok').map(d => d.texto), calidadAlerta: !!(r.controlCalidad && r.controlCalidad.alerta) },
+    motores
+  }
+}
+function escribir(informe, datos, dir) {
+  const fs = require('fs'), k = require('./corto.cjs').armar(datos)
+  const n = armar({ informe, corto: k.corto, respaldos: k.respaldos, ahora: Date.now() })
+  fs.writeFileSync(dir + '/nucleo.json', JSON.stringify(n))
+  return n
+}
+module.exports = { armar, escribir, REPRODUCCION }

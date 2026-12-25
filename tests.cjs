@@ -337,6 +337,9 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   const Co = require('./corto.cjs').armar([{ t: 'A', u: 'u1', cat: 'Chile', a: ['r1', 'r2'], g: 'x', n: 5 }, { t: 'B', u: 'u2', cat: 'Noticias', l: 'l.png', d: 1 }, { t: 'C', u: 'u3', cat: 'Chile' }])
   ok(Co.corto.n === 3 && Co.corto.cats.join() === 'Chile,Noticias' && Co.corto.items[2].k === 0 && !('a' in Co.corto.items[0]) && !('g' in Co.corto.items[0]) && Co.corto.items[1].d === 1, 'corto: catalogo liviano sin respaldos ni campos pesados')
   ok(Object.keys(Co.respaldos).join() === '0' && Co.respaldos[0].length === 2, 'corto: los respaldos van aparte y solo de quien los tiene')
+  const Nu = require('./nucleo.cjs').armar({ informe: { ronda: 7, validos: 100, duracionSeg: 700, canales: { total: 10, sinRespaldo: 8, conRespaldo: 2, sinIdr: 3 }, fases: { validar: 400 }, cerebro: { diagnostico: [{ nivel: 'medio', texto: 'lento' }, { nivel: 'ok', texto: 'bien' }] } }, corto: Co.corto, respaldos: Co.respaldos, ahora: 0 })
+  ok(Nu.catalogo.rev.length === 12 && Nu.sync.revisarCadaMin === 14 && Nu.reproduccion.reintentoSeg.length === 6, 'nucleo: revision, cadencia de sincronizacion y reglas de reproduccion')
+  ok(Nu.motores.length === 6 && Nu.motores.find(m => m.id === 'respaldos').estado === 'aviso' && Nu.diagnostico.alertas.join() === 'lento', 'nucleo: estado de los motores y alertas del cerebro')
   const Cn = require('./canales.cjs'), H = 3600000, T = 1e12
   const k = x => x.k
   const esc = Cn.escasos([{ k: 'a', url: 'u1', ok: T - H }, { k: 'b', url: 'u2', ok: T - H }, { k: 'b', url: 'u3', ok: T - H }, { k: 'c', url: 'u4', ok: T - 100 * H }, { k: 'd', url: 'u5', ok: T - H, fails: 2 }], k, T)

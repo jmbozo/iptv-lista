@@ -1955,6 +1955,7 @@ async function run() {
   try { require('./categorias.cjs').aplicar(catalog.datos) } catch (e) { console.error('Aviso: categorías no aplicadas: ' + (e && e.message)) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
+  try { require('./nucleo.cjs').escribir(report, catalog.datos, __dirname) } catch (e) { console.error('Aviso: núcleo no generado: ' + (e && e.message)) }
   try { require('./tivimate.cjs').main(__dirname) } catch (e) { console.error('Aviso: lista TiviMate no generada: ' + (e && e.message)) } // lista ordenada para TiviMate
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))

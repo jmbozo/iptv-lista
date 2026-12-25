@@ -154,6 +154,12 @@ details summary{cursor:pointer;font:700 15px var(--display)}
     <div class="panel" id="cerebro"><p class="vacio">Disponible desde la próxima ronda.</p></div>
   </section>
 
+  <section aria-labelledby="t-nucleo">
+    <h2 id="t-nucleo">Núcleo y motores</h2>
+    <p class="nota">Lo que el cerebro publica para las apps (<code>nucleo.json</code>) y el estado de cada motor.</p>
+    <div class="panel" id="nucleo"><p class="vacio">Disponible desde la próxima ronda.</p></div>
+  </section>
+
   <section class="dos">
     <div><h2>Películas por día</h2><p class="nota" id="nota-peli"></p><div class="panel" id="peliDia"></div></div>
     <div><h2>Portadas y calidad</h2><p class="nota">Carteles de IMDb y revisión automática de lo publicado como película.</p><div class="panel" id="portCal"></div></div>
@@ -289,6 +295,15 @@ function pintarCerebro(c){
     '<div><h3>Decisiones recientes</h3><ul>'+dc+'</ul></div>'+
     '<div><h3>Qué ha aprendido</h3><ul>'+mj+'</ul></div></div>';
 }
+async function pintarNucleo(){
+  try{
+    var r=await fetch('nucleo.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    var n=await r.json(),niv={ok:'ok',aviso:'aviso',app:'espera'};
+    var li=(n.motores||[]).map(function(m){return '<li><span class="punto '+(niv[m.estado]||'espera')+'"></span><span><b>'+esc(m.nombre)+':</b> '+esc(m.dato)+'</span></li>'}).join('');
+    var fs=n.diagnostico&&n.diagnostico.fases,fl=fs?Object.keys(fs).map(function(k){return esc(k)+' '+esc(fs[k])+' s'}).join(' · '):'sin medir todavía';
+    $('nucleo').innerHTML='<div class="cer"><div><h3>Motores</h3><ul>'+li+'</ul></div><div><h3>Para las apps</h3><ul><li><span class="punto ok"></span><span>Revisión del catálogo <b>'+esc(n.catalogo.rev)+'</b>: '+fmt(n.catalogo.items)+' entradas, '+fmt(n.catalogo.conRespaldo)+' con respaldo</span></li><li><span class="punto ok"></span><span>Las apps preguntan cada <b>'+esc(n.sync.revisarCadaMin)+'</b> min</span></li><li><span class="punto espera"></span><span>Tiempo por fase: '+fl+'</span></li></ul></div></div>';
+  }catch(e){}
+}
 async function leerEstado(forzar){
   if(!forzar&&estadoCache&&Date.now()-estadoAt<300000)return estadoCache;
   try{
@@ -342,6 +357,7 @@ async function cargar(forzar){
 
     pintarPanel(inf,edad,conservada);
     pintarCerebro(inf.cerebro);
+    pintarNucleo();
     lista('grupos',inf.porGrupo);
     lista('regiones',inf.porRegion);
 
