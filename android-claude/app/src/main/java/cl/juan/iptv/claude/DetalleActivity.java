@@ -552,22 +552,45 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         h.setPadding(0, dp(22), 0, dp(8)); col.addView(h);
     }
 
+    private int sinopsisAbierta = -1; // titulo con la sinopsis desplegada (se mantiene al redibujar la ficha)
+
+    /** Tres lineas y "Ver más"; el boton solo aparece si de verdad falta texto. */
+    private TextView verMas(final TextView tx, final int titulo) {
+        final TextView mas = new TextView(this);
+        mas.setTextColor(Ui.ACENTO); mas.setTextSize(14); mas.setTypeface(null, android.graphics.Typeface.BOLD);
+        mas.setPadding(0, dp(8), dp(16), dp(8)); mas.setFocusable(true); mas.setClickable(true); Ui.conFoco(mas, 1.06f);
+        tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        final Runnable pintar = () -> { boolean ab = sinopsisAbierta == titulo; tx.setMaxLines(ab ? Integer.MAX_VALUE : 3); mas.setText(ab ? "Ver menos" : "Ver más"); };
+        View.OnClickListener al = v -> { sinopsisAbierta = sinopsisAbierta == titulo ? -1 : titulo; pintar.run(); };
+        mas.setOnClickListener(al);
+        tx.setOnClickListener(v -> { if (mas.getVisibility() == View.VISIBLE) al.onClick(v); }); tx.setFocusable(false);
+        tx.addOnLayoutChangeListener((v, a, b, c, d, e, f, g, h) -> {
+            android.text.Layout l = tx.getLayout();
+            if (l == null || l.getLineCount() == 0) return;
+            final boolean hace = sinopsisAbierta == titulo || l.getEllipsisCount(l.getLineCount() - 1) > 0;
+            tx.post(() -> mas.setVisibility(hace ? View.VISIBLE : View.GONE));
+        });
+        pintar.run();
+        return mas;
+    }
+
     /** Sinopsis de Wikipedia: aparece sola cuando llega (guardada en el equipo para la proxima vez). */
     private void agregarSinopsis(LinearLayout col, final Datos.Canal c) {
         final LinearLayout caja = new LinearLayout(this); caja.setOrientation(LinearLayout.VERTICAL); caja.setVisibility(View.GONE);
         titulo(caja, "Sinopsis");
         final TextView tx = new TextView(this); tx.setTextColor(0xFFC5D0E0); tx.setTextSize(15); tx.setLineSpacing(0, 1.2f);
         caja.addView(tx);
+        final TextView mas = verMas(tx, c.i); caja.addView(mas, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView fu = new TextView(this); fu.setText("Fuente: Wikipedia"); fu.setTextColor(Ui.SUAVE); fu.setTextSize(11); fu.setPadding(0, dp(6), 0, 0);
         caja.addView(fu);
         col.addView(caja);
         final String nombre = c.serie != null ? c.serie : c.t;
         String g = Sinopsis.guardada(this, nombre);
-        if (g != null) { tx.setText(g); caja.setVisibility(View.VISIBLE); return; }
+        if (g != null) { tx.setText(Sinopsis.limpiar(g)); caja.setVisibility(View.VISIBLE); return; }
         final boolean serie = c.serie != null; final int anio = serie ? (c.sy > 0 ? c.sy : c.y) : c.y;
         new Thread(() -> {
             final String r = Sinopsis.buscar(this, nombre, serie, anio);
-            if (r != null) runOnUiThread(() -> { if (!isFinishing()) { tx.setText(r); caja.setVisibility(View.VISIBLE); } });
+            if (r != null) runOnUiThread(() -> { if (!isFinishing()) { tx.setText(Sinopsis.limpiar(r)); caja.setVisibility(View.VISIBLE); } });
         }).start();
     }
 

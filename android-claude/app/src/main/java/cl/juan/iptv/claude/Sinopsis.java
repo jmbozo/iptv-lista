@@ -23,6 +23,21 @@ import java.util.Set;
 final class Sinopsis {
     private static final Set<String> FALLOS = new HashSet<>(); // en esta sesion no se repiten las que no aparecieron
 
+    private static final java.util.regex.Pattern TRAMA = java.util.regex.Pattern.compile("cuenta la|narra|relata|sigue a |sigue la |sigue las |trata de (?!una? (?:adaptaci|serie|pel|remake|secuela|precuela|versi))|trata sobre|gira en torno|ambientad[ao] en|la trama|la historia (?:sigue|gira|se )", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** Limpia notas y parentesis, pone la trama antes que los creditos y corta en una oracion completa. */
+    static String limpiar(String s) {
+        for (int i = 0; i < 3; i++) s = s.replaceAll("\\s*\\([^()]*\\)", "").replaceAll("\\s*\\[[^\\[\\]]*\\]", "");
+        s = s.replaceAll("[\u200B\u200C\u200D\uFEFF]", "");
+        s = s.replaceAll("\\s+([,.;:])", "$1").replaceAll("\\s+", " ").trim();
+        StringBuilder trama = new StringBuilder(), resto = new StringBuilder();
+        for (String o : s.split("(?<=[\\p{L}\\d»\"]{2}\\.) (?=[\\p{Lu}¿¡«\"])")) (TRAMA.matcher(o).find() ? trama : resto).append(o).append(' ');
+        s = (trama.toString() + resto).trim();
+        if (s.length() <= 600) return s;
+        int f = s.lastIndexOf(". ", 600);
+        return f > 200 ? s.substring(0, f + 1) : s.substring(0, s.lastIndexOf(' ', 600)) + "…";
+    }
+
     /** Texto guardado o null. */
     static String guardada(Context c, String nombre) {
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences("sinopsis", Context.MODE_PRIVATE);

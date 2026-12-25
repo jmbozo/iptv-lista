@@ -494,19 +494,23 @@ public class MainActivity extends Activity {
     }
 
     /** Una pagina del carrusel de destacados (la misma ficha de antes: cartel, titulo y Ver). */
+    private GradientDrawable fondoHero(int color) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Paleta.oscuro(color, 0.6), color, color});
+        g.setCornerRadius(dp(14));
+        return g;
+    }
+
     private class HeroAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return destacados.size(); }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
             FrameLayout h = new FrameLayout(MainActivity.this);
             h.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFF1B3B55, Ui.FONDO}); g.setCornerRadius(dp(14));
-            h.setBackground(g);
             ImageView im = new ImageView(MainActivity.this); im.setScaleType(ImageView.ScaleType.FIT_CENTER);
             FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dp(220), dp(190), Gravity.END | Gravity.CENTER_VERTICAL); ip.rightMargin = dp(24);
             h.addView(im, ip);
             LinearLayout col = new LinearLayout(MainActivity.this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_VERTICAL);
             col.setPadding(dp(24), 0, dp(260), 0);
-            TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.ACENTO); sub.setTextSize(13);
+            TextView sub = new TextView(MainActivity.this); sub.setTextColor(Ui.TEXTO); sub.setTextSize(13);
             TextView tit = new TextView(MainActivity.this); tit.setTextColor(Ui.TEXTO); tit.setTextSize(28); tit.setTypeface(null, android.graphics.Typeface.BOLD); tit.setMaxLines(2);
             tit.setEllipsize(android.text.TextUtils.TruncateAt.END);
             TextView ver = new TextView(MainActivity.this); ver.setText("▶  Ver ahora"); ver.setTextColor(0xFF06231F); ver.setTextSize(16); ver.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -521,9 +525,10 @@ public class MainActivity extends Activity {
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
             final Datos.Canal c = destacados.get(pos);
-            FrameLayout fl = (FrameLayout) h.itemView;
+            final FrameLayout fl = (FrameLayout) h.itemView;
             ImageView hi = (ImageView) fl.getChildAt(0);
-            Imagenes.cargar(hi, c.l);
+            fl.setBackground(fondoHero(0xFF1B3B55));
+            Imagenes.cargar(hi, c.l, b -> fl.setBackground(fondoHero(Imagenes.fondo(c.l, b)))); // el color sale de la portada
             FrameLayout.LayoutParams hp = (FrameLayout.LayoutParams) hi.getLayoutParams();
             final boolean ang = getResources().getConfiguration().screenWidthDp < 600, cartel = Ui.esCartel(c.l);
             final int iw = ang ? (cartel ? 92 : 120) : (cartel ? 130 : 220), ih = ang ? (cartel ? 138 : 90) : (cartel ? 195 : 170);

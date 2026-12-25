@@ -18,12 +18,30 @@ final class Imagenes {
     private static final ExecutorService pool = Executors.newFixedThreadPool(4);
     private static final Handler ui = new Handler(Looper.getMainLooper());
 
-    static void cargar(final ImageView v, final String url) {
+    interface Lista { void con(Bitmap b); }
+    private static final java.util.Map<String, Integer> fondos = new java.util.HashMap<>();
+
+    /** Color de fondo que hace contraste con esa portada (se calcula una vez). */
+    static int fondo(String url, Bitmap b) {
+        Integer g = fondos.get(url);
+        if (g != null) return g;
+        int w = 24, h = Math.max(8, Math.min(48, 24 * b.getHeight() / Math.max(1, b.getWidth())));
+        int[] px = new int[w * h];
+        Bitmap.createScaledBitmap(b, w, h, true).getPixels(px, 0, w, 0, 0, w, h);
+        int c = Paleta.fondo(px, w, h);
+        fondos.put(url, c);
+        return c;
+    }
+
+    static void cargar(ImageView v, String url) { cargar(v, url, null); }
+
+    /** al: se llama en pantalla cuando la imagen ya esta puesta. */
+    static void cargar(final ImageView v, final String url, final Lista al) {
         v.setTag(url);
         v.setImageDrawable(null);
         if (url == null || url.length() < 8) return;
         Bitmap b = cache.get(url);
-        if (b != null) { v.setImageBitmap(b); return; }
+        if (b != null) { v.setImageBitmap(b); if (al != null) al.con(b); return; }
         pool.execute(() -> {
             try {
                 byte[] d = Datos.bajar(url, 8000);
@@ -38,7 +56,7 @@ final class Imagenes {
                 final Bitmap x = BitmapFactory.decodeByteArray(d, 0, d.length, o);
                 if (x == null) return;
                 cache.put(url, x);
-                ui.post(() -> { if (url.equals(v.getTag())) v.setImageBitmap(x); });
+                ui.post(() -> { if (url.equals(v.getTag())) { v.setImageBitmap(x); if (al != null) al.con(x); } });
             } catch (Exception ignored) { }
         });
     }
