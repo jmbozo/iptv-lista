@@ -94,6 +94,8 @@ ok(g.bloqueado('Movies', 'Peli', 'https://raw.githubusercontent.com/uuu916501-st
 ok(!g.bloqueado('Outdoor', 'AgroBrasil TV [ES]', 'https://iptv-org.github.io/iptv/x.m3u') && !g.bloqueado('Movies', 'Cine.Ar [ES]', ''), 'la regla Asil no bloquea Brasil TV ni canales normales')
 
 ok(g.bloqueado('General', 'القناة', '', 'es'), 'bloquea escritura arabe')
+ok(['Al Iraqia Sport', 'Al Araby TV 2', '10812 - i24NEWS Arabic', 'Oman Sports TV', 'MBC Bollywood'].every(t => g.bloqueado('Noticias', t, '', '')), 'bloquea canales arabes escritos en letras latinas')
+ok(['Al Rojo Vivo', 'Raices Arabes TV | CL', 'Arabí TV', 'Jarabacoa TV'].every(t => !g.bloqueado('Noticias', t, '', '')), 'no confunde nombres hispanos con arabes')
 ok(g.bloqueado('General', 'Canal', '', 'ru') && g.bloqueado('General', 'Canal', '', 'IN'), 'bloquea paises de idioma raro')
 ok(!g.bloqueado('General', 'Canal 13', '', 'cl') && !g.bloqueado('General', 'Canal [ES]', '', 'us') && !g.bloqueado('General', 'Canal', '', ''  , '', 'Chile'), 'conserva hispano y marcado como español')
 
@@ -293,6 +295,8 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
     ok(K.reconocerPais(x('Radio Chiloe'), '', loc, f) === 'cl' && K.reconocerPais(x('Radio Chiloe'), 'Italy', loc, f) === '' && K.reconocerPais(x('Radio Chiloe', '', 'it'), '', loc, f) === '', 'canales: una copia sin pais de un canal local se reconoce, salvo que diga otro pais')
     ok(K.reconocerPais(x('Hechos'), 'ECUADOR', loc, f) === 'ec' && K.reconocerPais(x('News 18'), 'Hindi', loc, f) === '' && K.reconocerPais(x('AR:Alhiwar News'), 'NEWS HD', loc, f) === '' && K.reconocerPais(x('AR: Cronica'), 'Argentina', loc, f) === 'ar', 'canales: "AR:" puede ser arabe; el grupo con nombre de pais hispano sirve de prueba')
   }
+  { const a = { e: 1, checked: 5 }, b = { e: 0 }, c = { e: 1 }, d = { e: 2 }, r = K.elegirValidacion([a, b, c, d], x => x.e, 2, 3)
+    ok(r.length === 3 && r[0] === c && r[1] === d && r[2] === a, 'respaldos: la reserva prueba primero lo nunca probado y nadie sale dos veces') }
   ok(K.claveCanal('TNT Sports Premium', base) !== K.claveCanal('TNT Sports', base), 'canales: Premium es otro canal')
   const g = [
     { url: 'http://a.com/1', ok: t0, fails: 0 }, { url: 'http://b.com/1', ok: t0 - 2 * H, fails: 3 }, { url: 'http://c.com/1', ok: t0 - 30 * H, fails: 4 },

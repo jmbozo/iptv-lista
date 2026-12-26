@@ -176,6 +176,13 @@ function consultasRespaldo(lista, escasez, claveFn, prioFn, hist, ahora, n) {
   return [...rep.values()].sort((a, b) => b.p - a.p || b.urg - a.urg).map(c => ({ clave: c.k, nombre: nombreBusqueda(c.x.title), urg: c.urg })).filter(c => c.nombre).slice(0, n).map(c => ({ clave: c.clave, urg: c.urg, q: '"' + c.nombre + '" extension:m3u' }))
 }
 
+// Reparte la validacion de canales: primero la reserva para respaldos (antes lo nunca probado) y el resto en su orden. Nadie sale dos veces.
+function elegirValidacion(cubo, escasez, reserva, total) {
+  const conResp = cubo.filter(x => escasez(x) > 0).sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0)).slice(0, reserva)
+  const elegidos = new Set(conResp)
+  return [...conResp, ...cubo.filter(x => !elegidos.has(x)).slice(0, Math.max(0, total - conResp.length))]
+}
+
 function resumen(canales) {
   // canales: [{alt:[...]}] solo canales en vivo
   const total = canales.length
@@ -200,4 +207,4 @@ function cuotaRespaldo(cobertura, meta, cupo) {
   return Math.round(cupo * Math.min(0.4, falta * 0.8))
 }
 
-module.exports = { limpiarCanal, paisDeTitulo, paisDeGrupo, paisFuerte, contexto, aplicarContexto, locales, reconocerPais, cuotaRespaldo, intensidadRespaldos, claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }
+module.exports = { elegirValidacion, limpiarCanal, paisDeTitulo, paisDeGrupo, paisFuerte, contexto, aplicarContexto, locales, reconocerPais, cuotaRespaldo, intensidadRespaldos, claveCanal, respaldos, resumen, escasos, nombreBusqueda, consultasRespaldo, PREFIJO }

@@ -1947,8 +1947,7 @@ async function run() {
         cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || escasez(b) - escasez(a) || sinPin(b) - sinPin(a) || prox(b) - prox(a) || (a.checked || 0) - (b.checked || 0))
         // Reserva para respaldos: mientras la cobertura este lejos de la meta, parte de la validacion va a candidatos de canales con una sola copia sana (ya hay miles de candidatos esperando).
         const nResp = Canales.cuotaRespaldo(COBERTURA_RESP, 0.8, quotas.tv)
-        const conResp = cubos.tv.filter(x => escasez(x) > 0).sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0)).slice(0, nResp) // primero lo nunca probado, elegidos = new Set(conResp)
-        due.push(...conResp, ...cubos.tv.filter(x => !elegidos.has(x)).slice(0, quotas.tv - conResp.length))
+        due.push(...Canales.elegirValidacion(cubos.tv, escasez, nResp, quotas.tv))
         continue
       }
       // 80% por prioridad: peliculas por anio de mas nuevo a mas viejo, luego hispanas y actualidad.
