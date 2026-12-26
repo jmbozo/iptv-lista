@@ -134,6 +134,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void montarInline() {
         final Datos.Canal c = datos.porId(id);
         if (c == null) { finish(); return; }
+        AudioServicio.pausar(); // un video calla al podcast
         reporte = Reporte.de(this, datos);
         raizI = new LinearLayout(this); raizI.setBackgroundColor(Ui.FONDO);
         izq = new LinearLayout(this); izq.setOrientation(LinearLayout.VERTICAL);

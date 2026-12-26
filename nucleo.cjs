@@ -23,7 +23,7 @@ function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortad
 function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
 
 const FAMILIAS = [
-  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos'] },
+  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'podcasts'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
   { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'respaldos'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
@@ -102,6 +102,12 @@ function escribir(informe, datos, dir) {
   try {
     const g = JSON.parse(fs.readFileSync(require('path').join(dir, '..', 'guardian.json'), 'utf8'))
     n.motores.push({ id: 'guardian', nombre: 'Guardián', estado: g.fallosSeguidos >= 2 ? 'aviso' : 'ok', dato: g.fallosSeguidos ? g.fallosSeguidos + ' rondas seguidas con fallo' : 'sin fallos' + (g.ultimoOk ? ', última ronda ok ' + g.ultimoOk : '') })
+  } catch {}
+  // Podcasts: van aparte del catalogo; la app baja podcasts.json solo si cambia su revision.
+  try {
+    const p = informe && informe.podcasts
+    if (p && p.rev) n.podcasts = { rev: p.rev, items: p.total, archivos: { indice: 'podcasts.json', capitulos: 'podcasts/<i>.json' } }
+    if (p) n.motores.push({ id: 'podcasts', nombre: 'Podcasts', estado: p.rev && p.total >= 50 ? 'ok' : 'aviso', dato: p.rev ? p.total + ' podcasts en español, ' + p.nuevos + ' con capítulo nuevo; ' + p.leidos + ' revisados en la ronda, ' + p.fallos + ' con fallo' : 'sin datos: ' + (p.error || 'error') })
   } catch {}
   n.familias = agrupar(n.motores)
   // Reversion: si el exito de las apps cae tras una revision nueva, las apps vuelven a la estable.

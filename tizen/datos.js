@@ -14,7 +14,8 @@ var D = (function () {
   const bajar = (u, ms) => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', u); x.timeout = ms || 20000; x.onload = () => { if (x.status === 200) ok(x.responseText); else no(new Error('HTTP ' + x.status)) }; x.onerror = () => no(new Error('red')); x.ontimeout = () => no(new Error('tiempo')); x.send() })
 
   const simple = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  const vod = c => !!(c.sn || c.tp)
+  const pod = c => c.tp === 'c', cap = c => c.tp === 'e' // podcast y capitulo de podcast
+  const vod = c => !!(c.sn || c.tp && c.tp !== 'c')
   const nombre = c => c.sn || c.t
   const anio = c => (c.sn && c.sy) || c.y || 0
   const conImg = l => !!l && l.length > 8 && l.indexOf('archive.org/services/img') < 0
@@ -34,12 +35,40 @@ var D = (function () {
     s.forEach(l => l.sort((a, b) => (a.st || 1) - (b.st || 1) || (a.se || 0) - (b.se || 0)))
     items = o.items; cats = o.cats; series = s; porU = m
   }
+  // ---- podcasts: el indice trae sus filas ya ordenadas por el nucleo; los capitulos se piden al abrir ----
+  let pods = [], podFilas = [], podPor = {}
+  function analizarPod(t) {
+    const o = JSON.parse(t), m = {}, l = o.items.map(x => ({ tp: 'c', i: x.i, t: x.t, p: x.a, l: x.l, x: x.x || '', tema: o.temas[x.g] || '', d: x.d, exp: x.e })); if (!l.length) return
+    l.forEach(x => { m[x.i] = x }); pods = l; podPor = m; podFilas = o.filas.map(f => ({ t: f.t, puesto: f.k === 'puesto', fuente: f.i.map(k => l[k]).filter(Boolean) }))
+  }
+  function sincronizarPod() {
+    const p = nucleo && nucleo.podcasts; if (!p || pods.length && p.rev === leer('podRev', '')) return Promise.resolve(false)
+    return bajar(BASE + 'podcasts.json?' + p.rev, 30000).then(t => { analizarPod(t); ponerG('podcasts', t); poner('podRev', p.rev); return true }).catch(() => false)
+  }
+  const capsDe = p => bajar(BASE + 'podcasts/' + p.i + '.json?' + p.d, 20000).then(t => { const l = JSON.parse(t).caps.map(e => ({ tp: 'e', i: e.i, t: e.t, u: e.u, x: e.x || '', d: e.d, s: e.s, l: p.l, pod: p })); l.forEach(e => { e.lista = l }); return l })
+  /** El siguiente mas nuevo sin escuchar (historias en orden) o, si no hay, uno anterior sin escuchar. */
+  function sigueCap(c) { const l = c.lista || [], k = l.indexOf(c), no = e => avance(e) < 0.95; for (let j = k - 1; j >= 0; j--) if (no(l[j])) return l[j]; for (let j = k + 1; j < l.length; j++) if (no(l[j])) return l[j]; return null }
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+  function fecha(min) { if (!min) return ''; const d = new Date(min * 6e4), h = new Date(), dia = x => Math.floor((x.getTime() - x.getTimezoneOffset() * 6e4) / 864e5), n = dia(h) - dia(d); return n <= 0 ? 'Hoy' : n === 1 ? 'Ayer' : d.getDate() + ' de ' + MESES[d.getMonth()] + (d.getFullYear() === h.getFullYear() ? '' : ' de ' + d.getFullYear()) }
+  const largo = s => { const m = Math.max(1, Math.round(s / 60)); return !s ? '' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') }
+  let podRec = leer('podRec', [])
+  const verCap = c => { const p = c.pod; podRec = [{ p: { tp: 'c', i: p.i, t: p.t, p: p.p, l: p.l, x: p.x, tema: p.tema, d: p.d }, e: { tp: 'e', i: c.i, t: c.t, u: c.u, x: c.x, d: c.d, s: c.s, l: c.l } }].concat(podRec.filter(r => r.p.i !== p.i)).slice(0, 20); poner('podRec', podRec) }
+  const escuchando = () => podRec.map(r => { const e = Object.assign({}, r.e); e.pod = podPor[r.p.i] || r.p; return e }).filter(e => avance(e) < 0.95)
+  function filasPod() {
+    const r = [], e = escuchando(), m = miLista().filter(pod)
+    if (e.length) r.push({ t: 'Seguir escuchando', items: e, cuadro: true, modo: 'avance' })
+    if (m.length) r.push({ t: MI_LISTA, items: m.slice(0, 20), fuente: m, cuadro: true })
+    podFilas.forEach(f => r.push({ t: f.t, items: f.fuente.slice(0, f.puesto ? 10 : 20), fuente: f.fuente, cuadro: true, puesto: f.puesto }))
+    return r
+  }
+
   const revDe = n => n && n.catalogo ? n.catalogo.rev : ''
 
   function cargarLocal() {
-    return Promise.all([leerG('corto'), leerG('nucleo'), leerG('guia')]).then(r => {
+    return Promise.all([leerG('corto'), leerG('nucleo'), leerG('guia'), leerG('podcasts')]).then(r => {
       try { if (r[1]) nucleo = JSON.parse(r[1]) } catch (e) { nucleo = null }
       try { if (r[2]) guia = JSON.parse(r[2]) } catch (e) { guia = { c: {}, p: {} } }
+      try { if (r[3]) analizarPod(r[3]) } catch (e) { pods = [] }
       try { if (r[0]) analizar(r[0]) } catch (e) { items = [] }
       return items.length > 0
     })
@@ -48,8 +77,8 @@ var D = (function () {
   function sincronizar() {
     return bajar(BASE + 'nucleo.json?' + Date.now(), 15000).then(t => {
       const n = JSON.parse(t), igual = items.length && revDe(n) === revDe(nucleo); nucleo = n
-      if (igual) return false
-      return bajar(BASE + 'catalogo-corto.json?' + revDe(n), 45000).then(c => { analizar(c); respaldos = null; ponerG('corto', c); ponerG('nucleo', t); return true })
+      const cat = igual ? false : bajar(BASE + 'catalogo-corto.json?' + revDe(n), 45000).then(c => { analizar(c); respaldos = null; ponerG('corto', c); ponerG('nucleo', t); return true })
+      return Promise.all([cat, sincronizarPod()]).then(r => r[0] || r[1])
     })
   }
   const cadaMin = () => Math.max(10, (nucleo && nucleo.sync && nucleo.sync.revisarCadaMin) || 16)
@@ -61,6 +90,7 @@ var D = (function () {
   }
   function cargarGuia() { if (Date.now() - leer('guiaT', 0) < 2 * 3600e3 && Object.keys(guia.c).length) return Promise.resolve(false); return bajar(BASE + 'guia.json?' + Math.floor(Date.now() / 36e5)).then(t => { guia = JSON.parse(t); ponerG('guia', t); poner('guiaT', Date.now()); return true }) }
   function respaldosDe(c) {
+    if (cap(c)) return Promise.resolve([])
     const de = () => ((respaldos && respaldos[c.i]) || []).filter(u => u !== c.u)
     if (respaldos) return Promise.resolve(de())
     return bajar(BASE + 'catalogo-respaldos.json?' + revDe(nucleo), 30000).then(t => { respaldos = JSON.parse(t); return de() }).catch(() => [])
@@ -75,10 +105,10 @@ var D = (function () {
 
   // ---- lo del usuario (vive solo en la TV) ----
   let fav = leer('fav', []), vis = leer('vis', []), prog = leer('prog', {})
-  const clave = c => c.sn ? 's:' + simple(c.sn) : c.u
+  const clave = c => pod(c) ? 'c:' + c.i : cap(c) ? 'c:' + c.pod.i : c.sn ? 's:' + simple(c.sn) : c.u
   const esFav = c => fav.indexOf(clave(c)) >= 0
   const alternarFav = c => { const k = clave(c), p = fav.indexOf(k); if (p >= 0) fav.splice(p, 1); else fav.unshift(k); poner('fav', fav); return p < 0 }
-  const verReciente = c => { if (!vod(c)) return; vis = [c.u].concat(vis.filter(u => u !== c.u)).slice(0, 60); poner('vis', vis) }
+  const verReciente = c => { if (cap(c)) { verCap(c); return } if (!vod(c)) return; vis = [c.u].concat(vis.filter(u => u !== c.u)).slice(0, 60); poner('vis', vis) }
   const pos = c => (prog[c.u] || [0])[0]
   const avance = c => { const p = prog[c.u]; return p && p[1] > 0 && p[0] > 5000 ? Math.min(1, p[0] / p[1]) : 0 }
   const guardar = (c, p, d) => { if (d > 0 && p > 0) { prog[c.u] = [Math.round(p), Math.round(d)]; const k = Object.keys(prog); if (k.length > 800) delete prog[k[0]]; poner('prog', prog) } }
@@ -93,12 +123,13 @@ var D = (function () {
   function colapsar(l, max) { const r = [], ya = {}; for (const c of l) { if (c.sn) { if (ya[c.sn]) continue; ya[c.sn] = 1 } r.push(c); if (r.length >= max) break } if (r.length && vod(r[0])) r.sort((a, b) => anio(b) - anio(a)); return r }
   function deCat(n, s) { const k = cats.indexOf(n), con = [], sin = []; if (k >= 0) for (const c of items) { if (c.k !== k || (s === 'vivo' && vod(c)) || (s === 'pelis' && c.tp !== 'p') || (s === 'series' && !c.sn)) continue; (conImg(c.l) ? con : sin).push(c) } return con.concat(sin) }
   function mejores(s) { const l = items.filter(c => c.ca >= 70 && c.cq && (s === 'series' ? c.sn : c.tp === 'p')).sort((a, b) => b.ca - a.ca || (conImg(b.l) ? 1 : 0) - (conImg(a.l) ? 1 : 0)), ya = {}, r = []; for (const c of l) { const n = simple(nombre(c)); if (!ya[n] && r.length < 200) { ya[n] = 1; r.push(c) } } return r }
-  function miLista() { const m = {}, ya = {}; for (const c of items) { const k = clave(c); if (!m[k]) m[k] = c } const r = []; for (const k of fav) if (m[k] && !ya[k]) { ya[k] = 1; r.push(m[k]) } return r }
+  function miLista() { const m = {}, ya = {}; for (const c of items.concat(pods)) { const k = clave(c); if (!m[k]) m[k] = c } const r = []; for (const k of fav) if (m[k] && !ya[k]) { ya[k] = 1; r.push(m[k]) } return r }
   function continuar() { const r = [], ya = {}; for (const u of vis) { const c = porU.get(u); if (!c) continue; if (c.sn) { if (ya[c.sn]) continue; ya[c.sn] = 1; r.push(sigue(episodios(c.sn))) } else if (avance(c) < 0.95) r.push(c); if (r.length >= 20) break } return r }
   function filas(s) {
+    if (s === 'podcasts') return filasPod()
     const r = []
     const mas = (t, fuente, o) => { const f = Object.assign({ t: t, fuente: fuente, items: colapsar(fuente, 20) }, o || {}); f.poster = f.items.some(vod); if (f.items.length) r.push(f) }
-    if (s === 'inicio') { const v = continuar(); if (v.length) r.push({ t: CONTINUAR, items: v, poster: true, modo: 'avance' }); const m = miLista(); if (m.length) r.push({ t: MI_LISTA, items: m.slice(0, 20), fuente: m, poster: m.some(vod) }) }
+    if (s === 'inicio') { const v = continuar(); if (v.length) r.push({ t: CONTINUAR, items: v, poster: true, modo: 'avance' }); const m = miLista().filter(c => !pod(c)); if (m.length) r.push({ t: MI_LISTA, items: m.slice(0, 20), fuente: m, poster: m.some(vod) }) }
     const ns = s === 'pelis' || s === 'series' ? cats : ORDEN.concat(s === 'vivo' ? cats.filter(c => ORDEN.indexOf(c) < 0) : [])
     for (const n of ns) mas(n, deCat(n, s))
     if (s === 'pelis' || s === 'series') {
@@ -108,7 +139,7 @@ var D = (function () {
     return r
   }
   function destacados(fs) { const r = [], ya = {}; for (let v = 0; v < 3; v++) for (const f of fs) { if (f.t === CONTINUAR || f.t === MI_LISTA) continue; let n = 0; for (const c of f.items) if (vod(c) && esCartel(c.l) && (v > 0 || c.b) && (n < 2 || v === 2) && r.length < 6 && !ya[nombre(c)]) { ya[nombre(c)] = 1; r.push(c); n++ } } return r }
-  function buscar(q) { q = simple(q.trim()); const a = [], b = []; if (q.length >= 2) for (const c of items) { const n = simple(nombre(c)), p = n.indexOf(q); if (p === 0) a.push(c); else if (p > 0) b.push(c) } return colapsar(a, 200).concat(colapsar(b, 200)).filter((c, i, l) => !c.sn || l.findIndex(x => x.sn === c.sn) === i) }
+  function buscar(q) { q = simple(q.trim()); const a = [], b = []; if (q.length >= 2) for (const c of items) { const n = simple(nombre(c)), p = n.indexOf(q); if (p === 0) a.push(c); else if (p > 0) b.push(c) } return colapsar(a, 200).concat(colapsar(b, 200)).filter((c, i, l) => !c.sn || l.findIndex(x => x.sn === c.sn) === i).concat(q.length >= 2 ? pods.filter(c => simple(c.t + ' ' + c.p).indexOf(q) >= 0) : []) }
   function similares(c) {
     const l = [], ya = {}, y0 = anio(c)
     for (const x of items) {
@@ -149,7 +180,7 @@ var D = (function () {
 
   // ---- reportes al nucleo: solo enlace, evento, hora y mecanismo. Solo aciertos: una falla de AVPlay no debe bajar un canal que en Android si abre. El navegador de pruebas no manda nada ----
   let cola = leer('cola', []), enviando = false
-  function reportar(u, e, ms) { if (!window.webapis || e !== 'ok') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay' }; if (ms > 0 && e === 'ok') o.ms = Math.round(ms); cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
+  function reportar(u, e, ms, c) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay' }; if (ms > 0 && e === 'ok') o.ms = Math.round(ms); cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
   function enviar() {
     const url = nucleo && nucleo.reportes && nucleo.reportes.url
     if (enviando || !cola.length || !/^https:/.test(url || '')) return
@@ -157,5 +188,5 @@ var D = (function () {
     x.open('POST', url); x.timeout = 15000; x.setRequestHeader('Content-Type', 'text/plain'); x.onloadend = () => { enviando = false; if (x.status === 200) { cola = cola.slice(n); poner('cola', cola) } }; x.send(JSON.stringify(cola.slice(0, n)))
   }
 
-  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') , reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
+  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
 })()

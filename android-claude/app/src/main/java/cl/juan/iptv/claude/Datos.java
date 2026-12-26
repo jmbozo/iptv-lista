@@ -31,6 +31,8 @@ final class Datos {
         int temp, ep, y;
         int nota; // calificacion de TMDB en decimas (78 = 7,8); 0 = sin nota
         boolean muyVotada;
+        String x, tema; long ultimo; boolean explicito; // solo podcasts (tp = c): de que trata, tema y fecha del ultimo capitulo
+        boolean podcast() { return "c".equals(tp); }
         String b; // imagen horizontal sin texto (TMDB), para portadas grandes
         boolean vod() { return serie != null || "p".equals(tp) || "s".equals(tp); }
         String nombre() { return serie != null ? serie : t; }

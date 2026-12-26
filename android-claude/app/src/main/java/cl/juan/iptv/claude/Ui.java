@@ -30,7 +30,7 @@ final class Ui {
     static final int FONDO = 0xFF0B1220, PANEL = 0xFF16213A, PANEL2 = 0xFF22304D, ACENTO = 0xFF2DD4BF, SOBRE_ACENTO = 0xFF06231F,
             TEXTO = 0xFFF1F5FB, LECTURA = 0xFFC9D3E3, SUAVE = 0xFF9DACC4, DORADO = 0xFFFFC83D, NADA = 0x000B1220;
     static final float PORTADA = 28, TITULO = 20, SECCION = 18, CUERPO = 16, DATO = 14, MINI = 12;
-    static final int MARGEN = 16, RADIO = 8, ANCHO_CARTEL = 112, ANCHO_CANAL = 160;
+    static final int MARGEN = 16, RADIO = 8, ANCHO_CARTEL = 112, ANCHO_CANAL = 160, ANCHO_PODCAST = 136;
     private static final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT;
 
     static int dp(Context c, float v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()); }
@@ -132,7 +132,7 @@ final class Ui {
 
     static android.widget.EditText buscador(Context c) {
         android.widget.EditText v = new android.widget.EditText(c);
-        v.setHint("Canal, película o serie"); v.setHintTextColor(SUAVE); v.setTextColor(TEXTO); v.setTextSize(CUERPO); v.setSingleLine(true); v.setMinHeight(dp(c, 48));
+        v.setHint("Canal, película, serie o podcast"); v.setHintTextColor(SUAVE); v.setTextColor(TEXTO); v.setTextSize(CUERPO); v.setSingleLine(true); v.setMinHeight(dp(c, 48));
         v.setPadding(dp(c, 12), 0, dp(c, 12), 0); v.setBackground(tocable(c, PANEL, RADIO)); v.setCompoundDrawables(icono(c, R.drawable.ic_buscar, SUAVE, 22), null, null, null); v.setCompoundDrawablePadding(dp(c, 8));
         // En horizontal el teclado no debe tapar todo con su propia pantalla.
         v.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
@@ -252,14 +252,15 @@ final class Ui {
     static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre, sub, nota; View avance; boolean poster; int modo; }
 
     /** Tarjeta unica de toda la app: cartel 2:3 o canal 16:9, con lo escrito siempre en las mismas lineas. w en dp; 0 = ocupa el ancho de su columna. */
-    static Tarjeta tarjeta(Context c, boolean poster, int w, int modo) {
-        Tarjeta t = new Tarjeta(); t.poster = poster; t.modo = poster ? modo : NOMBRE;
+    static Tarjeta tarjeta(Context c, boolean poster, int w, int modo) { return tarjeta(c, poster ? 1.5f : 0.5625f, w, poster ? modo : NOMBRE); }
+    static Tarjeta tarjeta(Context c, float alto, int w, int modo) {
+        boolean poster = alto > 1.2f; Tarjeta t = new Tarjeta(); t.poster = poster; t.modo = modo;
         LinearLayout f = new LinearLayout(c); f.setOrientation(LinearLayout.VERTICAL); f.setFocusable(true); f.setClickable(true);
         FrameLayout caja = new FrameLayout(c); caja.setBackground(forma(c, PANEL, RADIO)); caja.setClipToOutline(true);
         GradientDrawable borde = forma(c, 0, RADIO); borde.setStroke(dp(c, 3), TEXTO);
         StateListDrawable foco = new StateListDrawable(); foco.addState(new int[]{android.R.attr.state_focused}, borde); foco.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(0x33FFFFFF)); foco.addState(new int[]{}, new ColorDrawable(0));
         caja.setDuplicateParentStateEnabled(true); caja.setForeground(foco);
-        t.imagen = new Portada(c, poster ? 1.5f : 0.5625f); caja.addView(t.imagen, new FrameLayout.LayoutParams(M, W));
+        t.imagen = new Portada(c, alto); caja.addView(t.imagen, new FrameLayout.LayoutParams(M, W));
         t.avance = new View(c); caja.addView(t.avance, new FrameLayout.LayoutParams(M, dp(c, 4), Gravity.BOTTOM));
         t.nota = texto(c, "", MINI, DORADO, true); t.nota.setSingleLine(true); t.nota.setPadding(dp(c, 6), dp(c, 3), dp(c, 6), dp(c, 3)); t.nota.setBackground(forma(c, 0xD90B1220, 6));
         FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(W, W, Gravity.TOP | Gravity.END); np.setMargins(0, dp(c, 6), dp(c, 6), 0); caja.addView(t.nota, np);
@@ -274,21 +275,23 @@ final class Ui {
 
     /** c null = hueco de carga con la misma forma. */
     static void llenar(Tarjeta t, Datos.Canal c, Local local) {
-        Context x = t.raiz.getContext(); boolean vod = c != null && c.vod(); float pr = vod ? local.progreso(c.i) : 0;
+        Context x = t.raiz.getContext(); boolean pod = c != null && c.podcast(), vod = c != null && c.vod();
+        Podcasts.Memoria mem = pod && t.modo == AVANCE ? new Podcasts.Memoria(x) : null; Podcasts.Reciente rec = mem == null ? null : mem.recienteDe(c.i);
+        float pr = vod ? local.progreso(c.i) : rec != null ? mem.avance(rec.cap.i) : 0;
         t.nota.setVisibility(vod && c.nota > 0 ? View.VISIBLE : View.GONE);
         t.avance.setVisibility(pr > 0 ? View.VISIBLE : View.GONE);
         if (c == null) { Imagenes.cargar(t.imagen, null); t.imagen.setBackground(null); if (t.nombre != null) t.nombre.setText(""); if (t.sub != null) t.sub.setText(""); t.raiz.setContentDescription(null); return; }
         if (pr > 0) t.avance.setBackground(avance(pr));
         if (c.nota > 0) t.nota.setText(c.estrellas());
         // En una fila de carteles puede venir un canal: su logo entra completo, sin recortar.
-        t.imagen.setScaleType(vod ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
-        int p = vod ? 0 : dp(x, 18); t.imagen.setPadding(p, p, p, p);
-        t.imagen.setBackground(vod || t.poster ? new Cartel(x, c.nombre()) : new Cartel(x, c.nombre()).iniciales());
-        Imagenes.cargar(t.imagen, conPortada(c.l) ? c.l : null, vod ? null : b -> t.imagen.setBackground(null));
+        t.imagen.setScaleType(vod || pod ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+        int p = vod || pod ? 0 : dp(x, 18); t.imagen.setPadding(p, p, p, p);
+        t.imagen.setBackground(vod || pod || t.poster ? new Cartel(x, c.nombre()) : new Cartel(x, c.nombre()).iniciales());
+        Imagenes.cargar(t.imagen, conPortada(c.l) ? c.l : null, vod || pod ? null : b -> t.imagen.setBackground(null));
         if (t.nombre != null) t.nombre.setText(c.nombre());
         if (t.sub != null) {
-            Guia.Programa g = vod ? null : Guia.ahora(c);
-            t.sub.setText(t.modo == AVANCE ? falta(c, local) : vod ? (c.estreno() > 0 ? String.valueOf(c.estreno()) : c.serie != null ? "Serie" : "Película") : g != null ? g.titulo : c.p == null ? "" : c.p);
+            Guia.Programa g = vod || pod ? null : Guia.ahora(c);
+            t.sub.setText(rec != null ? mem.falta(rec.cap) : pod ? c.p : t.modo == AVANCE ? falta(c, local) : vod ? (c.estreno() > 0 ? String.valueOf(c.estreno()) : c.serie != null ? "Serie" : "Película") : g != null ? g.titulo : c.p == null ? "" : c.p);
         }
         t.raiz.setContentDescription(c.nombre() + (vod && c.nota > 0 ? ", calificación " + c.estrellas().substring(2) : "") + (vod && local.esFavorito(c.i) ? ", en Mi lista" : ""));
     }

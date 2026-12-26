@@ -540,6 +540,29 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const rep = I.candidatosReparar({ a: it('http://c.tv/index.m3u8', { fails: 3, ok: 5 }), b: it('https://c.tv/otro.ts', { fails: 3, ok: 5 }), c: it('http://d.tv/index.m3u8', { fails: 1, ok: 5 }), d: it('http://e.tv/index.m3u8', { fails: 3, ok: 5, reparado: 'x' }) }, {}, now2, 10)
   ok(rep.length === 1 && rep[0].url === 'http://c.tv/index.m3u8', 'reparar: solo caidos reales con variante y sin reparar')
 }
+{ // podcasts: textos, idioma, ritmo y una pasada completa sin internet
+  const P = require('./podcasts.cjs'), fp = require('fs'), op = require('os'), pp = require('path'), Hh = 3600000, hoy = Date.UTC(2026, 11, 25, 12)
+  const item = (n, h, x) => '<item><title><![CDATA[Capítulo ' + n + ' &amp; más]]></title><guid>g' + n + '</guid><pubDate>' + new Date(hoy - h * Hh).toUTCString() + '</pubDate><itunes:duration>1:02:03</itunes:duration><description>' + (x || 'El invitado de hoy habla sobre la historia del país y de los años que vienen') + '</description><enclosure url="http://a.cl/' + n + '.mp3?a=1&amp;b=2" type="audio/mpeg"/></item>'
+  const rss = (l, i) => '<rss><channel><title>Prueba</title><language>' + (i || 'en') + '</language><description>&lt;p&gt;Un programa sobre los libros que nos gustan&lt;/p&gt;</description>' + l.join('') + '</channel></rss>'
+  const f = P.leerRss(rss([item(1, 72), item(2, 48), item(3, 24), '<item><title>Nota</title><enclosure url="http://a.cl/x.pdf" type="application/pdf"/></item>']), hoy)
+  ok(f.caps.length === 3 && f.caps[0].t === 'Capítulo 3 & más' && f.caps[0].u === 'http://a.cl/3.mp3?a=1&b=2' && f.caps[0].s === 3723 && f.texto === 'Un programa sobre los libros que nos gustan', 'podcasts: lee el RSS, ordena por fecha y descarta lo que no es audio')
+  ok(P.idioma('El invitado de hoy habla sobre la historia del país y de los años que vienen', 'en') === 'es' && P.idioma('The story of the man who was in the house with his dog and that is it', 'es') === 'en' && P.idioma('Hola', 'es-CL') === 'es', 'podcasts: el idioma lo decide el texto, no la etiqueta')
+  const av = 'See the terms for information about our collection of data in this show', g = P.leerRss(rss([1, 2, 3, 4].map(n => item(n, n, av))), hoy)
+  ok(g.caps.every(c => !c.x), 'podcasts: un texto repetido en todos los capitulos no es descripcion')
+  ok(P.titulo('ENTREVISTA CON LA MINISTRA. ¿QUÉ VIENE AHORA?') === 'Entrevista con la ministra. ¿Qué viene ahora?' && P.titulo('CNN y FIFA: el Mundial') === 'CNN y FIFA: el Mundial' && P.resumen('<p>Charla con Ana.</p><p>Síguenos en Instagram: @ana</p><p>https://a.cl ana@a.cl</p>', 200) === 'Charla con Ana.', 'podcasts: titulos sin gritos y resumen sin publicidad')
+  const dia = [0, 24, 48, 72].map(h => ({ d: (hoy - (h + 20) * Hh) / 60000 }))
+  ok(P.cadencia(dia) === 24 && P.proxima(dia, hoy) === hoy + 4 * Hh && P.proxima([{ d: (hoy - 100 * 24 * Hh) / 60000 }], hoy) === hoy + 72 * Hh, 'podcasts: vuelve a mirar cuando toca capitulo nuevo; el dormido, cada 3 dias')
+  const dir = fp.mkdtempSync(pp.join(op.tmpdir(), 'pod-')), fichas = [1, 2, 3, 4, 5].map(n => ({ id: String(n), p: 6 - n, r: { cl: n }, t: 'Podcast ' + n, a: 'Autor', f: 'f' + n, g: 0, l: '', e: 0 }))
+  const des = async () => ({ l: fichas.map(x => Object.assign({}, x)) }), baj = async (u, cond) => u === 'f5' ? { xml: rss([item(1, 5, 'The story of the man who was in the house with his dog')].concat([2, 3].map(n => item(n, n * 9, 'This is the show for you and the people of the world')))) } : u === 'f4' ? Promise.reject(new Error('HTTP 500')) : cond && cond.et ? { igual: true } : { xml: rss([item(3, 5), item(2, 29), item(1, 53)]), et: 'x' }
+  const op1 = { ahora: hoy, descubrir: des, bajar: baj, probar: async u => u.replace('http:', 'https:') }
+  P.ronda(dir, op1).then(async r => {
+    const k = JSON.parse(fp.readFileSync(pp.join(dir, 'podcasts.json'), 'utf8')), c = JSON.parse(fp.readFileSync(pp.join(dir, 'podcasts', k.items[0].i + '.json'), 'utf8'))
+    ok(r.total === 3 && r.otroIdioma === 1 && r.fallos === 1 && k.filas[0].t === 'Lo más escuchado en Chile' && k.filas[0].k === 'puesto' && c.caps[0].u.startsWith('https://') && k.items[0].t === 'Podcast 1', 'podcasts: una pasada completa publica solo los sanos en español, con https')
+    const r2 = await P.ronda(dir, Object.assign({}, op1, { ahora: hoy + 23 * Hh })); ok(r2.sinCambio === 3 && r2.rev === r.rev, 'podcasts: si nada cambio, no se vuelve a bajar ni cambia la revision')
+    let r3; for (let d = 2; d < 9; d++) r3 = await P.ronda(dir, Object.assign({}, op1, { ahora: hoy + d * 24 * Hh, descubrir: async () => { throw new Error('HTTP 429') } })); ok(r3.total === 3 && /429/.test(r3.error), 'podcasts: si la lista de Apple falla, se conserva lo que hay')
+    fp.rmSync(dir, { recursive: true, force: true })
+  }).catch(e => { console.error('podcasts:', e); process.exitCode = 1 })
+}
 { // app Samsung: el paquete sale completo y el codigo no usa sintaxis que las TV de 2017 a 2019 no entienden
   const nv = require('./nucleo.cjs').version, vb = { codigo: 31, nombre: '3.1', url: 'https://github.com/jmbozo/iptv-lista/releases/download/orbita-3.1/Orbita.apk', sha256: 'a'.repeat(64) }, vj = o => JSON.stringify({ android: Object.assign({}, vb, o) })
   ok(nv(vj({})).android.codigo === 31 && nv(vj({ url: 'https://otro.sitio/Orbita.apk' })) === null && nv(vj({ sha256: 'x' })) === null && nv('roto') === null, 'nucleo: version de la app solo desde las publicaciones del proyecto y con huella')

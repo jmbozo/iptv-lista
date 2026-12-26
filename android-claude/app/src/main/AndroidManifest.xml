@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <application
@@ -29,5 +31,10 @@
         <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="user"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout"
             android:theme="@style/TemaReproductor" />
+        <activity android:name=".PodcastActivity" android:exported="false" android:theme="@style/TemaFicha"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout" />
+        <activity android:name=".AudioActivity" android:exported="false" android:theme="@style/TemaFicha" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|screenLayout" />
+        <service android:name=".AudioServicio" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>

@@ -41,15 +41,17 @@ import java.util.concurrent.Executors;
  * En TV el menu es un riel de iconos que se abre al enfocarlo; en celular es la barra inferior. Medidas y piezas: Ui.
  */
 public class MainActivity extends Activity {
-    static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, FAVS = 4, BUSCAR = 5;
-    static final String MI_LISTA = "Mi lista", CONTINUAR = "Continuar viendo", MEJORES = "Mejor calificadas";
-    static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", MI_LISTA, "Buscar"};
-    static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_vivo, R.drawable.ic_pelis, R.drawable.ic_series, R.drawable.ic_lista, R.drawable.ic_buscar};
+    static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, PODCASTS = 4, FAVS = 5, BUSCAR = 6;
+    static final String MI_LISTA = "Mi lista", CONTINUAR = "Continuar viendo", MEJORES = "Mejor calificadas", ESCUCHAR = "Seguir escuchando";
+    static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", "Podcasts", MI_LISTA, "Buscar"};
+    static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_vivo, R.drawable.ic_pelis, R.drawable.ic_series, R.drawable.ic_podcast, R.drawable.ic_lista, R.drawable.ic_buscar};
     static final String[] ORDEN_FILAS = {"Estrenos", "Chile", "Noticias", "Deportes", "Cine y series", "Infantil", "Música", "Documentales y cultura", "Novelas", "Cocina y estilo", "Religión", "Variedades", "Internacional"};
     private static final int M = ViewGroup.LayoutParams.MATCH_PARENT, W = ViewGroup.LayoutParams.WRAP_CONTENT, CAB = 56, RIEL = 72;
 
     private Datos datos;
     private Local local;
+    private Podcasts.Memoria mem;
+    private MiniAudio mini;
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private RecyclerView lista, grilla;
@@ -76,7 +78,7 @@ public class MainActivity extends Activity {
         if (p == 0) { heroRv.scrollToPosition(0); heroRv.post(this::puntos); programarGiro(); } else heroRv.smoothScrollToPosition(p); // al quedar quieto, el oyente reprograma
     };
 
-    static final class Fila { String titulo; boolean poster, porNota; int modo = Ui.SOLO; List<Datos.Canal> fuente; List<Datos.Canal> items = new ArrayList<>(); }
+    static final class Fila { String titulo; boolean poster, porNota, cuadro; int modo = Ui.SOLO; List<Datos.Canal> fuente; List<Datos.Canal> items = new ArrayList<>(); }
 
     private int dp(float v) { return Ui.dp(this, v); }
     private boolean esPeli(Datos.Canal c) { return "p".equals(c.tp); }
@@ -85,7 +87,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         final long t0 = android.os.SystemClock.elapsedRealtime();
         datos = new Datos(this);
-        local = new Local(this);
+        local = new Local(this); mem = new Podcasts.Memoria(this);
         ancho = !Ui.celular(this) && getResources().getConfiguration().screenWidthDp >= 840;
 
         FrameLayout raiz = new FrameLayout(this); raiz.setBackgroundColor(Ui.FONDO);
@@ -98,10 +100,14 @@ public class MainActivity extends Activity {
         if (ancho) cp.leftMargin = dp(RIEL); else cp.bottomMargin = dp(60);
         raiz.addView(contenido, cp);
         armarMenu(raiz);
+        if (!ancho) { // lo que esta sonando, sobre el menu
+            mini = new MiniAudio(this, () -> { cp.bottomMargin = dp(60 + (mini.getVisibility() == View.VISIBLE ? MiniAudio.ALTO : 0)); contenido.setLayoutParams(cp); });
+            FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(M, dp(MiniAudio.ALTO), Gravity.BOTTOM); mp.bottomMargin = dp(61); raiz.addView(mini, mp);
+        }
         setContentView(raiz);
 
         // Abre al instante con lo guardado; mientras no hay nada muestra la forma de la pantalla.
-        boolean hay = datos.cargarLocal();
+        boolean hay = datos.cargarLocal(); Podcasts.cargar(this);
         local.migrar(datos, hay);
         elegir(INICIO);
         if (ancho) lista.post(() -> lista.requestFocus()); // el control parte en el contenido, no en el menu
@@ -122,10 +128,10 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(W, W);
         cab.addView(titulo, tp);
         cab.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        if (!ancho) {
-            ImageView lupa = new ImageView(this); lupa.setImageDrawable(Ui.icono(this, R.drawable.ic_buscar, Ui.TEXTO, 24)); lupa.setScaleType(ImageView.ScaleType.CENTER);
-            lupa.setContentDescription("Buscar"); lupa.setBackground(Ui.tocable(this, 0, 24)); lupa.setFocusable(true); lupa.setClickable(true); lupa.setOnClickListener(v -> elegir(BUSCAR));
-            cab.addView(lupa, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        if (!ancho) for (final int s : new int[]{FAVS, BUSCAR}) {
+            ImageView i = new ImageView(this); i.setImageDrawable(Ui.icono(this, ICONOS[s], Ui.TEXTO, 24)); i.setScaleType(ImageView.ScaleType.CENTER);
+            i.setContentDescription(MENU[s]); i.setBackground(Ui.tocable(this, 0, 24)); i.setFocusable(true); i.setClickable(true); i.setOnClickListener(v -> elegir(s));
+            cab.addView(i, new LinearLayout.LayoutParams(dp(48), dp(48)));
         }
         en.addView(cab, new FrameLayout.LayoutParams(M, dp(CAB)));
     }
@@ -161,7 +167,7 @@ public class MainActivity extends Activity {
 
     private void armarMenu(FrameLayout raiz) {
         menu = new LinearLayout(this);
-        int[] orden = ancho ? new int[]{BUSCAR, INICIO, VIVO, PELIS, SERIES, FAVS} : new int[]{INICIO, VIVO, PELIS, SERIES, FAVS};
+        int[] orden = ancho ? new int[]{BUSCAR, INICIO, VIVO, PELIS, SERIES, PODCASTS, FAVS} : new int[]{INICIO, VIVO, PELIS, SERIES, PODCASTS};
         for (final int s : orden) {
             TextView t = Ui.linea(Ui.texto(this, ancho ? "" : MENU[s], ancho ? Ui.CUERPO : Ui.MINI, Ui.SUAVE, false));
             t.setTag(s); t.setContentDescription(MENU[s]); t.setFocusable(true); t.setClickable(true); t.setOnClickListener(v -> elegir(s));
@@ -198,10 +204,10 @@ public class MainActivity extends Activity {
     private boolean conPortada() { return seccion == INICIO && vistaTodo == null && !destacados.isEmpty(); }
 
     private void pintarCabecera() {
-        boolean raiz = vistaTodo == null && seccion <= SERIES || vivoEnLista(), ver = !ancho || !raiz;
+        boolean raiz = vistaTodo == null && seccion <= PODCASTS || vivoEnLista(), ver = !ancho || !raiz;
         cab.setVisibility(ver ? View.VISIBLE : View.GONE);
         columna.setPadding(0, ver && !conPortada() ? dp(CAB) : 0, 0, 0);
-        boolean volver = !raiz && seccion != FAVS;
+        boolean volver = !raiz && (!ancho || seccion != FAVS);
         String t = raiz ? "Órbita" : vistaTodo != null && (ancho || seccion == INICIO) ? vistaTodo : MENU[seccion]; // con las fichas a la vista, ellas dicen la categoria
         if (!t.contentEquals(titulo.getText())) titulo.setText(t);
         Integer marca = raiz ? R.drawable.logo : volver ? R.drawable.ic_volver : 0;
@@ -229,7 +235,7 @@ public class MainActivity extends Activity {
 
     private String firmar() {
         List<Integer> v = local.vistos();
-        return v + "|" + local.favoritos() + "|" + (v.isEmpty() ? 0 : local.posicion(v.get(0)));
+        return v + "|" + local.favoritos() + "|" + (v.isEmpty() ? 0 : local.posicion(v.get(0))) + "|" + mem.firma();
     }
 
     @Override protected void onPause() { super.onPause(); ui.removeCallbacks(girar); }
@@ -247,7 +253,7 @@ public class MainActivity extends Activity {
 
     private void sincronizar() {
         hilo.execute(() -> {
-            final boolean cambio = datos.sincronizar();
+            final boolean cambio = datos.sincronizar() | Podcasts.sincronizar(this, datos.nucleo);
             Reporte.de(this, datos).enviarAhora();
             ui.post(() -> {
                 if (datos.canales.isEmpty()) { if (cargaTexto != null) cargaTexto.setText("No hay catálogo todavía. Revisa la conexión a internet."); return; }
@@ -284,7 +290,7 @@ public class MainActivity extends Activity {
     private boolean vivoEnLista() { return seccion == VIVO && !ancho && Ui.celular(this); }
 
     /** Celular con solo canales a la vista: se muestran en lista con lo que dan ahora, no en tarjetas. */
-    private boolean enLista() { return !ancho && Ui.celular(this) && !resultados.isEmpty() && !hayVod(resultados); }
+    private boolean enLista() { return !ancho && Ui.celular(this) && !resultados.isEmpty() && !hayVod(resultados) && !hayPod(resultados); }
 
     /** Tres columnas en el celular; en pantallas anchas, las que quepan. */
     private void ajustarColumnas() {
@@ -317,11 +323,11 @@ public class MainActivity extends Activity {
 
     private void ver(boolean enGrilla) {
         lista.setVisibility(enGrilla ? View.GONE : View.VISIBLE); grilla.setVisibility(enGrilla ? View.VISIBLE : View.GONE); vacio.setVisibility(View.GONE);
-        chipsScroll.setVisibility(!ancho && seccion != INICIO && seccion <= SERIES ? View.VISIBLE : View.GONE);
+        chipsScroll.setVisibility(!ancho && seccion != INICIO && seccion <= PODCASTS ? View.VISIBLE : View.GONE);
     }
 
     private void pintarGrilla(String siVacia) {
-        grillaPoster = hayVod(resultados); ajustarColumnas();
+        grillaPoster = hayVod(resultados) || hayPod(resultados); ajustarColumnas();
         vacio.setText(siVacia); vacio.setVisibility(resultados.isEmpty() ? View.VISIBLE : View.GONE);
         grillaAdapter.notifyDataSetChanged(); grilla.scrollToPosition(0);
     }
@@ -338,7 +344,7 @@ public class MainActivity extends Activity {
     private void verTodo(Fila f) {
         if (f == null || f.fuente == null) return;
         vistaTodo = f.titulo;
-        resultados.clear(); resultados.addAll(f.porNota ? f.fuente : colapsar(f.fuente, 3000));
+        resultados.clear(); resultados.addAll(f.porNota || f.cuadro ? f.fuente : colapsar(f.fuente, 3000));
         if (vivoEnLista()) { // primero los que tienen logo y programacion
             catVivo = f.titulo;
             List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
@@ -366,6 +372,20 @@ public class MainActivity extends Activity {
 
     // ---- contenido ----
     private boolean hayVod(List<Datos.Canal> l) { for (Datos.Canal c : l) if (c.vod()) return true; return false; }
+
+    private boolean hayPod(List<Datos.Canal> l) { for (Datos.Canal c : l) if (c.podcast()) return true; return false; }
+
+    /** Podcasts: lo que se dejo a medias, lo guardado y las filas que arma el nucleo. */
+    private void filasPodcasts() {
+        Fila r = new Fila(); r.titulo = ESCUCHAR; r.cuadro = true; r.modo = Ui.AVANCE;
+        for (Podcasts.Reciente x : mem.recientes()) if (!mem.oido(x.cap.i)) r.items.add(x.pod);
+        if (!r.items.isEmpty()) filas.add(r);
+        Fila g = new Fila(); g.titulo = MI_LISTA; g.cuadro = true; g.fuente = misPodcasts(); g.items = g.fuente; if (!g.items.isEmpty()) filas.add(g);
+        for (Podcasts.Fila p : Podcasts.filas) { Fila f = new Fila(); f.titulo = p.titulo; f.cuadro = true; f.porNota = p.puesto; f.fuente = p.items; f.items = p.items.subList(0, Math.min(p.puesto ? 10 : 20, p.items.size())); filas.add(f); }
+        if (Podcasts.filas.isEmpty()) avisar("Descargando los podcasts…");
+    }
+
+    private List<Datos.Canal> misPodcasts() { Set<Integer> fs = local.favoritos(); List<Datos.Canal> l = new ArrayList<>(); for (Datos.Canal c : Podcasts.todos) if (fs.contains(c.i)) l.add(c); return l; }
 
     /** Una tarjeta por serie; peliculas y series, de la mas nueva a la mas vieja (los sin año, al final). */
     private List<Datos.Canal> colapsar(List<Datos.Canal> l, int max) {
@@ -411,6 +431,7 @@ public class MainActivity extends Activity {
 
     private void armarFilas(int s, boolean arriba) {
         filas.clear();
+        if (s == PODCASTS) { filasPodcasts(); destacados.clear(); filasAdapter.notifyDataSetChanged(); if (arriba) lista.scrollToPosition(0); construirChips(); return; }
         if (s == INICIO) {
             Fila rec = new Fila(); rec.titulo = CONTINUAR; rec.poster = true; rec.modo = Ui.AVANCE;
             Set<String> ya = new HashSet<>(); // solo peliculas y series, una tarjeta por serie, lo ultimo visto primero
@@ -458,7 +479,7 @@ public class MainActivity extends Activity {
     }
 
     private void mostrarMiLista() {
-        resultados.clear(); resultados.addAll(colapsar(miLista(false), 5000));
+        resultados.clear(); resultados.addAll(colapsar(miLista(false), 5000)); resultados.addAll(misPodcasts());
         pintarGrilla("Aquí va lo que guardes.\nAbre un título y toca Mi lista, o mantén pulsada su portada.");
     }
 
@@ -469,12 +490,14 @@ public class MainActivity extends Activity {
             List<Datos.Canal> empieza = new ArrayList<>(), tiene = new ArrayList<>();
             for (Datos.Canal c : datos.canales) { String n = Datos.simple(c.nombre()); if (n.startsWith(texto)) empieza.add(c); else if (n.contains(texto)) tiene.add(c); }
             resultados.addAll(colapsar(empieza, 300)); resultados.addAll(colapsar(tiene, 300)); avisar(null);
+            for (Datos.Canal c : Podcasts.todos) if (Datos.simple(c.t + " " + c.p).contains(texto)) resultados.add(c);
         }
         pintarGrilla("No encontramos «" + buscar.getText().toString().trim() + "».\nPrueba con otra palabra del título.");
     }
 
     private void abrir(Datos.Canal c) {
         if (c == null) return;
+        if (c.podcast()) { startActivity(new Intent(this, PodcastActivity.class).putExtra("i", c.i)); return; }
         if (c.vod() || Ui.celular(this)) { startActivity(new Intent(this, DetalleActivity.class).putExtra("i", c.i)); return; }
         local.verReciente(c);
         startActivity(PlayerActivity.abrir(this, c));
@@ -485,6 +508,13 @@ public class MainActivity extends Activity {
         if (Ui.celular(this)) { abrir(c); return; }
         Datos.Canal v = c.serie != null ? local.sigue(datos.episodios(c.serie)) : c;
         local.verReciente(v); startActivity(PlayerActivity.abrir(this, v));
+    }
+
+    /** "Seguir escuchando": suena de inmediato, con el resto de los capitulos en cola apenas llegan. */
+    private void seguirEscuchando(Datos.Canal p) {
+        final Podcasts.Reciente r = mem.recienteDe(p.i); if (r == null) { abrir(p); return; }
+        AudioServicio.tocar(this, r.pod, Collections.singletonList(r.cap), 0); startActivity(new Intent(this, AudioActivity.class));
+        Podcasts.caps(this, r.pod, (l, e) -> AudioServicio.cola(r.pod.i, l));
     }
 
     private void alternarFavorito(Datos.Canal c) {
@@ -611,18 +641,20 @@ public class MainActivity extends Activity {
         private final Fila fila;
         TarjetasAdapter(Fila f) { fila = f; }
         @Override public int getItemCount() { return fila.items.size(); }
-        @Override public int getItemViewType(int pos) { return fila.porNota ? 3 : !fila.poster ? 0 : fila.modo == Ui.AVANCE ? 2 : 1; }
+        @Override public int getItemViewType(int pos) { return fila.cuadro ? fila.porNota ? 5 : fila.modo == Ui.AVANCE ? 6 : 4 : fila.porNota ? 3 : !fila.poster ? 0 : fila.modo == Ui.AVANCE ? 2 : 1; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, t != 0, t != 0 ? Ui.ANCHO_CARTEL : Ui.ANCHO_CANAL, t == 2 ? Ui.AVANCE : Ui.SOLO);
-            if (t != 3) { ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0); return new RecyclerView.ViewHolder(tj.raiz) { }; }
+            boolean cuadro = t >= 4; int an = cuadro ? Ui.ANCHO_PODCAST : t != 0 ? Ui.ANCHO_CARTEL : Ui.ANCHO_CANAL;
+            Ui.Tarjeta tj = cuadro ? Ui.tarjeta(MainActivity.this, 1f, an, t == 6 ? Ui.AVANCE : t == 5 ? Ui.SOLO : Ui.NOMBRE) : Ui.tarjeta(MainActivity.this, t != 0, an, t == 2 ? Ui.AVANCE : Ui.SOLO);
+            if (t != 3 && t != 5) { ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0); return new RecyclerView.ViewHolder(tj.raiz) { }; }
             // Ranking: el numero asoma por la izquierda del cartel.
             FrameLayout c = new FrameLayout(MainActivity.this); c.setClipChildren(false); RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(W, W); lp.rightMargin = dp(8); c.setLayoutParams(lp);
-            int alto = Math.round(dp(Ui.ANCHO_CARTEL) * 1.5f);
-            c.addView(new Ui.Puesto(MainActivity.this), new FrameLayout.LayoutParams(0, alto)); c.addView(tj.raiz, new FrameLayout.LayoutParams(dp(Ui.ANCHO_CARTEL), W));
+            int alto = Math.round(dp(an) * (cuadro ? 1f : 1.5f));
+            c.addView(new Ui.Puesto(MainActivity.this), new FrameLayout.LayoutParams(0, alto)); c.addView(tj.raiz, new FrameLayout.LayoutParams(dp(an), W));
             return new RecyclerView.ViewHolder(c) { };
         }
         @Override public void onBindViewHolder(RecyclerView.ViewHolder h, int pos) {
-            if (h.getItemViewType() != 3) { llenar((Ui.Tarjeta) h.itemView.getTag(), fila.items.get(pos)); return; }
+            final Datos.Canal it = fila.items.get(pos); int vt = h.getItemViewType();
+            if (vt != 3 && vt != 5) { llenar((Ui.Tarjeta) h.itemView.getTag(), it); if (vt == 6) h.itemView.setOnClickListener(x -> seguirEscuchando(it)); return; }
             FrameLayout c = (FrameLayout) h.itemView; Ui.Puesto n = (Ui.Puesto) c.getChildAt(0); View tj = c.getChildAt(1);
             n.poner(pos + 1); n.getLayoutParams().width = n.asoma() + dp(40); ((FrameLayout.LayoutParams) tj.getLayoutParams()).leftMargin = n.asoma(); c.requestLayout();
             llenar((Ui.Tarjeta) tj.getTag(), fila.items.get(pos));
@@ -632,10 +664,10 @@ public class MainActivity extends Activity {
     // ---- cuadricula: categoria completa, Mi lista y busqueda ----
     private class GrillaAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return resultados.size(); }
-        @Override public int getItemViewType(int pos) { return enLista() ? 2 : grillaPoster ? 1 : 0; }
+        @Override public int getItemViewType(int pos) { return resultados.get(pos).podcast() ? 3 : enLista() ? 2 : grillaPoster ? 1 : 0; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
             if (t == 2) return new RecyclerView.ViewHolder(Ui.filaCanal(MainActivity.this).raiz) { };
-            Ui.Tarjeta tj = Ui.tarjeta(MainActivity.this, t == 1, 0, Ui.NOMBRE);
+            Ui.Tarjeta tj = t == 3 ? Ui.tarjeta(MainActivity.this, 1f, 0, Ui.NOMBRE) : Ui.tarjeta(MainActivity.this, t == 1, 0, Ui.NOMBRE);
             ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(dp(4), dp(4), dp(4), dp(12));
             return new RecyclerView.ViewHolder(tj.raiz) { };
         }

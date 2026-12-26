@@ -52,6 +52,8 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 .puesto { position: relative; } .puesto > b { position: absolute; left: 0; bottom: -28px; font-size: 230px; line-height: 230px; font-weight: 800; letter-spacing: -14px; color: #0B1220; -webkit-text-stroke: 4px #7E8FAD; }
 .puesto .poster { margin-right: 0; }
 
+.cuadro { width: 224px; } .cuadro .cj { height: 224px; } .puesto .cuadro { margin-right: 0; }
+
 /* Botones y fichas */
 .bt { display: inline-block; height: 88px; padding: 0 44px 0 34px; margin-right: 16px; border-radius: 16px; background: #22304D; color: #F1F5FB; font-size: 32px; line-height: 88px; font-weight: 700; white-space: nowrap; transition: transform .15s; }
 .bt .svg { margin: -6px 12px 0 0; } .bt.pri { background: #2DD4BF; color: #06231F; } .bt.foco { transform: scale(1.05); box-shadow: 0 0 0 6px #F1F5FB; }
@@ -73,6 +75,11 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 .cap { display: inline-block; vertical-align: top; position: relative; width: 340px; height: 132px; margin-right: 20px; padding: 24px 28px; border-radius: 16px; background: #16213A; overflow: hidden; font-size: 30px; font-weight: 700; } .cap small { display: block; margin-top: 8px; font-size: 24px; font-weight: 400; color: #9DACC4; } .cap.visto { color: #9DACC4; } .cap.foco { box-shadow: 0 0 0 6px #F1F5FB; }
 .nota-pie { font-size: 22px; line-height: 30px; color: #9DACC4; width: 1300px; }
 .msj { font-size: 32px; line-height: 46px; color: #9DACC4; width: 1100px; }
+
+/* Podcasts */
+.tapa { position: absolute; right: 128px; top: 96px; width: 460px; height: 460px; border-radius: 24px; background: #22304D center / cover; }
+.ep { position: relative; width: 1500px; height: 144px; padding: 26px 32px; border-radius: 16px; background: #16213A; overflow: hidden; } .ep b { display: block; font-size: 32px; line-height: 42px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ep small { display: block; margin-top: 10px; font-size: 26px; line-height: 34px; color: #9DACC4; } .ep.visto b { color: #9DACC4; } .ep.foco { box-shadow: 0 0 0 6px #F1F5FB; }
+#disco { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: linear-gradient(180deg, #16213A, #0B1220 60%); } #disco div { position: absolute; left: 700px; top: 110px; width: 520px; height: 520px; border-radius: 28px; background: #22304D center / cover; }
 
 /* Busqueda */
 #teclas { position: absolute; left: 176px; top: 72px; width: 468px; } #caja { height: 88px; border-radius: 16px; background: #16213A; padding: 0 28px; font-size: 32px; line-height: 88px; margin-bottom: 28px; white-space: nowrap; overflow: hidden; } #caja.vacia { color: #9DACC4; } #caja i { display: inline-block; width: 3px; height: 40px; margin-left: 4px; vertical-align: middle; background: #2DD4BF; }

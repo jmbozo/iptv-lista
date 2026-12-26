@@ -2072,6 +2072,8 @@ async function run() {
   const ok = publish(live, state, report)
   const catalog = buildCatalog(ordenarLive(live), report, now)
   save('catalogo.html', catalog.html)
+  // Podcasts: corre a la vez que las portadas y los años, para no alargar la ronda.
+  const podcasts = Promise.resolve().then(() => require('./podcasts.cjs').ronda(__dirname, { ms: 45000, max: 60, hilos: 5 })).catch(e => ({ error: e && e.message || 'error' }))
   // Años: busca el de las peliculas que no lo traen (antes de categorizar, porque las categorias por año lo usan).
   try {
     const Cat0 = require('./categorias.cjs'), cacheAn = state.anios || (state.anios = {})
@@ -2109,6 +2111,7 @@ async function run() {
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
   try { report.guia = { canales: require('./guia.cjs').escribir(require('./corto.cjs').armar(catalog.datos).corto.items, __dirname) } } catch (e) { errors.push('Guía: ' + (e && e.message || 'error')) }
+  report.podcasts = await podcasts; if (report.podcasts.error) errors.push('Podcasts: ' + report.podcasts.error)
   try { require('./nucleo.cjs').escribir(report, catalog.datos, __dirname) } catch (e) { console.error('Aviso: núcleo no generado: ' + (e && e.message)) }
   save(FILES.state, JSON.stringify(state))
   save(FILES.report, JSON.stringify(report, null, 2))
