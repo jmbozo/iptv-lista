@@ -8,5 +8,6 @@ if (meta.versionCode !== codigo) throw new Error('El APK compilado es ' + meta.v
 const b = fs.readFileSync(path.join(salida, meta.outputFile)), apk = path.join(salida, 'Orbita.apk'), marca = 'orbita-' + nombre, repo = 'jmbozo/iptv-lista'
 fs.writeFileSync(apk, b)
 execFileSync('gh', ['release', 'create', marca, apk, '-R', repo, '--target', 'main', '--title', 'Órbita ' + nombre, '--notes', 'App de uso personal.'], { stdio: 'inherit' })
-fs.writeFileSync(path.join(__dirname, '..', 'app-version.json'), JSON.stringify({ android: { codigo, nombre, url: 'https://github.com/' + repo + '/releases/download/' + marca + '/Orbita.apk', sha256: crypto.createHash('sha256').update(b).digest('hex'), bytes: b.length } }, null, 1) + '\n')
+const fv = path.join(__dirname, '..', 'app-version.json'), previa = JSON.parse(fs.readFileSync(fv, 'utf8')) // conserva la version de Samsung
+fs.writeFileSync(fv, JSON.stringify(Object.assign(previa, { android: { codigo, nombre, url: 'https://github.com/' + repo + '/releases/download/' + marca + '/Orbita.apk', sha256: crypto.createHash('sha256').update(b).digest('hex'), bytes: b.length } }), null, 1) + '\n')
 console.log('Órbita ' + nombre + ' publicada')

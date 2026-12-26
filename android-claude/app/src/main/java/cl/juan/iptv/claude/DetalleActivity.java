@@ -647,7 +647,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         ver.setOnClickListener(x -> reproducir(objetivo)); bs.addView(ver);
         final TextView fav = Ui.boton(this, MainActivity.MI_LISTA, local.esFavorito(c.i) ? R.drawable.ic_listo : R.drawable.ic_agregar, false);
         fav.setOnClickListener(x -> { alternarFavorito(c.i); Ui.ponerIcono(fav, local.esFavorito(c.i) ? R.drawable.ic_listo : R.drawable.ic_agregar); });
-        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(W, W); fp.leftMargin = dp(12); bs.addView(fav, fp);
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(W, W); fp.leftMargin = dp(12); bs.addView(Ui.soloIcono(fav), fp); // esta cabecera es la de la TV
         t.addView(bs);
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(dp(Math.min(440, getResources().getConfiguration().screenWidthDp - 96)), W, Gravity.CENTER_VERTICAL | Gravity.START); tp.leftMargin = margen();
         h.addView(t, tp); h.setClipChildren(false); h.setMinimumHeight(dp(360)); col.addView(h, new LinearLayout.LayoutParams(M, W));

@@ -55,8 +55,10 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 .cuadro { width: 224px; } .cuadro .cj { height: 224px; } .puesto .cuadro { margin-right: 0; }
 
 /* Botones y fichas */
-.bt { display: inline-block; height: 88px; padding: 0 44px 0 34px; margin-right: 16px; border-radius: 16px; background: #22304D; color: #F1F5FB; font-size: 32px; line-height: 88px; font-weight: 700; white-space: nowrap; transition: transform .15s; }
-.bt .svg { margin: -6px 12px 0 0; } .bt.pri { background: #2DD4BF; color: #06231F; } .bt.foco { transform: scale(1.05); box-shadow: 0 0 0 6px #F1F5FB; }
+.bt { display: inline-block; vertical-align: top; position: relative; height: 72px; padding: 0 32px 0 24px; margin-right: 16px; border-radius: 16px; background: #22304D; color: #F1F5FB; font-size: 28px; line-height: 72px; font-weight: 700; white-space: nowrap; transition: transform .15s; }
+.bt .svg { margin: -5px 10px 0 0; } .bt.solo { width: 72px; padding: 0; text-align: center; } .bt.solo .svg { margin: -5px 0 0; }
+.bt span { position: absolute; left: -100px; right: -100px; top: 84px; font-size: 24px; line-height: 30px; font-weight: 400; color: #C9D3E3; opacity: 0; } .bt.foco span { opacity: 1; } .bt:first-child span { left: 0; right: auto; }
+ .bt.pri { background: #2DD4BF; color: #06231F; } .bt.foco { transform: scale(1.05); box-shadow: 0 0 0 6px #F1F5FB; }
 .ch { display: inline-block; height: 68px; padding: 0 28px; margin-right: 16px; border-radius: 34px; background: #16213A; font-size: 28px; line-height: 68px; } .ch.sel { background: #F1F5FB; color: #0B1220; font-weight: 700; } .ch.foco { box-shadow: 0 0 0 6px #0B1220, 0 0 0 11px #2DD4BF; }
 
 /* Portada */
@@ -68,8 +70,8 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 .tx { position: relative; width: 860px; } .tx h1 { font-size: 56px; line-height: 66px; font-weight: 700; max-height: 144px; padding-bottom: 12px; overflow: hidden; }
 .dat { margin-top: 6px; font-size: 28px; line-height: 36px; color: #C9D3E3; } .dat em { font-style: normal; font-weight: 700; color: #FFC83D; margin-right: 18px; }
 .sin { margin-top: 24px; font-size: 28px; line-height: 40px; color: #C9D3E3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; max-height: 200px; }
-.bts { margin-top: 36px; font-size: 0; }
-.pts { margin-top: 32px; font-size: 0; } .pts i { display: inline-block; width: 12px; height: 12px; border-radius: 6px; margin-right: 12px; background: #3A4A68; } .pts .on { width: 36px; background: #2DD4BF; }
+.bts { margin-top: 36px; font-size: 0; white-space: nowrap; }
+.pts { margin-top: 56px; font-size: 0; } .pts i { display: inline-block; width: 12px; height: 12px; border-radius: 6px; margin-right: 12px; background: #3A4A68; } .pts .on { width: 36px; background: #2DD4BF; }
 
 /* Capitulos */
 .cap { display: inline-block; vertical-align: top; position: relative; width: 340px; height: 132px; margin-right: 20px; padding: 24px 28px; border-radius: 16px; background: #16213A; overflow: hidden; font-size: 30px; font-weight: 700; } .cap small { display: block; margin-top: 8px; font-size: 24px; font-weight: 400; color: #9DACC4; } .cap.visto { color: #9DACC4; } .cap.foco { box-shadow: 0 0 0 6px #F1F5FB; }

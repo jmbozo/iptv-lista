@@ -37,7 +37,7 @@ Comprobar: `developerMode` en "1", `developerIP` igual a la IP de la Mac y puert
 - Guia oficial: https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html
 
 ## 5. Firmar e instalar
-Copiar a una carpeta vacia `iptv-tizen/` estos archivos de `https://raw.githubusercontent.com/jmbozo/iptv-lista/main/tizen/`: `config.xml index.html app.css datos.js reproductor.js app.js icono.png fondo.webp cartel0.webp cartel1.webp cartel2.webp cartel3.webp`.
+Copiar a una carpeta vacia `iptv-tizen/` estos archivos de `https://raw.githubusercontent.com/jmbozo/iptv-lista/main/tizen/`: `config.xml index.html app.css arranque.js datos.js reproductor.js app.js icono.png fondo.webp cartel0.webp cartel1.webp cartel2.webp cartel3.webp`.
 
 ```
 T=~/tizen-studio/tools/ide/bin/tizen

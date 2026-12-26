@@ -88,6 +88,11 @@ final class Ui {
         v.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         return v;
     }
+    /** En la TV las acciones secundarias van solo con icono: cuadradas y en la misma linea que la principal. */
+    static TextView soloIcono(TextView v) {
+        Context c = v.getContext(); v.setContentDescription(v.getText()); v.setText(""); v.setMinWidth(dp(c, 44)); v.setPadding(dp(c, 11), 0, dp(c, 5), 0); // 11 + 22 del icono + 6 de separacion + 5
+        return v;
+    }
     static void ponerIcono(TextView v, int icono) {
         v.setCompoundDrawables(icono(v.getContext(), icono, v.getCurrentTextColor(), 22), null, null, null); v.setCompoundDrawablePadding(dp(v.getContext(), 6));
     }

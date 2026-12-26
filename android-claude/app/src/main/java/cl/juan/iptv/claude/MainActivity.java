@@ -570,7 +570,7 @@ public class MainActivity extends Activity {
             LinearLayout bs = new LinearLayout(MainActivity.this); bs.setPadding(0, dp(16), 0, 0); bs.setClipChildren(false); bs.setClipToPadding(false);
             TextView ver = Ui.boton(MainActivity.this, "Ver", R.drawable.ic_play, true), mia = Ui.boton(MainActivity.this, MI_LISTA, R.drawable.ic_agregar, false);
             LinearLayout.LayoutParams a = ancho ? new LinearLayout.LayoutParams(W, W) : new LinearLayout.LayoutParams(0, W, 1), b = ancho ? new LinearLayout.LayoutParams(W, W) : new LinearLayout.LayoutParams(0, W, 1); b.leftMargin = dp(8);
-            if (!ancho) { ver.setPadding(0, 0, 0, 0); mia.setPadding(0, 0, 0, 0); ver = Ui.alCentro(ver); mia = Ui.alCentro(mia); }
+            if (!ancho) { ver.setPadding(0, 0, 0, 0); mia.setPadding(0, 0, 0, 0); ver = Ui.alCentro(ver); mia = Ui.alCentro(mia); } else Ui.soloIcono(mia);
             bs.addView(ver, a); bs.addView(mia, b);
             col.addView(tit, new LinearLayout.LayoutParams(M, W)); col.addView(dat, new LinearLayout.LayoutParams(M, W)); col.addView(bs, new LinearLayout.LayoutParams(M, W));
             FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(ancho ? dp(430) : M, W, ancho ? Gravity.START | Gravity.CENTER_VERTICAL : Gravity.BOTTOM);

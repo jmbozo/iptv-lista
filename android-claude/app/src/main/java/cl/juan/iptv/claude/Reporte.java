@@ -15,15 +15,16 @@ import java.util.concurrent.Executors;
 
 /**
  * Retroalimentación al núcleo: guarda lo que vio la app (ok, falla, estanca, decodifica) y lo envía por lotes al receptor.
- * Solo viajan la dirección del canal, el tipo de evento, la hora y el mecanismo. Nada personal.
+ * Solo viajan la dirección del canal, el tipo de evento, la hora, el mecanismo y la versión de la app; si se cerró por un error, también cuál fue. Nada personal.
  */
 final class Reporte {
     private static Reporte yo;
     private final File arch;
     private final Datos datos;
+    private final String version;
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
 
-    private Reporte(Context c, Datos d) { arch = new File(c.getApplicationContext().getFilesDir(), "reportes.jsonl"); datos = d; }
+    private Reporte(Context c, Datos d) { arch = new File(c.getApplicationContext().getFilesDir(), "reportes.jsonl"); datos = d; version = Orbita.version(c); hilo.execute(this::sumarCaida); }
 
     static synchronized Reporte de(Context c, Datos d) {
         if (yo == null) yo = new Reporte(c, d);
@@ -38,7 +39,7 @@ final class Reporte {
         hilo.execute(() -> {
             try {
                 JSONObject o = new JSONObject();
-                o.put("u", url); o.put("e", e); o.put("t", System.currentTimeMillis()); o.put("m", m); if (ms > 0 && ("ok".equals(e) || "abre".equals(e))) o.put("ms", ms);
+                o.put("u", url); o.put("e", e); o.put("t", System.currentTimeMillis()); o.put("m", m); o.put("a", "android"); o.put("v", version); if (ms > 0 && ("ok".equals(e) || "abre".equals(e))) o.put("ms", ms);
                 synchronized (Reporte.this) {
                     List<String> l = leer();
                     l.add(o.toString());
@@ -48,6 +49,16 @@ final class Reporte {
             } catch (Exception ignored) { }
             enviarLote();
         });
+    }
+
+    /** Si la vez anterior la app se cerró por un error, lo suma a la cola. */
+    private void sumarCaida() {
+        File f = Orbita.archivo(arch.getParentFile()); if (!f.exists()) return;
+        try (BufferedReader r = new BufferedReader(new FileReader(f))) {
+            String s = r.readLine();
+            if (s != null && s.length() > 2) synchronized (this) { List<String> l = leer(); l.add(s); escribir(l); }
+        } catch (Exception ignored) { }
+        f.delete();
     }
 
     void enviarAhora() { hilo.execute(this::enviarLote); }

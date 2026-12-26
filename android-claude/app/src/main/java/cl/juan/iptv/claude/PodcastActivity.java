@@ -83,7 +83,7 @@ public class PodcastActivity extends Activity {
         LinearLayout bs = new LinearLayout(this); bs.setPadding(0, dp(16), 0, 0); bs.setClipChildren(false);
         TextView ver = Ui.boton(this, "Escuchar", R.drawable.ic_play, true), mia = Ui.boton(this, MainActivity.MI_LISTA, R.drawable.ic_agregar, false);
         boolean cel = Ui.celular(this); LinearLayout.LayoutParams p1 = cel ? new LinearLayout.LayoutParams(0, W, 1) : new LinearLayout.LayoutParams(W, W), p2 = cel ? new LinearLayout.LayoutParams(0, W, 1) : new LinearLayout.LayoutParams(W, W); p2.leftMargin = dp(8);
-        if (cel) { ver.setPadding(0, 0, 0, 0); mia.setPadding(0, 0, 0, 0); Ui.alCentro(ver); Ui.alCentro(mia); }
+        if (cel) { ver.setPadding(0, 0, 0, 0); mia.setPadding(0, 0, 0, 0); Ui.alCentro(ver); Ui.alCentro(mia); } else Ui.soloIcono(mia);
         bs.addView(ver, p1); bs.addView(mia, p2); c.addView(bs);
         TextView s = Ui.texto(this, "", Ui.DATO, Ui.LECTURA, false); s.setLineSpacing(0, 1.3f); s.setPadding(0, dp(16), 0, 0); s.setEllipsize(android.text.TextUtils.TruncateAt.END); c.addView(s);
         TextView e = Ui.seccion(this, p.sinFin() ? "Grabaciones" : p.suelto() ? "Pistas" : "Capítulos"); e.setPadding(0, dp(24), 0, dp(4)); c.addView(e);

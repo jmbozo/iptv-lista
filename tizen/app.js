@@ -9,7 +9,7 @@
     inicio: 'M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z', vivo: 'M21,6h-7.6l3.3-3.3L16,2l-4,4L8,2l-0.7,0.7L10.6,6H3C1.9,6 1,6.9 1,8v12c0,1.1 0.9,2 2,2h18c1.1,0 2-0.9 2-2V8C23,6.9 22.1,6 21,6zM21,20H3V8h18V20z',
     pelis: 'M18,4l2,4h-3l-2-4h-2l2,4h-3l-2-4H8l2,4H7L5,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V4z', series: 'M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4zM20,2H8C6.9,2 6,2.9 6,4v12c0,1.1 0.9,2 2,2h12c1.1,0 2-0.9 2-2V4C22,2.9 21.1,2 20,2zM12,14.5v-9l6,4.5z',
     podcasts: 'M14,12c0,0.7-0.4,1.4-1,1.7V22h-2v-8.3c-0.6-0.3-1-1-1-1.7 0-1.1 0.9-2 2-2S14,10.9 14,12zM12,6c-3.3,0-6,2.7-6,6 0,1.7 0.8,3.3 1.9,4.4l1.4-1.4C8.5,14.3 8,13.2 8,12c0-2.2 1.8-4 4-4s4,1.8 4,4c0,1.2-0.5,2.3-1.4,3l1.4,1.4C17.3,15.3 18,13.7 18,12 18,8.7 15.3,6 12,6zM12,2C6.5,2 2,6.5 2,12c0,2.9 1.2,5.4 3.1,7.2l1.4-1.4C5,16.4 4,14.3 4,12c0-4.4 3.6-8 8-8s8,3.6 8,8c0,2.3-1,4.4-2.5,5.8l1.4,1.4C20.8,17.4 22,14.9 22,12 22,6.5 17.5,2 12,2z', ade: 'M12,5V1l5,5-5,5V7c-3.3,0-6,2.7-6,6s2.7,6 6,6 6-2.7 6-6h2c0,4.4-3.6,8-8,8s-8-3.6-8-8S7.6,5 12,5z',
-    lista: 'M17,3H7C5.9,3 5,3.9 5,5v16l7-3 7,3V5C19,3.9 18.1,3 17,3z', play: 'M8,5v14l11-7z', pausa: 'M6,19h4V5H6zM14,5v14h4V5z', mas: 'M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6z', listo: 'M9,16.2L4.8,12l-1.4,1.4L9,19 21,7l-1.4-1.4z',
+    fuente: 'M7,7h10v3l4-4-4-4v3H5v6h2zM17,17H7v-3l-4,4 4,4v-3h12v-6h-2z', lista: 'M17,3H7C5.9,3 5,3.9 5,5v16l7-3 7,3V5C19,3.9 18.1,3 17,3z', play: 'M8,5v14l11-7z', pausa: 'M6,19h4V5H6zM14,5v14h4V5z', mas: 'M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6z', listo: 'M9,16.2L4.8,12l-1.4,1.4L9,19 21,7l-1.4-1.4z',
     otra: 'M12,5V1L7,6l5,5V7c3.3,0 6,2.7 6,6s-2.7,6-6,6-6-2.7-6-6H4c0,4.4 3.6,8 8,8s8-3.6 8-8S16.4,5 12,5z', opc: 'M3,17v2h6v-2zM3,5v2h10V5zM13,21v-2h8v-2h-8v-2h-2v6zM7,9v2H3v2h4v2h2V9zM21,13v-2H11v2zM15,9h2V7h4V5h-4V3h-2z', sig: 'M6,18l8.5-6L6,6zM16,6v12h2V6z', luna: 'M12,3a9,9 0 1 0 9,9c0-0.46-0.04-0.92-0.1-1.36a5.4,5.4 0 1 1-7.54-7.54C12.92,3.04 12.46,3 12,3z'
   }
   const ico = (n, z) => '<svg class="svg" width="' + (z || 44) + '" height="' + (z || 44) + '" viewBox="0 0 24 24"><path d="' + TRAZOS[n] + '"/></svg>'
@@ -75,7 +75,8 @@
       (modo === 'nombre' ? '<div class="nom">' + esc(n) + '</div><div class="sub">' + (D.anio(c) || (v ? (c.sn ? 'Serie' : 'Película') : esc(c.p))) + '</div>' : modo === 'avance' ? '<div class="sub">' + esc(D.falta(c)) + '</div>' : modo === 'novedad' ? '<div class="sub">' + esc(c.nov) + '</div>' : '') + '</div>'
   }
   const datos = (c, l) => '<div class="dat">' + (c.ca ? '<em>★ ' + D.nota(c) + '</em>' : '') + esc(l.filter(Boolean).join(', ')) + '</div>'
-  const boton = (t, i, pri) => '<div class="it bt' + (pri ? ' pri' : '') + '">' + ico(i) + t + '</div>'
+  /** Solo el principal (o lo que sin texto no se entiende) lleva su nombre a la vista; el resto es un icono y muestra su nombre debajo al enfocarlo. */
+  const boton = (t, i, pri, con) => '<div class="it bt' + (pri ? ' pri' : con ? '' : ' solo') + '">' + ico(i, pri || con ? 34 : 38) + (pri || con ? t : '<span>' + t + '</span>') + '</div>'
   const portada = c => { const f = D.fondo(c), l = D.conImg(c.l) ? c.l : ''; return (f ? '' : '<div class="port propio"></div>') + '<div class="port' + (f ? '' : ' cartel') + '" style="background-image:url(\'' + esc((f || l).replace(/'/g, '%27')) + '\')"></div>' }
   const ANCHO_PUESTO = [0, 90, 122, 122, 128, 122, 126, 118, 126, 126, 222]
 
@@ -321,13 +322,13 @@
     // controles
     function botones() {
       const l = []; if (!vivo()) l.push([Motor.pausado() ? 'Seguir' : 'Pausa', Motor.pausado() ? 'play' : 'pausa', pausa]); if (sigCap()) l.push([D.suelto(c) ? 'Siguiente' : 'Siguiente capítulo', 'sig', () => { guardar(); poner(sigCap()) }])
-      if (audio()) { const x = [dice = cuando(), 'luna', () => hoja('Apagar en', ['No apagar', '15 minutos', '30 minutos', '45 minutos', '1 hora'], MIN.indexOf(elegido), j => apagar(MIN[j]))]; if (noche()) l.splice(1, 0, x); else l.push(x) }
-      if (sinFin()) { /* un sonido no se adelanta */ } else if (audio()) l.unshift(l.shift(), ['15 s', 'otra', () => saltar(-15)], ['30 s', 'ade', () => saltar(30)]); else l.push(['Audio y subtítulos', 'opc', pistas]); if (fuentes.length > 1) l.push(['Fuente ' + (fi + 1) + ' de ' + fuentes.length, 'otra', elegirFuente]); l.push(['Mi lista', D.esFav(c) ? 'listo' : 'mas', () => { guardarEnLista(c); pintar() }]); return l
+      if (audio()) { const x = [dice = cuando(), 'luna', () => hoja('Apagar en', ['No apagar', '15 minutos', '30 minutos', '45 minutos', '1 hora'], MIN.indexOf(elegido), j => apagar(MIN[j])), true]; if (noche()) l.splice(1, 0, x); else l.push(x) }
+      if (sinFin()) { /* un sonido no se adelanta */ } else if (audio()) l.unshift(l.shift(), ['15 s', 'otra', () => saltar(-15), true], ['30 s', 'ade', () => saltar(30), true]); else l.push(['Audio y subtítulos', 'opc', pistas]); if (fuentes.length > 1) l.push(['Fuente ' + (fi + 1) + ' de ' + fuentes.length, 'fuente', elegirFuente]); l.push(['Mi lista', D.esFav(c) ? 'listo' : 'mas', () => { guardarEnLista(c); pintar() }]); return l
     }
     function pintar() {
       bs = botones(); bj = Math.min(bj, bs.length - 1); const g = vivo() ? D.ahora(c) : null, s = vivo() ? D.despues(c, 1)[0] : null, al = Motor.alto(), q = al ? al + 'p' : ''
       const d = audio() ? sinFin() ? ['Se repite sin fin'] : [c.pod.t, D.fecha(c.d)] : vivo() ? [g ? g.t : 'En vivo', g ? D.hora(g.ini) + ' a ' + D.hora(g.fin) : c.p, s ? 'después, ' + s[2] : ''] : [c.sn ? 'Temporada ' + (c.st || 1) + ', capítulo ' + (c.se || 0) : D.anio(c), c.sn ? '' : D.genero(c), q]
-      $('ctl').innerHTML = '<h1>' + esc(D.nombre(c)) + '</h1><div class="dat">' + esc(d.filter(Boolean).join(', ')) + '</div><div id="barra"' + (sinFin() ? ' style="display:none"' : '') + '><i></i>' + (vivo() ? '' : '<b></b>') + '</div><div id="tiempos"' + (sinFin() ? ' style="display:none"' : '') + '><span></span><span></span></div><div class="bts" style="margin-top:24px">' + bs.map(b => boton(b[0], b[1])).join('') + '</div>'
+      $('ctl').innerHTML = '<h1>' + esc(D.nombre(c)) + '</h1><div class="dat">' + esc(d.filter(Boolean).join(', ')) + '</div><div id="barra"' + (sinFin() ? ' style="display:none"' : '') + '><i></i>' + (vivo() ? '' : '<b></b>') + '</div><div id="tiempos"' + (sinFin() ? ' style="display:none"' : '') + '><span></span><span></span></div><div class="bts" style="margin-top:24px">' + bs.map(b => boton(b[0], b[1], false, b[3])).join('') + '</div>'
       reloj(); enfocar()
     }
     function reloj() {
@@ -435,7 +436,7 @@
   let sinRed = false, tSync
   function sincronizar() {
     clearTimeout(tSync)
-    D.sincronizar().then(cambio => { sinRed = false; D.enviar(); if (cambio && vistas.length === 1 && !enCat && seccion !== 'buscar') mostrar(seccion, (pila && (lugares[seccion] = lugar()), false)); return D.cargarGuia() }).catch(() => { if (!D.hay()) { sinRed = true; mostrar(seccion) } }).then(() => { tSync = setTimeout(sincronizar, (D.hay() ? D.cadaMin() : 1) * 6e4) })
+    D.sincronizar().then(cambio => { sinRed = false; D.reportarAbre(); D.enviar(); if (cambio && vistas.length === 1 && !enCat && seccion !== 'buscar') mostrar(seccion, (pila && (lugares[seccion] = lugar()), false)); return D.cargarGuia() }).catch(() => { if (!D.hay()) { sinRed = true; mostrar(seccion) } }).then(() => { tSync = setTimeout(sincronizar, (D.hay() ? D.cadaMin() : 1) * 6e4) })
   }
-  pintarRiel(); D.cargarLocal().then(() => { mostrar('inicio'); sincronizar() })
+  pintarRiel(); D.cargarLocal().then(() => { mostrar('inicio'); if (window.Arranque) window.Arranque.listo(); D.reportarAbre(); sincronizar() })
 })()

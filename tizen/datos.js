@@ -6,7 +6,7 @@ var D = (function () {
   let novs = [], items = [], cats = [], nucleo = null, respaldos = null, guia = { c: {}, p: {} }, series = new Map(), porU = new Map()
 
   // ---- memoria: lo grande en IndexedDB, lo chico en localStorage ----
-  const base = new Promise(ok => { try { const r = indexedDB.open('iptv', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null) } catch (e) { ok(null) } })
+  const base = new Promise(ok => { try { const r = indexedDB.open('iptv', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); setTimeout(() => ok(null), 5000) } catch (e) { ok(null) } }) // si la TV no contesta, se sigue sin memoria
   const leerG = k => base.then(b => new Promise(ok => { if (!b) return ok(null); try { const r = b.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null) } catch (e) { ok(null) } }))
   const ponerG = (k, v) => base.then(b => { if (b) try { b.transaction('kv', 'readwrite').objectStore('kv').put(v, k) } catch (e) { /* sin espacio: se baja de nuevo */ } })
   const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v } catch (e) { return d } }
@@ -187,7 +187,10 @@ var D = (function () {
 
   // ---- reportes al nucleo: solo enlace, evento, hora y mecanismo. Solo aciertos: una falla de AVPlay no debe bajar un canal que en Android si abre. El navegador de pruebas no manda nada ----
   let cola = leer('cola', []), enviando = false
-  function reportar(u, e, ms, c) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay' }; if (ms > 0 && e === 'ok') o.ms = Math.round(ms); cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
+  function reportar(u, e, ms, c) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok' && e !== 'abre') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay', a: 'samsung', v: (window.Arranque || {}).version }; if (ms > 0) o.ms = Math.round(ms); cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
+  let abrio = false
+  /** Una vez por apertura: que version es y cuanto tardo en mostrar el catalogo. */
+  function reportarAbre() { if (abrio || !items.length) return; abrio = true; reportar(items[0].u, 'abre', window.performance ? performance.now() : 1000) }
   function enviar() {
     const url = nucleo && nucleo.reportes && nucleo.reportes.url
     if (enviando || !cola.length || !/^https:/.test(url || '')) return
@@ -195,5 +198,5 @@ var D = (function () {
     x.open('POST', url); x.timeout = 15000; x.setRequestHeader('Content-Type', 'text/plain'); x.onloadend = () => { enviando = false; if (x.status === 200) { cola = cola.slice(n); poner('cola', cola) } }; x.send(JSON.stringify(cola.slice(0, n)))
   }
 
-  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, suelto, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join() + esNoche(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
+  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, suelto, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, reportarAbre, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join() + esNoche(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
 })()

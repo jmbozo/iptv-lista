@@ -2,7 +2,7 @@
 // Arma IPTV-Tizen.wgt (un zip) sin dependencias. Va SIN FIRMA: la TV solo acepta el paquete firmado con el certificado de Samsung de Juan
 // (en Tizen Studio: `tizen package -t wgt -s <perfil>`). Uso: node tizen/empaquetar.cjs [salida]
 const fs = require('fs'), path = require('path'), zlib = require('zlib')
-const ARCHIVOS = ['config.xml', 'index.html', 'app.css', 'datos.js', 'reproductor.js', 'app.js', 'icono.png', 'fondo.webp', 'cartel0.webp', 'cartel1.webp', 'cartel2.webp', 'cartel3.webp']
+const ARCHIVOS = ['config.xml', 'index.html', 'app.css', 'arranque.js', 'datos.js', 'reproductor.js', 'app.js', 'icono.png', 'fondo.webp', 'cartel0.webp', 'cartel1.webp', 'cartel2.webp', 'cartel3.webp']
 
 /** Zip minimo (deflate). Fecha fija para que el mismo codigo de siempre el mismo archivo. */
 function zip(entradas) {

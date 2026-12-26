@@ -6,14 +6,20 @@ const HORA = 3600000
 const EVENTOS = new Set(['ok', 'falla', 'estanca', 'decodifica', 'abre']) // abre: la app mostro su primera pantalla (ms = tiempo de apertura); u = cualquier enlace del catalogo
 
 // Valida un evento recibido de la red: devuelve la linea limpia o null.
+const APP = /^(android|samsung)$/, VER = /^\d{1,3}(\.\d{1,3}){1,3}$/ // que app y que version lo mando (opcional: las viejas no lo dicen)
+const deApp = (o, ev) => { if (APP.test(String(ev.a || '')) && VER.test(String(ev.v || ''))) { o.a = String(ev.a); o.v = String(ev.v) } return o }
 function sanear(ev, ahora) {
   if (!ev || typeof ev !== 'object') return null
+  if (ev.e === 'caida') { // la app se cerro o no pudo abrir: no lleva enlace. El texto es dato ajeno: se limpia, se corta y nunca sale de este PC.
+    const x = String(ev.x || '').replace(/[a-z]+:\/\/\S+/gi, 'URL').replace(/[^\x20-\x7e\u00a1-\u017f]/g, ' ').slice(0, 300), t = Number(ev.t), o = deApp({ t: Number.isFinite(t) && t <= ahora + HORA && t >= ahora - 7 * 24 * HORA ? Math.round(t) : ahora, e: 'caida', x }, ev)
+    return o.a && x.trim() ? o : null
+  }
   const u = String(ev.u || ''), e = String(ev.e || '')
   if (!/^https?:\/\/[^\s]{4,480}$/i.test(u) || !EVENTOS.has(e)) return null
   let t = Number(ev.t)
   if (!Number.isFinite(t) || t > ahora + HORA || t < ahora - 7 * 24 * HORA) t = ahora
   const m = /^(media3|vlc|webview)$/.test(String(ev.m || '')) ? String(ev.m) : undefined // mecanismo de reproduccion usado (opcional)
-  const o = m ? { t: Math.round(t), u, e, m } : { t: Math.round(t), u, e }
+  const o = deApp(m ? { t: Math.round(t), u, e, m } : { t: Math.round(t), u, e }, ev)
   const ms = Number(ev.ms) // tiempo hasta el primer cuadro de video (solo en eventos ok)
   if ((e === 'ok' || e === 'abre') && Number.isFinite(ms) && ms >= 50 && ms <= 120000) o.ms = Math.round(ms)
   if (e === 'abre' && !o.ms) return null
@@ -24,11 +30,15 @@ function sanear(ev, ahora) {
 function parsear(texto, ahora, ventanaH = 72) {
   const mapa = new Map()
   mapa.aperturas = [] // tiempos de apertura de la app (ms)
+  mapa.apps = {} // 'android 3.5' -> { ok, mal, abre, caidas, t }
+  const suma = (ev, k) => { if (!APP.test(ev.a || '') || !VER.test(ev.v || '')) return; const n = ev.a + ' ' + ev.v, q = mapa.apps[n] || (mapa.apps[n] = { ok: 0, mal: 0, abre: 0, caidas: 0, t: 0 }); q[k]++; q.t = Math.max(q.t, ev.t) }
   for (const ln of String(texto || '').split('\n')) {
     if (!ln.trim()) continue
     let ev; try { ev = JSON.parse(ln) } catch { continue }
+    if (ev && ev.e === 'caida' && ev.t > ahora - ventanaH * HORA && ev.t <= ahora + HORA) { suma(ev, 'caidas'); continue }
     if (!ev || !EVENTOS.has(ev.e) || !ev.u || !(ev.t > ahora - ventanaH * HORA) || ev.t > ahora + HORA) continue
-    if (ev.e === 'abre') { if (ev.ms > 0) mapa.aperturas.push(ev.ms); continue }
+    suma(ev, ev.e === 'ok' ? 'ok' : ev.e === 'abre' ? 'abre' : 'mal')
+    if (ev.e === 'abre') { if (ev.ms > 0 && ev.a !== 'samsung') mapa.aperturas.push(ev.ms); continue }
     const r = mapa.get(ev.u) || { ok: 0, mal: 0, t: 0 }
     if (ev.e === 'ok') { r.ok++; if (ev.ms > 0) (r.ms = r.ms || []).push(ev.ms) } else r.mal++
     r.t = Math.max(r.t, ev.t)
@@ -77,7 +87,7 @@ function aplicar(items, mapa) {
   const exito = reproducciones ? Math.round(100 * Object.values(mecanismos).reduce((s, q) => s + q.ok, 0) / reproducciones) : null
   const ap = (mapa.aperturas || []).slice().sort((a, b) => a - b)
   const pa = p => ap.length ? ap[Math.min(ap.length - 1, Math.floor(p * ap.length))] : null
-  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos, primerCuadroP50: pct(0.5), primerCuadroP95: pct(0.95), exitoPct: exito, aperturaP50: pa(0.5), aperturaP95: pa(0.95), aperturas: ap.length }
+  return { eventos, enlaces: mapa.size, conocidos, fallando, aprendidos, mecanismos, primerCuadroP50: pct(0.5), primerCuadroP95: pct(0.95), exitoPct: exito, aperturaP50: pa(0.5), aperturaP95: pa(0.95), aperturas: ap.length, versiones: mapa.apps || {} }
 }
 
 // Descarta lo viejo (para que el archivo no crezca sin fin). Devuelve el texto nuevo.

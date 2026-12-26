@@ -50,11 +50,15 @@ function metricas(r, c) {
   }
 }
 
+// Que versiones de las apps estan en uso (72 h) y cuantas veces se cayeron.
+const versiones = a => Object.entries(a && a.versiones || {}).sort((x, y) => y[1].t - x[1].t)
+const caidasDe = a => versiones(a).reduce((s, x) => s + x[1].caidas, 0)
+const versionesDe = a => versiones(a).slice(0, 4).map(x => '; ' + x[0] + (x[1].caidas ? ' (' + x[1].caidas + (x[1].caidas === 1 ? ' caída)' : ' caídas)') : '')).join('')
 // Ultima version publicada de la app (app-version.json, lo escribe android-claude/publicar.cjs). Si algo no calza, las apps no reciben aviso.
 function version(texto) {
   try {
-    const a = JSON.parse(texto).android
-    if (a.codigo > 0 && a.nombre && /^https:\/\/github\.com\/jmbozo\/iptv-lista\/releases\/download\/[^/]+\/Orbita\.apk$/.test(a.url) && /^[0-9a-f]{64}$/.test(a.sha256)) return { android: a }
+    const v = JSON.parse(texto), a = v.android, s = v.samsung // la de Samsung la baja sola la TV (tizen/arranque.js)
+    if (a.codigo > 0 && a.nombre && /^https:\/\/github\.com\/jmbozo\/iptv-lista\/releases\/download\/[^/]+\/Orbita\.apk$/.test(a.url) && /^[0-9a-f]{64}$/.test(a.sha256)) return Object.assign({ android: a }, s && s.codigo > 0 && s.nombre && /^[0-9a-f]{64}$/.test(s.sha256) ? { samsung: s } : {})
   } catch {}
   return null
 }
@@ -71,7 +75,7 @@ function armar({ informe, corto, respaldos, ahora }) {
     { id: 'sincronizacion', nombre: 'Sincronización', estado: 'ok', dato: 'catálogo corto ' + Math.round(Buffer.byteLength(sCorto) / 1024) + ' KB, respaldos ' + Math.round(Buffer.byteLength(sResp) / 1024) + ' KB' },
     { id: 'reproduccion', nombre: 'Reproducción', estado: c.sinIdr ? 'aviso' : 'ok', dato: (c.sinIdr || 0) + ' canales sin cuadros IDR (solo Media3/VLC)' },
     { id: 'diagnostico', nombre: 'Diagnóstico', estado: (r.fases ? 'ok' : 'aviso'), dato: r.fases ? 'ronda ' + dur + ' s medida por fases' : 'esperando la primera medición por fases' },
-    { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' : 'esperando reportes de las apps' },
+    { id: 'retroalimentacion', nombre: 'Retroalimentación', estado: caidasDe(r.apps) ? 'aviso' : (r.apps && r.apps.eventos) ? (r.apps.fallando ? 'aviso' : 'ok') : 'espera', dato: (r.apps && r.apps.eventos) ? r.apps.eventos + ' eventos de las apps, ' + r.apps.fallando + ' enlaces con fallos reales' + versionesDe(r.apps) : 'esperando reportes de las apps' + versionesDe(r.apps) },
     { id: 'buscador', nombre: 'Buscador de fuentes', estado: (r.candidatos || r.fuentes) ? 'ok' : 'aviso', dato: (r.candidatos || 0) + ' candidatos, ' + (r.nuevos || 0) + ' nuevos en la ronda' + limitesDato(r.limites) + (r.buscaRespaldos && r.buscaRespaldos.cobertura != null ? '; respaldos: cobertura ' + r.buscaRespaldos.cobertura + ' % (meta 80), ' + (r.buscaRespaldos.omitido ? 'en espera' : (r.buscaRespaldos.consultas || 0) + ' consultas, ' + (r.buscaRespaldos.nuevos || 0) + ' nuevos') + ', ritmo ' + r.buscaRespaldos.n + ' cada ' + r.buscaRespaldos.cadaMin + ' min' : '') },
     { id: 'anios', nombre: 'Años de películas', estado: r.anios ? (r.anios.pendientes > 0 ? 'trabajando' : 'ok') : 'espera', dato: r.anios ? r.anios.hallados + ' años hallados en la ronda, ' + r.anios.aplicados + ' aplicados, ' + (r.anios.corregidos || 0) + ' corregidos, ' + r.anios.pendientes + ' por buscar' : 'esperando la primera ronda con el motor' },
     { id: 'titulos', nombre: 'Títulos legibles', estado: 'ok', dato: (corto.tl || 0) + ' de ' + corto.n + ' títulos limpiados (extensión, etiquetas, calidad, año repetido)' },

@@ -696,6 +696,17 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     const win = { webapis: { avplay: { getState: () => 'NONE' } }, tizen: { tvaudiocontrol: { setVolume: x => v.push(x), getVolume: () => 10 } } }
     let m = null; try { m = new Function('window', 'document', 'localStorage', fz.readFileSync('./tizen/reproductor.js', 'utf8') + '; return Motor')(win, { getElementById: falso }, { getItem: () => '14', setItem() {}, removeItem() {} }) } catch (e) { console.log(e.message) }
     ok(m && m.nativo === true && v.join() === '14', 'tizen: el reproductor arranca en una TV real y repone el volumen') }
+  // Actualizacion sola: lo publicado coincide con el codigo y la huella que calcula la TV es la misma que la de Node.
+  { const P = require('./tizen/publicar.cjs').armar(), av = JSON.parse(fz.readFileSync('./app-version.json', 'utf8')).samsung, doc = { write() {}, addEventListener() {}, documentElement: { classList: { contains: () => false } } }
+    const A = new Function('window', 'document', 'localStorage', 'setTimeout', fz.readFileSync('./tizen/arranque.js', 'utf8') + '; return Arranque')({ addEventListener() {} }, doc, { getItem: () => null, setItem() {}, removeItem() {} }, () => 0)
+    ok(A.firmaDe(P.p) === P.sha256 && A.version === P.p.nombre, 'tizen: la huella y la version de la actualizacion coinciden')
+    const pub = av && JSON.parse(fz.readFileSync('./tizen/paquete-' + av.codigo + '.json', 'utf8')); ok(pub && pub.codigo === av.codigo && A.firmaDe(pub) === av.sha256 && av.codigo <= P.p.codigo, 'tizen: el paquete publicado esta completo y con su huella')
+    ok(av.codigo < P.p.codigo || av.sha256 === P.sha256, 'tizen: codigo cambiado sin publicar version nueva (subir version y correr tizen/publicar.cjs)') }
+  { const Q = require('./retro.cjs'), hoy = Date.now(), c = Q.sanear({ e: 'caida', a: 'samsung', v: '1.4.0', t: hoy, x: 'TypeError https://a.b/c?k=1 \u0007<b>' + 'z'.repeat(500) }, hoy)
+    ok(c && c.x.length <= 300 && !/https?:|\u0007/.test(c.x) && c.a === 'samsung' && !c.u && Q.sanear({ e: 'caida', a: 'otra', v: '1.0', x: 'x' }, hoy) === null, 'reportes: la caida se limpia y exige app y version')
+    const b = Q.sanear({ u: 'http://a.b/c', e: 'ok', t: hoy, a: 'android', v: '3.5' }, hoy), vieja = Q.sanear({ u: 'http://a.b/c', e: 'ok', t: hoy }, hoy)
+    ok(b.a === 'android' && b.v === '3.5' && vieja && !('a' in vieja), 'reportes: llevan app y version, y las apps viejas siguen valiendo')
+    const m = Q.parsear([c, b, vieja].map(x => JSON.stringify(x)).join('\n'), hoy); ok(m.size === 1 && m.apps['samsung 1.4.0'].caidas === 1 && m.apps['android 3.5'].ok === 1, 'reportes: cuenta caidas y uso por version') }
   ok(!/\?\.[a-z(\[]|\?\?|\basync\b|\bawait\b|\.flat\(|padStart|matchAll|catch \{|(?:\{|,|\() ?\.\.\./.test(js), 'tizen: sin sintaxis nueva para TV antiguas')
 }
 { // buscador de peliculas: identidad, idioma y solo obras libres
