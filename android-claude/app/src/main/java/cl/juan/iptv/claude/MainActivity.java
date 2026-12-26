@@ -127,6 +127,7 @@ public class MainActivity extends Activity {
         titulo.setGravity(Gravity.CENTER_VERTICAL); titulo.setMinHeight(dp(44)); titulo.setCompoundDrawablePadding(dp(12));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(W, W);
         cab.addView(titulo, tp);
+        if (!ancho) { version = Ui.texto(this, Orbita.version(this), Ui.MINI, Ui.SUAVE, false); version.setPadding(dp(8), dp(4), 0, 0); cab.addView(version); }
         cab.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         if (!ancho) for (final int s : new int[]{FAVS, BUSCAR}) {
             ImageView i = new ImageView(this); i.setImageDrawable(Ui.icono(this, ICONOS[s], Ui.TEXTO, 24)); i.setScaleType(ImageView.ScaleType.CENTER);
@@ -135,6 +136,8 @@ public class MainActivity extends Activity {
         }
         en.addView(cab, new FrameLayout.LayoutParams(M, dp(CAB)));
     }
+
+    private TextView version; // celular: junto al nombre; TV: abajo en la esquina del menu
 
     private void armarColumna() {
         buscar = Ui.buscador(this);
@@ -177,7 +180,8 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(M, dp(48)); lp.bottomMargin = dp(8); menu.addView(t, lp);
             } else { t.setGravity(Gravity.CENTER); t.setPadding(0, dp(8), 0, 0); t.setCompoundDrawablePadding(dp(4)); menu.addView(t, new LinearLayout.LayoutParams(0, M, 1)); }
         }
-        if (ancho) { menu.setOrientation(LinearLayout.VERTICAL); menu.setGravity(Gravity.CENTER_VERTICAL); menu.setPadding(dp(12), 0, dp(12), 0); raiz.addView(menu, new FrameLayout.LayoutParams(dp(RIEL), M)); return; }
+        if (ancho) { menu.setOrientation(LinearLayout.VERTICAL); menu.setGravity(Gravity.CENTER_VERTICAL); menu.setPadding(dp(12), 0, dp(12), 0); raiz.addView(menu, new FrameLayout.LayoutParams(dp(RIEL), M));
+            version = Ui.texto(this, Orbita.version(this), Ui.MINI, Ui.SUAVE, false); version.setGravity(Gravity.CENTER); FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(dp(RIEL), W, Gravity.BOTTOM | Gravity.START); vp.bottomMargin = dp(16); raiz.addView(version, vp); return; }
         menu.setBackgroundColor(Ui.FONDO); raiz.addView(menu, new FrameLayout.LayoutParams(M, dp(60), Gravity.BOTTOM));
         View l = new View(this); l.setBackgroundColor(Ui.PANEL); FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(M, dp(1), Gravity.BOTTOM); lp.bottomMargin = dp(60); raiz.addView(l, lp);
     }
@@ -217,6 +221,7 @@ public class MainActivity extends Activity {
             else if (raiz) { d = getResources().getDrawable(R.drawable.logo, null); d.setBounds(0, 0, dp(42), dp(28)); }
             titulo.setTag(marca); titulo.setCompoundDrawablePadding(dp(raiz ? 8 : 12)); titulo.setCompoundDrawables(d, null, null, null);
         }
+        if (!ancho && version != null) version.setVisibility(raiz ? View.VISIBLE : View.GONE);
         titulo.setOnClickListener(volver ? v -> onBackPressed() : null); titulo.setClickable(volver); titulo.setFocusable(volver);
         titulo.setBackground(volver && ancho ? Ui.tocable(this, 0, Ui.RADIO) : null);
         int alfa = conPortada() ? Math.min(255, lista.computeVerticalScrollOffset() * 255 / dp(240)) : 255;

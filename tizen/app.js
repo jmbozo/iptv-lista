@@ -474,5 +474,6 @@
     clearTimeout(tSync)
     D.sincronizar().then(cambio => { sinRed = false; D.reportarAbre(); D.enviar(); if (cambio && vistas.length === 1 && !enCat && seccion !== 'buscar') mostrar(seccion, (pila && (lugares[seccion] = lugar()), false)); return D.cargarGuia() }).catch(() => { if (!D.hay()) { sinRed = true; mostrar(seccion) } }).then(() => { tSync = setTimeout(sincronizar, (D.hay() ? D.cadaMin() : 1) * 6e4) })
   }
+  if (window.Arranque) $('riel').setAttribute('data-v', window.Arranque.version) // que version esta abierta, abajo en la esquina
   pintarRiel(); D.cargarLocal().then(() => { mostrar('inicio'); if (window.Arranque) window.Arranque.listo(); D.reportarAbre(); sincronizar() })
 })()
