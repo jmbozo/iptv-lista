@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
     /** Nombre de la app (o volver y el nombre de la vista) y la lupa. En Inicio va sobre la portada y se oscurece al bajar. */
     private void armarCabecera(FrameLayout en) {
         cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL); cab.setPadding(dp(Ui.MARGEN), 0, dp(4), 0);
-        titulo = Ui.linea(Ui.texto(this, "IPTV", Ui.TITULO, Ui.ACENTO, true));
+        titulo = Ui.linea(Ui.texto(this, "Órbita", Ui.TITULO, Ui.TEXTO, true));
         titulo.setGravity(Gravity.CENTER_VERTICAL); titulo.setMinHeight(dp(44)); titulo.setCompoundDrawablePadding(dp(12));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(W, W);
         cab.addView(titulo, tp);
@@ -201,10 +201,15 @@ public class MainActivity extends Activity {
         cab.setVisibility(ver ? View.VISIBLE : View.GONE);
         columna.setPadding(0, ver && !conPortada() ? dp(CAB) : 0, 0, 0);
         boolean volver = !raiz && seccion != FAVS;
-        String t = raiz ? "IPTV" : vistaTodo != null && (ancho || seccion == INICIO) ? vistaTodo : MENU[seccion]; // con las fichas a la vista, ellas dicen la categoria
+        String t = raiz ? "Órbita" : vistaTodo != null && (ancho || seccion == INICIO) ? vistaTodo : MENU[seccion]; // con las fichas a la vista, ellas dicen la categoria
         if (!t.contentEquals(titulo.getText())) titulo.setText(t);
-        titulo.setTextColor(raiz ? Ui.ACENTO : Ui.TEXTO);
-        if ((titulo.getCompoundDrawables()[0] != null) != volver) titulo.setCompoundDrawables(volver ? Ui.icono(this, R.drawable.ic_volver, Ui.TEXTO, 24) : null, null, null, null);
+        Integer marca = raiz ? R.drawable.logo : volver ? R.drawable.ic_volver : 0;
+        if (!marca.equals(titulo.getTag())) {
+            android.graphics.drawable.Drawable d = null;
+            if (volver) d = Ui.icono(this, R.drawable.ic_volver, Ui.TEXTO, 24);
+            else if (raiz) { d = getResources().getDrawable(R.drawable.logo, null); d.setBounds(0, 0, dp(42), dp(28)); }
+            titulo.setTag(marca); titulo.setCompoundDrawablePadding(dp(raiz ? 8 : 12)); titulo.setCompoundDrawables(d, null, null, null);
+        }
         titulo.setOnClickListener(volver ? v -> onBackPressed() : null); titulo.setClickable(volver); titulo.setFocusable(volver);
         titulo.setBackground(volver && ancho ? Ui.tocable(this, 0, Ui.RADIO) : null);
         int alfa = conPortada() ? Math.min(255, lista.computeVerticalScrollOffset() * 255 / dp(240)) : 255;

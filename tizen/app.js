@@ -171,7 +171,7 @@
     atras() { if (enCat) { mostrar(seccion, false); return } if (enRiel) { if (seccion === 'inicio') salir(); else { mostrar('inicio'); alRiel(false) } return } if (seccion !== 'inicio') { alRiel(true); return } if (pila && pila.donde() > 0) { lugares.inicio = null; mostrar('inicio', false); return } alRiel(true) },
     volver() { if (firma !== D.firma() && seccion !== 'buscar' && !enCat) mostrar(seccion, (lugares[seccion] = lugar(), false)); else if (seccion === 'buscar') Busca.enfocar(); else pila.enfocar() }
   }
-  function salir() { hoja('¿Salir de IPTV?', ['Seguir viendo', 'Salir'], -1, j => { if (j === 1) try { window.tizen.application.getCurrentApplication().exit() } catch (e) { aviso('En la TV, aquí se cierra la app') } }) }
+  function salir() { hoja('¿Salir de Órbita?', ['Seguir viendo', 'Salir'], -1, j => { if (j === 1) try { window.tizen.application.getCurrentApplication().exit() } catch (e) { aviso('En la TV, aquí se cierra la app') } }) }
 
   // ---- busqueda: teclado propio a la izquierda, resultados a la derecha ----
   const Busca = (function () {
