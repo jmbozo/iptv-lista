@@ -78,7 +78,10 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
     private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); };
-    private final Runnable marcarEstancado = () -> { if (idx < fuentes.size()) reporte.add(fuentes.get(idx), "estanca", "media3"); siguienteFuente(); };
+    private final Espera espera = new Espera();
+    private final Runnable avisarLento = () -> { if (barraEst != null && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) barraEst.setText(Espera.LENTO); };
+    private void vigilar() { ui.removeCallbacks(this.marcarEstancado); ui.postDelayed(this.marcarEstancado, actual != null && esVod(actual) ? Espera.limite(idx + 1 < fuentes.size()) : 12_000); }
+    private final Runnable marcarEstancado = () -> { if (actual != null && esVod(actual) && espera.avanza(jugador)) { vigilar(); return; } if (idx < fuentes.size()) reporte.add(fuentes.get(idx), "estanca", "media3"); siguienteFuente(); };
     private final Runnable guardar = new Runnable() { @Override public void run() {
         if (jugador != null && actual != null) { guardarAhora(); ui.postDelayed(this, 10_000); }
     } };
@@ -158,8 +161,8 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             @Override public void onTracksChanged(androidx.media3.common.Tracks t) { if (!pistasListas && !t.getGroups().isEmpty()) { pistasListas = true; Pistas.auto(jugador, local, t); } }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize v) { estadoFuente(); }
             @Override public void onPlaybackStateChanged(int estado) {
-                ui.removeCallbacks(marcarEstancado);
-                if (estado == Player.STATE_BUFFERING) ui.postDelayed(marcarEstancado, 12_000);
+                ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(avisarLento);
+                if (estado == Player.STATE_BUFFERING) { espera.parte(jugador); vigilar(); if (actual != null && esVod(actual)) ui.postDelayed(avisarLento, Espera.AVISO_MS); }
                 if (estado == Player.STATE_ENDED && actual != null && !esVod(actual)) { siguienteFuente(); return; } // un canal en vivo no termina: se corto
                 if (estado == Player.STATE_ENDED && actual != null) { local.terminado(actual.i); siguienteCapitulo(); return; }
                 if (estado == Player.STATE_READY) {
@@ -574,7 +577,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory().setUserAgent("IPTV-Claude/1.5").setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(10000).setReadTimeoutMs(15000);
             int flags = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS;
             ms = new HlsMediaSource.Factory(http).setExtractorFactory(new DefaultHlsExtractorFactory(flags, false)).createMediaSource(item);
-        } else ms = new DefaultMediaSourceFactory(this).createMediaSource(item);
+        } else ms = Espera.fuente(this).createMediaSource(item);
         inicioMs = android.os.SystemClock.elapsedRealtime(); primerCuadroMs = 0;
         jugador.setMediaSource(ms); jugador.prepare(); jugador.setPlayWhenReady(true);
     }
@@ -587,6 +590,10 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
             final int seg = new int[]{4, 8, 15, 30, 60}[vueltas++];
             idx = 0; jugador.stop(); barraEst.setText("Sin señal. Reintento en " + seg + " s");
             ui.removeCallbacks(reintento); ui.postDelayed(reintento, seg * 1000L);
+        }
+        else if (!remoto && actual != null && esVod(actual) && vueltas < Espera.VUELTAS) { // se corto la carga: vuelve donde iba
+            vueltas++; idx = 0; retomado = false; jugador.stop(); barraEst.setText("Se cortó la carga. Lo intento de nuevo…");
+            ui.removeCallbacks(reintento); ui.postDelayed(reintento, 3000);
         }
         else { jugador.stop(); if (barraEst != null && !remoto) barraEst.setText("Sin señal"); Toast.makeText(this, remoto ? "El Chromecast no pudo reproducir este título" : "Este título no responde ahora. Prueba otro.", Toast.LENGTH_LONG).show(); }
     }

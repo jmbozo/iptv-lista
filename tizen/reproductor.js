@@ -27,7 +27,7 @@ var Motor = (function () {
         av.open(url)
         probar(() => av.setStreamingProperty('USER_AGENT', 'IPTV-Claude/1.5'))
         av.setListener({
-          onbufferingstart: vigente(() => cb.carga(true)), onbufferingprogress: nada, onbufferingcomplete: vigente(() => cb.carga(false)),
+          onbufferingstart: vigente(() => cb.carga(true)), onbufferingprogress: vigente(p => { if (cb.avanza) cb.avanza(+p || 0) }), onbufferingcomplete: vigente(() => cb.carga(false)),
           oncurrentplaytime: vigente(t => { ahora = t; cb.tiempo(t) }), onstreamcompleted: vigente(() => cb.fin()), onerror: vigente(e => cb.falla(String(e))), onevent: nada, ondrmevent: nada,
           onsubtitlechange: vigente((d, t) => cb.subtitulo(t, +d || 0))
         })

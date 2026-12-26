@@ -280,7 +280,9 @@
 
   function reproducir(c, lista, inicio) { Rep.abrir(c, lista, inicio) }
   const Rep = (function () {
-    let c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
+    // Una pelicula pesada o de un servidor lento puede tardar: se le da mas tiempo que a un canal, y solo se abandona si deja de avanzar.
+    const VOD_ESPERA = 60, VOD_OTRA = 30, VOD_AVISO = 8, VOD_VUELTAS = 2
+    let agotado = false, lleva = 0, tLento, c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
     const vivo = () => !D.vod(c), h = s => { s = Math.max(0, Math.floor(s / 1000)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + D.dos(m % 60) : m) + ':' + D.dos(s % 60) }
     const cap = () => c.sn ? D.episodios(c.sn) : [], audio = () => D.cap(c), sigCap = () => { if (audio()) return D.sigueCap(c); const l = cap(), k = l.indexOf(c); return k >= 0 ? l[k + 1] : null }
     const decir = (t, ms) => { msj.textContent = t; msj.classList.toggle('oculta', !t); clearTimeout(decir.t); if (t && ms) decir.t = setTimeout(() => msj.classList.add('oculta'), ms) }
@@ -296,7 +298,7 @@
     function velar() { clearTimeout(tVela); if (c && noche()) tVela = setTimeout(() => { if (vistas[vistas.length - 1] !== V) velar(); else if (c) $('negro').className = 'on' }, 20000) }
     function aclarar() { velar(); const n = $('negro'); if (!n || n.className !== 'on') return false; n.className = ''; return true }
     const gira = si => $('gira').classList.toggle('oculta', !si)
-    function parar() { [tOcultar, tEstanca, tOk, tReint, tSalto, tSub].forEach(clearTimeout); clearInterval(tGuardar); destino = null }
+    function parar() { [tOcultar, tEstanca, tOk, tReint, tSalto, tSub, tLento].forEach(clearTimeout); agotado = false; clearInterval(tGuardar); destino = null }
     function guardar() { if (!vivo() && empezo && Motor.dur() > 0) D.guardar(c, Motor.pos(), Motor.dur()) }
     const proteger = si => { try { const a = window.webapis.appcommon; a.setScreenSaver(si ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON) } catch (e) { /* navegador */ } }
 
@@ -307,22 +309,29 @@
       tGuardar = setInterval(guardar, 10000)
     }
     function soloApp() { gira(false); decir('Este título no abre desde un navegador. Necesita la app instalada en la TV.') }
-    function vigilar() { clearTimeout(tEstanca); tEstanca = setTimeout(() => otraFuente(), (D.reglas().estancado + (empezo ? 0 : 15)) * 1000) } // AVPlay a veces se queda cargando sin avisar
+    function vigilar() { clearTimeout(tEstanca); tEstanca = setTimeout(() => otraFuente(), (vivo() ? D.reglas().estancado + (empezo ? 0 : 15) : fi + 1 < fuentes.length ? VOD_OTRA : VOD_ESPERA) * 1000) } // AVPlay a veces se queda cargando sin avisar
+    /** Mientras no hay imagen se ve la portada, no una pantalla negra. */
+    function tapar(si) { const e = $('tapa'); if (!e) return; if (!si || audio()) { e.className = 'oculta'; return } if (e.className) { e.innerHTML = D.vod(c) ? portada(c) : '<div class="port propio"></div>'; e.className = '' } }
+    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => decir('Está tardando: el archivo es pesado o el servidor va lento. Sigue cargando…'), VOD_AVISO * 1000) }
+    function yaCarga() { clearTimeout(tLento); clearTimeout(tEstanca); if (!vivo()) decir('') }
     function cargarFuente(pos) {
-      empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
+      agotado = false; lleva = 0; tapar(true); avisarLento(); empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
       Motor.abrir(u, pos, {
-        listo() { if (dormido) Motor.pausa() /* se apago justo mientras cargaba */; empezo = true; gira(false); clearTimeout(tEstanca); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c) }, 30000); setTimeout(pistasEs, 1500); if (visible) pintar() },
-        carga(si) { gira(si); if (si) vigilar(); else clearTimeout(tEstanca) }, tiempo() { if (visible && destino === null) reloj() },
+        listo() { if (dormido) Motor.pausa() /* se apago justo mientras cargaba */; empezo = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c) }, 30000); setTimeout(pistasEs, 1500); if (visible) pintar() },
+        carga(si) { gira(si); lleva = 0; if (si) { vigilar(); avisarLento() } else if (empezo) yaCarga() },
+        avanza(p) { if (!vivo() && p > lleva) { lleva = p; vigilar() } }, tiempo() { if (visible && destino === null) reloj() },
         fin() { if (vivo()) { otraFuente(); return } if (sinFin()) { cargarFuente(0); return } D.terminado(c); empezo = false; const s = sigCap(); if (s) { poner(s, D.avance(s) >= 0.95); if (!D.cap(s)) decir('Capítulo ' + s.se, 4000) } else cerrar() },
         falla() { otraFuente() }, subtitulo(t, d) { if (!subsOn) return; sub.innerHTML = esc(String(t).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '')).replace(/\n/g, '<br>'); clearTimeout(tSub); tSub = setTimeout(() => { sub.textContent = '' }, d || 5000) }
       })
     }
     function otraFuente() {
-      clearTimeout(tOk); clearTimeout(tEstanca); const pos = empezo && !vivo() ? Motor.pos() : D.pos(c); guardar(); Motor.cerrar(); empezo = false
+      clearTimeout(tOk); clearTimeout(tEstanca); clearTimeout(tLento); const pos = empezo && !vivo() ? Motor.pos() : D.pos(c); guardar(); Motor.cerrar(); empezo = false
       if (fi + 1 < fuentes.length) { fi++; decir('Probando otra fuente', 3000); cargarFuente(pos); return }
       if (fuentes.every(Motor.bloqueada)) { soloApp(); return }
       const R = D.reglas(); if (vivo() && vueltas < R.intentos) { const s = R.esperas[Math.min(vueltas++, R.esperas.length - 1)]; fi = 0; gira(false); decir('Sin señal. Reintento en ' + s + ' segundos'); tReint = setTimeout(() => { decir(''); cargarFuente(0) }, s * 1000); return }
-      gira(false); decir(vivo() ? 'Este canal no tiene señal ahora. Cambia de canal con las flechas arriba y abajo.' : 'Este título no responde ahora. Vuelve atrás y prueba otro.')
+      if (!vivo() && vueltas < VOD_VUELTAS) { vueltas++; fi = 0; tapar(true); gira(true); decir('Se cortó la carga. Lo intento de nuevo…'); tReint = setTimeout(() => cargarFuente(pos), 3000); return }
+      if (!vivo()) agotado = true
+      gira(false); decir(vivo() ? 'Este canal no tiene señal ahora. Cambia de canal con las flechas arriba y abajo.' : 'Este título no responde ahora. Pulsa OK para intentarlo de nuevo o Volver para elegir otro.')
     }
     /** Si el audio no viene en español y hay subtitulos en español, los pone; si hay audio en español, lo elige. */
     function pistasEs() {
@@ -376,6 +385,7 @@
     const V = {
       tecla(t) {
         if (aclarar()) return // el primer boton solo enciende la pantalla
+        if (agotado && t === OK) { vueltas = 0; fi = 0; decir(''); cargarFuente(D.pos(c)); return }
         if (!visible) { if (vivo() && (t === ARR || t === ABA)) zapear(t === ARR ? 1 : -1); else if (!vivo() && (t === IZQ || t === DER)) saltar(t === DER ? 10 : -10); else mostrarCtl(vivo() ? 'botones' : t === OK ? 'botones' : 'barra'); return }
         demorar()
         if (zona === 'barra') { if (t === IZQ || t === DER) saltar(t === DER ? 10 : -10); else if (t === ABA) { zona = 'botones'; enfocar() } else if (t === OK) pausa(); else ocultar(); return }
@@ -396,7 +406,7 @@
       refrescar(x) { if (c === x && visible) pintar() },
       abrir(x, l, desde) {
         lista = l && l.length && !D.vod(x) ? l.filter(y => !D.vod(y)) : null; if (pila) pila.soltar()
-        $('rep').innerHTML = '<div id="disco" class="oculta"></div><div id="subt"></div><div id="gira"></div><div id="ctl" class="oculta"></div><div id="rmsj" class="oculta"></div><div id="negro"></div>'; $('rep').classList.remove('oculta'); sub = $('subt'); msj = $('rmsj')
+        $('rep').innerHTML = '<div id="tapa" class="oculta"></div><div id="disco" class="oculta"></div><div id="subt"></div><div id="gira"></div><div id="ctl" class="oculta"></div><div id="rmsj" class="oculta"></div><div id="negro"></div>'; $('rep').classList.remove('oculta'); sub = $('subt'); msj = $('rmsj')
         document.documentElement.classList.add('viendo', Motor.nativo ? 'nativo' : 'navegador'); vistas.push(V); zona = 'botones'; bj = 0; proteger(true); poner(x, desde)
       }
     }

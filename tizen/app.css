@@ -94,6 +94,7 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 #ctl h1 { font-size: 44px; line-height: 54px; } #ctl .dat { margin-top: 8px; }
 #barra { position: relative; height: 10px; margin: 36px 0 14px; border-radius: 5px; background: rgba(255,255,255,.25); } #barra i { position: absolute; left: 0; top: 0; height: 10px; border-radius: 5px; background: #2DD4BF; } #barra b { position: absolute; top: -9px; width: 28px; height: 28px; margin-left: -14px; border-radius: 14px; background: #2DD4BF; } #barra.foco b { box-shadow: 0 0 0 6px #F1F5FB; }
 #tiempos { overflow: hidden; font-size: 24px; color: #C9D3E3; } #tiempos span:last-child { float: right; }
+#tapa { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #0B1220; }
 #subt { position: absolute; left: 160px; right: 160px; bottom: 90px; text-align: center; font-size: 48px; line-height: 62px; text-shadow: 0 0 6px #000, 0 2px 6px #000, 0 0 12px #000; } .conctl #subt { bottom: 420px; }
 #gira { position: absolute; left: 910px; top: 490px; width: 100px; height: 100px; border-radius: 50%; border: 10px solid rgba(255,255,255,.2); border-top-color: #2DD4BF; animation: gira 1s linear infinite; } @keyframes gira { to { transform: rotate(360deg); } }
 #negro { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; opacity: 0; visibility: hidden; } #negro.on { opacity: .98; visibility: visible; transition: opacity 2.5s; }

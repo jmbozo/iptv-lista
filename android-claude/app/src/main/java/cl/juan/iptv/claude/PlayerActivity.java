@@ -73,9 +73,13 @@ public class PlayerActivity extends FragmentActivity {
     private boolean vod;
     private int idActual = -1;
     private boolean retomado = false;
+    private void vigilar() { ui.removeCallbacks(this.marcarEstancado); ui.postDelayed(this.marcarEstancado, vod ? Espera.limite(idx + 1 < fuentes.size()) : estancadoSeg * 1000L); }
     private long inicio = 0, primerCuadroMs = 0;
     private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; };
+    private final Espera espera = new Espera();
+    private final Runnable avisarLento = () -> { if (vod && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) mostrar(Espera.LENTO, 60_000); };
     private final Runnable marcarEstancado = () -> {
+        if (vod && espera.avanza(jugador)) { vigilar(); return; } // sigue bajando: no se abandona
         reporte.add(fuentes.get(idx), "estanca", MECANISMO);
         fallo("Sin datos, probando otra fuente…");
     };
@@ -139,8 +143,9 @@ public class PlayerActivity extends FragmentActivity {
         vista.setPlayer(remoto && cast != null ? cast : jugador); // si ya habia una sesion de Chromecast, los controles van al Chromecast
         jugador.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int estado) {
-                ui.removeCallbacks(marcarEstancado);
-                if (estado == Player.STATE_BUFFERING) ui.postDelayed(marcarEstancado, estancadoSeg * 1000L);
+                ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(avisarLento);
+                if (estado == Player.STATE_BUFFERING) { espera.parte(jugador); vigilar(); if (vod) ui.postDelayed(avisarLento, Espera.AVISO_MS); }
+                else if (estado == Player.STATE_READY && vod && Espera.LENTO.contentEquals(aviso.getText())) ui.post(ocultar);
                 if (estado == Player.STATE_ENDED && vod) local.terminado(idActual);
                 if (estado == Player.STATE_ENDED && epIdx >= 0 && epIdx + 1 < eps.size()) { siguiente(); return; }
                 if (estado == Player.STATE_READY && vod && !retomado) {
@@ -314,7 +319,7 @@ public class PlayerActivity extends FragmentActivity {
             int flags = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS;
             ms = new HlsMediaSource.Factory(http).setExtractorFactory(new DefaultHlsExtractorFactory(flags, false)).createMediaSource(item);
         } else {
-            ms = new DefaultMediaSourceFactory(this).createMediaSource(item);
+            ms = Espera.fuente(this).createMediaSource(item);
         }
         inicio = android.os.SystemClock.elapsedRealtime(); primerCuadroMs = 0;
         jugador.setMediaSource(ms);
@@ -325,10 +330,11 @@ public class PlayerActivity extends FragmentActivity {
     private void fallo(String msg) {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         if (remoto) return; // en el Chromecast no hay reintentos locales
+        if (vod) retomado = false; // al reintentar sigue donde iba, no desde el principio
         idx++;
         if (idx < fuentes.size()) { mostrar(msg, 3000); reproducir(); return; }
         idx = 0; intentos++;
-        if (intentos > maxIntentos) { mostrar("Este canal no responde ahora. Prueba otro.", 60000); if (jugador != null) jugador.stop(); return; }
+        if (intentos > (vod ? Espera.VUELTAS : maxIntentos)) { mostrar(vod ? "Este título no responde ahora. Vuelve atrás y prueba otro." : "Este canal no responde ahora. Prueba otro.", 60000); if (jugador != null) jugador.stop(); return; }
         final int seg = esperas[Math.min(intentos - 1, esperas.length - 1)];
         mostrar(msg + " Reintento en " + seg + " s", seg * 1000L);
         ui.postDelayed(this::reproducir, seg * 1000L);
