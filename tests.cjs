@@ -768,6 +768,17 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const o = g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', {}, 5)
   ok(o.length === 3 && o[0].queja && o[1].queja && !o[2].queja, 'objetivo: primero las peliculas que se pegan')
 }
+{ // copias livianas y servidores gemelos de Internet Archive
+  const L = require('./livianas.cjs'), u = 'https://archive.org/download/cosa/Peli%20Uno.mkv', p = L.partes(u)
+  const F = { d1: 'ia601.us.archive.org', d2: 'malo.example.com', dir: '/3/items/cosa', files: [{ name: 'Peli Uno.mkv', size: '4000000000', length: '6000' }, { name: 'Peli Uno.mp4', original: 'Peli Uno.mkv', size: '600000000', length: '6000.1' }, { name: 'corta.mp4', original: 'Peli Uno.mkv', size: '700000000', length: '900' }, { name: 'otra.mp4', original: 'Otra.mkv', size: '900000000', length: '6000' }] }
+  const r = L.deFicha(F, p)
+  ok(p.f === 'Peli Uno.mkv' && r.l === 'Peli Uno.mp4' && r.s.join() === 'https://ia601.us.archive.org/3/items/cosa/Peli%20Uno.mkv', 'livianas: elige la copia completa del mismo video y solo servidores de archive.org')
+  ok(L.partes('https://otro.com/download/a/b.mp4') === null && !L.deFicha({}, p).l, 'livianas: otros sitios o fichas vacias no dan nada')
+  ok(L.audioSirve({ audio: [{ l: 'spa', n: '' }, { l: 'eng', n: '' }] }) && !L.audioSirve({ audio: [{ l: 'eng', n: '' }, { l: 'spa', n: '' }] }) && L.audioSirve(null), 'livianas: si el original parte en ingles, la copia no sirve')
+  const mem = { [u]: { t: 1, l: 'Peli Uno.mp4' } }, d = [{ u, a: ['x'] }, { u: 'http://a.b/c.mp4' }]
+  ok(L.aplicar(d, mem) === 1 && d[0].a.join() === 'https://archive.org/download/cosa/Peli%20Uno.mp4,x' && L.aplicar(d, mem) === 0, 'livianas: queda de otra fuente una sola vez')
+  L.ronda([{ u, y: 2026 }, { u: u.replace('cosa', 'dos'), y: 2020 }], {}, { ahora: Date.now(), hilos: 1, json: async () => { throw new Error('HTTP 429') }, rango: async () => null }).then(q => ok(q.calma && q.fallas === 1 && q.pendientes === 2, 'livianas: si el sitio pide calma, no insiste'))
+}
 { // busqueda urgente de otra copia
   const U = require('./urgente.cjs'), T = Date.now(), it = (url, title, o) => Object.assign({ url, title, year: +/\d{4}/.exec(title)[0], checked: T, ok: 0, fails: 0 }, o)
   const P = [it('http://a.io/1.mp4', 'Peli (2015)', { ok: T }), it('http://b.io/2.mkv', 'PELI (2015) [Latino]', { checked: 0 }), it('http://c.io/3.mp4', 'Movie (2015)', { checked: 0 }), it('http://d.io/4.mp4', 'Peli (2015)', { fails: 9, motivo: 'no_encontrado' }), it('http://e.io/5.mp4', 'Peli (1990)', { checked: 0 }), ...Array.from({ length: 40 }, (_, k) => k).map(k => it('http://muerta.io/' + k + '.mp4', 'Peli (2015)', { fails: 1, motivo: 'sin_respuesta' }))]

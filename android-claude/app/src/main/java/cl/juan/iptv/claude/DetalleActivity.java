@@ -79,7 +79,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
     private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); };
     private final Espera espera = new Espera();
-    private final Runnable avisarLento = () -> { if (barraEst != null && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { barraEst.setText(Espera.LENTO); pedirOtra(); } };
+    private final Runnable avisarLento = () -> { if (barraEst != null && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { if (!remoto && this.vueltas == 0 && idx + 1 < fuentes.size()) { siguienteFuente(); return; } barraEst.setText(Espera.LENTO); pedirOtra(); } };
     private final java.util.Set<String> pedidas = new java.util.HashSet<>();
     /** Pide otra copia al núcleo; si al llegar sigue sin cargar, cambia sola. */
     private void pedirOtra() {

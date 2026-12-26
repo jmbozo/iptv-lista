@@ -5,7 +5,7 @@
 //  GET  /salud    -> {ok:true}
 // Solo guarda eventos validados (url http/https y evento conocido). No devuelve nada del archivo.
 'use strict'
-const http = require('http'), fs = require('fs'), path = require('path'), Retro = require('./retro.cjs'), Urgente = require('./urgente.cjs'), Medidor = require('./medidor.cjs')
+const http = require('http'), fs = require('fs'), path = require('path'), Retro = require('./retro.cjs'), Urgente = require('./urgente.cjs'), Medidor = require('./medidor.cjs'), Livianas = require('./livianas.cjs')
 const PUERTO = Number(process.argv[2] || process.env.IPTV_RECEPTOR_PUERTO || 8780)
 const ARCHIVO = process.argv[3] || process.env.IPTV_REPORTES || path.join(__dirname, '..', 'reportes-app.jsonl')
 const lim = new Map() // ip -> [inicioVentana, cuenta]
@@ -24,6 +24,7 @@ function esConocido(u) {
 // ---- busqueda urgente ----
 const CANDIDATAS = process.env.IPTV_CANDIDATAS || path.join(__dirname, '..', 'candidatas.json'), HALLADAS = process.env.IPTV_HALLADAS || path.join(__dirname, '..', 'halladas.jsonl')
 let cand = {}, candT = 0, activas = 0; const respuestas = new Map() // enlace -> { t, p }
+const jsonDe = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() }
 const textoDe = async (u, ms) => { const r = await fetch(u, { signal: AbortSignal.timeout(ms), headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)' } }); if (!r.ok) throw new Error('HTTP ' + r.status); let s = ''; for await (const d of r.body) { s += Buffer.from(d).toString('utf8'); if (s.length > 2000) break } return s }
 function otra(u) {
   const ahora = Date.now(), ya = respuestas.get(u)
@@ -32,7 +33,7 @@ function otra(u) {
   try { const m = fs.statSync(CANDIDATAS).mtimeMs; if (m !== candT) { cand = JSON.parse(fs.readFileSync(CANDIDATAS, 'utf8')); candT = m } } catch { /* todavia no hay indice */ }
   const l = Object.prototype.hasOwnProperty.call(cand, u) ? cand[u] : []
   activas++
-  const p = Urgente.buscar(l, { de: u, rango: Medidor.rango, texto: textoDe }).then(r => {
+  const p = Livianas.deUrl(u, { json: jsonDe, rango: Medidor.rango }).catch(() => ({ liviana: '', gemelos: [] })).then(m => Urgente.buscar([m.liviana].filter(Boolean).concat(m.gemelos, l), { segura: m.liviana, ms: 16000, de: u, rango: Medidor.rango, texto: textoDe })).then(r => {
     if (r.urls.length) try { let s = ''; try { s = fs.readFileSync(HALLADAS, 'utf8').split('\n').filter(Boolean).slice(-300).join('\n') + '\n' } catch {} fs.writeFileSync(HALLADAS, s + r.urls.map(b => JSON.stringify({ t: Date.now(), de: u, u: b.u, med: b.med })).join('\n') + '\n') } catch { /* solo se pierde el recuerdo */ }
     return { urls: r.urls.map(b => b.u), probadas: r.probadas, ms: r.ms }
   }).catch(() => ({ urls: [] })).then(r => { activas--; return r })

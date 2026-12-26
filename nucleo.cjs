@@ -25,7 +25,7 @@ function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada
 const FAMILIAS = [
   { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'novedades', 'podcasts', 'dormir'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
-  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos', 'medidor', 'reparto'] },
+  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos', 'medidor', 'livianas', 'reparto'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
   { id: 'aprendizaje', nombre: 'Aprendizaje', motores: ['retroalimentacion', 'personalizacion'] },
   { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'supervisor', 'diagnostico', 'sincronizacion'] }
@@ -126,6 +126,8 @@ function escribir(informe, datos, dir) {
   try {
     const c = informe && informe.cine
     if (c) n.motores.push({ id: 'cine', nombre: 'Buscador de películas', estado: c.error || c.sinClave ? 'aviso' : c.espera ? 'espera' : 'ok', dato: c.error ? 'sin datos: ' + c.error : c.sinClave ? 'falta la clave de TMDB' : c.espera ? 'en pausa por limite de la fuente' : '+' + (c.peliculas || 0) + ' en la ultima ronda · ' + (c.total || 0) + ' halladas · ' + (c.enCola || 0) + ' en cola' })
+    const lv = informe && informe.livianas
+    if (lv) n.motores.push({ id: 'livianas', nombre: 'Copias livianas', estado: lv.falla || lv.calma ? 'aviso' : lv.pendientes ? 'trabajando' : 'ok', dato: lv.falla ? 'sin respuesta en la última ronda' : (lv.conLiviana || 0) + ' películas con copia liviana de reserva · ' + (lv.pendientes || 0) + ' por revisar' })
     const m = informe && informe.medidor
     if (m) n.motores.push({ id: 'medidor', nombre: 'Medidor de películas', estado: m.falla ? 'aviso' : m.pendientes ? 'trabajando' : 'ok', dato: m.falla ? 'sin respuesta en la última ronda' : m.medidas + ' medidas en la ronda, ' + m.pendientes + ' por medir · ' + m.dobladas + ' con audio en español, ' + (m.soloSub || 0) + ' solo subtituladas, ' + m.lentas + ' lentas · ' + (m.juntas || 0) + ' copias juntadas' })
     const p = informe && informe.reparto

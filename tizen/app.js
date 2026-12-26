@@ -326,7 +326,7 @@
     function tapar(si) { const e = $('tapa'); if (!e) return; if (!si || audio()) { e.className = 'oculta'; return } if (e.className) { e.innerHTML = D.vod(c) ? portada(c) : '<div class="port propio"></div>'; e.className = '' } }
     /** Busqueda urgente: el nucleo prueba otras copias de esta pelicula. Si sigue sin imagen cuando llega una buena, cambia sola; si ya partio, queda de reserva. */
     function pedirOtra() {
-      const u = fuentes[fi], x = c; if (vivo() || audio() || c.sn || pedidas[u]) return; pedidas[u] = 1
+      const u = fuentes[fi], x = c; if (vivo() || audio() || pedidas[u]) return; pedidas[u] = 1
       D.otraCopia(u).then(l => {
         if (c !== x) return
         const n = l.filter(q => fuentes.indexOf(q) < 0); if (n.length) fuentes.splice.apply(fuentes, [fi + 1, 0].concat(n))
@@ -336,8 +336,8 @@
         if (visible) pintar()
       })
     }
-    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => { avisoLento(); pedirOtra() }, VOD_AVISO * 1000) }
-    function avisoLento() { decir(fi + 1 < fuentes.length ? 'Va lento. Si no parte, pruebo otra fuente sola…' : c.sn || audio() || pedidas[fuentes[fi]] ? 'El servidor va lento ahora. Sigo cargando…' : 'El servidor va lento. Sigo cargando y busco otra copia…') }
+    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => { if (!vueltas && !audio() && fi + 1 < fuentes.length) { otraFuente('lento'); decir('Va lento. Cambio a otra copia…', 4000); return } avisoLento(); pedirOtra() }, VOD_AVISO * 1000) }
+    function avisoLento() { decir(fi + 1 < fuentes.length ? 'Va lento. Si no parte, pruebo otra fuente sola…' : audio() || pedidas[fuentes[fi]] ? 'El servidor va lento ahora. Sigo cargando…' : 'El servidor va lento. Sigo cargando y busco otra copia…') }
     function yaCarga() { clearTimeout(tLento); clearTimeout(tEstanca); if (!vivo()) decir('') }
     function cargarFuente(pos, directo) {
       // directo: si se quedo en negro al partir por la mitad, el segundo intento parte del principio y salta cuando ya hay imagen.

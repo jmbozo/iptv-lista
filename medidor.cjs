@@ -68,6 +68,11 @@ async function rango(url, desde, bytes, ms) {
 let cola = Promise.resolve()
 const deAUna = f => { const p = cola.then(f); cola = p.catch(() => {}); return p }
 /** o.rango(url, desde, bytes, ms) -> { b, total, ms } (ms = tiempo desde el primer dato). */
+/** Pistas de audio y subtitulos de un archivo, sin medir velocidad. */
+async function pistas(url, o) {
+  const r = await o.rango(url, 0, 65536, 12000)
+  return r.b.readUInt32BE(0) === 0x1a45dfa3 ? leerMkv(r.b) : r.b.toString('latin1', 4, 8) === 'ftyp' && r.total ? leerMp4(async (p, n) => (await o.rango(url, p, n, 9000)).b, r.total, r.b) : null
+}
 async function medir(it, o) {
   const url = it.url, r = await o.rango(url, 0, 65536, 12000), total = r.total || 0, med = { t: o.ahora }
   const trozo = async (p, n) => (await o.rango(url, p, n, 9000)).b
@@ -156,4 +161,4 @@ function juntar(datos, item, esPeli, max = 4) {
 /** Misma pelicula = mismo titulo limpio y mismo año. Sin año no se junta: hay muchas peliculas distintas con el mismo nombre. */
 function clave(x) { const t = simple(x.te || require('./titulos.cjs').limpiar(x.t, 'p', x.y)); return t.length > 1 && x.y ? t + '|' + x.y : '' }
 
-module.exports = { rango, leerMkv, leerMp4, idioma, medir, elegir, ronda, costo, ajuste, juntar, clave, soloSub, lenta, resumen }
+module.exports = { rango, leerMkv, leerMp4, pistas, idioma, medir, elegir, ronda, costo, ajuste, juntar, clave, soloSub, lenta, resumen }

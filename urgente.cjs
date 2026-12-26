@@ -69,18 +69,19 @@ async function probar(url, o) {
 }
 /**
  * l: enlaces por probar. o: { de: la que se pego, sub: la original ya era subtitulada, ms: tope, rango, texto }.
+ * o.segura: copia liviana del mismo archivo; con esa basta.
  * Vuelve apenas hay una buena en español (con un respiro para que llegue una mejor) o al agotarse la lista o el tiempo.
  */
 function buscar(l, o) {
   o = Object.assign({ ms: 22000, respiro: 1500, max: 3 }, o); o.ahora = o.ahora || Date.now()
   const ini = Date.now(), buenas = [], lenta = casa(o.de)
-  const nota = b => (b.med.es === 1 ? 0 : b.med.es === 0 ? 100 : 10) + (Medidor.lenta(b.med) ? 40 : 0) + (casa(b.u) === lenta ? 20 : 0) + b.ms / 2000
+  const nota = b => (b.med.es === 1 ? 0 : b.med.es === 0 ? 100 : 10) + (Medidor.lenta(b.med) ? 40 : 0) + (casa(b.u) === lenta && b.u !== o.segura ? 20 : 0) + b.ms / 2000
   return new Promise(listo => {
     let quedan = l.length, fin = false, reloj, pausa
     const cerrar = () => { if (fin) return; fin = true; clearTimeout(reloj); clearTimeout(pausa); listo({ urls: buenas.sort((a, b) => nota(a) - nota(b)).slice(0, o.max), probadas: l.length - quedan, ms: Date.now() - ini }) }
     if (!quedan) { cerrar(); return }
     reloj = setTimeout(cerrar, o.ms)
-    for (const u of l) probar(u, o).then(b => { if (!fin && (b.med.es !== 0 || o.sub)) { buenas.push(b); if (b.med.es !== 0 && casa(b.u) !== lenta && !Medidor.lenta(b.med) && !pausa) pausa = setTimeout(cerrar, o.respiro) } }, () => {}).then(() => { if (!--quedan) cerrar() })
+    for (const u of l) probar(u, o).then(b => { if (!fin && (b.med.es !== 0 || o.sub)) { buenas.push(b); if (b.med.es !== 0 && (b.u === o.segura || casa(b.u) !== lenta && !Medidor.lenta(b.med)) && !pausa) pausa = setTimeout(cerrar, o.respiro) } }, () => {}).then(() => { if (!--quedan) cerrar() })
   })
 }
 /** texto: lineas { t, de, u, med } que dejo el receptor. Marca esos enlaces como sanos; devuelve cuantos. */

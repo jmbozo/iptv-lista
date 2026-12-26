@@ -41,7 +41,7 @@ function parsear(texto, ahora, ventanaH = 72) {
     suma(ev, ev.e === 'ok' ? 'ok' : ev.e === 'abre' ? 'abre' : 'mal')
     if (ev.e === 'abre') { if (ev.ms > 0 && ev.a !== 'samsung') mapa.aperturas.push(ev.ms); continue }
     const r = mapa.get(ev.u) || { ok: 0, mal: 0, t: 0 }
-    if (ev.e === 'ok') { r.ok++; if (ev.ms > 0) (r.ms = r.ms || []).push(ev.ms) } else r.mal++
+    if (ev.e === 'ok') { r.ok++; if (ev.ms > 0) (r.ms = r.ms || []).push(ev.ms) } else if (!/^lento/.test(ev.d || '')) r.mal++ // cambio por lentitud: no es un enlace malo
     r.t = Math.max(r.t, ev.t)
     if (/^(media3|vlc|webview)$/.test(ev.m || '')) { r.m = r.m || {}; const q = r.m[ev.m] || (r.m[ev.m] = { ok: 0, mal: 0 }); if (ev.e === 'ok') q.ok++; else q.mal++ }
     mapa.set(ev.u, r)

@@ -77,7 +77,7 @@ public class PlayerActivity extends FragmentActivity {
     private long inicio = 0, primerCuadroMs = 0;
     private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; };
     private final Espera espera = new Espera();
-    private final Runnable avisarLento = () -> { if (vod && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { mostrar(Espera.LENTO, 60_000); pedirOtra(); } };
+    private final Runnable avisarLento = () -> { if (vod && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { if (!remoto && intentos == 0 && idx + 1 < fuentes.size()) { fallo("Va lento. Cambio a otra copia…"); return; } mostrar(Espera.LENTO, 60_000); pedirOtra(); } };
     private final java.util.Set<String> pedidas = new java.util.HashSet<>();
     /** Pide otra copia al núcleo; si al llegar sigue sin cargar, cambia sola. */
     private void pedirOtra() {

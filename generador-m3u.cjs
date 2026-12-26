@@ -13,6 +13,7 @@ let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Memoria = require('./memoria.cjs') // guarda la memoria del motor ocupando menos
 const Urgente = require('./urgente.cjs') // otra copia al instante para la pelicula que se pega
+const Livianas = require('./livianas.cjs') // copia de poco peso de las peliculas de Internet Archive
 const Medidor = require('./medidor.cjs') // idioma real, peso y velocidad de las peliculas
 const Reparto = require('./reparto.cjs') // cuanto prueba cada tipo
 const Series = require('./series.cjs') // buscador de series
@@ -2241,6 +2242,7 @@ async function run() {
     for (const x of pub) for (const c of [x].concat(porBase.get(claveRespaldo(x)) || [])) if (!l.has(c.url)) l.set(c.url, { it: c, clave: Medidor.clave({ t: c.title, y: anioDe(c) }), y: anioDe(c) })
     return Medidor.ronda([...l.values()], { ahora: now, max: LIMITES.medidorPorRonda || 40, ms: 45000, hilos: 4, rango: Medidor.rango })
   })
+  const livianas = motor('Livianas', 60, null, () => Livianas.ronda(live.filter(x => tipoCandidato(x) === 'peliculas').map(x => ({ u: x.url, y: anioDe(x) })), state.livianas || (state.livianas = {}), { ahora: now, max: 90, ms: 50000, hilos: 6, rango: Medidor.rango, json: async u => { const r = await fetch(u, { signal: AbortSignal.timeout(12000), headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() } }))
   const podcasts = Promise.resolve().then(() => require('./podcasts.cjs').ronda(__dirname, { ms: 45000, max: 60, hilos: 5 })).catch(e => ({ error: e && e.message || 'error' }))
   // Años: busca el de las peliculas que no lo traen (antes de categorizar, porque las categorias por año lo usan).
   try {
@@ -2288,6 +2290,8 @@ async function run() {
     const CatM = require('./categorias.cjs'), gsM = CatM.gruposSerie(catalog.datos), juntas = Medidor.juntar(catalog.datos, u => items[u], x => CatM.tipo(x, gsM) === 'pelicula')
     report.medidor = Object.assign(report.medidor || { medidas: 0, falla: true }, { juntas, soloSub: catalog.datos.filter(x => x.su && !x.du).length })
   } catch (e) { errors.push('Medidor: ' + (e && e.message || 'error')) }
+  report.livianas = await livianas
+  try { const n = Livianas.aplicar(catalog.datos, state.livianas); report.livianas = Object.assign(report.livianas || { falla: true }, { aplicadas: n }) } catch (e) { errors.push('Livianas: ' + (e && e.message || 'error')) }
   // Otros enlaces conocidos de cada pelicula, para el receptor (busqueda urgente). Fuera del repositorio.
   try {
     const CatU = require('./categorias.cjs'), gsU = CatU.gruposSerie(catalog.datos)
