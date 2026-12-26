@@ -563,6 +563,32 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     fp.rmSync(dir, { recursive: true, force: true })
   }).catch(e => { console.error('podcasts:', e); process.exitCode = 1 })
 }
+{ // memoria del motor: mas chica y sin perder nada
+  const M = require('./memoria.cjs'), it = (u, o) => Object.assign({ title: 'Canal', group: 'TV', tvg: { id: '', name: '', logo: '' }, url: u, fuente: 'http://f/l.m3u', pais: '', paisNombre: '', region: '', idioma: '', audio: '', year: 0, first: 5, ok: 0, checked: 0, fails: 0, motivo: '', formato: '' }, o)
+  const st = { items: { 'http://a/1': it('http://a/1', { ok: 9, tvg: { id: 'x', name: '', logo: 'l' }, alt: ['u'], cors: false }), 'http://a/2': it('http://a/2', { fails: 4 }), 'http://a/3': it('http://a/3', { url: 'http://otra/3' }) }, feeds: { f: { url: 'f' } }, round: 7 }, cop = JSON.stringify(st)
+  const t = M.texto(st); ok(t.texto.length < cop.length * 0.6 && t.sueltos === 0, 'memoria: ocupa mucho menos')
+  assert.deepStrictEqual(M.expandir(JSON.parse(t.texto)), JSON.parse(cop)); ok(M.expandir(JSON.parse(cop)).round === 7, 'memoria: ida y vuelta sin perder nada, y entiende el formato antiguo')
+  const gr = { items: {} }; for (let k = 0; k < 3000; k++) gr.items['http://z/' + k] = it('http://z/' + k, k < 100 ? { ok: 1 } : { fails: 3 })
+  const g = M.texto(gr, 60000); ok(g.texto.length <= 60000 && g.sueltos > 0 && Object.values(gr.items).filter(x => x.ok).length === 100, 'memoria: sobre el tope suelta solo lo que nunca funciono')
+}
+{ // buscador de series
+  const S = require('./series.cjs'), CatS = require('./categorias.cjs'), ns = t => { const r = S.nombreSerie(t); return r.n + '#' + r.t }
+  ok(ns('Coraje, el perro cobarde: Temporada 1 - (Audio latino)') === 'Coraje, el perro cobarde#1' && ns('Rebelde Way - Segunda Temporada (2003) [540p]') === 'Rebelde Way#2' && ns('31 Minutos Serie Completa') === '31 Minutos#0' && ns('Telenovela - De pura sangre (1985)') === 'De pura sangre#0' && ns('Voltron—Temporada 1 a 8— Serie (2016-2018)— Español Latino') === 'Voltron#0' && ns('NANATSU NO TAIZAI TEMPORADA 3 LATINO') === 'Nanatsu No Taizai#3', 'series: nombre y temporada desde el titulo de la ficha')
+  const d = (title, o) => S.puntaje(Object.assign({ identifier: 'x', title, language: 'spa', downloads: 100 }, o))
+  ok(d('Metástasis (serie completa)') > 0 && d('Overlord Temporada 1 Latino', { language: undefined }) > 0, 'series: acepta series en español')
+  ok(!d('El Pianista Película Completa') && !d('Telenovela Pantanal', { language: 'por' }) && !d('Serie de predicas del Apocalipsis') && !d('Gameplay temporada 3') && !d('Fashion House American Telenovela', { language: undefined }), 'series: descarta peliculas, otros idiomas, predicas y partidas')
+  const f = (name, o) => Object.assign({ name, size: '90000000', length: '1400', format: 'MPEG4' }, o), cs = (l, n, t) => S.capitulos(l, n, t).map(x => x.t + 'x' + x.e + (x.n ? ' ' + x.n : '')).join(' | ')
+  ok(cs([f('1x01 - Una Noche.mp4'), f('1x01 - Una Noche.ia.mp4', { format: 'h.264 IA' }), f('1x02 - La Barbacoa.mp4'), f('00 - Intro.mp4', { size: '2000000' }), f('tapa.jpg')], 'Coraje', 1) === '1x1 Una Noche | 1x2 La Barbacoa' && S.capitulos([f('1.mp4'), f('1.ia.mp4', { format: 'h.264 IA' })], 'x', 1)[0].f === '1.ia.mp4', 'series: un archivo por capitulo, el que abre antes')
+  ok(cs([f('001. Capítulo 1 [1080p].mp4'), f('002. Capítulo 2 [1080p].mp4')], 'Gasoleros', 0) === '1x1 | 1x2' && cs([f('90210 - 03 [720p].mp4')], '90210', 2) === '2x3' && cs([f('Temporada 2/Ep 5 El viaje.mp4')], 'X', 1) === '2x5 El viaje' && cs([f('Tres Acordes - T04E03El viaje.mp4')], 'Tres Acordes', 4) === '4x3 El viaje', 'series: numero de capitulo en los formatos comunes')
+  ok(cs([f('El comienzo.mp4'), f('La fuga.mp4'), f('Regreso.mp4')], 'X', 0) === '1x1 El comienzo | 1x2 La fuga | 1x3 Regreso', 'series: sin numeros manda el orden')
+  const js = async u => /advancedsearch/.test(u) ? { response: { docs: [{ identifier: 'bien', title: 'Serie Buena Temporada 1', language: 'spa', downloads: 50 }, { identifier: 'otra', title: 'Serie Buena Temporada 1 HD', language: 'spa', downloads: 5 }, { identifier: 'corta', title: 'Serie Corta Temporada 1', language: 'spa', downloads: 40 }] } } : { metadata: {}, files: /corta/.test(u) ? [f('1.mp4')] : [1, 2, 3, 4, 5, 6, 7].map(n => f('Capitulo ' + n + '.mp4')) }
+  const st = {}, l = [], dep = { json: js, tmdb: null, tengo: new Set(), total: 0, agregar: x => { l.push(x); return true } }
+  S.ronda(st, dep, { ahora: 1e12, consultas: 1, fichas: 5 }).then(async r => {
+    const si = CatS.serieInfo({ t: l[0].titulo }); ok(r.series === 1 && l.length === 7 && si.n === 'Buena' && si.t === 1 && si.e === 1 && l[0].url === 'https://archive.org/download/bien/Capitulo%201.mp4' && r.descartadas === 1, 'series: una copia por temporada, y fuera las que no llegan a tres capitulos')
+    const r2 = await S.ronda(st, dep, { ahora: 1e12 + 9e5, consultas: 1, fichas: 5 }); ok(r2.capitulos === 0 && l.length === 7, 'series: lo ya visto no se repite')
+    const r3 = await S.ronda({}, Object.assign({}, dep, { json: async () => { const e = new Error('HTTP 429'); e.status = 429; throw e } }), { ahora: 1e12, consultas: 2 }); ok(r3.errores > 0 && r3.fichas === 0, 'series: ante un limite se detiene')
+  }).catch(e => { console.error('series:', e); process.exitCode = 1 })
+}
 { // app Samsung: el paquete sale completo y el codigo no usa sintaxis que las TV de 2017 a 2019 no entienden
   const nv = require('./nucleo.cjs').version, vb = { codigo: 31, nombre: '3.1', url: 'https://github.com/jmbozo/iptv-lista/releases/download/orbita-3.1/Orbita.apk', sha256: 'a'.repeat(64) }, vj = o => JSON.stringify({ android: Object.assign({}, vb, o) })
   ok(nv(vj({})).android.codigo === 31 && nv(vj({ url: 'https://otro.sitio/Orbita.apk' })) === null && nv(vj({ sha256: 'x' })) === null && nv('roto') === null, 'nucleo: version de la app solo desde las publicaciones del proyecto y con huella')

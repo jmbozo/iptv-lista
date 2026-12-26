@@ -11,6 +11,8 @@ let RETRO_INFO = null // lo que reportaron las apps (retro.cjs)
 let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
+const Memoria = require('./memoria.cjs') // guarda la memoria del motor ocupando menos
+const Series = require('./series.cjs') // buscador de series
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
 let SALUD = {} // salud de cada servidor, recalculada en cada ronda
 // Generador automatico de listas M3U/M3U8 (Node 26, sin dependencias).
@@ -283,7 +285,21 @@ const QUERIES = [
   'canales culturales m3u espanol in:name,description,readme'
 ]
 // Busqueda dedicada a peliculas (prioridad maxima): cada ejecucion revisa varias consultas y agrega todas las listas halladas como 'Películas'.
-const PELI_QUERIES = [
+const PELI_QUERIES = [ // peliculas y series: el cerebro elige las que mas rinden
+  'series latino m3u in:name,description,readme',
+  'series en español m3u in:name,description,readme',
+  'series completas m3u8 in:name,description,readme',
+  'series castellano m3u in:name,description,readme',
+  'series temporadas capitulos m3u in:name,description,readme',
+  'series archive.org m3u in:name,description,readme',
+  'telenovelas m3u in:name,description,readme',
+  'novelas latinas m3u8 in:name,description,readme',
+  'anime latino m3u in:name,description,readme',
+  'anime castellano m3u8 in:name,description,readme',
+  'caricaturas latino m3u in:name,description,readme',
+  'series retro latino m3u in:name,description,readme',
+  'series infantiles m3u in:name,description,readme',
+  'miniseries español m3u in:name,description,readme',
   'peliculas latino m3u in:name,description,readme',
   'peliculas completas m3u8 in:name,description,readme',
   'movies vod m3u in:name,description,readme pushed:>2025-06-01',
@@ -318,6 +334,14 @@ const PELI_QUERIES = [
   'vod latino m3u8 in:name,description,readme pushed:>2025-09-01'
 ]
 const CODE_QUERIES = [
+  'extension:m3u "archive.org/download" "temporada"',
+  'extension:m3u "archive.org/download" "capitulo"',
+  'extension:m3u8 "archive.org/download" "latino"',
+  'extension:m3u "archive.org/download" "S01E01"',
+  'extension:m3u "archive.org/download" "1x01"',
+  'extension:m3u "telenovela" "capitulo" "mp4"',
+  'extension:m3u "serie completa" "latino"',
+  'extension:m3u "T1 E1" "latino"',
   'extension:m3u "español latino" "castellano"',
   'extension:m3u8 "latino" "subtitulado"',
   'extension:m3u "series" "castellano" "latino"',
@@ -763,7 +787,7 @@ function codecsTS(buf) {
   return null
 }
 // Huella del segmento: host + ruta con los numeros borrados. Si muchos canales distintos comparten la huella, es un video unico (aviso/señuelo).
-const SENUELO_SEG = /magma_?playstore|actualiz|update[_-]?app|tv_?off|sin_?senal_?app/i
+const SENUELO_SEG = /takedown_?slate|plutotv_error|magma_?playstore|actualiz|update[_-]?app|tv_?off|sin_?senal_?app/i
 function huellaSegmento(u) {
   try { const x = new URL(u); return x.host + x.pathname.replace(/\d+/g, '#') } catch { return '' }
 }
@@ -974,7 +998,7 @@ function makeItem(it, feed) {
 
 function loadState() {
   try {
-    const s = JSON.parse(fs.readFileSync(FILES.state, 'utf8'))
+    const s = Memoria.expandir(JSON.parse(fs.readFileSync(FILES.state, 'utf8')))
     if (!s.items || Array.isArray(s.items)) s.items = {}
     if (!s.feeds || Array.isArray(s.feeds)) s.feeds = {}
     return s
@@ -1083,7 +1107,7 @@ async function discoverPeliculas(state, errors) {
             .slice(0, 15)
           for (const f of files) {
             const raw = 'https://raw.githubusercontent.com/' + repo.full_name + '/' + (repo.default_branch || 'main') + '/' + f.path.split('/').map(encodeURIComponent).join('/')
-            if (addFeed(state, { url: raw, origen: 'github:' + repo.full_name, grupo: 'Películas', cap: 1500, confianza: 0 })) added++
+            if (addFeed(state, { url: raw, origen: 'github:' + repo.full_name, grupo: /serie|novela|anime|tvshow|caricatura/i.test(f.path) || (/^(?:series|novelas|telenovelas|anime|caricaturas|miniseries)/.test(q) && !/pel[ií]cula|movie|cine/i.test(f.path)) ? 'Series' : 'Películas', cap: 1500, confianza: 0 })) added++
           }
         } catch (e) {
           if (e && (e.status === 403 || e.status === 429)) { errors.push('GitHub limite (peliculas) en ' + repo.full_name); break }
@@ -1097,6 +1121,33 @@ async function discoverPeliculas(state, errors) {
   }
   state.peliculasBusqueda = { consultas: queries, repos: revisados, nuevos: added, fecha: now }
   return { ok: true, consultas: queries, repos: revisados, nuevos: added }
+}
+// Series en español de Internet Archive: ver series.cjs. Aqui solo se conectan la red, TMDB y la memoria.
+const DE_ARCHIVE = x => /^https:\/\/archive\.org\/download\//.test(x.url)
+async function descubrirSeries(state, items, errors) {
+  try {
+    if (!Limites.libre(LIM, 'archive', now)) return { espera: true, capitulos: 0 }
+    const Cat = require('./categorias.cjs'), tengo = new Set(); let total = 0
+    for (const x of Object.values(items)) {
+      if ((x.fails || 0) >= 5) continue
+      const propia = x.fuente === 'https://archive.org/series'; if (propia) total++
+      if (!x.ok && !propia) continue
+      const si = Cat.serieInfo({ t: x.title }); if (si) tengo.add(Series.clave(si.n) + '|' + si.t)
+    }
+    const r = await Series.ronda(state, {
+      json: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }, 20000), tmdb: TMDB ? q => consultarTmdb('tv', q) : null, tengo, total,
+      agregar: s => {
+        if (items[s.url]) return false
+        const it = makeItem({ url: s.url, title: s.titulo, attrs: {}, group: '', groupOverride: s.grupo }, { url: 'https://archive.org/series', origen: 'archive-series', grupo: 'Series' })
+        Object.assign(it, { pais: '', paisNombre: '', region: 'Español', idioma: 'es' })
+        if (bloqueado(it.group, it.title, it.fuente, it.pais, it.url, it.region)) return false
+        items[s.url] = it; return true
+      }
+    }, { ahora: now, tope: LIMITES.seriesTope || 9000, fichas: LIMITES.seriesFichas || 16 })
+    if (r.errores && !r.consultas) errors.push('Series: ' + r.ultimoError)
+    NUEVAS_RONDA += r.series
+    return r
+  } catch (e) { errors.push('Series: ' + (e && e.message || 'error')); return { error: e && e.message || 'error', capitulos: 0 } }
 }
 async function discoverCode(state, errors) {
   const token = githubToken()
@@ -1798,6 +1849,7 @@ async function run() {
   const code = await discoverCode(state, errors)
   const vecindario = await descubrirVecindario(state, errors)
   RESPALDOS_INFO = await descubrirRespaldos(state, items, errors).catch(e => { errors.push('Respaldos: ' + (e && e.message || 'error')); return null })
+  const seriesDesc = descubrirSeries(state, items, errors) // a la vez que las demas busquedas: no alarga la ronda
   const peliculasDesc = await discoverPeliculas(state, errors)
   const servidores = await buscarServidores(state, items, errors)
   const servidoresWeb = await buscarServidoresWeb(state, items, errors)
@@ -1806,7 +1858,8 @@ async function run() {
   const pluto = await ingestPluto(state, items, errors)
   const directorio = await ingestDirectorio(state, items, errors)
   const nasa = await ingestNasa(state, items, errors)
-  // Ya no se consulta Internet Archive por su cuenta, pero se conservan sus enlaces cuando vienen en listas de peliculas.
+  const series = await seriesDesc
+  // Las series de Internet Archive las busca series.cjs; las peliculas de ahi solo entran cuando vienen en listas.
   const archiveAdded = 0
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
@@ -1836,6 +1889,7 @@ async function run() {
         if ((x.fails || 0) >= 8) return true
         if (x.fails) return now - x.checked >= Math.min(24, Math.pow(2, x.fails - 1)) * HOUR
         if (x.motivo === 'requiere_credenciales' || x.motivo === 'geobloqueado') return now - x.checked >= 24 * HOUR
+        if (x.ok && DE_ARCHIVE(x)) return now - x.checked >= 72 * HOUR // archivos fijos: con mirarlos cada tres dias basta, y no se carga al Archive
         if (x.ok) return now - x.checked >= (tipoCandidato(x) === 'peliculas' || x.cors === false ? 3 : 6) * HOUR
         return true
       })
@@ -1947,7 +2001,7 @@ async function run() {
   const porTitulo = new Set()
   const porBase = new Map()
   const candidatos = Object.values(items)
-    .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR)
+    .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= (DE_ARCHIVE(x) ? 240 : 120) * HOUR)
     // Un enlace sano siempre va antes que uno con fallos: si aparece una copia estable, pasa a ser la principal.
     .sort((a, b) => {
       const pt = x => calidad(x.url) + (state.pin[baseTitulo(x.title)] === x.url ? 100 : 0) - ((x.fails || 0) > 0 ? 1000 : 0)
@@ -2059,6 +2113,7 @@ async function run() {
 
   if (CANALES_INFO) report.canales = CANALES_INFO
   if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
+  report.series = series
   report.limites = { necesidad: NEC, cobertura: Math.round(COBERTURA_RESP * 100), fuentes: Limites.resumen(LIM, now) } // limites y ritmo de cada fuente
   report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }
   try {
@@ -2113,7 +2168,9 @@ async function run() {
   try { report.guia = { canales: require('./guia.cjs').escribir(require('./corto.cjs').armar(catalog.datos).corto.items, __dirname) } } catch (e) { errors.push('Guía: ' + (e && e.message || 'error')) }
   report.podcasts = await podcasts; if (report.podcasts.error) errors.push('Podcasts: ' + report.podcasts.error)
   try { require('./nucleo.cjs').escribir(report, catalog.datos, __dirname) } catch (e) { console.error('Aviso: núcleo no generado: ' + (e && e.message)) }
-  save(FILES.state, JSON.stringify(state))
+  const mem = Memoria.texto(state)
+  report.memoria = { mb: mem.mb, sueltos: mem.sueltos }
+  save(FILES.state, mem.texto)
   save(FILES.report, JSON.stringify(report, null, 2))
   console.log(JSON.stringify({ ronda: report.ronda, candidatos: report.candidatos, comprobados: report.comprobados, validos: report.validos, publicacion: report.publicacion, porGrupo: report.porGrupo, rechazos: report.rechazosRonda }).slice(0, 700))
   if (!ok) console.error('Aviso: lista conservada por baja de validos')
@@ -2208,7 +2265,7 @@ async function buscarServidores(state, items, errors) {
 }
 
 // Busqueda fuera de GitHub (sin clave): GitLab y Codeberg (listas M3U en repos publicos) e Internet Archive (peliculas por titulo).
-const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u', '24/7', 'canales 24/7', 'tv 24/7', 'iptv hbo', 'iptv cine premium', 'iptv warner amc', 'iptv deportes latino', 'iptv chile tvn mega', 'iptv mexico azteca', 'iptv espana tdt', 'peliculas 2026', 'peliculas 2025', 'estrenos 2026', 'peliculas terror latino', 'peliculas animadas latino', 'series completas latino', 'telenovelas latino', 'pluto tv latino', 'samsung tv plus latino', 'canales fast latino', 'series 24/7', 'caricaturas 24/7', 'peliculas 24/7', 'anime 24/7', 'fast channels', 'canales tematicos', 'simpsons']
+const WEB_QUERIES = ['iptv', 'm3u', 'peliculas m3u', 'iptv latino', 'iptv español', 'listas iptv', 'canales tv m3u', 'cine latino m3u', 'series latino m3u', 'series español', 'series castellano m3u', 'telenovelas m3u', 'anime latino m3u', 'caricaturas latino', 'series completas m3u', 'iptv chile', 'iptv mexico', 'iptv argentina', 'iptv colombia', 'iptv peru', 'iptv espana', 'iptv venezuela', 'iptv ecuador', 'iptv bolivia', 'iptv uruguay', 'iptv paraguay', 'iptv centroamerica', 'iptv caribe', 'tv en vivo', 'canales hd', 'deportes en vivo', 'canales infantiles', 'noticias en vivo', 'peliculas hd', 'vod latino', 'playlist tv', 'm3u8 hls', 'free tv', 'canales abiertos', 'iptv lista', 'tv latam', 'cine español', 'estrenos m3u', 'novelas m3u', 'documentales m3u', 'musica tv m3u', '24/7', 'canales 24/7', 'tv 24/7', 'iptv hbo', 'iptv cine premium', 'iptv warner amc', 'iptv deportes latino', 'iptv chile tvn mega', 'iptv mexico azteca', 'iptv espana tdt', 'peliculas 2026', 'peliculas 2025', 'estrenos 2026', 'peliculas terror latino', 'peliculas animadas latino', 'series completas latino', 'telenovelas latino', 'pluto tv latino', 'samsung tv plus latino', 'canales fast latino', 'series 24/7', 'caricaturas 24/7', 'peliculas 24/7', 'anime 24/7', 'fast channels', 'canales tematicos', 'simpsons']
 async function listaForja(base, state, errors, q, nombre) {
   let nuevos = 0
   const host = nombre === 'gitea' ? 'gitea.com' : 'codeberg.org' // Codeberg y Gitea.com comparten la misma API
@@ -2344,11 +2401,11 @@ function planEstabilizacion(items, pin, now, baseFn, opt) {
   cand.sort((a, b) => porAnio(a, b) || (a.checked ? 1 : 0) - (b.checked ? 1 : 0) || (a.fails || 0) - (b.fails || 0) || (b.ok || 0) - (a.ok || 0))
   const rescate = tomar(cand, maxRescate)
   // Vigilancia de los fijados
-  const fijados = Object.values(pin || {}).map(u => items[u]).filter(x => x && (!x.checked || now - x.checked >= 30 * MIN))
+  const fijados = Object.values(pin || {}).map(u => items[u]).filter(x => x && !DE_ARCHIVE(x) && (!x.checked || now - x.checked >= 30 * MIN))
   fijados.sort((a, b) => porAnio(a, b) || (a.checked || 0) - (b.checked || 0))
   const vigilancia = tomar(fijados, maxVigilancia)
   // Confirmar los que aun no son estables
-  const conf = list.filter(x => vivo(x) && (x.okN || 0) < 3 && now - (x.checked || 0) >= 20 * MIN)
+  const conf = list.filter(x => vivo(x) && !DE_ARCHIVE(x) && (x.okN || 0) < 3 && now - (x.checked || 0) >= 20 * MIN)
   const sinPin = x => (pin && pin[baseFn(x.title)] ? 1 : 0)
   conf.sort((a, b) => sinPin(a) - sinPin(b) || porAnio(a, b) || (b.okN || 0) - (a.okN || 0) || (a.checked || 0) - (b.checked || 0))
   const confirmar = tomar(conf, maxConfirmar)

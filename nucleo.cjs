@@ -25,7 +25,7 @@ function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada
 const FAMILIAS = [
   { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'podcasts'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
-  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'respaldos'] },
+  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'respaldos'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
   { id: 'aprendizaje', nombre: 'Aprendizaje', motores: ['retroalimentacion', 'personalizacion'] },
   { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'diagnostico', 'sincronizacion'] }
@@ -108,6 +108,11 @@ function escribir(informe, datos, dir) {
     const p = informe && informe.podcasts
     if (p && p.rev) n.podcasts = { rev: p.rev, items: p.total, archivos: { indice: 'podcasts.json', capitulos: 'podcasts/<i>.json' } }
     if (p) n.motores.push({ id: 'podcasts', nombre: 'Podcasts', estado: p.rev && p.total >= 50 ? 'ok' : 'aviso', dato: p.rev ? p.total + ' podcasts en español, ' + p.nuevos + ' con capítulo nuevo; ' + p.leidos + ' revisados en la ronda, ' + p.fallos + ' con fallo' : 'sin datos: ' + (p.error || 'error') })
+  } catch {}
+  // Buscador de series: lo que sumo la ronda y lo que tiene en espera.
+  try {
+    const s = informe && informe.series
+    if (s) n.motores.push({ id: 'series', nombre: 'Buscador de series', estado: s.error ? 'aviso' : s.espera ? 'espera' : 'ok', dato: s.error ? 'sin datos: ' + s.error : s.espera ? 'en pausa por limite de la fuente' : s.series + ' series y ' + s.capitulos + ' capítulos nuevos en la ronda, ' + s.total + ' capítulos encontrados, ' + s.enCola + ' fichas en cola' })
   } catch {}
   n.familias = agrupar(n.motores)
   // Reversion: si el exito de las apps cae tras una revision nueva, las apps vuelven a la estable.
