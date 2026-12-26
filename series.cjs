@@ -116,7 +116,7 @@ function podar(e, reg) {
   for (const q in e.apr) if (reg[q] && reg[q].usos >= 2 && !reg[q].nuevos) { delete e.apr[q]; delete reg[q] }
   const l = Object.keys(e.apr); if (l.length > 120) { const v = q => reg[q] ? reg[q].nuevos / reg[q].usos : 1; l.sort((a, b) => v(b) - v(a)).slice(120).forEach(q => { delete e.apr[q]; delete reg[q] }) }
   const t = Object.keys(e.tem); if (t.length > 1500) t.sort((a, b) => e.tem[b] - e.tem[a]).slice(1000).forEach(k => delete e.tem[k])
-  for (const k of ['res', 'alias', 'obj']) { const ks = Object.keys(e[k]); if (ks.length > 3000) ks.slice(0, ks.length - 3000).forEach(x => delete e[k][x]) }
+  for (const k of ['res', 'alias', 'obj']) { const ks = Object.keys(e[k] || {}); if (ks.length > 3000) ks.slice(0, ks.length - 3000).forEach(x => delete e[k][x]) }
 }
 
 /** Estado de cada temporada. eps: [{ n, t, e, id, titulo, malo }]. En riesgo = 30 % o mas de sus capitulos sin ninguna copia sana. */
@@ -240,4 +240,4 @@ async function ronda(state, dep, op) {
   r.enCola = Object.keys(e.cola).length; r.total = total; e.fecha = ahora; e.sumadas = (e.sumadas || 0) + r.capitulos
   return r
 }
-module.exports = { ronda, puntaje, nombreSerie, capitulos, identificar, clave, direccion, temporadas, objetivos, esfuerzo, aprender, CONSULTAS }
+module.exports = { ronda, puntaje, nombreSerie, capitulos, identificar, clave, direccion, temporadas, objetivos, esfuerzo, aprender, podar, CONSULTAS }

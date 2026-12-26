@@ -88,7 +88,7 @@ const BLOQUEO = (() => {
 })()
 const fuenteBloqueada = u => { const t = String(u || '').toLowerCase(); return !!t && BLOQUEO.fuentes.some(f => t.includes(f)) }
 // Con soloEspanol: se queda solo lo hispano (por pais o region) o lo marcado como español/latino/subtitulado.
-const noEspanol = (group, title, pais, region, fuente) => {
+const noEspanol = (group, title, pais, region, fuente, url) => {
   if (!BLOQUEO.soloEspanol) return false
   const fu = String(fuente || '').toLowerCase()
   if (!(pais && BLOQUEO.paisesEs.has(String(pais).toLowerCase())) && Titulos.esPortugues(title)) return true
@@ -97,10 +97,12 @@ const noEspanol = (group, title, pais, region, fuente) => {
   // La region 'Latinoamerica' incluye Brasil: solo se usa cuando el pais es desconocido.
   if (!pais && /chile|latinoam|espa[nñ]a|espa[nñ]ol/i.test(String(region || ''))) return false
   if (Titulos.grupoPortugues(group) && !/[ñ¿¡]|(?:^|\s)(?:el|los|las|del|y)\s/i.test(String(title || ''))) return true
-  return !(BLOQUEO.palabrasEs && BLOQUEO.palabrasEs.test(String(title || '') + ' ' + String(group || '')))
+  // En un archivo de video, "television" sin tilde es ingles ("Classic Television"): no prueba que este en español.
+  const texto = String(title || '') + ' ' + String(group || '')
+  return !(BLOQUEO.palabrasEs && BLOQUEO.palabrasEs.test(/\.(?:mp4|mkv|webm|m4v|mov|avi)(?:$|\?)/i.test(String(url || '')) ? texto.replace(/\btelevision\b/gi, ' ') : texto))
 }
 const bloqueado = (group, title, fuente, pais, url, region) =>
-  noEspanol(group, title, pais, region, fuente) || fuenteBloqueada(fuente) || !!(url && BLOQUEO.urls && BLOQUEO.urls.test(String(url))) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || ''))) ||
+  noEspanol(group, title, pais, region, fuente, url) || fuenteBloqueada(fuente) || !!(url && BLOQUEO.urls && BLOQUEO.urls.test(String(url))) || !!(BLOQUEO.grupos && BLOQUEO.grupos.test(String(group || ''))) || !!(BLOQUEO.titulos && BLOQUEO.titulos.test(String(title || ''))) ||
   !!(BLOQUEO.escrituras && BLOQUEO.escrituras.test(String(title || '') + ' ' + String(group || ''))) || !!(pais && BLOQUEO.paises.has(String(pais).toLowerCase()))
 
 const LIMITES = {
@@ -1129,6 +1131,33 @@ async function discoverPeliculas(state, errors) {
 }
 // Series en español de Internet Archive: ver series.cjs. Aqui solo se conectan la red, TMDB y la memoria.
 const DE_ARCHIVE = x => /^https:\/\/archive\.org\/download\//.test(x.url)
+// Peliculas libres en español de Internet Archive: ver peliculas.cjs. Aqui solo se conectan la red, TMDB y la memoria.
+const FUENTE_CINE = 'https://archive.org/peliculas'
+async function descubrirCine(state, items, errors) {
+  try {
+    if (!Limites.libre(LIM, 'archive', now)) return { espera: true, peliculas: 0 }
+    const copias = new Map(); let total = 0
+    for (const x of Object.values(items)) {
+      if (tipoCandidato(x) !== 'peliculas' || (x.fails || 0) >= 5) continue
+      const propia = x.fuente === FUENTE_CINE; if (propia) total++
+      if (!x.ok && !propia) continue
+      const k = Series.clave(String(x.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')) + '|' + anioDe(x); copias.set(k, (copias.get(k) || 0) + 1)
+    }
+    const r = await require('./peliculas.cjs').ronda(state, {
+      json: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }, 20000), tmdb: TMDB ? q => consultarTmdb('movie', q) : null, detalle: TMDB ? id => listaTmdb('movie/' + id + '?language=es-MX') : null, copias, total,
+      agregar: s => {
+        if (items[s.url]) return false
+        const it = makeItem({ url: s.url, title: s.titulo, year: s.anio, attrs: {}, group: '', groupOverride: 'Películas' }, { url: FUENTE_CINE, origen: 'archive-peliculas', grupo: 'Películas' })
+        Object.assign(it, { pais: '', paisNombre: '', region: 'Español', idioma: 'es' })
+        if (bloqueado(it.group, it.title, it.fuente, it.pais, it.url, it.region)) return false
+        items[s.url] = it; return true
+      }
+    }, Object.assign({ ahora: now, tope: LIMITES.cineTope || 6000 }, LIMITES.cineFichas ? { fichas: LIMITES.cineFichas } : {}))
+    if (r.errores && !r.consultas) errors.push('Cine: ' + r.ultimoError)
+    NUEVAS_RONDA += r.peliculas
+    return r
+  } catch (e) { errors.push('Cine: ' + (e && e.message || 'error')); return { error: e && e.message || 'error', peliculas: 0 } }
+}
 async function descubrirSeries(state, items, errors) {
   try {
     if (!Limites.libre(LIM, 'archive', now)) return { espera: true, capitulos: 0 }
@@ -1835,6 +1864,13 @@ function podarItems(items, now, tope) {
 
 // Cada motor corre vigilado: si falla o se cuelga, la ronda sigue con su valor de respaldo y el motor se reintenta solo.
 const Supervisor = require('./supervisor.cjs')
+// Cuantos enlaces probados y validos tiene cada fuente, en una sola pasada (antes se recorria todo una vez por fuente: minutos por ronda).
+function rendimientoFuentes(items) {
+  const m = new Map()
+  for (const x of Object.values(items)) { if (!(x.checked > 0)) continue; let c = m.get(x.fuente); if (!c) m.set(x.fuente, c = [0, 0]); c[0]++; if (x.ok > 0) c[1]++ }
+  return m
+}
+
 async function run() {
   const t0 = Date.now()
   // Acelerador: cuanto dura cada fase de la ronda (segundos). Sin esto no se sabe donde se va el tiempo.
@@ -1885,6 +1921,7 @@ async function run() {
   try { identidadInfo = prepararIdentidad(items) } catch (e) { IDENTIDAD = null; LOCALES = null; errors.push('Identidad: ' + (e && e.message || 'error')) }
   RESPALDOS_INFO = await motor('Respaldos', 120, null, () => descubrirRespaldos(state, items, errors))
   const seriesDesc = motor('Series', 150, { error: 'sin respuesta', capitulos: 0 }, () => descubrirSeries(state, items, errors)) // a la vez que las demas busquedas: no alarga la ronda
+  const cineDesc = motor('Cine', 150, { error: 'sin respuesta', peliculas: 0 }, () => descubrirCine(state, items, errors))
   const peliculasDesc = await motor('Peliculas', 150, null, () => discoverPeliculas(state, errors))
   const servidores = await motor('Servidores', 120, null, () => buscarServidores(state, items, errors))
   const servidoresWeb = await motor('Servidores web', 120, null, () => buscarServidoresWeb(state, items, errors))
@@ -1893,8 +1930,7 @@ async function run() {
   const pluto = await motor('Pluto', 90, 0, () => ingestPluto(state, items, errors))
   const directorio = await motor('Directorio', 90, 0, () => ingestDirectorio(state, items, errors))
   const nasa = await motor('NASA', 60, 0, () => ingestNasa(state, items, errors))
-  const series = await seriesDesc
-  // Las series de Internet Archive las busca series.cjs; las peliculas de ahi solo entran cuando vienen en listas.
+  const series = await seriesDesc, cine = await cineDesc
   const archiveAdded = 0
 
   const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
@@ -1949,6 +1985,11 @@ async function run() {
         const nResp = Canales.cuotaRespaldo(COBERTURA_RESP, 0.8, quotas.tv)
         due.push(...Canales.elegirValidacion(cubos.tv, escasez, nResp, quotas.tv))
         continue
+      }
+      // Lo que hallo el buscador de peliculas ya viene confirmado: tiene un lugar fijo, para que lo antiguo no quede siempre al final de la fila.
+      if (k === 'peliculas') {
+        const conf = new Set(cubos[k].filter(x => x.fuente === FUENTE_CINE && !x.checked).slice(0, Math.round(quotas[k] * 0.2)))
+        if (conf.size) { due.push(...conf); quotas[k] -= conf.size; cubos[k] = cubos[k].filter(x => !conf.has(x)) }
       }
       // 80% por prioridad: peliculas por anio de mas nuevo a mas viejo, luego hispanas y actualidad.
       const reserva = Math.floor(quotas[k] * 0.2)
@@ -2011,12 +2052,13 @@ async function run() {
   const fijados = actualizarFijados(state.pin, items, now, baseTitulo)
 
   // Reputacion por fuente: retirar fuentes nuevas que rinden muy poco.
+  const rinde = rendimientoFuentes(items)
   for (const f of Object.values(state.feeds)) {
     if (f.retirada) continue
     if (f.confianza >= 2) continue
-    const own = Object.values(items).filter(x => x.fuente === f.url && x.checked > 0)
-    f.probados = own.length
-    f.validos = own.filter(x => x.ok > 0).length
+    const [probados, validos] = rinde.get(f.url) || [0, 0]
+    f.probados = probados
+    f.validos = validos
     if (f.probados >= 15) {
       if (f.validos / f.probados < 0.10) f.malas = (f.malas || 0) + 1
       else f.malas = 0
@@ -2072,6 +2114,7 @@ async function run() {
     CANALES_INFO.sinIdr = enVivo.filter(x => x.sinIdr).length
   } catch { CANALES_INFO = null }
 
+  fase('armar')
   // Portadas: completa las que faltan (cartel de IMDb por titulo y año; archive.org como respaldo). Un fallo aqui nunca detiene la ronda.
   let portadasInfo = { consultados: 0, hallados: 0, limite: false, enCache: 0 }
   try {
@@ -2153,6 +2196,7 @@ async function run() {
   if (CANALES_INFO) report.canales = CANALES_INFO
   if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
   report.series = series
+  report.cine = cine
   report.supervisor = Object.assign(Supervisor.resumen(state, now), { cortes })
   report.limites = { necesidad: NEC, cobertura: Math.round(COBERTURA_RESP * 100), fuentes: Limites.resumen(LIM, now) } // limites y ritmo de cada fuente
   report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }
@@ -2480,7 +2524,7 @@ function actualizarFijados(pin, items, now, baseFn) {
 }
 
 module.exports = {
-  REGIONALES, candidatoDeLista, diversificar, claveRespaldo, prepararIdentidad, baseTitulo,
+  bloqueado, rendimientoFuentes, REGIONALES, candidatoDeLista, diversificar, claveRespaldo, prepararIdentidad, baseTitulo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
   idrTS, ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, anioDe, controlCalidad, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES

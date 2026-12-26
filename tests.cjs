@@ -642,4 +642,26 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const js = Tz.ARCHIVOS.filter(a => /\.js$/.test(a)).map(a => fz.readFileSync('./tizen/' + a, 'utf8')).join('\n').replace(/^\s*\/\/.*$/gm, '')
   ok(!/\?\.[a-z(\[]|\?\?|\basync\b|\bawait\b|\.flat\(|padStart|matchAll|catch \{|(?:\{|,|\() ?\.\.\./.test(js), 'tizen: sin sintaxis nueva para TV antiguas')
 }
+{ // buscador de peliculas: identidad, idioma y solo obras libres
+  const P = require('./peliculas.cjs'), np = x => { const r = P.nombrePeli(x); return r.l[0] + '|' + r.anio }
+  ok(np('Capitana Marvel - 2019 Película completa') === 'Capitana Marvel|2019' && np('Mesa Of Lost Women -1953- subtitulado español') === 'Mesa Of Lost Women|1953' && np('1917 (2019)') === '1917|2019' && P.nombrePeli("DON'T PANIC/DIMENSIONES OCULTAS (1988)").l.includes('DIMENSIONES OCULTAS'), 'cine: separa nombre y año')
+  const d = (title, x) => P.puntaje(Object.assign({ identifier: 'a', title, language: 'spa', subject: 'cine' }, x))
+  ok(d('La Otra (1946)') > 0 && !d('La Otra Temporada 1') && !d('La Otra (1946) webrip') && !d('La Otra (1946)', { identifier: 'la-otra-cinecalidad' }) && !d('The Other (1946)', { language: 'eng' }) && d('The Other (1946) subtitulado español', { language: 'eng' }) > 0 && !d('La Otra (1946)', { subject: 'cine erotico' }), 'cine: solo peliculas en español o subtituladas, sin series, adultos ni copias pirata')
+  const cc = { licenseurl: 'http://creativecommons.org/licenses/by/4.0/' }
+  ok(P.libre(cc, 2013, {}) && P.libre({}, 1925, {}) && !P.libre({}, 1950, {}) && !P.libre(cc, 2023, { revenue: 1e9 }), 'cine: solo licencia abierta o dominio publico, y no cree licencias de cine comercial')
+  const v = (name, length, size) => ({ name, length, size: size || 7e8, format: 'h.264' })
+  ok(P.archivo([v('p.mp4', '5400'), v('p.ia.mp4', '5400')]).f === 'p.ia.mp4' && P.archivo([v('a.mp4', '5400'), v('b.mp4', '5400')]) === null && P.archivo([v('a.mp4', '600')]) === null, 'cine: un solo video largo por ficha')
+  ok(P.calza(5400, 90, false) && !P.calza(5400, 110, false) && P.calza(0, 90, true) && !P.calza(0, 90, false), 'cine: sin año la duracion debe calzar')
+  const it = [], st = {}, ficha = { metadata: Object.assign({ title: 'x' }, cc), files: [v('p.mp4', '5400')] }
+  P.ronda(st, { json: async u => /advancedsearch/.test(u) ? { response: { docs: [{ identifier: 'otra', title: 'La Otra (1946)', language: 'spa', subject: 'cine', downloads: 10 }] } } : ficha, tmdb: async () => ({ results: [{ id: 1, title: 'La otra', original_title: 'La otra', release_date: '1946-01-01' }] }), detalle: async () => ({ runtime: 90 }), agregar: x => { it.push(x); return true } }, { consultas: 1, fichas: 5 })
+    .then(r => ok(r.peliculas === 1 && it[0].titulo === 'La otra (1946)' && it[0].url === 'https://archive.org/download/otra/p.mp4' && !Object.keys(st.pelisBusq.cola).length, 'cine: una pasada suma la pelicula confirmada')).catch(e => { console.error('cine:', e); process.exitCode = 1 })
+  const st2 = {}; P.ronda(st2, { json: async u => /advancedsearch/.test(u) ? { response: { docs: [{ identifier: 'otra', title: 'La Otra (1946)', language: 'spa', subject: 'cine' }] } } : ficha, tmdb: async () => { throw new Error('caido') }, detalle: async () => null, agregar: () => true }, { consultas: 1 })
+    .then(r => ok(r.peliculas === 0 && st2.pelisBusq.cola.otra, 'cine: si TMDB cae, la ficha espera en la cola')).catch(e => { console.error('cine:', e); process.exitCode = 1 })
+}
+{ // idioma: "television" en ingles y subtitulos de otro idioma no prueban español
+  const b = (g0, t, u) => g.bloqueado(g0, t, 'https://x/l.m3u', '', u, 'Internacional')
+  ok(b('Classic TV', 'Jack Benny Television Special (1961)', 'http://a/x.mp4') && b('Películas', 'Esperalia (Russian Subs) (1983)', 'http://a/x.mp4') && b('Peliculas', 'Heretic (2024) [Eng]', 'http://a/x.mkv'), 'idioma: rechaza peliculas en otro idioma')
+  ok(!b('Películas', 'Heretic (2024)', 'http://a/x.mp4') && !b('TV', 'Milenio Television', 'http://a/x.m3u8') && !b('Classic TV', 'Televisión Nacional (1980)', 'http://a/x.mp4') && !b('Películas', 'Heretic (2024) sub español', 'http://a/x.mp4'), 'idioma: conserva lo que si es')
+  const r = g.rendimientoFuentes({ a: { fuente: 'f', checked: 1, ok: 1 }, b: { fuente: 'f', checked: 1, ok: 0 }, c: { fuente: 'f', checked: 0, ok: 0 } }).get('f'); ok(r[0] === 2 && r[1] === 1, 'fuentes: rendimiento en una sola pasada')
+}
 process.on('exit', c => { if (!c) console.log('Pruebas OK:', n) }) // al salir, para contar tambien las asincronas
