@@ -14,14 +14,14 @@ html.viendo.navegador #vid { display: block; }
 #contenido { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 .rollo { position: absolute; left: 0; top: 0; width: 1920px; transition: transform .22s ease-out; will-change: transform; }
 .fila { position: absolute; left: 0; width: 1920px; }
-#app .fila { padding-left: 176px; }
-#ficha .fila { padding-left: 96px; }
+.fila { padding-left: 176px; }
 .pista { white-space: nowrap; transition: transform .22s ease-out; font-size: 0; }
 h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px; }
 .svg { display: inline-block; vertical-align: middle; fill: currentColor; }
 
 /* Menu lateral */
-#riel { position: absolute; left: 0; top: 0; width: 144px; height: 1080px; padding: 252px 24px 0; background: linear-gradient(90deg, #0B1220 80%, rgba(11,18,32,0)); }
+#rep, #hoja, #aviso, #mando { z-index: 2; } /* el menu queda sobre la ficha y bajo todo lo demas */
+#riel { z-index: 1; position: absolute; left: 0; top: 0; width: 144px; height: 1080px; padding: 252px 24px 0; background: linear-gradient(90deg, #0B1220 80%, rgba(11,18,32,0)); }
 #riel.abierto { width: 416px; background: #0B1220; box-shadow: 0 0 80px 40px rgba(11,18,32,.9); }
 #riel div { height: 88px; margin-bottom: 8px; padding: 20px 24px; border-radius: 16px; color: #9DACC4; font-size: 32px; line-height: 48px; white-space: nowrap; overflow: hidden; border: 6px solid transparent; padding: 14px 18px; }
 #riel div span { margin-left: 32px; display: none; vertical-align: middle; }

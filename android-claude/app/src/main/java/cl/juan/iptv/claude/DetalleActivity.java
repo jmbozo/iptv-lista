@@ -792,7 +792,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
                 Ui.Tarjeta tj = (Ui.Tarjeta) h.itemView.getTag();
                 final Datos.Canal x = sim.get(pos);
                 Ui.llenar(tj, x, local);
-                tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); });
+                tj.raiz.setOnClickListener(v -> { if (inline) { ponerTitulo(x); return; } Intent i = new Intent(DetalleActivity.this, DetalleActivity.class); i.putExtra("i", x.i); startActivity(i); finish(); }); // Volver lleva a donde se empezo, no por cada similar
             }
         });
         col.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

@@ -157,9 +157,20 @@
     $('contenido').innerHTML = ''; pila = Pila($('contenido'), 1080, 176)
     pila.poner([{ alto: 128, n: 0, crear: () => html('<div style="padding-top:56px"><h2>' + esc(f.t) + '</h2></div>') }].concat(filasGrilla(l))); pila.enfocar()
   }
+  function irA(s) { mostrar(s); alRiel(false); if (!conFoco || !document.body.contains(conFoco) || (pila && !pila.filas().some(f => f.n))) alRiel(true) }
+  /** El mismo menu lateral, abierto encima de una ficha. Elegir una seccion cierra la ficha; Volver o derecha regresa a ella. */
+  function menuEnFicha(ficha, pf) {
+    const k = $('riel').children, fuera = () => { vistas.pop(); $('riel').classList.remove('abierto') }, cual = e => { const m = e.target.closest('#riel > div'); return m ? Array.prototype.indexOf.call(k, m) : -1 }
+    const M = {
+      tecla(t) { if (t === DER) M.atras(); else if (t === ARR || t === ABA) { r = Math.max(0, Math.min(MENU.length - 1, r + (t === ABA ? 1 : -1))); foco(k[r]) } else if (t === OK) { const s = MENU[r][0]; fuera(); ficha.atras(); irA(s) } },
+      apuntar(e) { const j = cual(e); if (j < 0) return false; r = j; foco(k[r]); return true }, tocar(e) { if (M.apuntar(e)) M.tecla(OK); else M.atras() },
+      atras() { fuera(); pf().enfocar() }, volver() { foco(k[r]) }
+    }
+    r = MENU.findIndex(m => m[0] === seccion); $('riel').classList.add('abierto'); vistas.push(M); foco(k[r]); return M
+  }
   const Principal = {
     tecla(t) {
-      if (enRiel) { if (t === DER) alRiel(false); else if (t === ARR || t === ABA) { r = Math.max(0, Math.min(MENU.length - 1, r + (t === ABA ? 1 : -1))); foco($('riel').children[r]) } else if (t === OK) { mostrar(MENU[r][0]); alRiel(false); if (!conFoco || !document.body.contains(conFoco) || (pila && !pila.filas().some(f => f.n))) alRiel(true) } return }
+      if (enRiel) { if (t === DER) alRiel(false); else if (t === ARR || t === ABA) { r = Math.max(0, Math.min(MENU.length - 1, r + (t === ABA ? 1 : -1))); foco($('riel').children[r]) } else if (t === OK) irA(MENU[r][0]); return }
       if (seccion === 'buscar') { if (!Busca.tecla(t) && t === IZQ) alRiel(true); return }
       if (t === OK) pila.ok(); else if (!pila.mover(t) && t === IZQ) alRiel(true)
     },
@@ -212,7 +223,7 @@
     if (D.pod(c)) { FichaPod.abrir(c); return }
     if (D.cap(c)) { reproducir(c); D.capsDe(c.pod).then(l => { if (l.some(e => e.u === c.u)) { c.lista = l.map(e => e.u === c.u ? c : e); l.forEach(e => { e.lista = c.lista }); Rep.refrescar(c) } }).catch(() => {}); return } if (!D.vod(c) || directo) { reproducir(c, lista); return } Ficha.abrir(c) }
   const Ficha = (function () {
-    let c = null, p = null, temp = 1, sin = '', atrasDe = []
+    let c = null, p = null, temp = 1, sin = ''
     const obj = () => c.sn ? D.sigue(D.episodios(c.sn)) : c
     function cabeza() {
       const o = obj(), a = D.avance(o), sigue = a > 0 && a < 0.95, eps = c.sn ? D.episodios(c.sn).length : 0, txt = (c.sn ? (sigue ? 'Continuar T' : 'Ver T') + (o.st || 1) + ' E' + (o.se || 0) : sigue ? 'Continuar' : 'Ver')
@@ -230,16 +241,17 @@
       const s = D.similares(c); if (s.length) fs.push(filaTitulos({ t: c.sn ? 'Series similares' : 'Películas similares', items: s, poster: true }))
       if (sin || c.ca || D.esCartel(c.l)) fs.push(texto((sin ? 'Sinopsis: Wikipedia. ' : '') + 'Cartel y calificación: TMDB. Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB.', 'nota-pie', 100))
       if (js !== undefined && fs[en]) fs[en].j = js
-      $('ficha').innerHTML = ''; p = Pila($('ficha'), 1080, 96); p.poner(fs, en || 0); p.enfocar()
+      $('ficha').innerHTML = ''; p = Pila($('ficha'), 1080, 176); p.poner(fs, en || 0); p.enfocar()
     }
     function poner(x) { c = x; sin = ''; temp = c.sn ? obj().st || 1 : 1; armar(0); D.sinopsis(c).then(s => { if (c === x && s && !sin) { sin = s; if (p.donde() === 0 && vistas[vistas.length - 1] === V) armar(0, p.filas()[0].j); else p.repintarLuego = true } }) }
     const V = {
-      tecla(t) { if (t === OK) p.ok(); else p.mover(t) }, largo() { p.largo() },
-      apuntar(e) { const el = e.target.closest('.it'); return !!el && p.apuntar(el) }, tocar(e) { if (V.apuntar(e)) p.ok() },
-      atras() { if (atrasDe.length) { poner(atrasDe.pop()); return } c = null; $('ficha').classList.add('oculta'); $('ficha').innerHTML = ''; vistas.pop(); vistas[vistas.length - 1].volver() },
+      tecla(t) { if (t === OK) p.ok(); else if (!p.mover(t) && t === IZQ) menuEnFicha(V, () => p) }, largo() { p.largo() },
+      apuntar(e) { if (e.target.closest('#riel > div')) return menuEnFicha(V, () => p).apuntar(e); const el = e.target.closest('.it'); return !!el && p.apuntar(el) }, tocar(e) { if (e.target.closest('#riel > div')) menuEnFicha(V, () => p).tocar(e); else if (V.apuntar(e)) p.ok() },
+      /** Siempre vuelve a donde empezo, aunque se hayan abierto varios similares seguidos. */
+      atras() { c = null; $('ficha').classList.add('oculta'); $('ficha').innerHTML = ''; vistas.pop(); vistas[vistas.length - 1].volver() },
       volver() { temp = c.sn ? obj().st || 1 : 1; armar(0) }
     }
-    return { abrir(x) { if (c && vistas[vistas.length - 1] === V) { atrasDe.push(c); poner(x); return } if (pila) pila.soltar(); atrasDe = []; $('ficha').classList.remove('oculta'); vistas.push(V); poner(x) } }
+    return { abrir(x) { if (c && vistas[vistas.length - 1] === V) { poner(x); return } if (pila) pila.soltar(); $('ficha').classList.remove('oculta'); vistas.push(V); poner(x) } }
   })()
 
   // ---- reproductor ----
@@ -256,10 +268,11 @@
     }
     function armar(en, j) {
       const fs = [cabeza(), { alto: 72, n: 0, crear: () => html('<div><h2>' + (c.z === 's' ? 'Grabaciones' : c.z === 'm' ? 'Pistas' : 'Capítulos') + '</h2></div>') }]; if (caps) caps.forEach(e => fs.push(fila(e))); else fs.push(texto(falla ? 'No se pudieron cargar los capítulos. Vuelve a entrar en un momento.' : 'Cargando los capítulos…', 'msj', 120))
-      fs[0].j = Math.min(en ? 0 : j || 0, fs[0].n - 1); $('ficha').innerHTML = ''; p = Pila($('ficha'), 1080, 96); p.poner(fs, en || 0); if (vistas[vistas.length - 1] === V) p.enfocar()
+      fs[0].j = Math.min(en ? 0 : j || 0, fs[0].n - 1); $('ficha').innerHTML = ''; p = Pila($('ficha'), 1080, 176); p.poner(fs, en || 0); if (vistas[vistas.length - 1] === V) p.enfocar()
     }
     const V = {
-      tecla(t) { if (t === OK) p.ok(); else p.mover(t) }, apuntar(e) { const el = e.target.closest('.it'); return !!el && p.apuntar(el) }, tocar(e) { if (V.apuntar(e)) p.ok() },
+      tecla(t) { if (t === OK) p.ok(); else if (!p.mover(t) && t === IZQ) menuEnFicha(V, () => p) }, apuntar(e) { if (e.target.closest('#riel > div')) return menuEnFicha(V, () => p).apuntar(e); const el = e.target.closest('.it'); return !!el && p.apuntar(el) },
+      tocar(e) { if (e.target.closest('#riel > div')) menuEnFicha(V, () => p).tocar(e); else if (V.apuntar(e)) p.ok() },
       atras() { c = null; $('ficha').classList.add('oculta'); $('ficha').innerHTML = ''; vistas.pop(); vistas[vistas.length - 1].volver() }, volver() { armar(p.donde()) }
     }
     return { abrir(x) { if (pila) pila.soltar(); c = x; caps = null; falla = false; $('ficha').classList.remove('oculta'); vistas.push(V); armar(0); D.capsDe(x).then(l => { if (c === x) { caps = l; armar(0) } }).catch(() => { if (c === x) { falla = true; armar(0) } }) } }
