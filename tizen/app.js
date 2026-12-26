@@ -303,7 +303,7 @@
     const proteger = si => { try { const a = window.webapis.appcommon; a.setScreenSaver(si ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON) } catch (e) { /* navegador */ } }
 
     function poner(x, desde) {
-      otro = {}; tropiezos = {}; dormido = false; parar(); dicho = {}; pedidas = {}; c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
+      otro = {}; tropiezos = {}; dormido = false; parar(); dicho = {}; pedidas = {}; c = x; const ya = vivo() || audio() ? '' : D.copia(x.u); fuentes = ya && !Motor.bloqueada(ya) ? [ya, x.u] : [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
       D.respaldosDe(x).then(l => { if (c === x) { for (const u of l) if (fuentes.indexOf(u) < 0) fuentes.push(u); if (visible) pintar(); if (!seguras) { const k = fuentes.findIndex(u => !Motor.bloqueada(u)); if (k >= 0) { fi = k; cargarFuente(D.avance(x) < 0.95 ? D.pos(x) : 0) } else soloApp() } } })
       if (seguras) cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl(); velar()
       tGuardar = setInterval(guardar, 10000)
@@ -318,7 +318,7 @@
       tCorre = setInterval(() => { if (Math.abs(Motor.real() - base) < 300 || Motor.pausado()) return; clearInterval(tCorre); arranco(u) }, 400)
     }
     function arranco(u) {
-      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p' + (!Motor.web || Motor.alto() && !Motor.web() ? '' : ' ' + Motor.ficha())) }, segundo(u) ? 10000 : 30000); setTimeout(pistasEs, 1500)
+      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; if (!vivo() && !audio()) D.sirvio(c.u, u); D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p' + (!Motor.web || Motor.alto() && !Motor.web() ? '' : ' ' + Motor.ficha())) }, segundo(u) ? 10000 : 30000); setTimeout(pistasEs, 1500)
       if (Motor.web && !vivo() && !audio()) setTimeout(() => { if (!corre || fuentes[fi] !== u || Motor.web()) return; const al = Motor.alto(); if (al) D.daAlto(true); else if (otro[u] === undefined && !Motor.pausado() && (Motor.sinVideo() || D.daAlto())) noSeVe() }, 5000) // se oye y no se ve (sin video o 0 lineas en una TV que si las dice): cambia sola
       if (luego) { const p = luego; luego = 0; if (p < Motor.dur() - 30000) Motor.ir(p) }
       if (visible) pintar()
@@ -357,7 +357,7 @@
       })
     }
     function otraFuente(por) {
-      avisarFallo(corre ? 'corte' : por || 'cambio'); const negro = !corre; clearInterval(tCorre); clearTimeout(tOk); clearTimeout(tEstanca); clearTimeout(tLento); const pos = luego || (empezo && !vivo() ? Motor.pos() : D.pos(c)); luego = 0; guardar(); const u = fuentes[fi], w = segundo(u); Motor.cerrar(); empezo = false
+      avisarFallo(corre ? 'corte' : por || 'cambio'); const negro = !corre; clearInterval(tCorre); clearTimeout(tOk); clearTimeout(tEstanca); clearTimeout(tLento); const pos = luego || (empezo && !vivo() ? Motor.pos() : D.pos(c)); luego = 0; guardar(); const u = fuentes[fi], w = segundo(u); Motor.cerrar(); empezo = false; if (!vivo()) D.fallo(c.u, u)
       if (w && negro && (tropiezos[u] = (tropiezos[u] || 0) + 1) > 1) { otro[u] = false; cargarFuente(pos); decir('Pruebo con el otro reproductor…', 4000); return }
       if (fi + 1 < fuentes.length) { fi++; decir('Probando otra fuente', 3000); cargarFuente(pos); return }
       if (fuentes.every(Motor.bloqueada)) { soloApp(); return }

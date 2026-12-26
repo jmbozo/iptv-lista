@@ -697,6 +697,13 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     let m = null; try { m = new Function('window', 'document', 'localStorage', fz.readFileSync('./tizen/reproductor.js', 'utf8') + '; return Motor')(win, { getElementById: falso }, { getItem: () => '14', setItem() {}, removeItem() {} }) } catch (e) { console.log(e.message) }
     ok(m && m.nativo === true && v.join() === '14', 'tizen: el reproductor arranca en una TV real y repone el volumen') }
   // Actualizacion sola: lo publicado coincide con el codigo y la huella que calcula la TV es la misma que la de Node.
+  { // tizen: recuerda la copia que funciono mientras la principal no cambie
+    const g = {}, src = require('fs').readFileSync('./tizen/datos.js', 'utf8'), f = src.slice(src.indexOf('  function copia(p)'), src.indexOf('  /** Si esta TV sabe decir las lineas'))
+    const reloj = { t: 1e12 }, D = new Function('leer', 'poner', 'Date', f + '; return { copia, sirvio, fallo }')((k, d) => g[k] || d, (k, v) => { g[k] = v }, { now: () => reloj.t })
+    D.sirvio('hd', '360'); const a = D.copia('hd'), nueva = D.copia('hd-mejor'); reloj.t += 9e7; const vence = D.copia('hd')
+    D.sirvio('hd', '360'); D.fallo('hd', 'otra'); const queda = D.copia('hd'); D.fallo('hd', '360'); const cae = D.copia('hd'); D.sirvio('hd', '360'); D.sirvio('hd', 'hd')
+    ok(a === '360' && !nueva && !vence && queda === '360' && !cae && !D.copia('hd'), 'tizen: recuerda la copia buena un dia y la suelta si falla, si hay principal nueva o si la principal vuelve')
+  }
   { // tizen: el MP4 se vuelve a envolver sin las cajas que dejan la TV en negro
     const En = new Function('window', require('fs').readFileSync('./tizen/reproductor.js', 'utf8').split('// Motor de video con una sola cara')[0] + '; return Envase')({})
     const n = x => { const b = Buffer.alloc(4); b.writeInt32BE(x); return b }, cj = (id, ...l) => { const c = Buffer.concat(l.map(x => typeof x === 'number' ? n(x) : Buffer.from(x))); return Buffer.concat([n(c.length + 8), Buffer.from(id), c]) }, z = k => Buffer.alloc(k)

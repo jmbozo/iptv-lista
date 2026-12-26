@@ -77,7 +77,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private long inicioMs = 0, primerCuadroMs = 0;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
-    private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); };
+    private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) { reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); if (esVod(actual)) local.sirvio(actual.u, fuentes.get(idx)); } };
     private final Espera espera = new Espera();
     private final Runnable avisarLento = () -> { if (barraEst != null && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { if (!remoto && this.vueltas == 0 && idx + 1 < fuentes.size()) { siguienteFuente(); return; } barraEst.setText(Espera.LENTO); pedirOtra(); } };
     private final java.util.Set<String> pedidas = new java.util.HashSet<>();
@@ -563,7 +563,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
         if (jugador == null || c == null) return;
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado); ui.removeCallbacks(guardar); ui.postDelayed(guardar, 10_000);
         actual = c; local.verReciente(c); vueltas = 0; ui.removeCallbacks(reintento);
-        fuentes.clear(); fuentes.add(c.u); idx = 0; retomado = false; pistasListas = false;
+        fuentes.clear(); String ya = esVod(c) ? local.copia(c.u) : null; if (ya != null) fuentes.add(ya); if (!fuentes.contains(c.u)) fuentes.add(c.u); idx = 0; retomado = false; pistasListas = false;
         rotular();
         hilo.execute(() -> { final List<String> r = datos.respaldosDe(c.i); ui.post(() -> { if (actual == c) for (String u : r) if (!fuentes.contains(u)) fuentes.add(u); if (actual == c) estadoFuente(); }); });
         cargarFuente();
@@ -595,6 +595,7 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private void siguienteFuente() {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         if (jugador == null) return;
+        if (!remoto && actual != null && idx < fuentes.size()) local.fallo(actual.u, fuentes.get(idx));
         if (idx + 1 < fuentes.size()) { idx++; estadoFuente(); Toast.makeText(this, "Probando otra fuente…", Toast.LENGTH_SHORT).show(); retomado = false; cargarFuente(); }
         else if (!remoto && actual != null && !esVod(actual) && vueltas < 5) { // canal caido: vuelve a empezar por la primera fuente, cada vez con mas espera
             final int seg = new int[]{4, 8, 15, 30, 60}[vueltas++];

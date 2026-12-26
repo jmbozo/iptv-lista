@@ -72,10 +72,11 @@ public class PlayerActivity extends FragmentActivity {
     private Local local;
     private boolean vod;
     private int idActual = -1;
+    private String principal;
     private boolean retomado = false;
     private void vigilar() { ui.removeCallbacks(this.marcarEstancado); ui.postDelayed(this.marcarEstancado, vod ? Espera.limite(idx + 1 < fuentes.size()) : estancadoSeg * 1000L); }
     private long inicio = 0, primerCuadroMs = 0;
-    private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; };
+    private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; if (this.vod) this.local.sirvio(this.principal, fuentes.get(idx)); };
     private final Espera espera = new Espera();
     private final Runnable avisarLento = () -> { if (vod && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { if (!remoto && intentos == 0 && idx + 1 < fuentes.size()) { fallo("Va lento. Cambio a otra copia…"); return; } mostrar(Espera.LENTO, 60_000); pedirOtra(); } };
     private final java.util.Set<String> pedidas = new java.util.HashSet<>();
@@ -118,10 +119,11 @@ public class PlayerActivity extends FragmentActivity {
 
         titulo = getIntent().getStringExtra("t");
         sinIdr = getIntent().getBooleanExtra("d", false);
-        fuentes.add(getIntent().getStringExtra("u"));
+        principal = getIntent().getStringExtra("u");
         final int id = getIntent().getIntExtra("i", -1);
         local = new Local(this);
         vod = getIntent().getBooleanExtra("vod", false);
+        ponerCopias();
         idActual = id;
         String serie = getIntent().getStringExtra("serie");
         if (serie != null) { eps = datos.episodios(serie); for (int k = 0; k < eps.size(); k++) if (eps.get(k).i == id) epIdx = k; }
@@ -279,12 +281,19 @@ public class PlayerActivity extends FragmentActivity {
         cast.setPlayWhenReady(true);
     }
 
+    /** Primero la copia que ya funciono aqui; despues la principal. */
+    private void ponerCopias() {
+        fuentes.clear(); idx = 0; String ya = vod && principal != null ? local.copia(principal) : null;
+        if (ya != null) fuentes.add(ya);
+        if (!fuentes.contains(principal)) fuentes.add(principal);
+    }
+
     /** Pasa solo al capitulo siguiente de la serie. */
     private void siguiente() {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         epIdx++;
         Datos.Canal c = eps.get(epIdx);
-        fuentes.clear(); fuentes.add(c.u); idx = 0; intentos = 0;
+        principal = c.u; ponerCopias(); intentos = 0;
         titulo = c.t; sinIdr = c.sinIdr; idActual = c.i; retomado = false;
         local.verReciente(c);
         mostrar("Siguiente: temporada " + c.temp + ", capítulo " + c.ep, 5000);
@@ -341,6 +350,7 @@ public class PlayerActivity extends FragmentActivity {
         ui.removeCallbacks(marcarOk); ui.removeCallbacks(marcarEstancado);
         if (remoto) return; // en el Chromecast no hay reintentos locales
         if (vod) retomado = false; // al reintentar sigue donde iba, no desde el principio
+        if (idx < fuentes.size()) local.fallo(principal, fuentes.get(idx));
         idx++;
         if (idx < fuentes.size()) { mostrar(msg, 3000); reproducir(); return; }
         idx = 0; intentos++;

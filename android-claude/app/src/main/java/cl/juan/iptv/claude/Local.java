@@ -21,6 +21,27 @@ final class Local {
     String pref(String k) { return sp.getString("pref_" + k, null); }
     void pref(String k, String v) { sp.edit().putString("pref_" + k, v).apply(); }
 
+    /** Copia que si funciono cuando la principal no: se abre directo por un dia. Va por el enlace principal: si el nucleo pone una mejor, esa manda. */
+    private static final long DIA = 86_400_000L;
+    private JSONObject copias() { try { return new JSONObject(sp.getString("copias", "{}")); } catch (Exception e) { return new JSONObject(); } }
+    String copia(String principal) {
+        JSONObject o = copias().optJSONObject(principal);
+        return o == null || Math.abs(System.currentTimeMillis() - o.optLong("t")) > DIA ? null : o.optString("u", null);
+    }
+    void sirvio(String principal, String u) {
+        if (principal == null || u == null) return;
+        JSONObject m = copias(), o = m.optJSONObject(principal);
+        if (u.equals(principal) ? o == null : o != null && u.equals(o.optString("u")) && copia(principal) != null) return; // nada nuevo; el plazo corre desde la primera vez
+        m.remove(principal);
+        try { if (!u.equals(principal)) m.put(principal, new JSONObject().put("u", u).put("t", System.currentTimeMillis())); } catch (Exception ignored) { }
+        while (m.length() > 100) m.remove(m.keys().next());
+        sp.edit().putString("copias", m.toString()).apply();
+    }
+    void fallo(String principal, String u) {
+        JSONObject m = copias(), o = principal == null ? null : m.optJSONObject(principal);
+        if (o != null && u.equals(o.optString("u"))) { m.remove(principal); sp.edit().putString("copias", m.toString()).apply(); }
+    }
+
     boolean esFavorito(int i) { return sp.getStringSet("fav", new HashSet<String>()).contains(String.valueOf(i)); }
 
     /** Devuelve true si quedó como favorito. */
