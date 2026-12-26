@@ -607,6 +607,11 @@ async function consultarTmdb(tipo, q) {
   if (!r.ok) throw httpError(r.status, r.headers)
   return r.json()
 }
+async function listaTmdb(ruta) {
+  const r = await fetch('https://api.themoviedb.org/3/' + ruta, { signal: AbortSignal.timeout(9000), headers: { authorization: 'Bearer ' + TMDB, accept: 'application/json' } })
+  if (!r.ok) throw httpError(r.status, r.headers)
+  return r.json()
+}
 // Wikidata: titulos en español con su codigo de IMDb (consulta por lotes).
 async function consultarWikidata(q) {
   const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', signal: AbortSignal.timeout(25000), headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)', accept: 'application/sparql-results+json', 'content-type': 'application/x-www-form-urlencoded' }, body: 'query=' + encodeURIComponent(q) })
@@ -1127,15 +1132,21 @@ const DE_ARCHIVE = x => /^https:\/\/archive\.org\/download\//.test(x.url)
 async function descubrirSeries(state, items, errors) {
   try {
     if (!Limites.libre(LIM, 'archive', now)) return { espera: true, capitulos: 0 }
-    const Cat = require('./categorias.cjs'), tengo = new Set(); let total = 0
+    const Cat = require('./categorias.cjs'), tengo = new Set(), eps = []; let total = 0, mb = 0
     for (const x of Object.values(items)) {
-      if ((x.fails || 0) >= 5) continue
-      const propia = x.fuente === 'https://archive.org/series'; if (propia) total++
-      if (!x.ok && !propia) continue
-      const si = Cat.serieInfo({ t: x.title }); if (si) tengo.add(Series.clave(si.n) + '|' + si.t)
+      const propia = x.fuente === 'https://archive.org/series', viva = (x.fails || 0) < 5; if (propia && viva) total++
+      if (!x.ok && !(propia && viva)) continue
+      if (x.ok && !viva && now - x.ok > 30 * 24 * HOUR) continue // perdida hace mas de un mes: ya no se persigue
+      const si = Cat.serieInfo({ t: x.title }); if (!si) continue
+      if (viva) tengo.add(Series.clave(si.n) + '|' + si.t)
+      const id = (/^https:\/\/archive\.org\/download\/([^/]+)/.exec(x.url) || [])[1]; let host = ''; try { host = id ? decodeURIComponent(id) : new URL(x.url).hostname } catch {}
+      eps.push({ n: si.n, t: si.t, e: si.e, id: host, titulo: x.title, malo: (x.fails || 0) >= 2 || !!x.appFalla })
     }
+    const temps = Series.temporadas(eps); let copias = 0
+    for (const s of temps.values()) copias += Math.max(0, [...s.ids.values()].reduce((a, c) => a + c[0] + c[1], 0) - s.caps.size)
+    try { mb = fs.statSync(path.join(__dirname, 'catalogo-corto.json')).size / 1e6 } catch {}
     const r = await Series.ronda(state, {
-      json: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }, 20000), tmdb: TMDB ? q => consultarTmdb('tv', q) : null, tengo, total,
+      json: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }, 20000), tmdb: TMDB ? q => consultarTmdb('tv', q) : null, lista: TMDB ? listaTmdb : null, tengo, temps, copias, mb, total,
       agregar: s => {
         if (items[s.url]) return false
         const it = makeItem({ url: s.url, title: s.titulo, attrs: {}, group: '', groupOverride: s.grupo }, { url: 'https://archive.org/series', origen: 'archive-series', grupo: 'Series' })
@@ -1143,7 +1154,7 @@ async function descubrirSeries(state, items, errors) {
         if (bloqueado(it.group, it.title, it.fuente, it.pais, it.url, it.region)) return false
         items[s.url] = it; return true
       }
-    }, { ahora: now, tope: LIMITES.seriesTope || 9000, fichas: LIMITES.seriesFichas || 16 })
+    }, Object.assign({ ahora: now, tope: LIMITES.seriesTope || 9000 }, LIMITES.seriesFichas ? { fichas: LIMITES.seriesFichas } : {}))
     if (r.errores && !r.consultas) errors.push('Series: ' + r.ultimoError)
     NUEVAS_RONDA += r.series
     return r
@@ -1803,6 +1814,8 @@ function podarItems(items, now, tope) {
   return quitados
 }
 
+// Cada motor corre vigilado: si falla o se cuelga, la ronda sigue con su valor de respaldo y el motor se reintenta solo.
+const Supervisor = require('./supervisor.cjs')
 async function run() {
   const t0 = Date.now()
   // Acelerador: cuanto dura cada fase de la ronda (segundos). Sin esto no se sabe donde se va el tiempo.
@@ -1827,7 +1840,8 @@ async function run() {
   for (const f of FIXED_FEEDS) addFeed(state, { ...f, origen: f.origen, confianza: 2 })
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
-  const fuentes = await discoverFuentes(state, errors)
+  const motor = (id, seg, respaldo, fn) => Supervisor.vigilar(state, id, fn, { ms: seg * 1000, respaldo, errores: errors, ahora: now })
+  const fuentes = await motor('Fuentes', 150, { nuevos: 0 }, () => discoverFuentes(state, errors))
   NUEVAS_RONDA = 0
   MAX_VALIDAR = Math.max(60, Math.round(MAX_VALIDAR_BASE * Cerebro.memoria(state).carga)) // el cerebro decide cuanto validar
   SALUD = Intel.saludServidores(items, now)
@@ -1846,18 +1860,18 @@ async function run() {
   } catch (e) { errors.push('Retro: ' + (e && e.message || 'error')) }
   const muertos = Intel.servidoresMuertos(SALUD)
   const cuarentena = Intel.crearCuarentena(muertos, 3)
-  const code = await discoverCode(state, errors)
-  const vecindario = await descubrirVecindario(state, errors)
-  RESPALDOS_INFO = await descubrirRespaldos(state, items, errors).catch(e => { errors.push('Respaldos: ' + (e && e.message || 'error')); return null })
-  const seriesDesc = descubrirSeries(state, items, errors) // a la vez que las demas busquedas: no alarga la ronda
-  const peliculasDesc = await discoverPeliculas(state, errors)
-  const servidores = await buscarServidores(state, items, errors)
-  const servidoresWeb = await buscarServidoresWeb(state, items, errors)
-  const api = await discoverApi(state, items, errors)
+  const code = await motor('Buscador de codigo', 120, { nuevos: 0 }, () => discoverCode(state, errors))
+  const vecindario = await motor('Vecindario', 90, null, () => descubrirVecindario(state, errors))
+  RESPALDOS_INFO = await motor('Respaldos', 120, null, () => descubrirRespaldos(state, items, errors))
+  const seriesDesc = motor('Series', 150, { error: 'sin respuesta', capitulos: 0 }, () => descubrirSeries(state, items, errors)) // a la vez que las demas busquedas: no alarga la ronda
+  const peliculasDesc = await motor('Peliculas', 150, null, () => discoverPeliculas(state, errors))
+  const servidores = await motor('Servidores', 120, null, () => buscarServidores(state, items, errors))
+  const servidoresWeb = await motor('Servidores web', 120, null, () => buscarServidoresWeb(state, items, errors))
+  const api = await motor('Directorio abierto', 120, { nuevos: 0 }, () => discoverApi(state, items, errors))
   fase('descubrir')
-  const pluto = await ingestPluto(state, items, errors)
-  const directorio = await ingestDirectorio(state, items, errors)
-  const nasa = await ingestNasa(state, items, errors)
+  const pluto = await motor('Pluto', 90, 0, () => ingestPluto(state, items, errors))
+  const directorio = await motor('Directorio', 90, 0, () => ingestDirectorio(state, items, errors))
+  const nasa = await motor('NASA', 60, 0, () => ingestNasa(state, items, errors))
   const series = await seriesDesc
   // Las series de Internet Archive las busca series.cjs; las peliculas de ahi solo entran cuando vienen en listas.
   const archiveAdded = 0
@@ -1868,7 +1882,7 @@ async function run() {
   const esFeedPelis = f => /pel[ií]cula|movie|cine|film/i.test(String(f.grupo || '') + ' ' + String(f.url || ''))
   const feedsPelis = activeFeeds.filter(esFeedPelis).slice(0, 40)
   const feedsRonda = [...feedsPelis, ...activeFeeds.filter(f => !feedsPelis.includes(f)).slice(0, LIMITES.feedsPorRonda)]
-  await pool(feedsRonda, LIMITES.feedsPool, async f => { await processFeed(f, items) })
+  await pool(feedsRonda, LIMITES.feedsPool, async f => { try { await processFeed(f, items) } catch (e) { errors.push('Lista: ' + (e && e.message || 'error')) } }) // una lista rota no detiene a las demas
   fase('fuentes')
 
   let due = []
@@ -1938,7 +1952,9 @@ async function run() {
 
   const roundReasons = {}
   let checked = 0
+  const pruebas = []
   await pool(due, CONCURRENCIA, async it => {
+    const prueba = { it, antes: { ok: it.ok, fails: it.fails, tot: it.tot, bad: it.bad, okN: it.okN, motivo: it.motivo, checked: it.checked }, motivo: '' }; pruebas.push(prueba)
     it.checked = now
     checked++
     try {
@@ -1961,15 +1977,17 @@ async function run() {
       it.tot = (it.tot || 0) + 1
       it.bad = (it.bad || 0) + 1
       it.okN = 0
-      it.motivo = reasonOf(e)
+      it.motivo = prueba.motivo = reasonOf(e)
       roundReasons[it.motivo] = (roundReasons[it.motivo] || 0) + 1
     }
   })
 
+  // Si se cayo internet o un servidor completo, esos fallos no se cuentan: los enlaces se vuelven a probar en la proxima ronda.
+  let cortes = null; try { cortes = Supervisor.cortes(state, pruebas, now) } catch (e) { errors.push('Cortes: ' + (e && e.message || 'error')) }
   fase('validar')
-  const reparacion = await repararEnlaces(items, state)
+  const reparacion = await motor('Reparador', 90, null, () => repararEnlaces(items, state))
   fase('reparar')
-  const senuelosMarcados = detectarSenuelos(items, state, baseTitulo, now)
+  const senuelosMarcados = await motor('Senuelos', 60, 0, () => detectarSenuelos(items, state, baseTitulo, now))
   const fijados = actualizarFijados(state.pin, items, now, baseTitulo)
 
   // Reputacion por fuente: retirar fuentes nuevas que rinden muy poco.
@@ -2114,6 +2132,7 @@ async function run() {
   if (CANALES_INFO) report.canales = CANALES_INFO
   if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
   report.series = series
+  report.supervisor = Object.assign(Supervisor.resumen(state, now), { cortes })
   report.limites = { necesidad: NEC, cobertura: Math.round(COBERTURA_RESP * 100), fuentes: Limites.resumen(LIM, now) } // limites y ritmo de cada fuente
   report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }
   try {
@@ -2163,6 +2182,12 @@ async function run() {
     })
   } catch (e) { errors.push('Portadas de series: ' + (e && e.message || 'error')) }
   try { require('./categorias.cjs').aplicar(catalog.datos) } catch (e) { console.error('Aviso: categorías no aplicadas: ' + (e && e.message)) }
+  // Escudo: si un tipo se desploma de una ronda a otra, se conserva lo publicado mientras los motores lo recuperan.
+  try {
+    const CatE = require('./categorias.cjs'), previos = JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogo.json'), 'utf8')), gsE = CatE.gruposSerie(previos.concat(catalog.datos))
+    const sirve = x => { const it = items[x.u]; return !!it && (it.fails || 0) < 8 && !it.appFalla && !(it.motivo === 'no_encontrado' && it.fails >= 3) && !bloqueado(it.group, it.title, it.fuente, it.pais, it.url, it.region) }
+    report.supervisor.escudo = Supervisor.escudo(state, catalog.datos, previos, x => CatE.tipo(x, gsE), sirve, now)
+  } catch (e) { errors.push('Escudo: ' + (e && e.message || 'error')) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
   try { report.guia = { canales: require('./guia.cjs').escribir(require('./corto.cjs').armar(catalog.datos).corto.items, __dirname) } } catch (e) { errors.push('Guía: ' + (e && e.message || 'error')) }

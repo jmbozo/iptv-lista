@@ -589,6 +589,32 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     const r3 = await S.ronda({}, Object.assign({}, dep, { json: async () => { const e = new Error('HTTP 429'); e.status = 429; throw e } }), { ahora: 1e12, consultas: 2 }); ok(r3.errores > 0 && r3.fichas === 0, 'series: ante un limite se detiene')
   }).catch(e => { console.error('series:', e); process.exitCode = 1 })
 }
+{ // series: se amplia y se recupera sola
+  const S = require('./series.cjs'), ep = (n, t, e, id, malo) => ({ n, t, e, id, titulo: n + ' - T' + t + ' E0' + e + ' - Nombre ' + e, malo: !!malo })
+  const tm = S.temporadas([1, 2, 3].flatMap(e => [ep('Alfa', 1, e, 'a1', true), ep('Beta', 1, e, 'b1'), ep('Beta', 1, e, 'b2'), ep('Beta', 3, e, 'b3'), ep('Gama', 1, e, 'g1')]))
+  ok(tm.get('alfa|1').riesgo && !tm.get('beta|1').riesgo && tm.get('beta|1').copias === 2 && tm.get('gama|1').copias === 1, 'series: sabe que temporadas estan en riesgo y cuales tienen repuesto')
+  const e0 = { obj: {}, deseo: { l: [['Delta', 1], ['Beta', 0]] } }, ob = S.objetivos(tm, e0, 1e12, 4); ok(ob[0].n === 'Alfa' && ob[0].por === 'riesgo' && ['deseo Delta', 'hueco Beta', 'copia Gama'].every(x => ob.some(o => o.por + ' ' + o.n === x)), 'series: primero lo caido, luego lo pedido, lo que falta y los repuestos')
+  ok(S.esfuerzo({ cola: {}, ritmo: 2 }).consultas > S.esfuerzo({ cola: Object.fromEntries(Array.from({ length: 900 }, (_, i) => [i, 1])), ritmo: 1 }).consultas && S.esfuerzo({ ritmo: 0.4 }).fichas === 6 && S.esfuerzo({ secas: 5 }).objetivos > S.esfuerzo({}).objetivos, 'series: ajusta solo cuanto buscar')
+  const ap = { apr: {}, tem: {} }; for (let k = 0; k < 3; k++) S.aprender(ap, { creator: 'Canal Retro', collection: ['opensource_movies', 'series-retro'], subject: 'anime clasico;serie' }, 1); const qa = Object.keys(ap.apr).join('\n'); ok(/creator:\("Canal Retro"\)/.test(qa) && /collection:\(series-retro\)/.test(qa) && !/opensource/.test(qa) && /subject:\("anime clasico"\)/.test(qa), 'series: crea busquedas nuevas a partir de lo que sirvio')
+  const st = { seriesBusq: { res: { 'alfa|1': [['copia-alfa', 'Alfa Temporada 1']] }, vistos: { 'copia-alfa': 9e15 } } }, l = [], fl = [1, 2, 3, 4, 5, 6].map(n => ({ name: 'Capitulo ' + n + '.mp4', size: '90000000', length: '1400' }))
+  S.ronda(st, { json: async u => /advancedsearch/.test(u) ? { response: { docs: [] } } : { metadata: {}, files: fl }, tmdb: null, tengo: new Set(['alfa|1']), temps: tm, total: 0, agregar: x => { l.push(x); return true } }, { ahora: 1e12, consultas: 1 }).then(r => ok(r.recuperadas[0] === 'Alfa T1' && l[0].titulo === 'Alfa - T1 E01 - Nombre 1' && /copia-alfa/.test(l[0].url), 'series: una temporada caida se repone de la reserva en la misma ronda')).catch(e => { console.error('series:', e); process.exitCode = 1 })
+}
+{ // supervisor de motores
+  const V = require('./supervisor.cjs'), st = {}
+  ;(async () => {
+    let n = 0; const r1 = await V.vigilar(st, 'a', async () => { if (!n++) throw new Error('x'); return 7 }, { espera: 1 }); ok(r1 === 7 && st.motores.a.estado === 'recuperado', 'supervisor: reintenta y se recupera')
+    const r2 = await V.vigilar(st, 'b', () => new Promise(() => {}), { ms: 20, respaldo: 'viejo' }); ok(r2 === 'viejo' && /tiempo maximo/.test(st.motores.b.error), 'supervisor: un motor colgado no detiene la ronda')
+    let c = 0; const mal = () => V.vigilar(st, 'c', () => { c++; throw new Error('y') }, { espera: 1, reintentos: 0, ahora: 1000 }); await mal(); await mal(); await mal(); await mal(); ok(c === 3 && st.motores.c.hasta > 1000, 'supervisor: tras tres fallos descansa')
+    await V.vigilar(st, 'c', () => 1, { ahora: st.motores.c.hasta + 1 }); ok(st.motores.c.fallos === 0, 'supervisor: vuelve solo cuando el motor responde')
+  })().catch(e => { console.error('supervisor:', e); process.exitCode = 1 })
+  const caso = (k, u, motivo) => ({ it: { url: u, ok: motivo ? 5 : 99, fails: motivo ? 1 : 0, checked: 99, motivo }, antes: { ok: 5, fails: 0, checked: 5, motivo: '' }, motivo })
+  const l = Array.from({ length: 10 }, (_, k) => caso(k, 'http://a.caido.com/' + k, 'tiempo_agotado')).concat(Array.from({ length: 20 }, (_, k) => caso(k, 'http://s' + k + '.sano.net/', k < 2 ? 'no_encontrado' : '')))
+  const s2 = {}, r = V.cortes(s2, l, 1e12); ok(r.servidores[0] === 'caido.com' && !r.general && r.perdonados === 10 && l[0].it.fails === 0 && l[10].it.fails === 1, 'supervisor: si cae un servidor entero no castiga sus enlaces, y un enlace muerto si cuenta')
+  const g = Array.from({ length: 60 }, (_, k) => caso(k, 'http://x' + k + '.com/', k < 50 ? 'sin_respuesta' : '')); ok(V.cortes({}, g, 1e12).general && g[0].it.fails === 0, 'supervisor: reconoce un corte de internet')
+  ok(V.cortes({ cortes: { 'caido.com': 1 } }, [...Array(10)].map((_, k) => caso(k, 'http://a.caido.com/' + k, 'tiempo_agotado')), 1e12).perdonados === 0, 'supervisor: una caida de mas de tres dias ya cuenta como fallo')
+  const cat = (t, k) => Array.from({ length: k }, (_, i) => ({ u: t + i, k: t })), nuevo = cat('tv', 100).concat(cat('serie', 10)), e = {}, rs = V.escudo(e, nuevo, cat('tv', 100).concat(cat('serie', 80)), x => x.k, x => x.u !== 'serie79', 1e12)
+  ok(rs.serie.conservados === 69 && !rs.tv && nuevo.length === 179 && V.escudo({ serie: 1, escudo: { serie: { desde: 1, habia: 80 } } }, cat('serie', 10), cat('serie', 80), x => x.k, () => true, 1e12).serie === undefined, 'supervisor: si un tipo se desploma conserva lo anterior, por tiempo limitado')
+}
 { // app Samsung: el paquete sale completo y el codigo no usa sintaxis que las TV de 2017 a 2019 no entienden
   const nv = require('./nucleo.cjs').version, vb = { codigo: 31, nombre: '3.1', url: 'https://github.com/jmbozo/iptv-lista/releases/download/orbita-3.1/Orbita.apk', sha256: 'a'.repeat(64) }, vj = o => JSON.stringify({ android: Object.assign({}, vb, o) })
   ok(nv(vj({})).android.codigo === 31 && nv(vj({ url: 'https://otro.sitio/Orbita.apk' })) === null && nv(vj({ sha256: 'x' })) === null && nv('roto') === null, 'nucleo: version de la app solo desde las publicaciones del proyecto y con huella')

@@ -45,10 +45,10 @@ function nombreSerie(titulo) {
 }
 
 /** ¿La ficha del buscador parece una serie en español? Devuelve su puntaje, o 0. */
-function puntaje(d) {
+function puntaje(d, enEsp) {
   const uno = x => Array.isArray(x) ? x.join(' ') : String(x || ''), t = plano(d.title), tm = plano(uno(d.subject)), id = plano(d.identifier), l = plano(uno(d.language))
   if (!t || /^(tiktok|youtube|twitter|instagram|facebook)-/.test(id) || NO.test(t) || /\b(hentai|xxx|porno?|erotic\w*|podcast|gameplay|sermon|predica)\b/.test(tm)) return 0
-  const es = /\b(spa|es|spanish|espanol|castellano|latino)\b/.test(l) || VE_ES.test(t) || /\b(audio latino|espanol latino|latino|castellano)\b/.test(tm)
+  const es = /\b(spa|es|spanish|espanol|castellano|latino)\b/.test(l) || VE_ES.test(t) || /\b(audio latino|espanol latino|latino|castellano)\b/.test(tm) || (!!enEsp && !OTRO.test(l + ' ' + t)) // enEsp: se busco por nombre y la obra es de habla hispana
   if (!es || (OTRO.test(l) && !/\b(spa|es|spanish|espanol)\b/.test(l) && !VE_ES.test(t))) return 0
   if (!SERIE.test(t) && !SERIE.test(tm) && !/\b[ts]\d{1,2}\b/.test(t)) return 0
   if (PELI.test(t) && !/\b(serie|temporada|capitulos|episodios)\b/.test(t)) return 0
@@ -99,17 +99,96 @@ function identificar(j, n, anio) {
   return { n: x.name, votos: x.vote_count || 0, g: g.includes(10766) ? 'Telenovelas' : g.includes(10762) || (g.includes(16) && (x.original_language === 'ja' || g.includes(10751))) ? 'Series infantiles y anime' : 'Series' }
 }
 
+// ---- Ampliacion automatica ----------------------------------------------------------------
+// Busquedas que el motor crea solo: de cada serie buena aprende quien la subio, en que coleccion esta y con que temas.
+const GENERICO = /^(opensource|community|fav-|deemphasize|additional_|no-preview|movies|television|image|media|test|folkscanomy|mirrortube|stream_only|geo_restricted)/i
+const TEMA_NO = /^(serie|series|temporada|espanol|latino|spanish|video|videos|tv|television|completa|capitulos?|castellano|audio latino)$/
+const frase = s => String(s || '').replace(/["\\()\[\]{}:]/g, ' ').replace(/\s+/g, ' ').trim()
+const lista = x => (Array.isArray(x) ? x : [x]).filter(Boolean).map(String)
+function aprender(e, md, ahora) {
+  const pon = q => { if (!e.apr[q]) e.apr[q] = ahora }
+  for (const c of lista(md.creator).slice(0, 2)) { const f = frase(c); if (f.length >= 4 && f.length <= 60 && !/@|^(unknown|desconocido|varios|anonimo|n\/a|youtube)$/i.test(plano(f))) pon(V + 'creator:("' + f + '")') }
+  for (const c of lista(md.collection)) if (/^[\w.-]{3,80}$/.test(c) && !GENERICO.test(c)) pon(V + 'collection:(' + c + ')')
+  for (const s of lista(md.subject).flatMap(x => x.split(/[;,]/)).slice(0, 12)) { const f = plano(frase(s)); if (f.length < 4 || f.length > 40 || TEMA_NO.test(f)) continue; e.tem[f] = (e.tem[f] || 0) + 1; if (e.tem[f] === 3) pon(V + ES + ' AND subject:("' + f + '")') }
+}
+/** Olvida lo aprendido que no rinde y limita lo guardado. */
+function podar(e, reg) {
+  for (const q in e.apr) if (reg[q] && reg[q].usos >= 2 && !reg[q].nuevos) { delete e.apr[q]; delete reg[q] }
+  const l = Object.keys(e.apr); if (l.length > 120) { const v = q => reg[q] ? reg[q].nuevos / reg[q].usos : 1; l.sort((a, b) => v(b) - v(a)).slice(120).forEach(q => { delete e.apr[q]; delete reg[q] }) }
+  const t = Object.keys(e.tem); if (t.length > 1500) t.sort((a, b) => e.tem[b] - e.tem[a]).slice(1000).forEach(k => delete e.tem[k])
+  for (const k of ['res', 'alias', 'obj']) { const ks = Object.keys(e[k]); if (ks.length > 3000) ks.slice(0, ks.length - 3000).forEach(x => delete e[k][x]) }
+}
+
+/** Estado de cada temporada. eps: [{ n, t, e, id, titulo, malo }]. En riesgo = 30 % o mas de sus capitulos sin ninguna copia sana. */
+function temporadas(eps) {
+  const m = new Map()
+  for (const x of eps) {
+    const k = clave(x.n) + '|' + x.t; let s = m.get(k); if (!s) m.set(k, s = { n: x.n, t: x.t, caps: new Map(), ids: new Map(), titulos: new Map() })
+    s.caps.set(x.e, s.caps.get(x.e) || !x.malo); if (!s.titulos.has(x.e) || !x.malo) s.titulos.set(x.e, x.titulo)
+    const c = s.ids.get(x.id) || [0, 0]; c[x.malo ? 1 : 0]++; s.ids.set(x.id, c)
+  }
+  for (const s of m.values()) { const v = [...s.caps.values()]; s.riesgo = v.filter(b => !b).length >= v.length * 0.3; s.copias = [...s.ids.values()].filter(c => c[0] >= (c[0] + c[1]) * 0.7).length }
+  return m
+}
+
+/** Que titulos concretos conviene buscar ahora, por urgencia: en riesgo, los que pide la gente, temporadas que faltan y los que tienen una sola copia. */
+function objetivos(temps, e, ahora, n) {
+  const por = new Map()
+  for (const s of temps.values()) { const k = clave(s.n); if (k.length < 2) continue; const x = por.get(k) || { n: s.n, ts: new Set(), riesgo: false, una: false }; x.ts.add(s.t); x.riesgo = x.riesgo || s.riesgo; x.una = x.una || s.copias < 2; por.set(k, x) }
+  const g = { riesgo: [], deseo: [], hueco: [], copia: [] }, libre = k => !(e.obj[k] > ahora)
+  for (const [k, x] of por) { if (!libre(k)) continue; const mx = Math.max(...x.ts); g[x.riesgo ? 'riesgo' : mx > x.ts.size ? 'hueco' : 'copia'].push({ n: x.n, por: x.riesgo ? 'riesgo' : mx > x.ts.size ? 'hueco' : 'copia', es: true }) }
+  for (const [nom, es] of e.deseo.l) { const k = clave(nom); if (libre(k) && !por.has(k)) g.deseo.push({ n: nom, por: 'deseo', es: !!es }) }
+  const r = g.riesgo.splice(0, Math.ceil(n / 2)), o = ['deseo', 'hueco', 'copia', 'riesgo']
+  for (let i = 0, vacias = 0; r.length < n && vacias < o.length; i++) { const x = g[o[i % o.length]].shift(); if (x) { r.push(x); vacias = 0 } else vacias++ }
+  return r
+}
+const PAISES = ['', 'CL', 'MX', 'AR', 'CO', 'ES', 'VE', 'PE', 'UY']
+/** Lista de deseos: lo mas visto en el mundo y en cada pais de habla hispana, segun TMDB. Avanza sola de pagina. */
+async function desear(e, dep, ahora) {
+  const d = e.deseo; if (!dep.lista || d.sig > ahora) return
+  d.sig = ahora + (d.l.length < 120 ? 0.2 : 6) * HORA; const p = PAISES[d.i % PAISES.length], pg = 1 + Math.floor(d.i / PAISES.length) % 15
+  const j = await dep.lista(d.i % 10 === 9 ? 'trending/tv/week?language=es-MX' : 'discover/tv?language=es-MX&sort_by=vote_count.desc&page=' + pg + (p ? '&with_origin_country=' + p : '')); d.i++
+  const ya = new Set(d.l.map(x => clave(x[0]))); for (const x of (j && j.results) || []) { const k = clave(x.name); if (k.length > 1 && !ya.has(k) && !e.obj[k]) { ya.add(k); d.l.push([x.name, x.original_language === 'es' ? 1 : 0]) } }
+  if (d.l.length > 500) d.l = d.l.slice(-500)
+}
+/** Cuanto trabajar en esta ronda: sube si todo va bien o falta material, baja si la fuente se queja. */
+function esfuerzo(e) {
+  const lim = (x, a, b) => Math.max(a, Math.min(b, Math.round(x))), cola = Object.keys(e.cola || {}).length, r = e.ritmo || 1, seco = (e.secas || 0) >= 3
+  return { consultas: lim(4 * r * (cola < 80 ? 2 : cola > 800 ? 0.5 : 1), 1, 12), fichas: lim(16 * r, 6, 48), objetivos: lim(4 * r * (seco ? 2 : 1), 2, 12), explora: seco ? 0.6 : null }
+}
+
 /**
  * Una pasada. dep: { json(url), tmdb(nombre) o null, agregar({url,titulo,grupo}) -> bool, tengo: Set 'clave|t' ya disponibles, total: capitulos del Archive que ya hay }
  * op: { ahora, consultas, fichas, tope, porSerie, ms, azar }
  */
 async function ronda(state, dep, op) {
-  op = Object.assign({ consultas: 4, fichas: 16, tope: 9000, porSerie: 450, ms: 60000, azar: Math.random }, op); const ahora = op.ahora || Date.now(), ini = Date.now(), queda = () => Date.now() - ini < op.ms
-  const e = state.seriesBusq || (state.seriesBusq = {}); e.v = 1; e.cola = e.cola || {}; e.vistos = e.vistos || {}; e.pag = e.pag || {}
-  const mem = Cerebro.memoria(state), reg = mem.consultas.serie || (mem.consultas.serie = {}), r = { consultas: 0, halladas: 0, fichas: 0, series: 0, capitulos: 0, descartadas: 0, errores: 0, nombres: [] }
+  const e = state.seriesBusq || (state.seriesBusq = {}); e.v = 1; for (const k of ['cola', 'vistos', 'pag', 'apr', 'tem', 'obj', 'res', 'alias']) e[k] = e[k] || {}; e.deseo = e.deseo || { l: [], i: 0, sig: 0 }
+  op = Object.assign({ tope: 9000, topeMax: 24000, mbMax: 6, porSerie: 450, ms: 75000, azar: Math.random }, esfuerzo(e), op); const ahora = op.ahora || Date.now(), ini = Date.now(), queda = () => Date.now() - ini < op.ms
+  // El tope de capitulos crece solo mientras el catalogo de la app siga liviano.
+  e.tope = Math.max(e.tope || 0, op.tope); if ((dep.total || 0) > e.tope * 0.9 && (dep.mb || 0) < op.mbMax) e.tope = Math.min(op.topeMax, e.tope + 1500)
+  const tope = e.tope, temps = dep.temps || new Map(), alias = n => e.alias[clave(n)] || clave(n)
+  const mem = Cerebro.memoria(state), reg = mem.consultas.serie || (mem.consultas.serie = {}), r = { consultas: 0, halladas: 0, fichas: 0, series: 0, capitulos: 0, copias: 0, recuperadas: [], objetivos: 0, descartadas: 0, errores: 0, nombres: [] }
   let limite = false; const error = x => { if (x && (x.status === 429 || x.status === 403)) limite = true; r.errores++; r.ultimoError = String(x && x.message || 'error').slice(0, 80) }
-  const qs = Cerebro.elegir(CONSULTAS, reg, op.consultas, ahora, op.azar, mem.explora)
-  await Promise.all(qs.map(async q => {
+  // Una temporada en riesgo recupera primero las copias que ya se conocian.
+  for (const [k, s] of temps) if (s.riesgo && e.res[k]) { for (const [id, tit] of e.res[k]) if (!s.ids.has(id)) { e.cola[id] = [60, tit]; delete e.vistos[id] } delete e.res[k] }
+  await desear(e, dep, ahora).catch(() => {})
+  const qs = Cerebro.elegir(CONSULTAS.concat(Object.keys(e.apr)), reg, op.consultas, ahora, op.azar, op.explora || mem.explora)
+  const objs = objetivos(temps, e, ahora, op.objetivos), EXTRA = { riesgo: 40, hueco: 12, deseo: 15, copia: 4 }
+  const porNombre = async o => {
+    if (limite || !queda()) return
+    try {
+      const j = await dep.json('https://archive.org/advancedsearch.php?output=json&rows=50&page=1' + ['identifier', 'title', 'language', 'downloads', 'subject'].map(f => '&fl%5B%5D=' + f).join('') + '&q=' + encodeURIComponent(V + 'title:("' + frase(o.n) + '")')); let n = 0
+      for (const d of (j.response && j.response.docs) || []) {
+        const b = nombreSerie(d.title), k = alias(b.n); if (k !== clave(o.n)) continue
+        const s = temps.get(k + '|' + b.t); if ((s && s.ids.has(d.identifier)) || (e.vistos[d.identifier] && !(o.por === 'riesgo' && s && s.riesgo))) continue
+        const x = puntaje(d, o.es); if (!x) continue
+        if (!e.cola[d.identifier]) n++; delete e.vistos[d.identifier]; e.cola[d.identifier] = [x + EXTRA[o.por], String(d.title).slice(0, 160)]
+      }
+      r.objetivos++; r.halladas += n; e.obj[clave(o.n)] = ahora + (o.por === 'riesgo' ? 6 * HORA : (n ? 7 : 21) * DIA)
+    } catch (x) { error(x) }
+  }
+  let io = 0; const buscaNombres = async () => { while (io < objs.length) await porNombre(objs[io++]) }
+  await Promise.all([buscaNombres(), buscaNombres(), ...qs.map(async q => {
     // Alterna lo mas visto con lo recien subido; cada uso avanza una pagina y al terminar vuelve al inicio.
     const p = e.pag[q] || (e.pag[q] = { d: 1, n: 1, u: 0 }), nuevo = p.u % 3 === 2, pg = nuevo ? p.n : p.d; let n = 0
     try {
@@ -118,13 +197,18 @@ async function ronda(state, dep, op) {
       for (const d of docs) { if (e.vistos[d.identifier] || e.cola[d.identifier]) continue; const x = puntaje(d); if (!x) { e.vistos[d.identifier] = ahora + 180 * DIA; continue } e.cola[d.identifier] = [x, String(d.title).slice(0, 160)]; n++ }
       r.halladas += n; Cerebro.registrar(reg, q, n, ahora)
     } catch (x) { error(x) }
-  }))
+  })])
   for (const id in e.vistos) if (e.vistos[id] <= ahora) delete e.vistos[id] // cumplido el plazo, se puede volver a mirar
   const lista = Object.entries(e.cola).sort((a, b) => b[1][0] - a[1][0]); let i = 0, total = dep.total || 0
+  // ¿Hace falta esta copia? Si la temporada no esta, si esta en riesgo, o si solo tiene una copia (repuesto, hasta un tercio del total).
+  const falta = (k, id) => { if (!dep.tengo.has(k)) return 'nueva'; const s = temps.get(k); if (!s || s.ids.has(id)) return ''; return s.riesgo ? 'riesgo' : s.copias < 2 && (dep.copias || 0) + r.copias < tope * 0.35 ? 'copia' : '' }
+  let abiertasCopia = 0
   const una = async () => {
-    while (i < lista.length && r.fichas < op.fichas && total < op.tope && queda() && !limite) {
+    while (i < lista.length && r.fichas < op.fichas && total < tope && queda() && !limite) {
       const [id, [, titulo]] = lista[i++], b = nombreSerie(titulo)
-      if (b.t && dep.tengo.has(clave(b.n) + '|' + b.t)) { delete e.cola[id]; e.vistos[id] = ahora + 20 * DIA; continue } // ya esta; se mira de nuevo por si la otra copia desaparece
+      const kn = alias(b.n) + '|' + b.t, es = b.t ? falta(kn, id) : 'nueva'
+      if (!es) { const rs = e.res[kn] || (e.res[kn] = []); if (rs.length < 3 && !rs.some(x => x[0] === id)) rs.push([id, titulo]); delete e.cola[id]; e.vistos[id] = ahora + 20 * DIA; continue } // ya hay de sobra: queda anotada como reserva
+      if (es === 'copia' && ++abiertasCopia > op.fichas * 0.4) continue // los repuestos no quitan el lugar a lo nuevo
       r.fichas++
       try {
         const m = await dep.json('https://archive.org/metadata/' + encodeURIComponent(id)); const md = m.metadata || {}
@@ -134,8 +218,12 @@ async function ronda(state, dep, op) {
         // Sin identidad conocida solo entra si de verdad parece serie: varios capitulos de duracion pareja.
         if (!q) { const ds = cs.map(c => c.s).filter(Boolean).sort((x, y) => x - y), md2 = ds[ds.length >> 1] || 0; if (cs.length < 6 || md2 < 480 || ds.filter(x => x > md2 * 0.5 && x < md2 * 1.7).length < ds.length * 0.7) { r.descartadas++; e.vistos[id] = ahora + 90 * DIA; continue } }
         const n = q ? q.n : b.n, g = q ? q.g : /novela|teleserie/i.test(titulo + ' ' + (md.subject || '')) ? 'Telenovelas' : /anime|infantil|caricatura|dibujos/i.test(titulo + ' ' + (md.subject || '')) ? 'Series infantiles y anime' : 'Series'
-        cs = cs.filter(c => !dep.tengo.has(clave(n) + '|' + c.t)).slice(0, op.porSerie); let k = 0
-        for (const c of cs) if (total < op.tope && dep.agregar({ url: direccion(id, c.f), titulo: n + ' - T' + c.t + ' E' + dos(c.e) + (c.n ? ' - ' + c.n : ''), grupo: g })) { k++; total++ }
+        const kN = clave(n); e.alias[clave(b.n)] = kN; const por = {}; for (const c of cs) if (!(c.t in por)) por[c.t] = falta(kN + '|' + c.t, id)
+        cs = cs.filter(c => por[c.t]).slice(0, op.porSerie); let k = 0, kc = 0
+        // La copia usa el mismo titulo que el capitulo original: asi la app la toma como fuente de respaldo y no como otro capitulo.
+        for (const c of cs) { const s = temps.get(kN + '|' + c.t); if (total < tope && dep.agregar({ url: direccion(id, c.f), titulo: (por[c.t] !== 'nueva' && s && s.titulos.get(c.e)) || n + ' - T' + c.t + ' E' + dos(c.e) + (c.n ? ' - ' + c.n : ''), grupo: g })) { total++; if (por[c.t] === 'nueva') k++; else kc++ } }
+        r.copias += kc; if (k || kc) aprender(e, md, ahora)
+        for (const t in por) if (por[t] !== 'nueva' && kc) { const s = temps.get(kN + '|' + t); if (s) { s.ids.set(id, [1, 0]); s.copias++; if (s.riesgo) { s.riesgo = false; r.recuperadas.push(s.n + ' T' + s.t) } } }
         if (k) { new Set(cs.map(c => c.t)).forEach(t => { dep.tengo.add(clave(n) + '|' + t); dep.tengo.add(clave(b.n) + '|' + t) }); r.series++; r.capitulos += k; if (r.nombres.length < 20) r.nombres.push(n + ' (' + k + ')') }
       } catch (x) { error(x); if (e.cola[id] && !(x && (x.status === 429 || x.espera))) { e.cola[id][0] = Math.round((e.cola[id][0] - 3) * 10) / 10; if (e.cola[id][0] < 0) { delete e.cola[id]; e.vistos[id] = ahora + 30 * DIA } } }
     }
@@ -143,7 +231,13 @@ async function ronda(state, dep, op) {
   await Promise.all([una(), una(), una(), una()])
   // La cola guarda solo las mejores, para que la memoria no crezca sin limite.
   const c2 = Object.entries(e.cola); if (c2.length > 3000) { c2.sort((a, b) => b[1][0] - a[1][0]); e.cola = Object.fromEntries(c2.slice(0, 3000)) }
+  podar(e, reg)
+  // Ritmo propio: baja a la mitad si la fuente limita; sube de a poco si termino sin problemas y con tiempo de sobra.
+  const usado = (Date.now() - ini) / op.ms, r0 = e.ritmo || 1
+  e.ritmo = Math.round(100 * (limite ? Math.max(0.4, r0 * 0.5) : r.errores > 3 ? Math.max(0.4, r0 * 0.8) : usado < 0.6 ? Math.min(3, r0 * 1.2) : usado > 0.95 ? Math.max(0.6, r0 * 0.9) : r0)) / 100
+  e.secas = r.series ? 0 : (e.secas || 0) + 1
+  r.ritmo = e.ritmo; r.tope = tope; r.aprendidas = Object.keys(e.apr).length; r.deseos = e.deseo.l.length; r.riesgo = [...temps.values()].filter(s => s.riesgo).length; r.conRepuesto = [...temps.values()].filter(s => s.copias > 1).length; r.temporadas = temps.size
   r.enCola = Object.keys(e.cola).length; r.total = total; e.fecha = ahora; e.sumadas = (e.sumadas || 0) + r.capitulos
   return r
 }
-module.exports = { ronda, puntaje, nombreSerie, capitulos, identificar, clave, direccion, CONSULTAS }
+module.exports = { ronda, puntaje, nombreSerie, capitulos, identificar, clave, direccion, temporadas, objetivos, esfuerzo, aprender, CONSULTAS }

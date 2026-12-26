@@ -28,7 +28,7 @@ const FAMILIAS = [
   { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'respaldos'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
   { id: 'aprendizaje', nombre: 'Aprendizaje', motores: ['retroalimentacion', 'personalizacion'] },
-  { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'diagnostico', 'sincronizacion'] }
+  { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'supervisor', 'diagnostico', 'sincronizacion'] }
 ]
 // Agrupa los motores en familias (marca cada motor con su familia) y calcula el estado de cada familia.
 function agrupar(motores) {
@@ -109,10 +109,15 @@ function escribir(informe, datos, dir) {
     if (p && p.rev) n.podcasts = { rev: p.rev, items: p.total, archivos: { indice: 'podcasts.json', capitulos: 'podcasts/<i>.json' } }
     if (p) n.motores.push({ id: 'podcasts', nombre: 'Podcasts', estado: p.rev && p.total >= 50 ? 'ok' : 'aviso', dato: p.rev ? p.total + ' podcasts en español, ' + p.nuevos + ' con capítulo nuevo; ' + p.leidos + ' revisados en la ronda, ' + p.fallos + ' con fallo' : 'sin datos: ' + (p.error || 'error') })
   } catch {}
+  // Supervisor: cuantos motores andan bien, cuales se recuperaron solos y si hay un corte en curso.
+  try {
+    const s = informe && informe.supervisor
+    if (s) { const c = s.cortes || {}, x = Object.keys(s.escudo || {}); n.motores.push({ id: 'supervisor', nombre: 'Supervisor', estado: s.conFalla.length || c.general || x.length ? 'aviso' : 'ok', dato: s.bien + ' de ' + s.total + ' motores bien' + (s.recuperados.length ? ', se recuperaron: ' + s.recuperados.join(', ') : '') + (s.conFalla.length ? ', en recuperacion: ' + s.conFalla.map(m => m.id).join(', ') : '') + (c.general ? ', corte de internet: no se castigo ningun enlace' : c.perdonados ? ', ' + c.perdonados + ' enlaces protegidos por caida de su servidor' : '') + (x.length ? ', catalogo anterior conservado en: ' + x.join(', ') : '') }) }
+  } catch {}
   // Buscador de series: lo que sumo la ronda y lo que tiene en espera.
   try {
     const s = informe && informe.series
-    if (s) n.motores.push({ id: 'series', nombre: 'Buscador de series', estado: s.error ? 'aviso' : s.espera ? 'espera' : 'ok', dato: s.error ? 'sin datos: ' + s.error : s.espera ? 'en pausa por limite de la fuente' : s.series + ' series y ' + s.capitulos + ' capítulos nuevos en la ronda, ' + s.total + ' capítulos encontrados, ' + s.enCola + ' fichas en cola' })
+    if (s) n.motores.push({ id: 'series', nombre: 'Buscador de series', estado: s.error ? 'aviso' : s.espera ? 'espera' : 'ok', dato: s.error ? 'sin datos: ' + s.error : s.espera ? 'en pausa por limite de la fuente' : s.series + ' series y ' + s.capitulos + ' capítulos nuevos en la ronda, ' + s.total + ' capítulos encontrados, ' + s.enCola + ' fichas en cola' + (s.temporadas ? '; ' + s.conRepuesto + ' de ' + s.temporadas + ' temporadas con repuesto, ' + s.riesgo + ' en recuperación, ' + s.aprendidas + ' búsquedas aprendidas' : '') })
   } catch {}
   n.familias = agrupar(n.motores)
   // Reversion: si el exito de las apps cae tras una revision nueva, las apps vuelven a la estable.
