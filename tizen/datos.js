@@ -187,7 +187,7 @@ var D = (function () {
 
   // ---- reportes al nucleo: solo enlace, evento, hora y mecanismo. Solo aciertos: una falla de AVPlay no debe bajar un canal que en Android si abre. El navegador de pruebas no manda nada ----
   let cola = leer('cola', []), enviando = false
-  function reportar(u, e, ms, c) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok' && e !== 'abre') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay', a: 'samsung', v: (window.Arranque || {}).version }; if (ms > 0) o.ms = Math.round(ms); cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
+  function reportar(u, e, ms, c, d) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok' && e !== 'abre' && e !== 'estanca') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay', a: 'samsung', v: (window.Arranque || {}).version }; if (ms > 0) o.ms = Math.round(ms); if (d) o.d = d; cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
   let abrio = false
   /** Una vez por apertura: que version es y cuanto tardo en mostrar el catalogo. */
   function reportarAbre() { if (abrio || !items.length) return; abrio = true; reportar(items[0].u, 'abre', window.performance ? performance.now() : 1000) }

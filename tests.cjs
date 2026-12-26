@@ -740,6 +740,10 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const t0 = 1e12, x = (h, o) => Object.assign({ ok: t0 - h * H, checked: t0 - h * H, fails: 0 }, o), l = [x(1), x(10), x(30), x(200), x(30, { fails: 1 }), x(30, { ok: 0 })], r = R.atrasados(l, t0, () => 6 * H, 1)
   ok(r.total === 2 && r.lista.length === 1 && r.lista[0] === l[2], 'reparto: primero lo que funciona y lleva mas atraso')
 }
+{ // una pelicula que se queda en negro se reporta con su motivo, limpio y corto
+  const R = require('./retro.cjs'), T = Date.now(), r = R.sanear({ u: 'http://a.io/x.mp4', e: 'estanca', t: T, ms: 90000, a: 'samsung', v: '1.4.4', d: 'negro PLAYING <b>min 0</b> ' + 'x'.repeat(200) }, T)
+  ok(r.e === 'estanca' && r.ms === 90000 && r.d.length <= 80 && /^negro PLAYING b min 0/.test(r.d) && R.sanear({ u: 'http://a.io/x', e: 'ok', t: T, d: 'z' }, T).d === undefined, 'retro: motivo de la pelicula en negro')
+}
 { // medidor de peliculas: idioma real, peso y velocidad
   const M = require('./medidor.cjs'), T = Date.parse('2026-06-01T12:00:00Z'), DIA = 86400000
   const el = (id, ...h) => { const c = Buffer.concat(h.map(x => Buffer.isBuffer(x) ? x : Buffer.from(x))), t = Buffer.alloc(8); t.writeUIntBE(c.length, 2, 6); t[0] = 1; return Buffer.concat([Buffer.from(id, 'hex'), t, c]) }

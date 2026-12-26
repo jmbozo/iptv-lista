@@ -23,6 +23,7 @@ function sanear(ev, ahora) {
   const ms = Number(ev.ms) // tiempo hasta el primer cuadro de video (solo en eventos ok)
   if ((e === 'ok' || e === 'abre') && Number.isFinite(ms) && ms >= 50 && ms <= 120000) o.ms = Math.round(ms)
   if (e === 'abre' && !o.ms) return null
+  if (e === 'estanca' && ev.d) { const d = String(ev.d).replace(/[^\w .:-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); if (d) o.d = d; if (ms >= 50 && ms <= 6e5) o.ms = Math.round(ms) } // por que no se vio (dato ajeno: solo para leerlo aqui)
   return o
 }
 

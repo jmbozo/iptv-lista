@@ -42,7 +42,7 @@ var Motor = (function () {
     cerrar() { vez++; probar(() => av.stop()); probar(() => av.close()) },
     pausa() { probar(() => av.pause()) }, seguir() { probar(() => av.play()) }, pausado: () => estado() === 'PAUSED',
     ir(ms) { ahora = ms; try { av.seekTo(ms, nada, nada) } catch (e) { /* en vivo no se puede */ } },
-    dur: () => dur, pos: () => ahora,
+    dur: () => dur, pos: () => ahora, /** Por donde va de verdad, segun la TV. */ real: () => +probar(() => av.getCurrentTime()) || ahora, estado: estado,
     alto() { const s = probar(() => av.getCurrentStreamInfo()) || []; for (const x of s) if (x.type === 'VIDEO') { const i = probar(() => JSON.parse(x.extra_info)) || {}; return +(i.Height || i.height) || 0 } return 0 },
     pistas(tipo) { const r = []; for (const x of probar(() => av.getTotalTrackInfo()) || []) if (x.type === tipo) { const i = probar(() => JSON.parse(x.extra_info)) || {}, l = i.language || i.track_lang; r.push({ id: x.index, es: esEs(l), l: String(l || ''), n: idioma(l, r.length + 1) }) } const sel = (probar(() => av.getCurrentStreamInfo()) || []).filter(x => x.type === tipo)[0]; r.forEach(x => { x.sel = !!sel && sel.index === x.id }); return r },
     elegir(tipo, id) { probar(() => av.setSelectTrack(tipo, id)) },
@@ -65,7 +65,7 @@ var Motor = (function () {
     },
     soltar() { if (hls) { hls.destroy(); hls = null } vid.onerror = vid.onended = null; vid.removeAttribute('src'); vid.load() },
     cerrar() { vez++; W.soltar() }, pausa() { vid.pause() }, seguir() { vid.play().catch(nada) }, pausado: () => vid.paused, ir(ms) { vid.currentTime = ms / 1000 },
-    dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, volumen(f) { vid.volume = Math.max(0, Math.min(1, f)) }, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
+    dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, real: () => vid.currentTime * 1000, estado: () => 'web' + vid.readyState, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, volumen(f) { vid.volume = Math.max(0, Math.min(1, f)) }, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
   }
   if (!nativo) { const s = document.createElement('script'); s.src = '../vendor/hls.min.js'; document.head.appendChild(s) }
   N.bloqueada = () => false

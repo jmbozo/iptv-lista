@@ -281,8 +281,8 @@
   function reproducir(c, lista, inicio) { Rep.abrir(c, lista, inicio) }
   const Rep = (function () {
     // Una pelicula pesada o de un servidor lento puede tardar: se le da mas tiempo que a un canal, y solo se abandona si deja de avanzar.
-    const VOD_ESPERA = 60, VOD_OTRA = 30, VOD_AVISO = 8, VOD_VUELTAS = 2
-    let agotado = false, lleva = 0, tLento, c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
+    const VOD_ESPERA = 60, VOD_OTRA = 30, VOD_AVISO = 8, VOD_VUELTAS = 2, VOD_NEGRO = 25
+    let corre = false, tCorre, luego = 0, dicho = {}, agotado = false, lleva = 0, tLento, c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
     const vivo = () => !D.vod(c), h = s => { s = Math.max(0, Math.floor(s / 1000)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + D.dos(m % 60) : m) + ':' + D.dos(s % 60) }
     const cap = () => c.sn ? D.episodios(c.sn) : [], audio = () => D.cap(c), sigCap = () => { if (audio()) return D.sigueCap(c); const l = cap(), k = l.indexOf(c); return k >= 0 ? l[k + 1] : null }
     const decir = (t, ms) => { msj.textContent = t; msj.classList.toggle('oculta', !t); clearTimeout(decir.t); if (t && ms) decir.t = setTimeout(() => msj.classList.add('oculta'), ms) }
@@ -298,38 +298,51 @@
     function velar() { clearTimeout(tVela); if (c && noche()) tVela = setTimeout(() => { if (vistas[vistas.length - 1] !== V) velar(); else if (c) $('negro').className = 'on' }, 20000) }
     function aclarar() { velar(); const n = $('negro'); if (!n || n.className !== 'on') return false; n.className = ''; return true }
     const gira = si => $('gira').classList.toggle('oculta', !si)
-    function parar() { [tOcultar, tEstanca, tOk, tReint, tSalto, tSub, tLento].forEach(clearTimeout); agotado = false; clearInterval(tGuardar); destino = null }
-    function guardar() { if (!vivo() && empezo && Motor.dur() > 0) D.guardar(c, Motor.pos(), Motor.dur()) }
+    function parar() { if (c && !vivo() && !corre && t0 && !agotado && Date.now() - t0 > 15000) avisarFallo('salio'); clearInterval(tCorre); t0 = 0; [tOcultar, tEstanca, tOk, tReint, tSalto, tSub, tLento].forEach(clearTimeout); agotado = false; clearInterval(tGuardar); destino = null }
+    function guardar() { if (!vivo() && corre && Motor.dur() > 0) D.guardar(c, Motor.pos(), Motor.dur()) }
     const proteger = si => { try { const a = window.webapis.appcommon; a.setScreenSaver(si ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON) } catch (e) { /* navegador */ } }
 
     function poner(x, desde) {
-      dormido = false; parar(); c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
+      dormido = false; parar(); dicho = {}; c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
       D.respaldosDe(x).then(l => { if (c === x) { for (const u of l) if (fuentes.indexOf(u) < 0) fuentes.push(u); if (visible) pintar(); if (!seguras) { const k = fuentes.findIndex(u => !Motor.bloqueada(u)); if (k >= 0) { fi = k; cargarFuente(D.avance(x) < 0.95 ? D.pos(x) : 0) } else soloApp() } } })
       if (seguras) cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl(); velar()
       tGuardar = setInterval(guardar, 10000)
     }
     function soloApp() { gira(false); decir('Este título no abre desde un navegador. Necesita la app instalada en la TV.') }
-    function vigilar() { clearTimeout(tEstanca); tEstanca = setTimeout(() => otraFuente(), (vivo() ? D.reglas().estancado + (empezo ? 0 : 15) : fi + 1 < fuentes.length ? VOD_OTRA : VOD_ESPERA) * 1000) } // AVPlay a veces se queda cargando sin avisar
+    function vigilar(seg) { clearTimeout(tEstanca); tEstanca = setTimeout(() => { if (Motor.pausado()) vigilar(seg); else otraFuente(empezo ? 'negro' : 'espera') }, (seg || (vivo() ? D.reglas().estancado + (empezo ? 0 : 15) : fi + 1 < fuentes.length ? VOD_OTRA : VOD_ESPERA)) * 1000) }
+    /** Cuenta al nucleo que esta pelicula no se vio, una vez por enlace: por que, en que estado quedo la TV y en que minuto iba. */
+    function avisarFallo(por) { const u = fuentes[fi]; if (vivo() || dicho[u]) return; dicho[u] = 1; D.reportar(u, 'estanca', Date.now() - t0, c, por + ' ' + Motor.estado() + ' min ' + Math.round(Motor.pos() / 6e4) + ' de ' + Math.round(Motor.dur() / 6e4)) }
+    /** La TV dice que reproduce antes de tener imagen: recien cuando el tiempo avanza se quita la portada. */
+    function esperarImagen(u) {
+      clearInterval(tCorre); const base = Motor.real(); vigilar(VOD_NEGRO)
+      tCorre = setInterval(() => { if (Math.abs(Motor.real() - base) < 300 || Motor.pausado()) return; clearInterval(tCorre); arranco(u) }, 400)
+    }
+    function arranco(u) {
+      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c) }, 30000); setTimeout(pistasEs, 1500)
+      if (luego) { const p = luego; luego = 0; if (p < Motor.dur() - 30000) Motor.ir(p) }
+      if (visible) pintar()
+    } // AVPlay a veces se queda cargando sin avisar
     /** Mientras no hay imagen se ve la portada, no una pantalla negra. */
     function tapar(si) { const e = $('tapa'); if (!e) return; if (!si || audio()) { e.className = 'oculta'; return } if (e.className) { e.innerHTML = D.vod(c) ? portada(c) : '<div class="port propio"></div>'; e.className = '' } }
     function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => decir('Está tardando: el archivo es pesado o el servidor va lento. Sigue cargando…'), VOD_AVISO * 1000) }
     function yaCarga() { clearTimeout(tLento); clearTimeout(tEstanca); if (!vivo()) decir('') }
-    function cargarFuente(pos) {
-      agotado = false; lleva = 0; tapar(true); avisarLento(); empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
-      Motor.abrir(u, pos, {
-        listo() { if (dormido) Motor.pausa() /* se apago justo mientras cargaba */; empezo = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c) }, 30000); setTimeout(pistasEs, 1500); if (visible) pintar() },
-        carga(si) { gira(si); lleva = 0; if (si) { vigilar(); avisarLento() } else if (empezo) yaCarga() },
+    function cargarFuente(pos, directo) {
+      // directo: si se quedo en negro al partir por la mitad, el segundo intento parte del principio y salta cuando ya hay imagen.
+      luego = directo && pos > 10000 ? pos : 0; corre = false; clearInterval(tCorre); agotado = false; lleva = 0; tapar(true); avisarLento(); empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
+      Motor.abrir(u, luego ? 0 : pos, {
+        listo() { if (dormido) Motor.pausa() /* se apago justo mientras cargaba */; empezo = true; if (vivo() || audio()) arranco(u); else if (dormido) corre = true; else esperarImagen(u) },
+        carga(si) { gira(si); lleva = 0; if (si) { vigilar(); avisarLento() } else if (corre) yaCarga(); else if (empezo) vigilar(VOD_NEGRO) },
         avanza(p) { if (!vivo() && p > lleva) { lleva = p; vigilar() } }, tiempo() { if (visible && destino === null) reloj() },
         fin() { if (vivo()) { otraFuente(); return } if (sinFin()) { cargarFuente(0); return } D.terminado(c); empezo = false; const s = sigCap(); if (s) { poner(s, D.avance(s) >= 0.95); if (!D.cap(s)) decir('Capítulo ' + s.se, 4000) } else cerrar() },
-        falla() { otraFuente() }, subtitulo(t, d) { if (!subsOn) return; sub.innerHTML = esc(String(t).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '')).replace(/\n/g, '<br>'); clearTimeout(tSub); tSub = setTimeout(() => { sub.textContent = '' }, d || 5000) }
+        falla(e) { otraFuente('error ' + e) }, subtitulo(t, d) { if (!subsOn) return; sub.innerHTML = esc(String(t).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '')).replace(/\n/g, '<br>'); clearTimeout(tSub); tSub = setTimeout(() => { sub.textContent = '' }, d || 5000) }
       })
     }
-    function otraFuente() {
-      clearTimeout(tOk); clearTimeout(tEstanca); clearTimeout(tLento); const pos = empezo && !vivo() ? Motor.pos() : D.pos(c); guardar(); Motor.cerrar(); empezo = false
+    function otraFuente(por) {
+      avisarFallo(corre ? 'corte' : por || 'cambio'); const negro = !corre; clearInterval(tCorre); clearTimeout(tOk); clearTimeout(tEstanca); clearTimeout(tLento); const pos = luego || (empezo && !vivo() ? Motor.pos() : D.pos(c)); luego = 0; guardar(); Motor.cerrar(); empezo = false
       if (fi + 1 < fuentes.length) { fi++; decir('Probando otra fuente', 3000); cargarFuente(pos); return }
       if (fuentes.every(Motor.bloqueada)) { soloApp(); return }
       const R = D.reglas(); if (vivo() && vueltas < R.intentos) { const s = R.esperas[Math.min(vueltas++, R.esperas.length - 1)]; fi = 0; gira(false); decir('Sin señal. Reintento en ' + s + ' segundos'); tReint = setTimeout(() => { decir(''); cargarFuente(0) }, s * 1000); return }
-      if (!vivo() && vueltas < VOD_VUELTAS) { vueltas++; fi = 0; tapar(true); gira(true); decir('Se cortó la carga. Lo intento de nuevo…'); tReint = setTimeout(() => cargarFuente(pos), 3000); return }
+      if (!vivo() && vueltas < VOD_VUELTAS) { vueltas++; fi = 0; tapar(true); gira(true); decir('Se cortó la carga. Lo intento de nuevo…'); tReint = setTimeout(() => cargarFuente(pos, negro), 3000); return }
       if (!vivo()) agotado = true
       gira(false); decir(vivo() ? 'Este canal no tiene señal ahora. Cambia de canal con las flechas arriba y abajo.' : 'Este título no responde ahora. Pulsa OK para intentarlo de nuevo o Volver para elegir otro.')
     }
@@ -371,7 +384,7 @@
       clearTimeout(tSalto); tSalto = setTimeout(() => { const x = destino; Motor.ir(x); setTimeout(() => { destino = null }, 400) }, 600)
     }
     function zapear(p) { const l = lista && lista.length > 1 ? lista : D.deCat(D.categoria(c), 'vivo'), k = l.indexOf(c); if (l.length > 1) poner(l[(k + p + l.length) % l.length]) }
-    function elegirFuente() { hoja('Fuente', fuentes.map((u, k) => 'Fuente ' + (k + 1)), fi, j => { const p = vivo() ? 0 : Motor.pos(); guardar(); clearTimeout(tReint); fi = j; decir(''); cargarFuente(p) }) }
+    function elegirFuente() { hoja('Fuente', fuentes.map((u, k) => 'Fuente ' + (k + 1)), fi, j => { const p = vivo() ? 0 : luego || Motor.pos(); guardar(); clearTimeout(tReint); fi = j; decir(''); cargarFuente(p) }) }
     function pistas() {
       const a = Motor.pistas('AUDIO'), s = Motor.pistas('TEXT')
       if (a.length < 2 && !s.length) { aviso('Este video trae un solo audio y no tiene subtítulos'); return }
