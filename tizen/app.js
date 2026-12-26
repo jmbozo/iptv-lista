@@ -319,6 +319,7 @@
     }
     function arranco(u) {
       corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p') }, 30000); setTimeout(pistasEs, 1500)
+      if (Motor.web && !vivo() && !audio()) setTimeout(() => { if (corre && fuentes[fi] === u && otro[u] === undefined && Motor.sinVideo()) noSeVe() }, 4000) // se oye y no se ve: cambia sola
       if (luego) { const p = luego; luego = 0; if (p < Motor.dur() - 30000) Motor.ir(p) }
       if (visible) pintar()
     } // AVPlay a veces se queda cargando sin avisar

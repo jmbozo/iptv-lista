@@ -86,7 +86,9 @@ async function medir(it, o) {
     med.h = p.h || 0; if (p.dr) med.dr = 1
     if (p.segundos > 600 && total) med.m = Math.round(total * 8 / p.segundos / 1e5) / 10
   } else med.n = ((it.med && it.med.n) || 0) + 1
-  if (total > 5e7 && (med.m >= PESADA || !med.m && total > 2.5e9 || it.appMal)) {
+  const antes = it.med // solo faltaba la resolucion: la velocidad medida hace poco sigue valiendo
+  if (antes && antes.v !== undefined && antes.h === undefined && !lenta(antes) && o.ahora - antes.t < 7 * DIA) med.v = antes.v
+  else if (!(o.fin && Date.now() > o.fin) && total > 5e7 && (med.m >= PESADA || !med.m && total > 2.5e9 || it.appMal)) {
     med.v = await deAUna(async () => {
       let v = 0
       for (const parte of [0.4, 0.7]) { // una sola muestra lenta no condena a nadie: se confirma en otro punto y vale la mejor
@@ -117,7 +119,7 @@ function elegir(l, ahora, max) {
     if (!/^(?:mp4|mkv|m4v|mov)$/i.test(x.it.formato || '')) continue
     const m = x.it.med, queja = x.it.appMal > 0, peso = queja ? 4 : copias.get(x.clave) > 1 ? 3 : MARCA_SUB.test(x.it.title || '') ? 2 : x.y >= anio - 1 ? 1 : 0
     if (!peso) continue
-    if (m) { const cada = m.n ? Math.min(30, 2 ** m.n) * DIA : m.h === undefined ? 0 : queja ? DIA : lenta(m) ? 2 * DIA : Infinity; if (ahora - m.t < cada) continue }
+    if (m) { const cada = m.n ? m.h === undefined && m.m ? Math.min(24, m.n) * HORA : Math.min(30, 2 ** m.n) * DIA : m.h === undefined ? 0 : queja ? DIA : lenta(m) ? 2 * DIA : Infinity; if (ahora - m.t < cada) continue }
     r.push({ it: x.it, peso: peso + (m ? 0 : 0.5), y: x.y || 0 })
   }
   r.sort((a, b) => b.peso - a.peso || b.y - a.y)
@@ -126,9 +128,11 @@ function elegir(l, ahora, max) {
 async function ronda(l, o) {
   const { lista, pendientes } = elegir(l, o.ahora, o.max || 40), fin = Date.now() + (o.ms || 60000); let i = 0, medidas = 0, fallas = 0
   const lleno = new Set(), casa = u => { try { return new URL(u).hostname.split('.').slice(-2).join('.') } catch { return '' } } // servidor que pidio bajar el ritmo: se deja tranquilo hasta la otra ronda
-  await Promise.all(Array.from({ length: o.hilos || 4 }, async () => {
-    while (i < lista.length && Date.now() < fin) { const it = lista[i++], h = casa(it.url); if (lleno.has(h)) continue; try { it.med = await medir(it, o); medidas++ } catch (e) { if (/\b(?:429|503)\b/.test(e && e.message)) { lleno.add(h); continue } fallas++; it.med = Object.assign({}, it.med, { t: o.ahora, n: ((it.med && it.med.n) || 0) + 1 }) } }
-  }))
+  // Lo que siga a medias al cumplirse el plazo no detiene la ronda: lo ya medido queda anotado.
+  let reloj; const tope = new Promise(r => { reloj = setTimeout(r, (o.ms || 60000) + (o.gracia || 15000)) }), oo = Object.assign({ fin }, o)
+  await Promise.race([tope, Promise.all(Array.from({ length: o.hilos || 4 }, async () => {
+    while (i < lista.length && Date.now() < fin) { const it = lista[i++], h = casa(it.url); if (lleno.has(h)) continue; try { it.med = await medir(it, oo); medidas++ } catch (e) { if (/\b(?:429|503)\b/.test(e && e.message)) { lleno.add(h); continue } fallas++; it.med = Object.assign({}, it.med, { t: o.ahora, n: ((it.med && it.med.n) || 0) + 1 }) } }
+  }))]); clearTimeout(reloj)
   return Object.assign({ medidas, fallas, pendientes: pendientes + Math.max(0, lista.length - i) }, resumen(l.map(x => x.it)))
 }
 const resumen = its => { const m = its.filter(x => x.med); return { conDato: m.length, dobladas: m.filter(x => x.med.es === 1).length, subtituladas: its.filter(soloSub).length, lentas: m.filter(x => lenta(x.med)).length } }
