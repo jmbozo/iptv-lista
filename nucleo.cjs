@@ -107,7 +107,7 @@ function escribir(informe, datos, dir) {
   try {
     const p = informe && informe.podcasts
     if (p && p.rev) n.podcasts = { rev: p.rev, items: p.total, archivos: { indice: 'podcasts.json', capitulos: 'podcasts/<i>.json' } }
-    if (p) n.motores.push({ id: 'podcasts', nombre: 'Podcasts', estado: p.rev && p.total >= 50 ? 'ok' : 'aviso', dato: p.rev ? p.total + ' podcasts en español, ' + p.nuevos + ' con capítulo nuevo; ' + p.leidos + ' revisados en la ronda, ' + p.fallos + ' con fallo' : 'sin datos: ' + (p.error || 'error') })
+    if (p) n.motores.push({ id: 'podcasts', nombre: 'Podcasts', estado: p.rev && p.total >= 50 ? 'ok' : 'aviso', dato: p.rev ? p.total + ' podcasts en español, ' + p.nuevos + ' con capítulo nuevo; ' + p.leidos + ' revisados en la ronda, ' + p.fallos + ' con fallo' + (p.ampliar && !p.ampliar.error ? '; ampliación: ' + (p.ampliar.espera ? 'en pausa por limite de la fuente' : p.ampliar.consultas + ' búsquedas, ' + p.ampliar.halladas + ' hallados, ' + p.ampliar.aprendidas + ' aprendidas') : '') : 'sin datos: ' + (p.error || 'error') })
   } catch {}
   // Supervisor: cuantos motores andan bien, cuales se recuperaron solos y si hay un corte en curso.
   try {

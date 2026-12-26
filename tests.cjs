@@ -571,7 +571,7 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   ok(P.cadencia(dia) === 24 && P.proxima(dia, hoy) === hoy + 4 * Hh && P.proxima([{ d: (hoy - 100 * 24 * Hh) / 60000 }], hoy) === hoy + 72 * Hh, 'podcasts: vuelve a mirar cuando toca capitulo nuevo; el dormido, cada 3 dias')
   const dir = fp.mkdtempSync(pp.join(op.tmpdir(), 'pod-')), fichas = [1, 2, 3, 4, 5].map(n => ({ id: String(n), p: 6 - n, r: { cl: n }, t: 'Podcast ' + n, a: 'Autor', f: 'f' + n, g: 0, l: '', e: 0 }))
   const des = async () => ({ l: fichas.map(x => Object.assign({}, x)) }), baj = async (u, cond) => u === 'f5' ? { xml: rss([item(1, 5, 'The story of the man who was in the house with his dog')].concat([2, 3].map(n => item(n, n * 9, 'This is the show for you and the people of the world')))) } : u === 'f4' ? Promise.reject(new Error('HTTP 500')) : cond && cond.et ? { igual: true } : { xml: rss([item(3, 5), item(2, 29), item(1, 53)]), et: 'x' }
-  const op1 = { ahora: hoy, descubrir: des, bajar: baj, probar: async u => u.replace('http:', 'https:') }
+  const op1 = { ahora: hoy, ampliar: false, descubrir: des, bajar: baj, probar: async u => u.replace('http:', 'https:') }
   P.ronda(dir, op1).then(async r => {
     const k = JSON.parse(fp.readFileSync(pp.join(dir, 'podcasts.json'), 'utf8')), c = JSON.parse(fp.readFileSync(pp.join(dir, 'podcasts', k.items[0].i + '.json'), 'utf8'))
     ok(r.total === 3 && r.otroIdioma === 1 && r.fallos === 1 && k.filas[0].t === 'Lo más escuchado en Chile' && k.filas[0].k === 'puesto' && c.caps[0].u.startsWith('https://') && k.items[0].t === 'Podcast 1', 'podcasts: una pasada completa publica solo los sanos en español, con https')
@@ -579,6 +579,25 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     let r3; for (let d = 2; d < 9; d++) r3 = await P.ronda(dir, Object.assign({}, op1, { ahora: hoy + d * 24 * Hh, descubrir: async () => { throw new Error('HTTP 429') } })); ok(r3.total === 3 && /429/.test(r3.error), 'podcasts: si la lista de Apple falla, se conserva lo que hay')
     fp.rmSync(dir, { recursive: true, force: true })
   }).catch(e => { console.error('podcasts:', e); process.exitCode = 1 })
+}
+{ // podcasts: ampliacion automatica (sin internet)
+  const P = require('./podcasts.cjs'), hoy = Date.UTC(2026, 11, 26, 12), D = 24 * 3600000
+  const f = (id, a, o) => Object.assign({ collectionId: id, collectionName: 'Pod ' + id, artistName: a, feedUrl: 'https://x.cl/' + id, trackCount: 50, releaseDate: new Date(hoy - D).toISOString(), genreIds: [] }, o)
+  const est = { p: { 1: { id: '1', a: 'Radio Uno', p: 1, r: {}, d: 9, id_: 'es' } }, amp: { reg: {}, apr: { 'aut:Radio Uno': 1 }, ritmo: 1, hasta: 0, seguidos: 0 } }
+  for (const q of P.CONSULTAS) est.amp.reg[q] = { usos: 1, nuevos: 0, ult: hoy }
+  const urls = [], traer = async u => { urls.push(u); return { results: [f(2, 'Radio Uno'), f(3, 'Otra Radio'), f(4, 'Radio Uno', { trackCount: 2 }), f(5, 'Radio Uno', { releaseDate: new Date(hoy - 90 * D).toISOString() })] } }
+  P.ampliar(est, hoy, { traer, azar: () => 0.9 }).then(async r => {
+    ok(r.consultas === 1 && r.halladas === 1 && est.p[2] && !est.p[3] && !est.p[4] && !est.p[5] && P.valor(est.p[2], hoy) === 0.35, 'podcasts: de un autor bueno toma solo sus programas activos y con historia')
+    ok(P.idioma('Alex Schulmans och Sigge Eklunds podcast som publiceras en gång i veckan. Förälskad i ett monster. Munnen den ska skratta och va gla', 'es') === 'sv', 'podcasts: el sueco no pasa por español')
+    ok(P.valor({ t: 'A', mq: { uy: [0.2, hoy], ec: [0.2, hoy], pa: [0.2, hoy] } }, hoy) === 0.2 && P.valor({ t: 'Hecho en Chile', p: 0.25 }, hoy) > P.valor({ t: 'B', p: 0.34 }, hoy), 'podcasts: estar en muchas listas no suma, y lo chileno va primero')
+    const muchos = [...Array(400)].map((_, k) => ({ id: 'd' + k, t: 'D' + k, a: '', r: {}, g: 0, d: 1, n: 1, p: 0.3 - k / 10000 })).concat([...Array(90)].map((_, k) => ({ id: 'h' + k, t: 'H' + k, a: '', r: {}, g: 0, d: 1, n: 1, p: 0, mq: { cl: [0.35, hoy] } }))), ix = P.indice(muchos, hoy).items
+    ok(ix.length === 300 && ix.filter(x => x.t[0] === 'H').length === 40 && ix.some(x => x.t === 'D259'), 'podcasts: los descubrimientos tienen su cupo y no sacan a los mas escuchados')
+    ok(P.valor(est.p[2], hoy + 11 * D) === 0 && est.amp.ritmo > 1, 'podcasts: un hallazgo que nadie repite caduca, y sin limites el ritmo sube')
+    P.aprender(est, [est.p[1], est.p[2]], hoy); P.aprender(est, [est.p[1], est.p[2]], hoy); ok(est.amp.reg['aut:Radio Uno'].nuevos === 1, 'podcasts: premia una sola vez la busqueda que trajo algo publicado')
+    P.aprender(est, [], hoy); ok(!est.amp.apr['aut:Radio Uno'], 'podcasts: olvida al autor que ya no esta publicado')
+    const e2 = { p: {} }, l = await P.ampliar(e2, hoy, { traer: async () => { throw Object.assign(new Error('HTTP 429'), { codigo: 429 }) } }); let n = 0
+    ok(l.limite && e2.amp.hasta > hoy && (await P.ampliar(e2, hoy + 60000, { traer: async () => { n++ } })).espera && n === 0, 'podcasts: si la fuente limita, espera y no insiste')
+  }).catch(e => { console.error('ampliar podcasts:', e); process.exitCode = 1 })
 }
 { // memoria del motor: mas chica y sin perder nada
   const M = require('./memoria.cjs'), it = (u, o) => Object.assign({ title: 'Canal', group: 'TV', tvg: { id: '', name: '', logo: '' }, url: u, fuente: 'http://f/l.m3u', pais: '', paisNombre: '', region: '', idioma: '', audio: '', year: 0, first: 5, ok: 0, checked: 0, fails: 0, motivo: '', formato: '' }, o)
