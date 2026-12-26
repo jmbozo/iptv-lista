@@ -58,6 +58,8 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 /* Portada */
 .port { position: absolute; right: 0; top: 0; width: 1152px; height: 648px; background-size: cover; background-position: center; transition: opacity .3s; }
 .port:after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(90deg, #0B1220 0%, rgba(11,18,32,.4) 45%, rgba(11,18,32,0) 100%), linear-gradient(180deg, rgba(11,18,32,0) 50%, #0B1220 100%); }
+.port.propio { background-image: url(fondo.webp); }
+#contenido.carga { background: #0B1220 url(fondo.webp) center / cover; }
 .port.cartel { width: 346px; height: 518px; right: 128px; top: 64px; border-radius: 16px; } .port.cartel:after { display: none; }
 .tx { position: relative; width: 860px; } .tx h1 { font-size: 56px; line-height: 66px; font-weight: 700; max-height: 144px; padding-bottom: 12px; overflow: hidden; }
 .dat { margin-top: 6px; font-size: 28px; line-height: 36px; color: #C9D3E3; } .dat em { font-style: normal; font-weight: 700; color: #FFC83D; margin-right: 18px; }

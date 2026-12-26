@@ -141,16 +141,19 @@ final class Ui {
 
     /** Imagen grande de un titulo con el velo que deja leer encima. Ancha: a la derecha (TV). Si no hay imagen horizontal usa el cartel. */
     static final class Fondo extends FrameLayout {
-        private final ImageView im; private final View velo; private final boolean ancha;
+        private final ImageView im; private final View velo, propio; private final boolean ancha;
         Fondo(Context c, boolean ancha) {
-            super(c); this.ancha = ancha; im = new ImageView(c); velo = new View(c); addView(im); addView(velo);
+            super(c); this.ancha = ancha; im = new ImageView(c); velo = new View(c); propio = new View(c); addView(propio); addView(im); addView(velo);
             GradientDrawable abajo = velo(GradientDrawable.Orientation.TOP_BOTTOM, ancha ? new int[]{NADA, NADA, FONDO} : new int[]{0x990B1220, NADA, 0x4D0B1220, 0xE60B1220, FONDO});
             velo.setBackground(ancha ? new LayerDrawable(new Drawable[]{velo(GradientDrawable.Orientation.LEFT_RIGHT, FONDO, 0x660B1220, NADA), abajo}) : abajo);
         }
         void poner(Datos.Canal c) {
             boolean h = c.fondo() != null, cartel = !h && ancha;
             im.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            velo.setVisibility(cartel ? GONE : VISIBLE); tag = cartel; requestLayout();
+            velo.setVisibility(cartel ? GONE : VISIBLE); propio.setVisibility(cartel ? VISIBLE : GONE); tag = cartel; requestLayout();
+            // Sin imagen horizontal: el fondo de la app detras del cartel, con el mismo velo.
+            if (cartel && propio.getBackground() == null) propio.setBackground(new LayerDrawable(new Drawable[]{getContext().getResources().getDrawable(R.drawable.fondo, null),
+                    velo(GradientDrawable.Orientation.LEFT_RIGHT, FONDO, 0x660B1220, NADA), velo(GradientDrawable.Orientation.TOP_BOTTOM, NADA, NADA, FONDO)}));
             im.setBackground(cartel ? forma(getContext(), PANEL, RADIO) : null); im.setClipToOutline(cartel);
             Imagenes.grande(im, h ? c.fondo() : conPortada(c.l) ? c.l : null);
         }
@@ -158,10 +161,12 @@ final class Ui {
         @Override protected void onMeasure(int w, int h) {
             int a = MeasureSpec.getSize(w), b = MeasureSpec.getSize(h); setMeasuredDimension(a, b);
             int ih = tag ? b * 4 / 5 : b, iw = tag ? ih * 2 / 3 : ancha ? Math.min(a, b * 16 / 9) : a;
+            propio.measure(MeasureSpec.makeMeasureSpec(Math.min(a, b * 16 / 9), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(b, MeasureSpec.EXACTLY));
             im.measure(MeasureSpec.makeMeasureSpec(iw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ih, MeasureSpec.EXACTLY)); velo.measure(MeasureSpec.makeMeasureSpec(iw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ih, MeasureSpec.EXACTLY));
         }
         @Override protected void onLayout(boolean ch, int l, int t, int r, int b) {
             int a = r - l, y = (b - t - im.getMeasuredHeight()) / 2, x = a - im.getMeasuredWidth() - (tag ? dp(getContext(), 48) : 0);
+            propio.layout(a - propio.getMeasuredWidth(), 0, a, b - t);
             im.layout(x, y, x + im.getMeasuredWidth(), y + im.getMeasuredHeight()); velo.layout(x, y, x + im.getMeasuredWidth(), y + im.getMeasuredHeight());
         }
     }

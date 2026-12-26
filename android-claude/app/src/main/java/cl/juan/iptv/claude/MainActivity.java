@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         local.migrar(datos, hay);
         elegir(INICIO);
         if (ancho) lista.post(() -> lista.requestFocus()); // el control parte en el contenido, no en el menu
-        if (!hay) { avisar("Descargando el catálogo…"); esqueleto(); }
+        if (!hay) armarCarga(raiz);
         // Mide la apertura (de onCreate a la primera pantalla con canales) y la reporta; es una de las 4 metricas del nucleo.
         getWindow().getDecorView().post(() -> {
             if (!datos.canales.isEmpty()) Reporte.de(this, datos).add(datos.canales.get(0).u, "abre", null, android.os.SystemClock.elapsedRealtime() - t0);
@@ -249,17 +249,34 @@ public class MainActivity extends Activity {
             final boolean cambio = datos.sincronizar();
             Reporte.de(this, datos).enviarAhora();
             ui.post(() -> {
-                if (datos.canales.isEmpty()) { avisar("No hay catálogo todavía. Revisa la conexión a internet."); return; }
+                if (datos.canales.isEmpty()) { if (cargaTexto != null) cargaTexto.setText("No hay catálogo todavía. Revisa la conexión a internet."); return; }
+                quitarCarga();
                 if (cambio || filas.isEmpty() && resultados.isEmpty()) { avisar(null); refrescar(); }
             });
             ui.postDelayed(this::sincronizar, datos.cadaMin() * 60_000L);
         });
     }
 
-    private void esqueleto() {
-        filas.clear(); destacados.clear();
-        for (int r = 0; r < 3; r++) { Fila f = new Fila(); f.titulo = ""; f.poster = true; for (int k = 0; k < 8; k++) f.items.add(null); filas.add(f); }
-        filasAdapter.notifyDataSetChanged(); pintarCabecera();
+    private FrameLayout carga; private TextView cargaTexto;
+
+    /** Primera apertura, sin nada guardado: el fondo de Órbita, el nombre y lo que esta pasando. Tapa todo hasta que llega el catalogo. */
+    private void armarCarga(FrameLayout raiz) {
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics(); boolean alta = m.heightPixels > m.widthPixels;
+        carga = new FrameLayout(this); carga.setBackgroundColor(Ui.FONDO); carga.setClickable(true);
+        ImageView f = new ImageView(this); f.setImageResource(R.drawable.fondo); f.setScaleType(ImageView.ScaleType.CENTER_CROP); carga.addView(f, new FrameLayout.LayoutParams(M, M));
+        LinearLayout t = new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL);
+        ImageView l = new ImageView(this); l.setImageResource(R.drawable.logo); t.addView(l, new LinearLayout.LayoutParams(dp(96), dp(64)));
+        TextView n = Ui.texto(this, "Órbita", Ui.PORTADA, Ui.TEXTO, true); n.setPadding(0, dp(12), 0, dp(4)); t.addView(n);
+        cargaTexto = Ui.texto(this, "Descargando el catálogo…", Ui.CUERPO, Ui.LECTURA, false); t.addView(cargaTexto);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(260), W, Gravity.START | (alta ? Gravity.TOP : Gravity.CENTER_VERTICAL));
+        p.leftMargin = dp(ancho ? 48 : 24); if (alta) p.topMargin = m.heightPixels / 6;
+        carga.addView(t, p); raiz.addView(carga, new FrameLayout.LayoutParams(M, M));
+    }
+
+    private void quitarCarga() {
+        if (carga == null) return;
+        final FrameLayout v = carga; carga = null; cargaTexto = null;
+        v.animate().alpha(0).setDuration(250).withEndAction(() -> ((ViewGroup) v.getParent()).removeView(v));
     }
 
     // ---- navegacion ----

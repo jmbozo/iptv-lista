@@ -74,7 +74,7 @@
   }
   const datos = (c, l) => '<div class="dat">' + (c.ca ? '<em>★ ' + D.nota(c) + '</em>' : '') + esc(l.filter(Boolean).join(', ')) + '</div>'
   const boton = (t, i, pri) => '<div class="it bt' + (pri ? ' pri' : '') + '">' + ico(i) + t + '</div>'
-  const portada = c => { const f = D.fondo(c), l = D.conImg(c.l) ? c.l : ''; return '<div class="port' + (f ? '' : ' cartel') + '" style="background-image:url(\'' + esc((f || l).replace(/'/g, '%27')) + '\')"></div>' }
+  const portada = c => { const f = D.fondo(c), l = D.conImg(c.l) ? c.l : ''; return (f ? '' : '<div class="port propio"></div>') + '<div class="port' + (f ? '' : ' cartel') + '" style="background-image:url(\'' + esc((f || l).replace(/'/g, '%27')) + '\')"></div>' }
   const ANCHO_PUESTO = [0, 90, 122, 122, 128, 122, 126, 118, 126, 126, 222]
 
   function filaTitulos(f) {
@@ -137,7 +137,7 @@
   function mostrar(s, guardarLugar) {
     if (guardarLugar !== false && pila && !enCat) lugares[seccion] = lugar()
     seccion = s; enCat = null; firma = D.firma(); pintarRiel(); if (enRiel) foco($('riel').children[r])
-    const caja = $('contenido'); caja.innerHTML = ''; pila = null
+    const caja = $('contenido'); caja.innerHTML = ''; pila = null; caja.className = s !== 'buscar' && !D.hay() ? 'carga' : ''
     if (s === 'buscar') { Busca.abrir(caja); return }
     pila = Pila(caja, 1080, 176); hero = []; hi = 0
     if (!D.hay()) { pila.poner([texto(sinRed ? 'No hay catálogo todavía. Revisa que la TV tenga internet; lo intento de nuevo cada minuto.' : 'Descargando el catálogo…', 'msj', 400)].map(f => { f.crear = (c => () => { const e = c(); e.style.paddingTop = '460px'; return e })(f.crear); return f })); return }
