@@ -318,8 +318,8 @@
       tCorre = setInterval(() => { if (Math.abs(Motor.real() - base) < 300 || Motor.pausado()) return; clearInterval(tCorre); arranco(u) }, 400)
     }
     function arranco(u) {
-      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p') }, 30000); setTimeout(pistasEs, 1500)
-      if (Motor.web && !vivo() && !audio()) setTimeout(() => { if (corre && fuentes[fi] === u && otro[u] === undefined && Motor.sinVideo()) noSeVe() }, 4000) // se oye y no se ve: cambia sola
+      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p' + (Motor.alto() || !Motor.web ? '' : ' ' + Motor.ficha())) }, 30000); setTimeout(pistasEs, 1500)
+      if (Motor.web && !vivo() && !audio()) setTimeout(() => { if (!corre || fuentes[fi] !== u || Motor.web()) return; const al = Motor.alto(); if (al) D.daAlto(true); else if (otro[u] === undefined && !Motor.pausado() && (Motor.sinVideo() || D.daAlto())) noSeVe() }, 5000) // se oye y no se ve (sin video o 0 lineas en una TV que si las dice): cambia sola
       if (luego) { const p = luego; luego = 0; if (p < Motor.dur() - 30000) Motor.ir(p) }
       if (visible) pintar()
     } // AVPlay a veces se queda cargando sin avisar
@@ -486,7 +486,7 @@
     const ajustar = () => { const w = window.innerWidth, a = window.innerHeight, k = Math.min(w / 1920, a / 1080); document.body.style.transform = 'translate(' + Math.round((w - 1920 * k) / 2) + 'px,' + Math.round((a - 1080 * k) / 2) + 'px) scale(' + k + ')' }
     window.addEventListener('resize', ajustar); ajustar()
   }
-  document.addEventListener('visibilitychange', () => { okDesde = 0; const v = arriba(); if (v.fondo) v.fondo(document.hidden); else if (!document.hidden) sincronizar() })
+  document.addEventListener('visibilitychange', () => { okDesde = 0; if (document.hidden) D.buscarPronto(); const v = arriba(); if (v.fondo) v.fondo(document.hidden); else if (!document.hidden) sincronizar() })
 
   // ---- arranque ----
   let sinRed = false, tSync
