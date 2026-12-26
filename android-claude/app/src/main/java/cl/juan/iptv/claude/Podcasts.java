@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
  * los capitulos de cada uno (podcasts/&lt;i&gt;.json) se piden al abrirlo. Lo escuchado vive solo en este equipo.
  */
 final class Podcasts {
-    static final class Fila { String titulo; boolean puesto; final List<Datos.Canal> items = new ArrayList<>(); }
+    static final class Fila { String titulo; boolean puesto, noche; final List<Datos.Canal> items = new ArrayList<>(); }
 
     static final class Cap {
         int i, seg; String t, u, x; long d;
@@ -72,7 +72,7 @@ final class Podcasts {
         List<Datos.Canal> l = new ArrayList<>(); Map<Integer, Datos.Canal> m = new HashMap<>(); List<Fila> r = new ArrayList<>();
         for (int k = 0; k < a.length(); k++) { Datos.Canal c = canal(a.getJSONObject(k)); if (c.tema == null) c.tema = g.optString(a.getJSONObject(k).optInt("g", -1), ""); l.add(c); m.put(c.i, c); }
         for (int k = 0; k < fs.length(); k++) {
-            JSONObject f = fs.getJSONObject(k); JSONArray is = f.getJSONArray("i"); Fila n = new Fila(); n.titulo = f.getString("t"); n.puesto = "puesto".equals(f.optString("k"));
+            JSONObject f = fs.getJSONObject(k); JSONArray is = f.getJSONArray("i"); Fila n = new Fila(); n.titulo = f.getString("t"); n.puesto = "puesto".equals(f.optString("k")); n.noche = f.optInt("n") == 1;
             for (int q = 0; q < is.length(); q++) { int x = is.getInt(q); if (x >= 0 && x < l.size()) n.items.add(l.get(x)); }
             if (!n.items.isEmpty()) r.add(n);
         }
@@ -82,7 +82,18 @@ final class Podcasts {
 
     private static Datos.Canal canal(JSONObject o) {
         Datos.Canal c = new Datos.Canal(); c.tp = "c"; c.k = -1; c.i = o.optInt("i"); c.t = o.optString("t"); c.p = o.optString("a"); c.l = o.optString("l"); c.x = o.optString("x");
-        c.ultimo = o.optLong("d") * 60_000L; c.explicito = o.optInt("e") == 1; c.tema = o.has("tema") ? o.optString("tema") : null; return c;
+        c.ultimo = o.optLong("d") * 60_000L; c.explicito = o.optInt("e") == 1; c.z = o.optString("z"); c.tema = o.has("tema") ? o.optString("tema") : null; return c;
+    }
+
+    // ---- para dormir ----
+    /** Desde las 21:00 y hasta las 6:00 lo de dormir sube a Inicio. */
+    static boolean esNoche() { int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h >= 21 || h < 6; }
+    /** Una muestra de cada fila de noche, alternadas: sonido, musica, historia, meditacion. */
+    static List<Datos.Canal> deNoche() {
+        List<Datos.Canal> r = new ArrayList<>(); List<Fila> fs = new ArrayList<>(); int m = 0;
+        for (Fila f : filas) if (f.noche) { fs.add(f); m = Math.max(m, f.items.size()); }
+        for (int k = 0; k < m; k++) for (Fila f : fs) if (k < f.items.size()) r.add(f.items.get(k));
+        return r;
     }
 
     // ---- capitulos ----
@@ -92,7 +103,7 @@ final class Podcasts {
         hilo.execute(() -> {
             List<Cap> l = new ArrayList<>();
             try { l = lista(leer(f)); final List<Cap> g = l; ui.post(() -> al.con(g, false)); } catch (Exception ignored) { }
-            if (!l.isEmpty() && l.get(0).d >= p.ultimo) return;
+            if (!l.isEmpty() && !p.suelto() && l.get(0).d >= p.ultimo) return;
             try {
                 byte[] b = Datos.bajar(Datos.BASE + "podcasts/" + p.i + ".json", 15000); final List<Cap> n = lista(new String(b, "UTF-8"));
                 dir.mkdirs(); guardar(f, b); ui.post(() -> al.con(n, false));
@@ -147,7 +158,7 @@ final class Podcasts {
         /** Un podcast por tarjeta, el ultimo escuchado primero. Guarda lo justo para seguir sin esperar el indice. */
         void reciente(Datos.Canal p, Cap c) {
             try {
-                JSONArray a = new JSONArray().put(new JSONObject().put("c", new JSONObject().put("i", p.i).put("t", p.t).put("a", p.p).put("l", p.l).put("x", p.x).put("tema", p.tema == null ? "" : p.tema).put("d", p.ultimo / 60_000L)).put("e", c.json())), v = new JSONArray(sp.getString("rec", "[]"));
+                JSONArray a = new JSONArray().put(new JSONObject().put("c", new JSONObject().put("i", p.i).put("t", p.t).put("a", p.p).put("l", p.l).put("x", p.x).put("z", p.z).put("tema", p.tema == null ? "" : p.tema).put("d", p.ultimo / 60_000L)).put("e", c.json())), v = new JSONArray(sp.getString("rec", "[]"));
                 for (int k = 0; k < v.length() && a.length() < 20; k++) if (v.getJSONObject(k).getJSONObject("c").optInt("i") != p.i) a.put(v.getJSONObject(k));
                 sp.edit().putString("rec", a.toString()).apply();
             } catch (Exception ignored) { }

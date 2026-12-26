@@ -23,7 +23,7 @@ function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortad
 function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
 
 const FAMILIAS = [
-  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'novedades', 'podcasts'] },
+  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'novedades', 'podcasts', 'dormir'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
   { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos', 'reparto'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
@@ -110,6 +110,8 @@ function escribir(informe, datos, dir) {
     const p = informe && informe.podcasts
     if (p && p.rev) n.podcasts = { rev: p.rev, items: p.total, archivos: { indice: 'podcasts.json', capitulos: 'podcasts/<i>.json' } }
     if (p) n.motores.push({ id: 'podcasts', nombre: 'Podcasts', estado: p.rev && p.total >= 50 ? 'ok' : 'aviso', dato: p.rev ? p.total + ' podcasts en español, ' + p.nuevos + ' con capítulo nuevo; ' + p.leidos + ' revisados en la ronda, ' + p.fallos + ' con fallo' + (p.ampliar && !p.ampliar.error ? '; ampliación: ' + (p.ampliar.espera ? 'en pausa por limite de la fuente' : p.ampliar.consultas + ' búsquedas, ' + p.ampliar.halladas + ' hallados, ' + p.ampliar.aprendidas + ' aprendidas') : '') : 'sin datos: ' + (p.error || 'error') })
+    const z = p && p.dormir
+    if (z) n.motores.push({ id: 'dormir', nombre: 'Para dormir', estado: z.error ? 'aviso' : 'ok', dato: z.error ? 'sin datos: ' + z.error : (p.sueno || 0) + ' tarjetas de sonidos y música; ' + (z.espera ? 'en pausa por limite de la fuente' : z.consultas + ' búsquedas, ' + z.fichas + ' revisadas, ' + z.nuevas + ' nuevas, ' + (z.cola || 0) + ' en espera') })
   } catch {}
   // Supervisor: cuantos motores andan bien, cuales se recuperaron solos y si hay un corte en curso.
   try {

@@ -41,6 +41,7 @@ import java.util.List;
  */
 public class AudioServicio extends Service {
     static final int ATRAS = 15_000, ADELANTE = 30_000;
+    private static final int BAJADA = 60_000, UNION = 3_000; // el ultimo minuto baja el volumen; al repetirse un sonido, el final y el comienzo se funden
     private static final String CANAL = "audio", TOCAR = "tocar", ALTERNAR = "alternar", RETRO = "atras", AVANZA = "adelante", CERRAR = "cerrar";
     private static final int[] REINTENTOS = {2, 5, 10, 20, 30};
 
@@ -75,13 +76,15 @@ public class AudioServicio extends Service {
     static void alternar() { if (yo != null) yo.alternar(!sonando()); }
     static void pausar() { if (yo != null) yo.alternar(false); }
     static void saltar(int ms) { if (yo != null) ir(pos() + ms); }
-    static void ir(long ms) { if (yo != null) { yo.j.seekTo(Math.max(0, dur() > 0 ? Math.min(ms, dur() - 500) : ms)); yo.guardar(); yo.publicar(); } }
-    static boolean haySiguiente() { return yo != null && activo() && yo.mem.sigue(caps, k) >= 0; }
+    static void ir(long ms) { if (yo != null) { yo.j.seekTo(Math.max(0, dur() > 0 ? Math.min(ms, dur() - 500) : ms)); yo.guardar(); yo.volumen.run(); yo.publicar(); } }
+    static boolean haySiguiente() { return yo != null && activo() && (pod.suelto() ? caps.size() > 1 : yo.mem.sigue(caps, k) >= 0); }
     static void siguiente() { if (yo != null) yo.pasar(); }
     static void velocidad(float v) { if (yo != null) { yo.mem.velocidad(v); yo.j.setPlaybackSpeed(v); yo.publicar(); } }
     static void silencios(boolean b) { if (yo != null) { yo.mem.silencios(b); yo.j.setSkipSilenceEnabled(b); yo.publicar(); } }
     /** min > 0: apagar en esos minutos. -1: al terminar el capitulo. 0: no apagar. */
-    static void dormir(int min) { if (yo != null) { yo.ui.removeCallbacks(yo.apagar); yo.alFinal = min < 0; yo.apagaA = min > 0 ? SystemClock.elapsedRealtime() + min * 60_000L : 0; if (min > 0) yo.ui.postDelayed(yo.apagar, min * 60_000L); avisar(); } }
+    static void dormir(int min) { if (yo != null) { yo.ui.removeCallbacks(yo.apagar); yo.alFinal = min < 0; yo.elegido = min; yo.apagaA = min > 0 ? SystemClock.elapsedRealtime() + min * 60_000L : 0; if (min > 0) yo.ui.postDelayed(yo.apagar, min * 60_000L); yo.volumen.run(); avisar(); } }
+    /** Lo que se eligio en el temporizador: minutos, -1 al terminar, 0 nada. */
+    static int dormirElegido() { return yo == null ? 0 : yo.elegido; }
     static String dormirEn() { return yo == null ? null : yo.alFinal ? "Al terminar" : yo.apagaA > 0 ? Math.max(1, (yo.apagaA - SystemClock.elapsedRealtime() + 59_999) / 60_000) + " min" : null; }
     static void cerrar() { if (yo != null) yo.stopSelf(); else { pod = null; k = -1; avisar(); } }
     static void oir(Runnable r) { if (!oyentes.contains(r)) oyentes.add(r); }
@@ -91,10 +94,19 @@ public class AudioServicio extends Service {
     // ---- servicio ----
     private ExoPlayer j; private MediaSession sesion; private Podcasts.Memoria mem;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private int puesto, fallos; private boolean alFinal; private long apagaA; private Bitmap tapa; private String tapaDe;
-    private final Runnable apagar = () -> { apagaA = 0; alternar(false); };
+    private int puesto, fallos, saltos, elegido; private boolean alFinal; private long apagaA; private Bitmap tapa; private String tapaDe;
+    private final Runnable apagar = () -> { apagaA = 0; elegido = 0; alternar(false); };
     private final Runnable soltar = this::stopSelf; // en pausa largo rato: se cierra solo y deja guardado el minuto
     private final Runnable reintento = () -> { if (j.getPlayWhenReady()) j.prepare(); };
+    /** Pone el volumen que toca ahora y se vuelve a llamar solo cuando va a cambiar. */
+    private final Runnable volumen = new Runnable() { @Override public void run() {
+        ui.removeCallbacks(this); if (!j.getPlayWhenReady() || !activo()) return; // en pausa no se toca: subirlo ahi se alcanzaria a oir
+        long d = j.getDuration(), p = j.getCurrentPosition(), queda = Long.MAX_VALUE, borde = Long.MAX_VALUE; float v = 1f;
+        if (apagaA > 0) queda = apagaA - SystemClock.elapsedRealtime(); else if (alFinal && d > 0) queda = (long) ((d - p) / j.getPlaybackParameters().speed);
+        if (queda < BAJADA) v = Math.max(0f, queda / (float) BAJADA);
+        if (pod.sinFin() && d > 10 * UNION) { v *= Math.max(0f, Math.min(1f, Math.min((p + 200) / (float) UNION, (d - p) / (float) UNION))); borde = p < UNION ? 0 : d - p - UNION; }
+        j.setVolume(v); long espera = Math.min(queda - BAJADA, borde); ui.postDelayed(this, espera < 200 ? 200 : Math.min(espera, 20_000));
+    } };
     private final Runnable latido = new Runnable() { @Override public void run() { guardar(); ui.postDelayed(this, 10_000); } };
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -110,8 +122,8 @@ public class AudioServicio extends Service {
                 .setHandleAudioBecomingNoisy(true).setWakeMode(C.WAKE_MODE_NETWORK).build();
         j.setTrackSelectionParameters(j.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build());
         j.addListener(new Player.Listener() {
-            @Override public void onPlaybackStateChanged(int e) { if (e == Player.STATE_READY) { fallos = 0; aviso = null; } if (e == Player.STATE_ENDED) termino(); else publicar(); }
-            @Override public void onPlayWhenReadyChanged(boolean si, int por) { guardar(); espera(); publicar(); }
+            @Override public void onPlaybackStateChanged(int e) { if (e == Player.STATE_READY) { fallos = 0; saltos = 0; aviso = null; volumen.run(); } if (e == Player.STATE_ENDED) termino(); else publicar(); }
+            @Override public void onPlayWhenReadyChanged(boolean si, int por) { guardar(); espera(); volumen.run(); publicar(); }
             @Override public void onPlayerError(PlaybackException e) { fallo(); }
         });
         sesion = new MediaSession(this, "Orbita");
@@ -147,10 +159,11 @@ public class AudioServicio extends Service {
 
     private void cargar() {
         final Podcasts.Cap c = cap(); puesto = c.i; fallos = 0; aviso = null; ui.removeCallbacks(reintento);
-        mem.reciente(pod, c);
-        long p = mem.avance(c.i) < 0.97f ? mem.pos(c.i) : 0;
+        final boolean suelto = pod.suelto(); if (!suelto) mem.reciente(pod, c);
+        long p = !suelto && mem.avance(c.i) < 0.97f ? mem.pos(c.i) : 0;
+        j.setRepeatMode(pod.sinFin() ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF);
         j.setMediaItem(MediaItem.fromUri(c.u), Math.max(0, p - 3000)); // tres segundos antes, para retomar el hilo
-        j.setPlaybackSpeed(mem.velocidad()); j.setSkipSilenceEnabled(mem.silencios());
+        j.setPlaybackSpeed(suelto ? 1f : mem.velocidad()); j.setSkipSilenceEnabled(!suelto && mem.silencios());
         j.prepare(); j.setPlayWhenReady(true); buscarTapa(); publicar();
     }
 
@@ -163,24 +176,25 @@ public class AudioServicio extends Service {
     private void espera() { ui.removeCallbacks(soltar); if (!j.getPlayWhenReady()) ui.postDelayed(soltar, 15 * 60_000L); }
 
     private void guardar() {
-        if (!activo() || puesto != cap().i || j.getDuration() <= 0 || j.getPlaybackState() == Player.STATE_ENDED) return;
+        if (!activo() || pod.suelto() || puesto != cap().i || j.getDuration() <= 0 || j.getPlaybackState() == Player.STATE_ENDED) return;
         mem.guardar(puesto, j.getCurrentPosition(), j.getDuration());
     }
 
     private void termino() {
-        mem.marcar(cap().i, true);
-        if (alFinal) { alFinal = false; j.setPlayWhenReady(false); publicar(); return; }
+        if (!pod.suelto()) mem.marcar(cap().i, true);
+        if (alFinal) { alFinal = false; elegido = 0; j.setPlayWhenReady(false); publicar(); return; }
         pasar();
     }
 
     private void pasar() {
-        guardar(); int n = mem.sigue(caps, k);
+        guardar(); int n = pod.suelto() ? (k + 1) % caps.size() : mem.sigue(caps, k); // la musica da la vuelta y empieza de nuevo
         if (n < 0) { j.setPlayWhenReady(false); publicar(); return; }
         k = n; cargar();
     }
 
     /** Se corto: espera un poco mas cada vez, sin perder el minuto. Si insiste, lo dice. */
     private void fallo() {
+        if (pod != null && pod.suelto() && j.getPlayWhenReady() && fallos >= 2 && saltos < caps.size() - 1) { saltos++; k = (k + 1) % caps.size(); cargar(); return; } // para dormir no se espera: pasa a la siguiente
         if (fallos < REINTENTOS.length) { ui.postDelayed(reintento, REINTENTOS[fallos++] * 1000L); publicar(); return; }
         aviso = "Este capítulo no se puede escuchar ahora. Revisa la conexión o prueba otro."; j.setPlayWhenReady(false); publicar();
     }
@@ -214,7 +228,7 @@ public class AudioServicio extends Service {
         if (tapa != null) m.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, tapa);
         sesion.setMetadata(m.build());
         sesion.setPlaybackState(new PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_STOP | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND)
-                .setState(cargando() ? PlaybackState.STATE_BUFFERING : sonando() ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, donde(), sonando() && !cargando() ? mem.velocidad() : 0)
+                .setState(cargando() ? PlaybackState.STATE_BUFFERING : sonando() ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, donde(), sonando() && !cargando() ? j.getPlaybackParameters().speed : 0)
                 .addCustomAction(RETRO, "Retroceder 15 segundos", R.drawable.ic_atras).addCustomAction(AVANZA, "Avanzar 30 segundos", R.drawable.ic_adelante).build());
         getSystemService(NotificationManager.class).notify(7, nota());
         avisar();

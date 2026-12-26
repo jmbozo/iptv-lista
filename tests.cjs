@@ -571,7 +571,7 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   ok(P.cadencia(dia) === 24 && P.proxima(dia, hoy) === hoy + 4 * Hh && P.proxima([{ d: (hoy - 100 * 24 * Hh) / 60000 }], hoy) === hoy + 72 * Hh, 'podcasts: vuelve a mirar cuando toca capitulo nuevo; el dormido, cada 3 dias')
   const dir = fp.mkdtempSync(pp.join(op.tmpdir(), 'pod-')), fichas = [1, 2, 3, 4, 5].map(n => ({ id: String(n), p: 6 - n, r: { cl: n }, t: 'Podcast ' + n, a: 'Autor', f: 'f' + n, g: 0, l: '', e: 0 }))
   const des = async () => ({ l: fichas.map(x => Object.assign({}, x)) }), baj = async (u, cond) => u === 'f5' ? { xml: rss([item(1, 5, 'The story of the man who was in the house with his dog')].concat([2, 3].map(n => item(n, n * 9, 'This is the show for you and the people of the world')))) } : u === 'f4' ? Promise.reject(new Error('HTTP 500')) : cond && cond.et ? { igual: true } : { xml: rss([item(3, 5), item(2, 29), item(1, 53)]), et: 'x' }
-  const op1 = { ahora: hoy, ampliar: false, descubrir: des, bajar: baj, probar: async u => u.replace('http:', 'https:') }
+  const op1 = { ahora: hoy, ampliar: false, dormir: false, descubrir: des, bajar: baj, probar: async u => u.replace('http:', 'https:') }
   P.ronda(dir, op1).then(async r => {
     const k = JSON.parse(fp.readFileSync(pp.join(dir, 'podcasts.json'), 'utf8')), c = JSON.parse(fp.readFileSync(pp.join(dir, 'podcasts', k.items[0].i + '.json'), 'utf8'))
     ok(r.total === 3 && r.otroIdioma === 1 && r.fallos === 1 && k.filas[0].t === 'Lo más escuchado en Chile' && k.filas[0].k === 'puesto' && c.caps[0].u.startsWith('https://') && k.items[0].t === 'Podcast 1', 'podcasts: una pasada completa publica solo los sanos en español, con https')
@@ -579,6 +579,25 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     let r3; for (let d = 2; d < 9; d++) r3 = await P.ronda(dir, Object.assign({}, op1, { ahora: hoy + d * 24 * Hh, descubrir: async () => { throw new Error('HTTP 429') } })); ok(r3.total === 3 && /429/.test(r3.error), 'podcasts: si la lista de Apple falla, se conserva lo que hay')
     fp.rmSync(dir, { recursive: true, force: true })
   }).catch(e => { console.error('podcasts:', e); process.exitCode = 1 })
+}
+{ // para dormir
+  const Z = require('./dormir.cjs'), P = require('./podcasts.cjs'), CC = 'https://creativecommons.org/licenses/by/4.0/', C0 = 'http://creativecommons.org/publicdomain/zero/1.0/'
+  const c = (title, creator, subject, licenseurl) => { const r = Z.clasificar({ title, creator, subject, licenseurl: licenseurl || CC, downloads: 5000 }); return r ? r.tipo || 'musica' : '' }
+  ok(c('Nature Sounds - Rain Sounds', '', '', C0) === 'lluvia' && c('Heavy rain & thunder 5', 'M', 'field recording') === 'tormenta' && c('Two Hour White Noise', 'P', 'sleep') === 'blanco' && c('Ocean and Sea Sounds', '', '', C0) === 'mar' && c('An Hour of Pink Noise', 's', 'noise') === 'rosa', 'dormir: reconoce cada sonido por su titulo')
+  ok(!c('Buddy Holly and the Crickets', 'B', 'music') && !c('Insight: Fireplace regulations', 'Capital Public Radio', 'news sounds') && !c('Campfire Tales', 'R', 'sounds') && !c('Ocean Waves', 'Mike', 'bootleg rock'), 'dormir: no entran grupos, programas ni cuentos que nombran un sonido')
+  ok(!c('Rain Sounds', 'X', 'nature', 'https://creativecommons.org/publicdomain/mark/1.0/') && !c('Rain Sounds', 'X', 'nature', 'ninguna'), 'dormir: sin licencia del autor no entra')
+  ok(c('Relaxing Piano', 'Ana', 'piano, calm') === 'musica' && !c('Relaxing Piano', '', 'piano, calm') && !c('Sleep', 'DJ X', 'ambient, techno, relax') && !c('Buddhist Mantra for Sleep', 'Y', 'meditation music') && !c('Guided Sleep Meditation', 'Y', 'ambient music'), 'dormir: musica suave con autor, sin voces ni ritmo')
+  const est = {}, docs = [{ identifier: 'lluvia1', title: 'Rain Sounds', subject: 'nature', licenseurl: C0, downloads: 9000 }, { identifier: 'disco1', title: 'Ana - Calm Piano', creator: 'Ana', subject: 'piano, relaxing', licenseurl: CC, downloads: 900 }], md = {
+    lluvia1: { metadata: { title: 'Rain Sounds', subject: 'nature', licenseurl: C0 }, files: [{ name: 'rain a.mp3', length: '1900' }, { name: 'rain a_64kb.mp3', length: '1900' }] },
+    disco1: { metadata: { title: 'Ana - Calm Piano', creator: 'Ana', subject: 'piano, relaxing', licenseurl: CC }, files: [{ name: '02 Dos.mp3', track: '2', length: '10:00' }, { name: '01 Uno.mp3', track: '1', length: '600' }] } }
+  const dep = { json: async u => /advancedsearch/.test(u) ? { response: { docs } } : md[u.split('/').pop()], probar: async () => true }, hoy = Date.UTC(2026, 11, 26)
+  Z.ronda(est, dep, { ahora: hoy, azar: () => 0.5 }).then(async r => {
+    const t = Z.tarjetas(est, P.clave), ll = t.find(x => x.z === 's'), mu = t.find(x => x.z === 'm')
+    ok(r.nuevas === 2 && ll.t === 'Lluvia' && ll.caps.length === 1 && ll.caps[0].u.endsWith('/lluvia1/rain%20a.mp3') && mu.t === 'Calm Piano' && mu.caps.map(x => x.t).join() === 'Uno,Dos', 'dormir: arma las tarjetas con sus pistas en orden')
+    const k = { temas: ['A'], filas: [{ t: '1', i: [0] }], items: [{ i: 1, t: 'Cuentos para dormir' }, { i: 2, t: 'Medita hoy' }, { i: 3, t: 'Noticias' }, { i: 4, t: 'Historias aburridas' }, { i: 5, t: 'Mindfulness' }] }; Z.sumar(k, est, P.clave)
+    ok(k.filas.filter(f => f.n).map(f => f.t).join() === 'Para dormir: historias,Para dormir: meditación' && k.items.length === 7 && k.items[0].z === 'h' && !k.items[2].z && k.temas[k.items[5].g] === 'Para dormir', 'dormir: suma sus filas sin mover los podcasts')
+    const e2 = {}, no = { json: async () => { throw Object.assign(new Error('HTTP 429'), { codigo: 429 }) }, probar: async () => true }; const a = await Z.ronda(e2, no, { ahora: hoy }), b = await Z.ronda(e2, no, { ahora: hoy + 60000 }); ok(a.limite && b.espera, 'dormir: si Archive pide bajar el ritmo, espera')
+  }).catch(e => { console.error('dormir:', e); process.exitCode = 1 })
 }
 { // novedades de series
   const N = require('./novedades.cjs'), Pa = require('./portadas.cjs'), D = 864e5, hoy = Date.UTC(2026, 11, 26, 15), L = 'https://image.tmdb.org/t/p/w500/a.jpg'

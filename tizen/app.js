@@ -10,7 +10,7 @@
     pelis: 'M18,4l2,4h-3l-2-4h-2l2,4h-3l-2-4H8l2,4H7L5,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V4z', series: 'M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4zM20,2H8C6.9,2 6,2.9 6,4v12c0,1.1 0.9,2 2,2h12c1.1,0 2-0.9 2-2V4C22,2.9 21.1,2 20,2zM12,14.5v-9l6,4.5z',
     podcasts: 'M14,12c0,0.7-0.4,1.4-1,1.7V22h-2v-8.3c-0.6-0.3-1-1-1-1.7 0-1.1 0.9-2 2-2S14,10.9 14,12zM12,6c-3.3,0-6,2.7-6,6 0,1.7 0.8,3.3 1.9,4.4l1.4-1.4C8.5,14.3 8,13.2 8,12c0-2.2 1.8-4 4-4s4,1.8 4,4c0,1.2-0.5,2.3-1.4,3l1.4,1.4C17.3,15.3 18,13.7 18,12 18,8.7 15.3,6 12,6zM12,2C6.5,2 2,6.5 2,12c0,2.9 1.2,5.4 3.1,7.2l1.4-1.4C5,16.4 4,14.3 4,12c0-4.4 3.6-8 8-8s8,3.6 8,8c0,2.3-1,4.4-2.5,5.8l1.4,1.4C20.8,17.4 22,14.9 22,12 22,6.5 17.5,2 12,2z', ade: 'M12,5V1l5,5-5,5V7c-3.3,0-6,2.7-6,6s2.7,6 6,6 6-2.7 6-6h2c0,4.4-3.6,8-8,8s-8-3.6-8-8S7.6,5 12,5z',
     lista: 'M17,3H7C5.9,3 5,3.9 5,5v16l7-3 7,3V5C19,3.9 18.1,3 17,3z', play: 'M8,5v14l11-7z', pausa: 'M6,19h4V5H6zM14,5v14h4V5z', mas: 'M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6z', listo: 'M9,16.2L4.8,12l-1.4,1.4L9,19 21,7l-1.4-1.4z',
-    otra: 'M12,5V1L7,6l5,5V7c3.3,0 6,2.7 6,6s-2.7,6-6,6-6-2.7-6-6H4c0,4.4 3.6,8 8,8s8-3.6 8-8S16.4,5 12,5z', opc: 'M3,17v2h6v-2zM3,5v2h10V5zM13,21v-2h8v-2h-8v-2h-2v6zM7,9v2H3v2h4v2h2V9zM21,13v-2H11v2zM15,9h2V7h4V5h-4V3h-2z', sig: 'M6,18l8.5-6L6,6zM16,6v12h2V6z'
+    otra: 'M12,5V1L7,6l5,5V7c3.3,0 6,2.7 6,6s-2.7,6-6,6-6-2.7-6-6H4c0,4.4 3.6,8 8,8s8-3.6 8-8S16.4,5 12,5z', opc: 'M3,17v2h6v-2zM3,5v2h10V5zM13,21v-2h8v-2h-8v-2h-2v6zM7,9v2H3v2h4v2h2V9zM21,13v-2H11v2zM15,9h2V7h4V5h-4V3h-2z', sig: 'M6,18l8.5-6L6,6zM16,6v12h2V6z', luna: 'M12,3a9,9 0 1 0 9,9c0-0.46-0.04-0.92-0.1-1.36a5.4,5.4 0 1 1-7.54-7.54C12.92,3.04 12.46,3 12,3z'
   }
   const ico = (n, z) => '<svg class="svg" width="' + (z || 44) + '" height="' + (z || 44) + '" viewBox="0 0 24 24"><path d="' + TRAZOS[n] + '"/></svg>'
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -254,7 +254,7 @@
       return { alto: 164, n: 1, j: 0, margen: 420, fija: true, crear() { const a = D.avance(e), ya = a >= 0.95; return html('<div><div class="it ep' + (ya ? ' visto' : '') + '"><b>' + esc(e.t) + '</b><small>' + esc([D.fecha(e.d), ya ? 'escuchado' : a > 0 ? D.quedan(e, a).toLowerCase() : D.largo(e.s)].filter(Boolean).join(', ')) + '</small>' + (a > 0 && !ya ? barra(a) : '') + '</div></div>') }, ok() { reproducir(e) } }
     }
     function armar(en, j) {
-      const fs = [cabeza(), { alto: 72, n: 0, crear: () => html('<div><h2>Capítulos</h2></div>') }]; if (caps) caps.forEach(e => fs.push(fila(e))); else fs.push(texto(falla ? 'No se pudieron cargar los capítulos. Vuelve a entrar en un momento.' : 'Cargando los capítulos…', 'msj', 120))
+      const fs = [cabeza(), { alto: 72, n: 0, crear: () => html('<div><h2>' + (c.z === 's' ? 'Grabaciones' : c.z === 'm' ? 'Pistas' : 'Capítulos') + '</h2></div>') }]; if (caps) caps.forEach(e => fs.push(fila(e))); else fs.push(texto(falla ? 'No se pudieron cargar los capítulos. Vuelve a entrar en un momento.' : 'Cargando los capítulos…', 'msj', 120))
       fs[0].j = Math.min(en ? 0 : j || 0, fs[0].n - 1); $('ficha').innerHTML = ''; p = Pila($('ficha'), 1080, 96); p.poner(fs, en || 0); if (vistas[vistas.length - 1] === V) p.enfocar()
     }
     const V = {
@@ -266,19 +266,30 @@
 
   function reproducir(c, lista, inicio) { Rep.abrir(c, lista, inicio) }
   const Rep = (function () {
-    let c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras
+    let c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
     const vivo = () => !D.vod(c), h = s => { s = Math.max(0, Math.floor(s / 1000)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + D.dos(m % 60) : m) + ':' + D.dos(s % 60) }
     const cap = () => c.sn ? D.episodios(c.sn) : [], audio = () => D.cap(c), sigCap = () => { if (audio()) return D.sigueCap(c); const l = cap(), k = l.indexOf(c); return k >= 0 ? l[k + 1] : null }
     const decir = (t, ms) => { msj.textContent = t; msj.classList.toggle('oculta', !t); clearTimeout(decir.t); if (t && ms) decir.t = setTimeout(() => msj.classList.add('oculta'), ms) }
+    // ---- para dormir ----
+    const noche = () => audio() && !!c.pod.z, sinFin = () => audio() && c.pod.z === 's', MIN = [0, 15, 30, 45, 60]
+    const cuando = () => apagaA ? 'Se apaga en ' + Math.max(1, Math.ceil((apagaA - Date.now()) / 6e4)) + ' min' : 'Apagar en'
+    function apagar(min) { clearInterval(tApaga); elegido = min; apagaA = min ? Date.now() + min * 6e4 : 0; Motor.volumen(1); if (min) tApaga = setInterval(bajar, 1000); if (visible) pintar() }
+    /** El ultimo minuto baja el volumen de a poco; al llegar a cero se detiene y la TV recupera su volumen. */
+    function bajar() {
+      const q = apagaA - Date.now(); if (q > 0) { if (q < 6e4 && !Motor.pausado()) Motor.volumen(q / 6e4); if (visible && audio() && cuando() !== dice && vistas[vistas.length - 1] === V) pintar(); return }
+      clearInterval(tApaga); apagaA = 0; elegido = 0; dormido = true; guardar(); Motor.pausa(); proteger(false); setTimeout(() => { Motor.volumen(1); if (c && visible) pintar() }, 600)
+    }
+    function velar() { clearTimeout(tVela); if (c && noche()) tVela = setTimeout(() => { if (vistas[vistas.length - 1] !== V) velar(); else if (c) $('negro').className = 'on' }, 20000) }
+    function aclarar() { velar(); const n = $('negro'); if (!n || n.className !== 'on') return false; n.className = ''; return true }
     const gira = si => $('gira').classList.toggle('oculta', !si)
     function parar() { [tOcultar, tEstanca, tOk, tReint, tSalto, tSub].forEach(clearTimeout); clearInterval(tGuardar); destino = null }
     function guardar() { if (!vivo() && empezo && Motor.dur() > 0) D.guardar(c, Motor.pos(), Motor.dur()) }
     const proteger = si => { try { const a = window.webapis.appcommon; a.setScreenSaver(si ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON) } catch (e) { /* navegador */ } }
 
     function poner(x, desde) {
-      parar(); c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
+      dormido = false; parar(); c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
       D.respaldosDe(x).then(l => { if (c === x) { for (const u of l) if (fuentes.indexOf(u) < 0) fuentes.push(u); if (visible) pintar(); if (!seguras) { const k = fuentes.findIndex(u => !Motor.bloqueada(u)); if (k >= 0) { fi = k; cargarFuente(D.avance(x) < 0.95 ? D.pos(x) : 0) } else soloApp() } } })
-      if (seguras) cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl()
+      if (seguras) cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl(); velar()
       tGuardar = setInterval(guardar, 10000)
     }
     function soloApp() { gira(false); decir('Este título no abre desde un navegador. Necesita la app instalada en la TV.') }
@@ -286,9 +297,9 @@
     function cargarFuente(pos) {
       empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
       Motor.abrir(u, pos, {
-        listo() { empezo = true; gira(false); clearTimeout(tEstanca); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c) }, 30000); setTimeout(pistasEs, 1500); if (visible) pintar() },
+        listo() { if (dormido) Motor.pausa() /* se apago justo mientras cargaba */; empezo = true; gira(false); clearTimeout(tEstanca); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c) }, 30000); setTimeout(pistasEs, 1500); if (visible) pintar() },
         carga(si) { gira(si); if (si) vigilar(); else clearTimeout(tEstanca) }, tiempo() { if (visible && destino === null) reloj() },
-        fin() { if (vivo()) { otraFuente(); return } D.terminado(c); empezo = false; const s = sigCap(); if (s) { poner(s, D.avance(s) >= 0.95); if (!D.cap(s)) decir('Capítulo ' + s.se, 4000) } else cerrar() },
+        fin() { if (vivo()) { otraFuente(); return } if (sinFin()) { cargarFuente(0); return } D.terminado(c); empezo = false; const s = sigCap(); if (s) { poner(s, D.avance(s) >= 0.95); if (!D.cap(s)) decir('Capítulo ' + s.se, 4000) } else cerrar() },
         falla() { otraFuente() }, subtitulo(t, d) { if (!subsOn) return; sub.innerHTML = esc(String(t).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '')).replace(/\n/g, '<br>'); clearTimeout(tSub); tSub = setTimeout(() => { sub.textContent = '' }, d || 5000) }
       })
     }
@@ -309,13 +320,14 @@
 
     // controles
     function botones() {
-      const l = []; if (!vivo()) l.push([Motor.pausado() ? 'Seguir' : 'Pausa', Motor.pausado() ? 'play' : 'pausa', pausa]); if (sigCap()) l.push(['Siguiente capítulo', 'sig', () => { guardar(); poner(sigCap()) }])
-      if (audio()) l.unshift(l.shift(), ['15 s', 'otra', () => saltar(-15)], ['30 s', 'ade', () => saltar(30)]); else l.push(['Audio y subtítulos', 'opc', pistas]); if (fuentes.length > 1) l.push(['Fuente ' + (fi + 1) + ' de ' + fuentes.length, 'otra', elegirFuente]); l.push(['Mi lista', D.esFav(c) ? 'listo' : 'mas', () => { guardarEnLista(c); pintar() }]); return l
+      const l = []; if (!vivo()) l.push([Motor.pausado() ? 'Seguir' : 'Pausa', Motor.pausado() ? 'play' : 'pausa', pausa]); if (sigCap()) l.push([D.suelto(c) ? 'Siguiente' : 'Siguiente capítulo', 'sig', () => { guardar(); poner(sigCap()) }])
+      if (audio()) { const x = [dice = cuando(), 'luna', () => hoja('Apagar en', ['No apagar', '15 minutos', '30 minutos', '45 minutos', '1 hora'], MIN.indexOf(elegido), j => apagar(MIN[j]))]; if (noche()) l.splice(1, 0, x); else l.push(x) }
+      if (sinFin()) { /* un sonido no se adelanta */ } else if (audio()) l.unshift(l.shift(), ['15 s', 'otra', () => saltar(-15)], ['30 s', 'ade', () => saltar(30)]); else l.push(['Audio y subtítulos', 'opc', pistas]); if (fuentes.length > 1) l.push(['Fuente ' + (fi + 1) + ' de ' + fuentes.length, 'otra', elegirFuente]); l.push(['Mi lista', D.esFav(c) ? 'listo' : 'mas', () => { guardarEnLista(c); pintar() }]); return l
     }
     function pintar() {
       bs = botones(); bj = Math.min(bj, bs.length - 1); const g = vivo() ? D.ahora(c) : null, s = vivo() ? D.despues(c, 1)[0] : null, al = Motor.alto(), q = al ? al + 'p' : ''
-      const d = audio() ? [c.pod.t, D.fecha(c.d)] : vivo() ? [g ? g.t : 'En vivo', g ? D.hora(g.ini) + ' a ' + D.hora(g.fin) : c.p, s ? 'después, ' + s[2] : ''] : [c.sn ? 'Temporada ' + (c.st || 1) + ', capítulo ' + (c.se || 0) : D.anio(c), c.sn ? '' : D.genero(c), q]
-      $('ctl').innerHTML = '<h1>' + esc(D.nombre(c)) + '</h1><div class="dat">' + esc(d.filter(Boolean).join(', ')) + '</div><div id="barra"><i></i>' + (vivo() ? '' : '<b></b>') + '</div><div id="tiempos"><span></span><span></span></div><div class="bts" style="margin-top:24px">' + bs.map(b => boton(b[0], b[1])).join('') + '</div>'
+      const d = audio() ? sinFin() ? ['Se repite sin fin'] : [c.pod.t, D.fecha(c.d)] : vivo() ? [g ? g.t : 'En vivo', g ? D.hora(g.ini) + ' a ' + D.hora(g.fin) : c.p, s ? 'después, ' + s[2] : ''] : [c.sn ? 'Temporada ' + (c.st || 1) + ', capítulo ' + (c.se || 0) : D.anio(c), c.sn ? '' : D.genero(c), q]
+      $('ctl').innerHTML = '<h1>' + esc(D.nombre(c)) + '</h1><div class="dat">' + esc(d.filter(Boolean).join(', ')) + '</div><div id="barra"' + (sinFin() ? ' style="display:none"' : '') + '><i></i>' + (vivo() ? '' : '<b></b>') + '</div><div id="tiempos"' + (sinFin() ? ' style="display:none"' : '') + '><span></span><span></span></div><div class="bts" style="margin-top:24px">' + bs.map(b => boton(b[0], b[1])).join('') + '</div>'
       reloj(); enfocar()
     }
     function reloj() {
@@ -327,7 +339,7 @@
     function mostrarCtl(z) { visible = true; if (z) zona = z; $('ctl').classList.remove('oculta'); $('rep').classList.add('conctl'); pintar(); demorar() }
     function demorar() { clearTimeout(tOcultar); tOcultar = setTimeout(() => { if (vistas[vistas.length - 1] !== V || !vivo() && Motor.pausado()) demorar(); else ocultar() }, 5000) }
     function ocultar() { if (audio()) return; visible = false; $('ctl').classList.add('oculta'); $('rep').classList.remove('conctl'); foco(null) }
-    function pausa() { if (Motor.pausado()) Motor.seguir(); else { Motor.pausa(); guardar() } setTimeout(() => { if (c) mostrarCtl() }, 120) }
+    function pausa() { if (Motor.pausado()) { dormido = false; Motor.seguir(); proteger(true) } else { Motor.pausa(); guardar() } setTimeout(() => { if (c) mostrarCtl() }, 120) }
     /** Cada toque suma; el video salta una sola vez, al soltar. Mantener pulsado avanza cada vez mas rapido. */
     function saltar(s) {
       const d = Motor.dur(); if (vivo() || !d) return; const n = Date.now(); saltar.n = n - (ultimo || 0) < 400 ? (saltar.n || 0) + 1 : 0; ultimo = n
@@ -346,18 +358,20 @@
         if (j < na) { Motor.elegir('AUDIO', a[j].id); D.pref('audio', a[j].es ? 'es' : 'otro') } else if (j === na) { subsOn = false; sub.textContent = ''; D.pref('texto', 'off') } else { Motor.elegir('TEXT', s[j - na - 1].id); subsOn = true; D.pref('texto', 'on') }
       })
     }
-    function cerrar() { guardar(); parar(); Motor.cerrar(); c = null; proteger(false); document.documentElement.classList.remove('viendo', 'nativo', 'navegador'); $('rep').classList.add('oculta'); $('rep').innerHTML = ''; vistas.pop(); vistas[vistas.length - 1].volver() }
+    function cerrar() { guardar(); parar(); clearInterval(tApaga); clearTimeout(tVela); apagaA = elegido = 0; setTimeout(() => Motor.volumen(1), 300); Motor.cerrar(); c = null; proteger(false); document.documentElement.classList.remove('viendo', 'nativo', 'navegador'); $('rep').classList.add('oculta'); $('rep').innerHTML = ''; vistas.pop(); vistas[vistas.length - 1].volver() }
     const V = {
       tecla(t) {
+        if (aclarar()) return // el primer boton solo enciende la pantalla
         if (!visible) { if (vivo() && (t === ARR || t === ABA)) zapear(t === ARR ? 1 : -1); else if (!vivo() && (t === IZQ || t === DER)) saltar(t === DER ? 10 : -10); else mostrarCtl(vivo() ? 'botones' : t === OK ? 'botones' : 'barra'); return }
         demorar()
         if (zona === 'barra') { if (t === IZQ || t === DER) saltar(t === DER ? 10 : -10); else if (t === ABA) { zona = 'botones'; enfocar() } else if (t === OK) pausa(); else ocultar(); return }
-        if (t === IZQ || t === DER) { bj = Math.max(0, Math.min(bs.length - 1, bj + (t === DER ? 1 : -1))); enfocar() } else if (t === OK) bs[bj][2](); else if (t === ARR && !vivo()) { zona = 'barra'; enfocar() } else ocultar()
+        if (t === IZQ || t === DER) { bj = Math.max(0, Math.min(bs.length - 1, bj + (t === DER ? 1 : -1))); enfocar() } else if (t === OK) bs[bj][2](); else if (t === ARR && !vivo() && !sinFin()) { zona = 'barra'; enfocar() } else ocultar()
       },
-      media(n) { if (n === 'ChannelUp') { if (vivo()) zapear(1) } else if (n === 'ChannelDown') { if (vivo()) zapear(-1) } else if (n === 'MediaStop') cerrar(); else if (n === 'MediaFastForward') saltar(30); else if (n === 'MediaRewind') saltar(-30); else if (!vivo() && (n === 'MediaPlayPause' || n === 'MediaPlay' && Motor.pausado() || n === 'MediaPause' && !Motor.pausado())) pausa() },
-      atras() { if (visible && empezo && !audio()) ocultar(); else cerrar() }, sinRueda: true,
-      apuntar(e) { if (!visible) { mostrarCtl('botones'); return } demorar(); const b = e.target.closest('.bt'); if (b) { zona = 'botones'; bj = Array.prototype.indexOf.call($('ctl').querySelectorAll('.bt'), b); enfocar() } },
+      media(n) { aclarar(); if (n === 'ChannelUp') { if (vivo()) zapear(1) } else if (n === 'ChannelDown') { if (vivo()) zapear(-1) } else if (n === 'MediaStop') cerrar(); else if (sinFin() && /Fast|Rewind/.test(n)) return; else if (n === 'MediaFastForward') saltar(30); else if (n === 'MediaRewind') saltar(-30); else if (!vivo() && (n === 'MediaPlayPause' || n === 'MediaPlay' && Motor.pausado() || n === 'MediaPause' && !Motor.pausado())) pausa() },
+      atras() { if (aclarar()) return; if (visible && empezo && !audio()) ocultar(); else cerrar() }, sinRueda: true,
+      apuntar(e) { aclarar(); if (!visible) { mostrarCtl('botones'); return } demorar(); const b = e.target.closest('.bt'); if (b) { zona = 'botones'; bj = Array.prototype.indexOf.call($('ctl').querySelectorAll('.bt'), b); enfocar() } },
       tocar(e) {
+        if (aclarar()) return
         if (!visible) { mostrarCtl('botones'); return }
         const b = e.target.closest('.bt'), q = $('barra').getBoundingClientRect(), d = Motor.dur()
         if (b) { V.apuntar(e); bs[bj][2]() } else if (!vivo() && d && Math.abs(e.clientY - q.top) < 24 && e.clientX >= q.left && e.clientX <= q.right) { destino = 0; saltar.n = 0; ultimo = 0; saltar((e.clientX - q.left) / q.width * d / 1000) } else if (!e.target.closest('#ctl')) ocultar()
@@ -368,7 +382,7 @@
       refrescar(x) { if (c === x && visible) pintar() },
       abrir(x, l, desde) {
         lista = l && l.length && !D.vod(x) ? l.filter(y => !D.vod(y)) : null; if (pila) pila.soltar()
-        $('rep').innerHTML = '<div id="disco" class="oculta"></div><div id="subt"></div><div id="gira"></div><div id="ctl" class="oculta"></div><div id="rmsj" class="oculta"></div>'; $('rep').classList.remove('oculta'); sub = $('subt'); msj = $('rmsj')
+        $('rep').innerHTML = '<div id="disco" class="oculta"></div><div id="subt"></div><div id="gira"></div><div id="ctl" class="oculta"></div><div id="rmsj" class="oculta"></div><div id="negro"></div>'; $('rep').classList.remove('oculta'); sub = $('subt'); msj = $('rmsj')
         document.documentElement.classList.add('viendo', Motor.nativo ? 'nativo' : 'navegador'); vistas.push(V); zona = 'botones'; bj = 0; proteger(true); poner(x, desde)
       }
     }

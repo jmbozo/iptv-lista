@@ -32,7 +32,10 @@ final class Datos {
         int nota; // calificacion de TMDB en decimas (78 = 7,8); 0 = sin nota
         boolean muyVotada;
         String x, tema; long ultimo; boolean explicito; // solo podcasts (tp = c): de que trata, tema y fecha del ultimo capitulo
+        String z = ""; // para dormir: s = sonido que se repite sin fin, m = musica suave, h = podcast de historias o meditacion
         boolean podcast() { return "c".equals(tp); }
+        boolean sinFin() { return "s".equals(z); }
+        boolean suelto() { return "s".equals(z) || "m".equals(z); } // no tiene capitulos: no se anota por donde iba
         String nov; // por que esta en Novedades ("Estreno", "3 capítulos nuevos"); null = no esta
         boolean sumo; // la serie ya estaba y sumo capitulos
         String b; // imagen horizontal sin texto (TMDB), para portadas grandes

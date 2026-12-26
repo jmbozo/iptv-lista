@@ -52,11 +52,12 @@ public class PodcastActivity extends Activity {
 
     private void tocar(int k) {
         if (AudioServicio.es(caps.get(k).i) && AudioServicio.sonando() && Ui.celular(this)) { AudioServicio.pausar(); return; }
-        AudioServicio.tocar(this, p, caps, k); if (!Ui.celular(this)) startActivity(new Intent(this, AudioActivity.class));
+        AudioServicio.tocar(this, p, caps, k); if (!Ui.celular(this) || !p.z.isEmpty()) startActivity(new Intent(this, AudioActivity.class)); // lo de dormir abre el reproductor: ahi esta el temporizador
     }
 
     /** El que dejo a medias; si no hay, el mas nuevo sin escuchar. */
     private int porDonde() {
+        if (p.suelto()) { for (int k = 0; k < caps.size(); k++) if (AudioServicio.es(caps.get(k).i)) return k; return 0; }
         Podcasts.Reciente r = mem.recienteDe(p.i);
         if (r != null) for (int k = 0; k < caps.size(); k++) if (caps.get(k).i == r.cap.i) { if (!mem.oido(r.cap.i)) return k; int s = mem.sigue(caps, k); return s < 0 ? k : s; }
         for (int k = 0; k < caps.size(); k++) if (!mem.oido(caps.get(k).i)) return k;
@@ -85,7 +86,7 @@ public class PodcastActivity extends Activity {
         if (cel) { ver.setPadding(0, 0, 0, 0); mia.setPadding(0, 0, 0, 0); Ui.alCentro(ver); Ui.alCentro(mia); }
         bs.addView(ver, p1); bs.addView(mia, p2); c.addView(bs);
         TextView s = Ui.texto(this, "", Ui.DATO, Ui.LECTURA, false); s.setLineSpacing(0, 1.3f); s.setPadding(0, dp(16), 0, 0); s.setEllipsize(android.text.TextUtils.TruncateAt.END); c.addView(s);
-        TextView e = Ui.seccion(this, "Capítulos"); e.setPadding(0, dp(24), 0, dp(4)); c.addView(e);
+        TextView e = Ui.seccion(this, p.sinFin() ? "Grabaciones" : p.suelto() ? "Pistas" : "Capítulos"); e.setPadding(0, dp(24), 0, dp(4)); c.addView(e);
         TextView m = Ui.texto(this, "", Ui.CUERPO, Ui.SUAVE, false); m.setPadding(0, dp(16), 0, 0); m.setLineSpacing(0, 1.25f); c.addView(m);
         c.setTag(new TextView[]{ver, mia, s, m}); return c;
     }
@@ -119,6 +120,7 @@ public class PodcastActivity extends Activity {
         q[3].setVisibility(a > 0 && !oido ? View.VISIBLE : View.GONE); if (a > 0) q[3].setBackground(Ui.avance(a));
         ((ImageView) q[4]).setImageDrawable(Ui.icono(this, suena ? R.drawable.ic_pausa : oido ? R.drawable.ic_listo : R.drawable.ic_play, es ? Ui.ACENTO : oido ? Ui.SUAVE : Ui.TEXTO, 22));
         v.setContentDescription(c.t + ". " + ((TextView) q[0]).getText()); v.setOnClickListener(x -> tocar(k));
+        if (p.suelto()) return;
         v.setOnLongClickListener(x -> { Hoja.abrir(this, c.t, new String[]{oido ? "Marcar como no escuchado" : "Marcar como escuchado"}, -1, n -> { mem.marcar(c.i, !oido); oyente.run(); }); return true; });
     }
 }

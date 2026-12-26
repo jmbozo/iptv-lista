@@ -4,9 +4,10 @@
 //  - Descubrir: una vez al dia. Chile pesa mas; despues Latinoamerica y España.
 //  - Ampliar: en cada ronda, unas pocas busquedas mas (otros paises, temas, mas programas de los autores buenos). El cerebro repite las que rinden.
 //  - Leer: cada podcast a su ritmo (aprende cada cuanto publica), con peticion condicional (si no cambio, no se baja) y corte apenas hay 30 capitulos.
+//  - Dormir: sonidos y musica suave de Internet Archive (dormir.cjs) y los podcasts que sirven para eso, en cuatro filas propias.
 //  - Cuidar: comprueba que el audio abra; si falla espera cada vez mas, y sale recien tras varios fallos seguidos.
 'use strict'
-const Cerebro = require('./cerebro.cjs')
+const Cerebro = require('./cerebro.cjs'), Dormir = require('./dormir.cjs')
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto')
 const UA = 'IPTV-lista/1.0 (uso personal)', H = 3600000, CAPS = 30, MAX = 300, FALLOS = 5
 const PAISES = [['cl', 1], ['mx', 0.4], ['ar', 0.4], ['es', 0.35], ['co', 0.3], ['pe', 0.3]]
@@ -248,6 +249,7 @@ function indice(lista, ahora) {
   return { v: 1, temas: TEMAS.map(t => t[0]), filas, items: l.map(x => { const o = { i: clave(x.id), t: x.t, a: x.a, l: x.l, g: x.g, d: x.d, n: x.n }; if (x.x) o.x = x.x; if (x.e) o.e = 1; return o }) }
 }
 
+async function jsonArchive(u) { const r = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { codigo: r.status }); return r.json() }
 /** Una pasada: descubre si toca, lee los que toca y escribe solo lo que cambio. Nunca pasa de op.ms. */
 async function ronda(dir, op = {}) {
   const ahora = op.ahora || Date.now(), fin = Date.now() + (op.ms || 45000), carpeta = path.join(dir, 'podcasts'), aEst = path.join(dir, 'podcasts-estado.json')
@@ -259,6 +261,7 @@ async function ronda(dir, op = {}) {
     for (const x of d.l) est.p[x.id] = Object.assign(est.p[x.id] || { sig: 0, fa: 0 }, x)
   } catch (e) { r.error = e.message; est.fBusca = (est.fBusca || 0) + 1; est.espera = ahora + Math.min(24, 2 ** est.fBusca) * H }
   if (op.ampliar !== false) try { r.ampliar = await ampliar(est, ahora, op.ampliar || {}) } catch (e) { r.ampliar = { error: e.message } }
+  const dormir = op.dormir === false ? null : Dormir.ronda(est, Object.assign({ json: jsonArchive, probar: async u => !!(await probarAudio(u)) }, op.dormirDep), Object.assign({ ahora, ms: 30000 }, op.dormir)).catch(e => ({ error: e.message })) // a la vez que los RSS
   // Un hallazgo que no le gana al mas debil de los publicados no se lee: espera a que otra lista lo suba.
   const toca = Object.values(est.p).filter(x => x.sig <= ahora && (x.d || x.p > 0 || valor(x, ahora) > (est.corte || 0))).sort((a, b) => (a.d ? 1 : 0) - (b.d ? 1 : 0) || valor(b, ahora) - valor(a, ahora)).slice(0, op.max || 60)
   fs.mkdirSync(carpeta, { recursive: true })
@@ -279,15 +282,17 @@ async function ronda(dir, op = {}) {
       escribir(arch, JSON.stringify({ v: 1, i: clave(x.id), caps: f.caps }))
     } catch (e) { r.fallos++; x.fa = (x.fa || 0) + 1; x.err = String(e.message).slice(0, 60); x.sig = ahora + Math.min(48, 2 ** x.fa) * H }
   })
+  if (dormir) r.dormir = await dormir
   const vivos = Object.values(est.p).filter(x => x.d && x.id_ === 'es' && x.fa < FALLOS && ahora - x.d * 60000 < 400 * 24 * H && fs.existsSync(path.join(carpeta, clave(x.id) + '.json')))
   const k = indice(vivos, ahora), porClave = new Map(vivos.map(x => [clave(x.id), x])), pub = k.items.map(x => porClave.get(x.i)); for (const x of Object.values(est.p)) delete x.pu; for (const x of pub) x.pu = 1; { const h = pub.filter(x => !(x.p > 0)); est.corte = h.length >= CUPO ? Math.min(...h.map(x => valor(x, ahora))) : 0; r.hallazgos = h.length } aprender(est, pub, ahora)
+  const noche = Dormir.sumar(k, est, clave); for (const t of noche) escribir(path.join(carpeta, t.i + '.json'), JSON.stringify({ v: 1, i: t.i, caps: t.caps })); r.podcasts = k.items.length - noche.length // el tope de 300 no cuenta estas tarjetas
   const rev = crypto.createHash('sha1').update(JSON.stringify(k)).digest('hex').slice(0, 12)
   // Limpieza: lo que ya nadie escucha sale del estado, y su archivo con el.
   for (const id in est.p) if (valor(est.p[id], ahora) < 0.01) delete est.p[id]
   const sobra = Object.values(est.p).filter(x => !x.d && x.id_ !== 'es').sort((a, b) => valor(b, ahora) - valor(a, ahora)).slice(500); for (const x of sobra) delete est.p[x.id]
   const quedan = new Set(k.items.map(x => x.i + '.json')); for (const f of fs.readdirSync(carpeta)) if (/^\d+\.json$/.test(f) && !quedan.has(f)) { fs.unlinkSync(path.join(carpeta, f)); const x = Object.values(est.p).find(y => clave(y.id) + '.json' === f); if (x) { x.et = x.lm = '' } }
   escribir(path.join(dir, 'podcasts.json'), JSON.stringify(k)); escribir(aEst, JSON.stringify(est))
-  return Object.assign(r, { rev, total: k.items.length, filas: k.filas.length, conocidos: Object.keys(est.p).length, pendientes: Object.values(est.p).filter(x => x.sig <= ahora && (x.d || x.p > 0 || valor(x, ahora) > est.corte)).length, enEspera: Object.values(est.p).filter(x => !x.d && !x.id_).length, corte: Math.round(est.corte * 1000) / 1000, nuevos: vivos.filter(x => x.d * 60000 > ahora - 30 * H).length })
+  return Object.assign(r, { rev, total: r.podcasts, sueno: noche.length, filas: k.filas.length, conocidos: Object.keys(est.p).length, pendientes: Object.values(est.p).filter(x => x.sig <= ahora && (x.d || x.p > 0 || valor(x, ahora) > est.corte)).length, enEspera: Object.values(est.p).filter(x => !x.d && !x.id_).length, corte: Math.round(est.corte * 1000) / 1000, nuevos: vivos.filter(x => x.d * 60000 > ahora - 30 * H).length })
 }
 module.exports = { clave, plano, resumen, titulo, idioma, segundos, leerRss, cadencia, proxima, puntuar, indice, ronda, ampliar, aprender, valor, CONSULTAS, TEMAS }
 if (require.main === module) { const t = Date.now(); ronda(__dirname, process.argv.includes('--todo') ? { max: 700, ms: 50000, hilos: 10 } : {}).then(r => { console.log(JSON.stringify(r), Math.round((Date.now() - t) / 1000) + ' s'); process.exit(0) }, e => { console.error(e); process.exit(1) }) }

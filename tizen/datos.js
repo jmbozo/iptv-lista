@@ -39,27 +39,30 @@ var D = (function () {
   // ---- podcasts: el indice trae sus filas ya ordenadas por el nucleo; los capitulos se piden al abrir ----
   let pods = [], podFilas = [], podPor = {}
   function analizarPod(t) {
-    const o = JSON.parse(t), m = {}, l = o.items.map(x => ({ tp: 'c', i: x.i, t: x.t, p: x.a, l: x.l, x: x.x || '', tema: o.temas[x.g] || '', d: x.d, exp: x.e })); if (!l.length) return
-    l.forEach(x => { m[x.i] = x }); pods = l; podPor = m; podFilas = o.filas.map(f => ({ t: f.t, puesto: f.k === 'puesto', fuente: f.i.map(k => l[k]).filter(Boolean) }))
+    const o = JSON.parse(t), m = {}, l = o.items.map(x => ({ tp: 'c', i: x.i, t: x.t, p: x.a, l: x.l, x: x.x || '', tema: o.temas[x.g] || '', d: x.d, exp: x.e, z: x.z || '' })); if (!l.length) return
+    l.forEach(x => { m[x.i] = x }); pods = l; podPor = m; podFilas = o.filas.map(f => ({ t: f.t, puesto: f.k === 'puesto', noche: !!f.n, fuente: f.i.map(k => l[k]).filter(Boolean) }))
   }
+  // Para dormir: z = s (sonido que se repite sin fin), m (musica suave), h (podcast de historias o meditacion). Desde las 21:00 y hasta las 6:00 sube a Inicio.
+  const suelto = c => cap(c) && (c.pod.z === 's' || c.pod.z === 'm'), esNoche = () => { const h = new Date().getHours(); return h >= 21 || h < 6 }
+  function deNoche() { const fs = podFilas.filter(f => f.noche), r = []; for (let k = 0; fs.some(f => k < f.fuente.length); k++) fs.forEach(f => { if (f.fuente[k]) r.push(f.fuente[k]) }); return r }
   function sincronizarPod() {
     const p = nucleo && nucleo.podcasts; if (!p || pods.length && p.rev === leer('podRev', '')) return Promise.resolve(false)
     return bajar(BASE + 'podcasts.json?' + p.rev, 30000).then(t => { analizarPod(t); ponerG('podcasts', t); poner('podRev', p.rev); return true }).catch(() => false)
   }
   const capsDe = p => bajar(BASE + 'podcasts/' + p.i + '.json?' + p.d, 20000).then(t => { const l = JSON.parse(t).caps.map(e => ({ tp: 'e', i: e.i, t: e.t, u: e.u, x: e.x || '', d: e.d, s: e.s, l: p.l, pod: p })); l.forEach(e => { e.lista = l }); return l })
   /** El siguiente mas nuevo sin escuchar (historias en orden) o, si no hay, uno anterior sin escuchar. */
-  function sigueCap(c) { const l = c.lista || [], k = l.indexOf(c), no = e => avance(e) < 0.95; for (let j = k - 1; j >= 0; j--) if (no(l[j])) return l[j]; for (let j = k + 1; j < l.length; j++) if (no(l[j])) return l[j]; return null }
+  function sigueCap(c) { const l = c.lista || [], k = l.indexOf(c); if (suelto(c)) return l.length > 1 ? l[(k + 1) % l.length] : null; const no = e => avance(e) < 0.95; for (let j = k - 1; j >= 0; j--) if (no(l[j])) return l[j]; for (let j = k + 1; j < l.length; j++) if (no(l[j])) return l[j]; return null }
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
   function fecha(min) { if (!min) return ''; const d = new Date(min * 6e4), h = new Date(), dia = x => Math.floor((x.getTime() - x.getTimezoneOffset() * 6e4) / 864e5), n = dia(h) - dia(d); return n <= 0 ? 'Hoy' : n === 1 ? 'Ayer' : d.getDate() + ' de ' + MESES[d.getMonth()] + (d.getFullYear() === h.getFullYear() ? '' : ' de ' + d.getFullYear()) }
   const largo = s => { const m = Math.max(1, Math.round(s / 60)); return !s ? '' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') }
   let podRec = leer('podRec', [])
-  const verCap = c => { const p = c.pod; podRec = [{ p: { tp: 'c', i: p.i, t: p.t, p: p.p, l: p.l, x: p.x, tema: p.tema, d: p.d }, e: { tp: 'e', i: c.i, t: c.t, u: c.u, x: c.x, d: c.d, s: c.s, l: c.l } }].concat(podRec.filter(r => r.p.i !== p.i)).slice(0, 20); poner('podRec', podRec) }
+  const verCap = c => { const p = c.pod; podRec = [{ p: { tp: 'c', i: p.i, t: p.t, p: p.p, l: p.l, x: p.x, tema: p.tema, d: p.d, z: p.z }, e: { tp: 'e', i: c.i, t: c.t, u: c.u, x: c.x, d: c.d, s: c.s, l: c.l } }].concat(podRec.filter(r => r.p.i !== p.i)).slice(0, 20); poner('podRec', podRec) }
   const escuchando = () => podRec.map(r => { const e = Object.assign({}, r.e); e.pod = podPor[r.p.i] || r.p; return e }).filter(e => avance(e) < 0.95)
   function filasPod() {
     const r = [], e = escuchando(), m = miLista().filter(pod)
     if (e.length) r.push({ t: 'Seguir escuchando', items: e, cuadro: true, modo: 'avance' })
     if (m.length) r.push({ t: MI_LISTA, items: m.slice(0, 20), fuente: m, cuadro: true })
-    podFilas.forEach(f => r.push({ t: f.t, items: f.fuente.slice(0, f.puesto ? 10 : 20), fuente: f.fuente, cuadro: true, puesto: f.puesto }))
+    const noche = esNoche(); podFilas.filter(f => noche && f.noche).concat(podFilas.filter(f => !(noche && f.noche))).forEach(f => r.push({ t: f.t, items: f.fuente.slice(0, f.puesto ? 10 : 20), fuente: f.fuente, cuadro: true, puesto: f.puesto }))
     return r
   }
 
@@ -109,11 +112,11 @@ var D = (function () {
   const clave = c => pod(c) ? 'c:' + c.i : cap(c) ? 'c:' + c.pod.i : c.sn ? 's:' + simple(c.sn) : c.u
   const esFav = c => fav.indexOf(clave(c)) >= 0
   const alternarFav = c => { const k = clave(c), p = fav.indexOf(k); if (p >= 0) fav.splice(p, 1); else fav.unshift(k); poner('fav', fav); return p < 0 }
-  const verReciente = c => { if (cap(c)) { verCap(c); return } if (!vod(c)) return; vis = [c.u].concat(vis.filter(u => u !== c.u)).slice(0, 60); poner('vis', vis) }
+  const verReciente = c => { if (suelto(c)) return; if (cap(c)) { verCap(c); return } if (!vod(c)) return; vis = [c.u].concat(vis.filter(u => u !== c.u)).slice(0, 60); poner('vis', vis) }
   const pos = c => (prog[c.u] || [0])[0]
   const avance = c => { const p = prog[c.u]; return p && p[1] > 0 && p[0] > 5000 ? Math.min(1, p[0] / p[1]) : 0 }
-  const guardar = (c, p, d) => { if (d > 0 && p > 0) { prog[c.u] = [Math.round(p), Math.round(d)]; const k = Object.keys(prog); if (k.length > 800) delete prog[k[0]]; poner('prog', prog) } }
-  const terminado = c => { const d = (prog[c.u] || [0, 1])[1]; prog[c.u] = [d, d]; poner('prog', prog) }
+  const guardar = (c, p, d) => { if (!suelto(c) && d > 0 && p > 0) { prog[c.u] = [Math.round(p), Math.round(d)]; const k = Object.keys(prog); if (k.length > 800) delete prog[k[0]]; poner('prog', prog) } }
+  const terminado = c => { if (suelto(c)) return; const d = (prog[c.u] || [0, 1])[1]; prog[c.u] = [d, d]; poner('prog', prog) }
   const episodios = s => series.get(s) || []
   /** El capitulo que sigue: el primero a medias o, tras lo ya visto, el primero sin ver. */
   function sigue(l) { for (const e of l) { const p = avance(e); if (p > 0 && p < 0.95) return e } let u = false; for (const e of l) { if (avance(e) >= 0.95) u = true; else if (u) return e } return l[0] }
@@ -132,7 +135,7 @@ var D = (function () {
     if (s === 'podcasts') return filasPod()
     const r = []
     const mas = (t, fuente, o) => { const f = Object.assign({ t: t, fuente: fuente, items: colapsar(fuente, 20) }, o || {}); f.poster = f.items.some(vod); if (f.items.length) r.push(f) }
-    if (s === 'inicio') { const v = continuar(); if (v.length) r.push({ t: CONTINUAR, items: v, poster: true, modo: 'avance' }); const m = miLista().filter(c => !pod(c)); if (m.length) r.push({ t: MI_LISTA, items: m.slice(0, 20), fuente: m, poster: m.some(vod) }) }
+    if (s === 'inicio') { const v = continuar(); if (v.length) r.push({ t: CONTINUAR, items: v, poster: true, modo: 'avance' }); const m = miLista().filter(c => !pod(c)); if (m.length) r.push({ t: MI_LISTA, items: m.slice(0, 20), fuente: m, poster: m.some(vod) }); const z = esNoche() ? deNoche() : []; if (z.length) r.push({ t: 'Para dormir', items: z.slice(0, 20), fuente: z, cuadro: true }) }
     const ns = s === 'pelis' || s === 'series' ? cats : ORDEN.concat(s === 'vivo' ? cats.filter(c => ORDEN.indexOf(c) < 0) : [])
     for (const n of ns) mas(n, deCat(n, s))
     if (s === 'pelis' || s === 'series') {
@@ -192,5 +195,5 @@ var D = (function () {
     x.open('POST', url); x.timeout = 15000; x.setRequestHeader('Content-Type', 'text/plain'); x.onloadend = () => { enviando = false; if (x.status === 200) { cola = cola.slice(n); poner('cola', cola) } }; x.send(JSON.stringify(cola.slice(0, n)))
   }
 
-  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
+  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, suelto, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join() + esNoche(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
 })()

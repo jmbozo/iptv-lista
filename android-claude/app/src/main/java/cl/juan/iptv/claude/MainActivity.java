@@ -42,7 +42,7 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, PODCASTS = 4, FAVS = 5, BUSCAR = 6;
-    static final String MI_LISTA = "Mi lista", CONTINUAR = "Continuar viendo", MEJORES = "Mejor calificadas", NOVEDADES = "Novedades", ESCUCHAR = "Seguir escuchando";
+    static final String MI_LISTA = "Mi lista", CONTINUAR = "Continuar viendo", MEJORES = "Mejor calificadas", NOVEDADES = "Novedades", ESCUCHAR = "Seguir escuchando", DORMIR = "Para dormir";
     static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", "Podcasts", MI_LISTA, "Buscar"};
     static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_vivo, R.drawable.ic_pelis, R.drawable.ic_series, R.drawable.ic_podcast, R.drawable.ic_lista, R.drawable.ic_buscar};
     static final String[] ORDEN_FILAS = {"Estrenos", "Chile", "Noticias", "Deportes", "Cine y series", "Infantil", "Música", "Documentales y cultura", "Novelas", "Cocina y estilo", "Religión", "Variedades", "Internacional"};
@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
 
     private String firmar() {
         List<Integer> v = local.vistos();
-        return v + "|" + local.favoritos() + "|" + (v.isEmpty() ? 0 : local.posicion(v.get(0))) + "|" + mem.firma();
+        return v + "|" + local.favoritos() + "|" + (v.isEmpty() ? 0 : local.posicion(v.get(0))) + "|" + mem.firma() + Podcasts.esNoche();
     }
 
     @Override protected void onPause() { super.onPause(); ui.removeCallbacks(girar); }
@@ -381,7 +381,8 @@ public class MainActivity extends Activity {
         for (Podcasts.Reciente x : mem.recientes()) if (!mem.oido(x.cap.i)) r.items.add(x.pod);
         if (!r.items.isEmpty()) filas.add(r);
         Fila g = new Fila(); g.titulo = MI_LISTA; g.cuadro = true; g.fuente = misPodcasts(); g.items = g.fuente; if (!g.items.isEmpty()) filas.add(g);
-        for (Podcasts.Fila p : Podcasts.filas) { Fila f = new Fila(); f.titulo = p.titulo; f.cuadro = true; f.porNota = p.puesto; f.fuente = p.items; f.items = p.items.subList(0, Math.min(p.puesto ? 10 : 20, p.items.size())); filas.add(f); }
+        List<Podcasts.Fila> orden = new ArrayList<>(Podcasts.filas); final boolean noche = Podcasts.esNoche(); Collections.sort(orden, (a, b) -> noche ? (b.noche ? 1 : 0) - (a.noche ? 1 : 0) : 0);
+        for (Podcasts.Fila p : orden) { Fila f = new Fila(); f.titulo = p.titulo; f.cuadro = true; f.porNota = p.puesto; f.fuente = p.items; f.items = p.items.subList(0, Math.min(p.puesto ? 10 : 20, p.items.size())); filas.add(f); }
         if (Podcasts.filas.isEmpty()) avisar("Descargando los podcasts…");
     }
 
@@ -447,6 +448,7 @@ public class MainActivity extends Activity {
             if (!rec.items.isEmpty()) filas.add(rec);
             Fila fav = new Fila(); fav.titulo = MI_LISTA; fav.fuente = miLista(false); fav.items = colapsar(fav.fuente, 30); fav.poster = hayVod(fav.items);
             if (!fav.items.isEmpty()) filas.add(fav);
+            if (Podcasts.esNoche()) { Fila d = new Fila(); d.titulo = DORMIR; d.cuadro = true; d.fuente = Podcasts.deNoche(); d.items = d.fuente.subList(0, Math.min(20, d.fuente.size())); if (!d.items.isEmpty()) filas.add(d); }
         }
         List<String> nombres = new ArrayList<>();
         if (s == PELIS || s == SERIES) nombres.addAll(datos.cats);

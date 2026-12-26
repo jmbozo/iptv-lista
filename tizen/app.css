@@ -94,6 +94,7 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 #tiempos { overflow: hidden; font-size: 24px; color: #C9D3E3; } #tiempos span:last-child { float: right; }
 #subt { position: absolute; left: 160px; right: 160px; bottom: 90px; text-align: center; font-size: 48px; line-height: 62px; text-shadow: 0 0 6px #000, 0 2px 6px #000, 0 0 12px #000; } .conctl #subt { bottom: 420px; }
 #gira { position: absolute; left: 910px; top: 490px; width: 100px; height: 100px; border-radius: 50%; border: 10px solid rgba(255,255,255,.2); border-top-color: #2DD4BF; animation: gira 1s linear infinite; } @keyframes gira { to { transform: rotate(360deg); } }
+#negro { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; opacity: 0; visibility: hidden; } #negro.on { opacity: .98; visibility: visible; transition: opacity 2.5s; }
 #rmsj { position: absolute; left: 96px; top: 64px; max-width: 1100px; padding: 24px 32px; border-radius: 16px; background: rgba(11,18,32,.88); font-size: 32px; font-weight: 700; }
 
 /* Botones para puntero (navegador de la TV o mouse) */

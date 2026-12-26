@@ -6,6 +6,16 @@ var Motor = (function () {
   let vez = 0, cb = {}, hls = null, dur = 0, ahora = 0
   const idioma = (x, n) => { const l = String(x || '').toLowerCase(); if (!l || l === 'und' || l === 'unknown') return 'Pista ' + n; if (/^(es|spa)/.test(l)) return 'Español'; if (/^en/.test(l)) return 'Inglés'; if (/^(pt|por)/.test(l)) return 'Portugués'; if (/^fr/.test(l)) return 'Francés'; if (/^(ja|jpn)/.test(l)) return 'Japonés'; if (/^(ko|kor)/.test(l)) return 'Coreano'; if (/^it/.test(l)) return 'Italiano'; if (/^(de|ger|deu)/.test(l)) return 'Alemán'; return l.toUpperCase() }
   const esEs = l => /^(es|spa)/i.test(l || '')
+  // Volumen de 0 a 1 para apagar de a poco. La TV solo deja mover su propio volumen: se guarda el que habia y se repone al terminar.
+  let volBase = null, volPuesto = 0, volMano = false
+  const volTv = f => probar(() => {
+    const a = window.tizen.tvaudiocontrol, guardado = v => { if (v === null) localStorage.removeItem('volTv'); else localStorage.setItem('volTv', v) }
+    if (f >= 1) { if (volBase !== null && !volMano) a.setVolume(volBase); volBase = null; volMano = false; guardado(null); return }
+    if (volMano) return
+    if (volBase === null) { volBase = a.getVolume(); guardado(volBase) } else if (a.getVolume() !== volPuesto) { volMano = true; guardado(null); return } // alguien movio el volumen: manda el control
+    volPuesto = Math.round(volBase * f); a.setVolume(volPuesto)
+  })
+  if (nativo) probar(() => { const v = localStorage.getItem('volTv'); if (v !== null) { window.tizen.tvaudiocontrol.setVolume(+v); localStorage.removeItem('volTv') } }) // se cerro a medio bajar
   const estado = () => { try { return av.getState() } catch (e) { return 'NONE' } }
   const probar = f => { try { return f() } catch (e) { return undefined } }
 
@@ -37,6 +47,7 @@ var Motor = (function () {
     alto() { const s = probar(() => av.getCurrentStreamInfo()) || []; for (const x of s) if (x.type === 'VIDEO') { const i = probar(() => JSON.parse(x.extra_info)) || {}; return +(i.Height || i.height) || 0 } return 0 },
     pistas(tipo) { const r = []; for (const x of probar(() => av.getTotalTrackInfo()) || []) if (x.type === tipo) { const i = probar(() => JSON.parse(x.extra_info)) || {}, l = i.language || i.track_lang; r.push({ id: x.index, es: esEs(l), l: String(l || ''), n: idioma(l, r.length + 1) }) } const sel = (probar(() => av.getCurrentStreamInfo()) || []).filter(x => x.type === tipo)[0]; r.forEach(x => { x.sel = !!sel && sel.index === x.id }); return r },
     elegir(tipo, id) { probar(() => av.setSelectTrack(tipo, id)) },
+    volumen: volTv,
     fondo(oculto) { probar(() => { if (oculto) av.suspend(); else av.restore() }) }
   }
 
@@ -55,7 +66,7 @@ var Motor = (function () {
     },
     soltar() { if (hls) { hls.destroy(); hls = null } vid.onerror = vid.onended = null; vid.removeAttribute('src'); vid.load() },
     cerrar() { vez++; W.soltar() }, pausa() { vid.pause() }, seguir() { vid.play().catch(nada) }, pausado: () => vid.paused, ir(ms) { vid.currentTime = ms / 1000 },
-    dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
+    dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, volumen(f) { vid.volume = Math.max(0, Math.min(1, f)) }, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
   }
   if (!nativo) { const s = document.createElement('script'); s.src = '../vendor/hls.min.js'; document.head.appendChild(s) }
   N.bloqueada = () => false
