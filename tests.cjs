@@ -320,8 +320,9 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   ok(m.carga === 0.9 && o1.decisionesAhora.length === 1, 'cerebro: ronda lenta baja la carga un 10 %')
   const o2 = C.pensar(m, { ahora: t0 + 6e5, ronda: 2, validos: 7000, comprobados: 2000, duracionSeg: 300, errores: [], rechazos: {}, fuentesNuevas: 1 })
   ok(m.carga === 0.99, 'cerebro: ronda rapida sin limites sube la carga')
-  C.pensar(m, { ahora: t0 + 12e5, ronda: 3, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: ['GitHub code: limite', 'Codeberg: HTTP 429', 'x: 403'], rechazos: {}, fuentesNuevas: 0 })
-  ok(m.busqueda === 0.75, 'cerebro: limites de servidores externos reducen las consultas')
+  C.pensar(m, { ahora: t0 + 12e5, ronda: 3, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: ['GitHub code: limite', 'GitHub servidores: limite', 'Codeberg: HTTP 429'], rechazos: {}, fuentesNuevas: 0 })
+  ok(m.busqueda === 0.75, 'cerebro: limites de GitHub reducen las consultas')
+  { const q = C.memoria({}); q.busqueda = 0.4; q.carga = 0.8; C.pensar(q, { ahora: t0, ronda: 9, validos: 7000, comprobados: 1600, duracionSeg: 380, errores: ['Seed https://x: HTTP 403', 'gitlab limite', 'Gitea: HTTP 429'], rechazos: {}, fuentesNuevas: 0 }); ok(q.busqueda > 0.4 && q.carga > 0.8, 'cerebro: los sitios que siempre rechazan no frenan la carga ni la busqueda') }
   for (let i = 4; i < 9; i++) C.pensar(m, { ahora: t0 + i * 6e5, ronda: i, validos: 7000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
   const caida = C.pensar(m, { ahora: t0 + 9e6, ronda: 20, validos: 5000, comprobados: 2000, duracionSeg: 400, errores: [], rechazos: {}, fuentesNuevas: 1 })
   ok(caida.diagnostico.some(d => d.nivel === 'alto' && /Caída/.test(d.texto)) && m.carga === 1, 'cerebro: detecta la caida y vuelve a carga normal')
@@ -697,6 +698,24 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     let m = null; try { m = new Function('window', 'document', 'localStorage', fz.readFileSync('./tizen/reproductor.js', 'utf8') + '; return Motor')(win, { getElementById: falso }, { getItem: () => '14', setItem() {}, removeItem() {} }) } catch (e) { console.log(e.message) }
     ok(m && m.nativo === true && v.join() === '14', 'tizen: el reproductor arranca en una TV real y repone el volumen') }
   // Actualizacion sola: lo publicado coincide con el codigo y la huella que calcula la TV es la misma que la de Node.
+  { // fuentes: la lista no se llena de listas que no aportan
+    const F = require('./fuentes.cjs'), T0 = 1.8e12, viejo = T0 - 5 * 864e5, st = { feeds: {} }, it = {}
+    const f = (u, o) => { st.feeds[u] = Object.assign({ url: u, confianza: 0, first: viejo, last: T0 - 36e5, rondas: 9, agregados: 0, motivo: '' }, o) }
+    f('vacia'); f('nueva', { first: T0, rondas: 1 }); f('buena', { validos: 1 }); f('mala'); f('limite', { motivo: 'limite' }); f('fija', { confianza: 2 }); f('dio', { agregados: 3 }); f('virgen', { last: 0, rondas: 0 })
+    it.a = { fuente: 'buena', ok: 1, checked: 1 }; it.b = { fuente: 'mala', fails: 3, checked: 1 }
+    const r = F.depurar(st, it, T0, 100)
+    ok(r.vacias === 1 && r.flojas === 0 && !st.feeds.vacia && Object.keys(st.feeds).length === 7, 'fuentes: sale solo la que se leyo varias veces sin aportar')
+    ok(F.descartada(st, 'vacia', T0) && !F.descartada(st, 'buena', T0) && !F.descartada(st, 'vacia', T0 + 16 * 864e5), 'fuentes: la descartada descansa dos semanas y puede volver')
+    ok(F.ordenar([st.feeds.mala, st.feeds.buena, st.feeds.virgen], T0).map(x => x.url).join() === 'virgen,buena,mala', 'fuentes: primero las nuevas y luego las que rinden')
+    const r2 = F.depurar(st, it, T0, 7); ok(r2.flojas === 1 && !st.feeds.mala && st.feeds.buena && st.feeds.fija, 'fuentes: con la lista llena sale la de peor rendimiento, nunca una buena ni una fija')
+  }
+  { // estado-vivo: la memoria se sube una vez por hora y nunca se vuelve a una anterior
+    const E = require('./estado-vivo.cjs'), fs = require('fs'), os = require('os'), p = require('path'), b = fs.mkdtempSync(p.join(os.tmpdir(), 'ev-')), r = p.join(b, 'r'); fs.mkdirSync(r)
+    const g = p.join(r, 'generador-estado.json'), pone = n => fs.writeFileSync(g, JSON.stringify({ round: n })), t = 1.8e12
+    pone(5); const a = E.guardar(b, r, t); pone(6); const c = E.guardar(b, r, t + 6e5); pone(5); const d = E.traer(b, r), e = E.ronda(g); pone(9); const h = E.traer(b, r)
+    fs.writeFileSync(p.join(b, 'estado-vivo.json'), '{"round":50'); const i = E.traer(b, r); const j = E.guardar(b, r, t + 36e5)
+    ok(a === 'publica' && c === 'espera' && d === 'viva' && e === 6 && h === 'publicada' && i === 'publicada' && j === 'publica', 'estado-vivo: sube cada hora, sigue con la mas nueva y descarta una copia a medias'); fs.rmSync(b, { recursive: true })
+  }
   { // tizen: recuerda la copia que funciono mientras la principal no cambie
     const g = {}, src = require('fs').readFileSync('./tizen/datos.js', 'utf8'), f = src.slice(src.indexOf('  function copia(p)'), src.indexOf('  /** Si esta TV sabe decir las lineas'))
     const reloj = { t: 1e12 }, D = new Function('leer', 'poner', 'Date', f + '; return { copia, sirvio, fallo }')((k, d) => g[k] || d, (k, v) => { g[k] = v }, { now: () => reloj.t })

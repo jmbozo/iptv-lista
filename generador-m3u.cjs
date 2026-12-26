@@ -71,6 +71,7 @@ function senuelosReportados(archivo) {
 }
 const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const Titulos = require('./titulos.cjs')
+const Fuentes = require('./fuentes.cjs')
 // Exclusiones definidas por el usuario (generador-bloqueo.json): fuentes, grupos y titulos que no deben publicarse.
 const BLOQUEO = (() => {
   try {
@@ -1028,6 +1029,8 @@ function githubToken() {
 
 function addFeed(state, feed) {
   if (state.feeds[feed.url]) return false
+  if (!(feed.confianza >= 1) && Fuentes.descartada(state, feed.url, now)) return false // ya se leyo varias veces y no aporto
+  if (fuenteBloqueada(feed.url) || fuenteBloqueada(feed.origen)) return false
   if (/jmbozo\/iptv-lista/i.test(String(feed.url))) return false // nunca realimentarse con la propia lista
   if (Object.keys(state.feeds).length >= MAX_FEEDS) return false
   state.feeds[feed.url] = {
@@ -1888,6 +1891,7 @@ async function run() {
     if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
     else if (f.bloqueada) { f.retirada = false; f.bloqueada = false; f.malas = 0; f.last = 0 } // ya no esta bloqueada: se reactiva
   }
+  const rotacion = Fuentes.depurar(state, state.items, Date.now(), MAX_FEEDS)
   let bloqueados = 0
   for (const [u, it] of Object.entries(state.items || {})) if (bloqueado(it.group, it.title, it.fuente, it.pais, u, it.region)) { delete state.items[u]; bloqueados++ }
   if (bloqueados) console.log('Exclusiones: ' + bloqueados + ' enlaces borrados')
@@ -1939,8 +1943,7 @@ async function run() {
   const series = await seriesDesc, cine = await cineDesc
   const archiveAdded = 0
 
-  const activeFeeds = Object.values(state.feeds).filter(f => !f.retirada)
-  activeFeeds.sort((a, b) => (a.last || 0) - (b.last || 0))
+  const activeFeeds = Fuentes.ordenar(Object.values(state.feeds).filter(f => !f.retirada), now)
   // Las listas de peliculas se procesan en cada ejecucion (prioridad maxima); el resto por turnos.
   const esFeedPelis = f => /pel[ií]cula|movie|cine|film/i.test(String(f.grupo || '') + ' ' + String(f.url || ''))
   const feedsPelis = activeFeeds.filter(esFeedPelis).slice(0, 40)
@@ -2191,7 +2194,7 @@ async function run() {
     estabilizador: { podados, senuelosMarcados, senuelosConocidos: Object.keys(state.senuelos || {}).length, ...estabilizador, fuentesRevividas, ...resumenRespaldo(items, baseTitulo, now) },
     servidoresWeb,
     fuentes: {
-      total: Object.keys(state.feeds).length,
+      total: Object.keys(state.feeds).length, rotacion,
       activas: Object.values(state.feeds).filter(f => !f.retirada).length,
       procesadas: feedsRonda.length,
       personales,

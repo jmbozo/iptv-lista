@@ -78,7 +78,9 @@ function pensar(m, obs) {
   const diag = [], dec = []
   // El piso de carga subió a 0,8: una memoria vieja con menos se corrige sola.
   if (m.carga < ESCALA.carga[0]) { dec.push({ que: 'carga', de: m.carga, a: ESCALA.carga[0], por: 'Carga por debajo del mínimo nuevo (0,8): se corrige.' }); m.carga = ESCALA.carga[0] }
-  const limites = (obs.errores || []).filter(e => /429|403|limite|límite/i.test(String(e))).length
+  // Cada servicio externo ya espera por su cuenta (limites.cjs). Al ritmo general solo le importa GitHub, el principal: los sitios que rechazan
+  // en todas las rondas dejaban la busqueda y la carga clavadas en el minimo. Probar enlaces no usa esos servicios: la carga mira solo la duracion.
+  const avisos = (obs.errores || []).filter(e => /429|403|limite|límite/i.test(String(e))).length, limites = (obs.errores || []).filter(e => /github/i.test(String(e)) && !/^seed/i.test(String(e)) && /429|403|limite|límite/i.test(String(e))).length
   const rech = Object.values(obs.rechazos || {}).reduce((a, b) => a + b, 0)
   const exito = obs.comprobados ? Math.max(0, 1 - rech / obs.comprobados) : null
   const previos = m.hist.slice(-8).map(h => h.validos).filter(Boolean)
@@ -95,23 +97,23 @@ function pensar(m, obs) {
     const a = +acota(m.carga * 0.9, ESCALA.carga).toFixed(2)
     if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'La ronda tardó ' + obs.duracionSeg + ' s (más de 10 min): se baja la validación un 10 %.' }); m.carga = a }
     diag.push({ nivel: 'medio', texto: 'Rondas lentas (' + obs.duracionSeg + ' s).' })
-  } else if (obs.duracionSeg >= 330 && m.carga < 1 && !limites && !(med && obs.validos < med * 0.85)) {
-    // Ronda moderada sin limites: la carga baja no ayudaba (la duracion no dependia de ella), se recupera de a poco hasta 1.
+  } else if (obs.duracionSeg >= 330 && m.carga < 1 && !(med && obs.validos < med * 0.85)) {
+    // Ronda moderada: la carga baja no ayudaba (la duracion no dependia de ella), se recupera de a poco hasta 1.
     const a = +acota(m.carga * 1.05, [ESCALA.carga[0], 1]).toFixed(2)
-    if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'Ronda de ' + obs.duracionSeg + ' s sin límites: se recupera la validación un 5 %.' }); m.carga = a }
-  } else if (obs.duracionSeg && obs.duracionSeg < 330 && !limites && !(med && obs.validos < med * 0.85)) {
+    if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'Ronda de ' + obs.duracionSeg + ' s: se recupera la validación un 5 %.' }); m.carga = a }
+  } else if (obs.duracionSeg && obs.duracionSeg < 330 && !(med && obs.validos < med * 0.85)) {
     const a = +acota(m.carga * 1.1, ESCALA.carga).toFixed(2)
-    if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'La ronda tardó solo ' + obs.duracionSeg + ' s y no hubo límites: se sube la validación un 10 %.' }); m.carga = a }
+    if (a !== m.carga) { dec.push({ que: 'carga', de: m.carga, a, por: 'La ronda tardó solo ' + obs.duracionSeg + ' s: se sube la validación un 10 %.' }); m.carga = a }
   }
 
   // 3) Limites de servidores externos: baja o sube las consultas de busqueda.
-  if (limites >= 3) {
+  if (limites >= 2) {
     const a = +acota(m.busqueda * 0.75, ESCALA.busqueda).toFixed(2)
-    if (a !== m.busqueda) { dec.push({ que: 'busqueda', de: m.busqueda, a, por: limites + ' avisos de límite de servidores externos: se reducen las consultas un 25 %.' }); m.busqueda = a }
-    diag.push({ nivel: 'medio', texto: 'Servidores externos pidiendo pausa (' + limites + ' avisos).' })
+    if (a !== m.busqueda) { dec.push({ que: 'busqueda', de: m.busqueda, a, por: limites + ' avisos de límite de GitHub: se reducen las consultas un 25 %.' }); m.busqueda = a }
+    diag.push({ nivel: 'medio', texto: 'Servidores externos pidiendo pausa (' + avisos + ' avisos).' })
   } else if (limites === 0 && m.busqueda < 1) {
     const a = +acota(m.busqueda * 1.15, ESCALA.busqueda).toFixed(2)
-    dec.push({ que: 'busqueda', de: m.busqueda, a, por: 'Sin límites en esta ronda: se recupera el ritmo de búsqueda.' }); m.busqueda = a
+    dec.push({ que: 'busqueda', de: m.busqueda, a, por: 'GitHub sin límites en esta ronda: se recupera el ritmo de búsqueda.' }); m.busqueda = a
   }
 
   // 4) Estancamiento de la busqueda: si en las ultimas 12 rondas no hubo fuentes nuevas, explora mas.
