@@ -23,11 +23,16 @@ function deFicha(m, p) {
 const audioSirve = p => { const a = (p && p.audio) || []; return a.length < 2 || Medidor.idioma({ audio: [a[0]], subs: [] }, '') !== 0 && !/^en/i.test(a[0].l || '') }
 const ficha = (id, o) => o.json(FICHA + encodeURIComponent(id))
 
+/** Nombre que Internet Archive le pone casi siempre a la copia liviana: se puede pedir sin esperar la ficha. */
+const nombreTipico = f => /\.mp4$/i.test(f) ? f.replace(/\.mp4$/i, '.ia.mp4') : f.replace(/\.\w{2,4}$/, '.mp4')
 /** Otras formas de ver el mismo archivo, sin mirar el catalogo. */
 async function deUrl(u, o) {
   const p = partes(u); if (!p) return { liviana: '', gemelos: [] }
-  const [m, pistas] = await Promise.all([ficha(p.id, o), Medidor.pistas(u, o).catch(() => null)]), r = deFicha(m, p)
-  return { liviana: r.l && audioSirve(pistas) ? direccion(p.id, r.l) : '', gemelos: r.s }
+  const pistas = Medidor.pistas(u, o).catch(() => null), t = nombreTipico(p.f)
+  const porNombre = o.rango(direccion(p.id, t), 0, 65536, 9000).then(async q => { if (!q || q.b.toString('latin1', 4, 8) !== 'ftyp' || !(q.total > 2e7)) throw new Error('no esta'); return { r: { l: t, s: [] }, pistas: await pistas } })
+  const porFicha = ficha(p.id, o).then(async m => { const r = deFicha(m, p); if (!r.l && !r.s.length) throw new Error('nada'); return { r, pistas: await pistas } })
+  const { r, pistas: pi } = await Promise.any([porNombre, porFicha])
+  return { liviana: r.l && audioSirve(pi) ? direccion(p.id, r.l) : '', gemelos: r.s }
 }
 /** l: [{ u, y }] peliculas publicadas; mem: state.livianas { url: { t, l } } */
 async function ronda(l, mem, o) {
