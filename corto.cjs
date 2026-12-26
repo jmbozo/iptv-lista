@@ -1,5 +1,6 @@
 // Catalogo corto para apps: lo justo para pintar y reproducir, sin los respaldos (van aparte y se piden al abrir un canal).
 //  - catalogo-corto.json: { v, n, cats, items: [{i,t,u,l,f,p,y,k,d,tp,mp,su,dr,du}] }  (k = indice en cats)
+//  - catalogo-app.json: lo mismo para las apps nuevas, con una sola ficha por serie { ..., nc: cuantos capitulos, sid, r }; los capitulos van en series/<sid>.json y se piden al abrir la serie (r = su revision)
 //  - catalogo-respaldos.json: { "<i>": [urls] } solo para los canales que tienen respaldo
 // Funciones puras; escribir a disco lo hace el generador.
 'use strict'
@@ -42,12 +43,43 @@ function armar(datos) {
   for (const o of items) if (o.sn) o.sn = Tit.escribir(o.sn)
   return { corto: { v: 1, n: items.length, cats, items, tl: limpios }, respaldos: resp, seriesUnidas: unidas }
 }
+const CARTEL = /media-amazon\.com|(?:tmdb|themoviedb)\.org\/t\/p\//, huella = (s, n) => require('crypto').createHash('sha1').update(s).digest('hex').slice(0, n)
+const TOPE_VIEJO = 24000 // capitulos que lee de una vez una app anterior a los capitulos aparte: mas la pondria pesada
+/** Separa los capitulos: una ficha por serie en el catalogo y un archivo por serie. Puro. */
+function separar(corto, respaldos) {
+  const g = new Map(), items = [], archivos = {}, orden = (a, b) => (a.st || 1) - (b.st || 1) || (a.se || 0) - (b.se || 0) || a.i - b.i
+  for (const o of corto.items) if (o.sn) { let l = g.get(o.sn); if (!l) { g.set(o.sn, l = []); items.push(l) } l.push(o) } else items.push(o)
+  const comun = (l, k) => { const n = new Map(); for (const o of l) if (o[k] !== undefined) n.set(o[k], (n.get(o[k]) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]) }, max = (l, k) => l.reduce((m, o) => Math.max(m, o[k] || 0), 0)
+  for (let j = 0; j < items.length; j++) {
+    const l = items[j]; if (!Array.isArray(l)) continue
+    l.sort(orden); const f = Object.assign({}, l[0]), ls = comun(l, 'l'), b = comun(l, 'b')[0]
+    f.k = comun(l, 'k')[0]; const im = ls.find(x => CARTEL.test(x)) || ls.find(x => !x.includes('archive.org/services/img')) || ls[0]; if (im) f.l = im
+    if (b) f.b = b; for (const k of ['ca', 'cq', 'sy']) { const v = max(l, k); if (v) f[k] = v }
+    let sid = huella(require('./identidad.cjs').clave(f.sn) || f.sn, 10); while (archivos[sid]) sid = huella(sid, 10)
+    const c = l.map(o => { const x = { t: o.t, u: o.u, st: o.st || 1, se: o.se || 0 }; for (const k of ['f', 'p', 'y', 'd', 'su', 'dr', 'mp']) if (o[k]) x[k] = o[k]; if (o.l && o.l !== f.l) x.l = o.l; if (respaldos[o.i]) x.a = respaldos[o.i]; return x })
+    f.nc = l.length; f.sid = sid; f.r = huella(JSON.stringify([f.sn, c]), 8); archivos[sid] = { v: 1, s: f.sn, r: f.r, c }; items[j] = f
+  }
+  return { app: Object.assign({}, corto, { v: 2, n: corto.n, items }), archivos }
+}
+/** Para las apps anteriores: si hay mas capitulos que el tope, quedan las series que llegaron primero, siempre enteras. */
+function recortar(corto, tope, desde) {
+  const g = new Map(); let n = 0
+  for (const o of corto.items) if (o.sn) { n++; const s = g.get(o.sn) || g.set(o.sn, { n: 0, d: Infinity }).get(o.sn); s.n++; s.d = Math.min(s.d, (desde && desde(o)) || Infinity) }
+  if (n <= tope) return corto
+  let q = tope; const si = new Set(); for (const [k, s] of [...g].sort((a, b) => a[1].d - b[1].d || (a[0] < b[0] ? -1 : 1))) if (s.n <= q) { q -= s.n; si.add(k) }
+  const items = corto.items.filter(o => !o.sn || si.has(o.sn)); return Object.assign({}, corto, { n: items.length, items })
+}
 /** op.novedades: memoria de novedades; op.desde(url): cuando se vio por primera vez. */
 function escribir(datos, dir, op = {}) {
   const fs = require('fs'), r = armar(datos); let nov = null
   if (op.novedades) try { nov = r.corto.nov = require('./novedades.cjs').calcular(op.novedades, r.corto.items, op.ahora || Date.now(), op.desde && (o => op.desde(o.u))) } catch (e) { nov = { error: e.message } }
-  fs.writeFileSync(dir + '/catalogo-corto.json', JSON.stringify(r.corto))
+  const s = separar(r.corto, r.respaldos), D = dir + '/series', bueno = /^[0-9a-f]{10}\.json$/; let cambiadas = 0
+  fs.mkdirSync(D, { recursive: true })
+  for (const id in s.archivos) { const f = D + '/' + id + '.json', t = JSON.stringify(s.archivos[id]); let ya = ''; try { ya = fs.readFileSync(f, 'utf8') } catch { /* serie nueva */ } if (ya !== t) { fs.writeFileSync(f, t); cambiadas++ } }
+  for (const f of fs.readdirSync(D)) if (bueno.test(f) && !s.archivos[f.slice(0, 10)]) fs.unlinkSync(D + '/' + f)
+  fs.writeFileSync(dir + '/catalogo-app.json', JSON.stringify(s.app)) // despues de los capitulos: nunca anuncia una serie que aun no esta
+  fs.writeFileSync(dir + '/catalogo-corto.json', JSON.stringify(recortar(r.corto, TOPE_VIEJO, op.desde && (o => op.desde(o.u)))))
   fs.writeFileSync(dir + '/catalogo-respaldos.json', JSON.stringify(r.respaldos))
-  return { items: r.corto.n, conRespaldo: Object.keys(r.respaldos).length, seriesUnidas: r.seriesUnidas, novedades: nov }
+  return { items: r.corto.n, conRespaldo: Object.keys(r.respaldos).length, seriesUnidas: r.seriesUnidas, novedades: nov, series: { total: Object.keys(s.archivos).length, cambiadas } }
 }
-module.exports = { armar, escribir }
+module.exports = { armar, escribir, separar, recortar }

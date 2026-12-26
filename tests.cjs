@@ -600,6 +600,18 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     const e2 = {}, no = { json: async () => { throw Object.assign(new Error('HTTP 429'), { codigo: 429 }) }, probar: async () => true }; const a = await Z.ronda(e2, no, { ahora: hoy }), b = await Z.ronda(e2, no, { ahora: hoy + 60000 }); ok(a.limite && b.espera, 'dormir: si Archive pide bajar el ritmo, espera')
   }).catch(e => { console.error('dormir:', e); process.exitCode = 1 })
 }
+{ // capitulos aparte: una ficha por serie en el catalogo de la app
+  const K = require('./corto.cjs'), T = 'https://image.tmdb.org/t/p/w500/a.jpg', e = (i, sn, st, se, o) => Object.assign({ i, t: sn + ' - T' + st + ' E' + se, u: 'http://a/' + i, k: 1, l: 'https://archive.org/services/img/' + i, tp: 's', sn, st, se }, o)
+  const co = { v: 1, n: 6, cats: ['a', 'b'], items: [{ i: 0, t: 'Canal', u: 'http://a/0', k: 0 }, e(1, 'Uno', 2, 1), e(2, 'Uno', 1, 2, { l: T, ca: 80 }), e(3, 'Dos', 1, 1), e(4, 'Uno', 1, 1, { k: 0 }), { i: 5, t: 'Suelto', u: 'http://a/5', k: 0, tp: 's' }] }
+  const r = K.separar(co, { 2: ['http://b/2'] }), f = r.app.items.find(x => x.sn === 'Uno'), g = r.archivos[f.sid]
+  ok(r.app.items.length === 4 && r.app.items.filter(x => x.nc).length === 2 && r.app.items.some(x => x.t === 'Suelto'), 'series aparte: una ficha por serie; canales y capitulos sueltos siguen igual')
+  ok(f.nc === 3 && f.u === 'http://a/4' && f.l === T && f.ca === 80 && f.k === 1 && g.c.map(x => x.st + '.' + x.se).join() === '1.1,1.2,2.1', 'series aparte: la ficha toma el mejor cartel y nota, y los capitulos van en orden')
+  ok(g.c[1].a[0] === 'http://b/2' && !g.c[1].l && g.c[0].l && !('i' in g.c[0]), 'series aparte: el capitulo lleva sus otras copias y nada que cambie en cada ronda')
+  const r2 = K.separar({ ...co, items: co.items.map(x => ({ ...x, i: x.i + 9 })) }, { 11: ['http://b/2'] }), r3 = K.separar({ ...co, items: co.items.slice(0, 5).concat(e(9, 'Uno', 2, 2)) }, {})
+  ok(r2.app.items.find(x => x.sn === 'Uno').r === f.r && r3.app.items.find(x => x.sn === 'Uno').r !== f.r && r3.app.items.find(x => x.sn === 'Uno').sid === f.sid, 'series aparte: la revision cambia solo si cambian los capitulos')
+  const q = K.recortar(co, 3, o => o.sn === 'Dos' ? 1 : 5), q2 = K.recortar(co, 4)
+  ok(q2 === co && q.items.filter(x => x.sn).map(x => x.sn).join() === 'Dos' && q.n === 3 && q.items.length === 3, 'apps anteriores: al pasar el tope quedan series enteras, las mas antiguas primero')
+}
 { // novedades de series
   const N = require('./novedades.cjs'), Pa = require('./portadas.cjs'), D = 864e5, hoy = Date.UTC(2026, 11, 26, 15), L = 'https://image.tmdb.org/t/p/w500/a.jpg'
   const s = (sn, se, o) => Object.assign({ tp: 's', sn, st: 1, se, l: L, u: sn + se }, o), nov = (m, l, t, f) => N.calcular(m, l, t, f).map(x => x.s + ':' + x.e + (x.n || '')).join(' ')

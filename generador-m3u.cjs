@@ -1181,7 +1181,8 @@ async function descubrirSeries(state, items, errors) {
     }
     const temps = Series.temporadas(eps); let copias = 0
     for (const s of temps.values()) copias += Math.max(0, [...s.ids.values()].reduce((a, c) => a + c[0] + c[1], 0) - s.caps.size)
-    try { mb = fs.statSync(path.join(__dirname, 'catalogo-corto.json')).size / 1e6 } catch {}
+    try { mb = fs.statSync(path.join(__dirname, 'catalogo-app.json')).size / 1e6 } catch {}
+    try { if (fs.statSync(path.join(__dirname, FILES.state)).size > 88e6) mb = 99 } catch {} // GitHub no acepta archivos de 100 MB: antes de eso el tope deja de crecer
     const r = await Series.ronda(state, {
       json: u => getJson(u, { 'user-agent': 'IPTV-lista/1.0 (uso personal)' }, 20000), tmdb: TMDB ? q => consultarTmdb('tv', q) : null, lista: TMDB ? listaTmdb : null, tengo, temps, copias, mb, total,
       agregar: s => {
@@ -1989,7 +1990,7 @@ async function run() {
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
     const cupo = Math.max(0, MAX_VALIDAR - due.length)
     // Reparto automatico: segun pendientes y aciertos. Si el catalogo de la app ya pesa mucho, las series van mas lento.
-    let mbApp = 0; try { mbApp = fs.statSync(path.join(__dirname, 'catalogo-corto.json')).size / 1e6 } catch {}
+    let mbApp = 0; try { mbApp = fs.statSync(path.join(__dirname, 'catalogo-app.json')).size / 1e6 } catch {}
     const freno = mbApp > 7 ? { series: 0.1 } : null, pend = {}
     for (const k of Object.keys(cubos)) pend[k] = cubos[k].filter(x => !x.checked).length
     const partes = Reparto.partes(state.reparto, pend, cupo, freno), quotas = {}

@@ -163,7 +163,7 @@ function esfuerzo(e) {
  */
 async function ronda(state, dep, op) {
   const e = state.seriesBusq || (state.seriesBusq = {}); e.v = 1; for (const k of ['cola', 'vistos', 'pag', 'apr', 'tem', 'obj', 'res', 'alias']) e[k] = e[k] || {}; e.deseo = e.deseo || { l: [], i: 0, sig: 0 }
-  op = Object.assign({ tope: 9000, topeMax: 24000, mbMax: 6, porSerie: 450, ms: 75000, azar: Math.random }, esfuerzo(e), op); const ahora = op.ahora || Date.now(), ini = Date.now(), queda = () => Date.now() - ini < op.ms
+  op = Object.assign({ tope: 9000, topeMax: 40000, mbMax: 6, porSerie: 450, ms: 75000, azar: Math.random }, esfuerzo(e), op); const ahora = op.ahora || Date.now(), ini = Date.now(), queda = () => Date.now() - ini < op.ms
   // El tope de capitulos crece solo mientras el catalogo de la app siga liviano.
   e.tope = Math.max(e.tope || 0, op.tope); if ((dep.total || 0) > e.tope * 0.9 && (dep.mb || 0) < op.mbMax) e.tope = Math.min(op.topeMax, e.tope + 1500)
   const tope = e.tope, temps = dep.temps || new Map(), alias = n => e.alias[clave(n)] || clave(n)

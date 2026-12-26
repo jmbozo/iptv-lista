@@ -99,6 +99,8 @@ function armar({ informe, corto, respaldos, ahora }) {
 function escribir(informe, datos, dir) {
   const fs = require('fs'), k = require('./corto.cjs').armar(datos)
   const n = armar({ informe, corto: k.corto, respaldos: k.respaldos, ahora: Date.now() })
+  // Catalogo de las apps nuevas (capitulos aparte): su propia revision, porque puede cambiar sin que cambie el de las anteriores.
+  try { const t = fs.readFileSync(dir + '/catalogo-app.json'); n.catalogo.revApp = crypto.createHash('sha1').update(t).digest('hex').slice(0, 12); Object.assign(n.catalogo.archivos, { app: 'catalogo-app.json', series: 'series/' }); const m = n.motores.find(x => x.id === 'sincronizacion'); if (m) m.dato = 'catálogo de las apps ' + Math.round(t.length / 1024) + ' KB, con los capítulos aparte' } catch {}
   // Direccion publica del receptor (tunel de Cloudflare): la deja tunel-receptor.ps1 en la carpeta de la ronda local, una carpeta arriba del repositorio.
   try { const u = fs.readFileSync(require('path').join(dir, '..', 'tunel-receptor.txt'), 'utf8').trim(); if (/^https:\/\/[a-z0-9.-]+$/i.test(u)) n.reportes.url = u + '/reporte' } catch {}
   try { const v = version(fs.readFileSync(dir + '/app-version.json', 'utf8')); if (v) n.app = v } catch {}
