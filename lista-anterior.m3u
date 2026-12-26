@@ -5,8 +5,6 @@ http://38.252.208.34:40000/play/a0mi/index.m3u8
 https://cablered.iptvperu.tv:1936/cablered/espn4_new/playlist.m3u8
 #EXTINF:-1 tvg-id="3081dtv.cl" tvg-logo="https://i.imgur.com/1W6bl8N.png" group-title="¡FÚTBOL!",LAT | ESPN 6
 https://cablered.iptvperu.tv:1936/cablered/espn6_new/playlist.m3u8
-#EXTINF:-1 tvg-id="Girovisual.cl@SD" tvg-logo="https://i.imgur.com/BYBMuhf.png" group-title="🇨🇱 Chile | Entretenimento",Girovisual [FHD] (fonte 2)
-https://panel.tvstream.cl:1936/puekxmssxt/puekxmssxt/index.m3u8
 #EXTINF:-1 tvg-id="PalMundoFM.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1803_PalMundo_FM.png" group-title="🇨🇱 Chile | Música",PalMundo FM [HD] (fonte 2)
 https://streampanelcp.palmundofm.cl/hls/palmundofm/visual/live.m3u8
 #EXTINF:-1 tvg-id="EnerGeek.cl@HD" tvg-logo="https://cdn.energeek.cl/logos/EG-Retro-2025_pfp.png" group-title="Animation",EnerGeek (1080p) [Geo-blocked]
@@ -101,6 +99,8 @@ http://streaming.multicontenidos.cl:8081/live/canalfeliz/playlist.m3u8
 https://v1.tustreaming.cl/emociontv/index.m3u8
 #EXTINF:-1 tvg-id="EstacionLimacheTV.cl@SD" tvg-logo="https://i.imgur.com/YAADx7P.png" group-title="Entertainment",Estacion Limache TV (720p)
 https://v4.tustreaming.cl/limachemovil/index.m3u8
+#EXTINF:-1 tvg-id="Girovisual.cl@SD" tvg-logo="https://i.imgur.com/BYBMuhf.png" group-title="Entertainment",Girovisual (1080p)
+https://live-evg8.tv360.bitel.com.pe/bitel/girovisualSRT-TRA/playlist.m3u8
 #EXTINF:-1 tvg-id="LaMelinkanaTV.cl@SD" tvg-logo="https://i.imgur.com/I0nzI1y.png" group-title="Entertainment",La Melinkana TV (720p)
 https://v1.tustreaming.cl/melinkana/index.m3u8
 #EXTINF:-1 tvg-id="LibelulaChileTV.cl@HD" tvg-logo="https://libelulachile.cl/logoTV.png" group-title="Entertainment",LibelulaChile TV (720p)
@@ -433,6 +433,8 @@ https://v2.tustreaming.cl/chinachannel/playlist.m3u8?PlaylistM3UCL
 https://v2.tustreaming.cl/coyhaiquetv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1755" tvg-name="FM Plus" tvg-logo="https://cdn.m3u.cl/logo/1755_FM_Plus.png" group-title="TV",FM Plus ✪ | CL
 https://v2.tustreaming.cl/fmplus/playlist.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1087" tvg-name="Opinionsur Cine" tvg-logo="https://cdn.m3u.cl/logo/1087_Opinionsur_Cine.png" group-title="TV",Opinionsur Cine ✪ | CL
+https://mediagruptv.stream:8081/opinionsur/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1424" tvg-name="Parentesis TV" tvg-logo="https://cdn.m3u.cl/logo/1424_Parentesis_TV.png" group-title="TV",Parentesis TV ✪ | CL
 https://freya.mivideo.pro/parentesistv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1792" tvg-name="Pirque TV" tvg-logo="https://cdn.m3u.cl/logo/1792_Pirque_TV.png" group-title="TV",Pirque TV ✪ | CL
@@ -855,8 +857,6 @@ https://v4.tustreaming.cl/retroplaytv/index.m3u8?PlaylistM3UCL
 https://v2.tustreaming.cl:443/broadcastingtx/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1005" tvg-name="Onda Radio TV" tvg-logo="https://cdn.m3u.cl/logo/1005_Onda_Radio_TV.png" group-title="TV",Onda Radio TV ✪ | CL
 https://tv.arkeo.cl:1936/ondaradiotv/ondaradiotv/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1087" tvg-name="Opinionsur Cine" tvg-logo="https://cdn.m3u.cl/logo/1087_Opinionsur_Cine.png" group-title="TV",Opinionsur Cine ✪ | CL
-https://mediagruptv.stream:8081/opinionsur/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1803" tvg-name="PalMundo FM" tvg-logo="https://cdn.m3u.cl/logo/1803_PalMundo_FM.png" group-title="TV",PalMundo FM ✪ | CL
 https://streampanelcp.palmundofm.cl/hls/palmundofm/visual/live.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1722" tvg-name="Pasion Ranchera" tvg-logo="https://cdn.m3u.cl/logo/1722_Pasion_Ranchera.png" group-title="TV",Pasion Ranchera ✪ | CL
@@ -1101,8 +1101,6 @@ http://138.121.113.213:8001/play/a07u
 https://iptv.bitred.cl/ELGOURMET_HD/index.m3u8
 #EXTINF:-1 tvg-id="Espn.ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/espn-ar.png?raw=true" group-title="Deportes 🇦🇷",ESPN 1 🇦🇷 (Op. 10)
 http://38.3.176.165:15002/play/a0qu/index.m3u8
-#EXTINF:-1 tvg-id="FoxSports.ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/fox-sports-ar.png?raw=true" group-title="Deportes 🇦🇷",Fox Sports 1 🇦🇷 (Op. 6)
-http://181.209.38.115:8000/play/a00g/index.m3u8
 #EXTINF:-1 tvg-id="DeporTv.ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/deportv-ar.png?raw=true" group-title="Deportes 🇦🇷",DeporTV 🇦🇷 (Op. 3)
 http://181.209.37.74:8001/play/a07f/index.m3u8?token=miguel2026
 #EXTINF:-1 tvg-id="HGTV.ar" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/argentina/hgtv-ar.png?raw=true" group-title="Documentales 🇦🇷",HGTV 🇦🇷 (Op. 2)
@@ -1295,6 +1293,8 @@ https://5cd577a3dd8ec.streamlock.net/CAMARAS/live4/index.m3u8?PlaylistM3UCL
 https://iptv.ixfo.com.ar:30443/live-HD/C4POS/playlist.m3u8
 #EXTINF:-1 tvg-id="260" tvg-name="Canal 4 San Juan" tvg-logo="https://cdn.m3u.cl/logo/260_Canal_4_San_Juan.png" group-title="TV",Canal 4 San Juan | AR
 https://streamlov.alsolnet.com/canal4sanjuan/live/index.m3u8?PlaylistM3UCL
+#EXTINF:-1 tvg-id="1346" tvg-name="Canal 34 San Juan" tvg-logo="https://cdn.m3u.cl/logo/1346_Canal_34_San_Juan.png" group-title="TV",Canal 34 San Juan | AR
+https://streamyes.alsolnet.com/canal34hd/live/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="TNTNovelas.ar" tvg-logo="https://github.com/dvds1151/AR-TV/blob/22cc66e94bdbd51852f892b716eb60f54801f106/icons/06-TNTNovelas.png?raw=true group-title=" group-title="TV",a08e
 http://138.121.113.213:8001/play/a08e
 #EXTINF:-1 tvg-id="TNTNovelas.ar" tvg-logo="https://github.com/dvds1151/AR-TV/blob/22cc66e94bdbd51852f892b716eb60f54801f106/icons/06-TNTNovelas.png?raw=true group-title=" group-title="TV",index.m3u8
@@ -1371,8 +1371,6 @@ https://vivo.solumedia.com:19360/dadaproductora/dadaproductora.m3u8?PlaylistM3UC
 https://stream.arcast.net:4443/mp/mp/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1057" tvg-name="Canal 21 Misiones" tvg-logo="https://cdn.m3u.cl/logo/1057_Canal_21_Misiones.png" group-title="TV",Canal 21 Misiones | AR
 https://iptv.ixfo.com.ar:30443/c21tv/hd/c21tv/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1346" tvg-name="Canal 34 San Juan" tvg-logo="https://cdn.m3u.cl/logo/1346_Canal_34_San_Juan.png" group-title="TV",Canal 34 San Juan | AR
-https://streamyes.alsolnet.com/canal34hd/live/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="232" tvg-name="Canal 50 Morteros" tvg-logo="https://cdn.m3u.cl/logo/232_Canal_50_Morteros.png" group-title="TV",Canal 50 Morteros | AR
 https://online.coopmorteros.coop/canal50/vivo.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="272" tvg-name="Canal 79 Mar del Plata" tvg-logo="https://cdn.m3u.cl/logo/272_Canal_79_Mar_del_Plata.png" group-title="TV",Canal 79 Mar del Plata | AR
@@ -2067,10 +2065,10 @@ https://cdn.40mediagroup.com/live/c7eds/TLMasSV/SA_LIVE_hls_enc/master.m3u8
 https://cdn.kift.live/live/quantumtvla/index.m3u8
 #EXTINF:-1 tvg-id="Canal6.sv" tvg-logo="https://i.imgur.com/M4muPLK.png" group-title="DE TODO",Canal 6 TCS SD [Opc.2]
 http://181.119.177.253:8000/play/a05y/index.m3u8
+#EXTINF:-1 tvg-id="DiscoveryHome&Health.sv" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Discovery_H%26H_Logo_2022.webp/960px-Discovery_H%26H_Logo_2022.webp.png" group-title="Documentales y Cultura",Discovery Home & Health SD [Opc.3]
+http://190.115.12.197:8000/play/a059/index.m3u8
 #EXTINF:-1 tvg-id="DiscoveryWorld.sv" tvg-logo="https://i.imgur.com/yNFmUkE.png" group-title="Documentales y Cultura",Discovery World HD
 http://38.252.208.34:40000/play/a0m1/index.m3u8
-#EXTINF:-1 tvg-id="DiscoveryHome&Health.sv" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Discovery_H%26H_Logo_2022.webp/960px-Discovery_H%26H_Logo_2022.webp.png" group-title="Documentales y Cultura",Discovery Home & Health HD
-http://181.78.8.199:8000/play/a071/index.m3u8
 #EXTINF:-1 tvg-id="Canal10.sv" tvg-logo="https://i.imgur.com/y2ppMnY.png" group-title="El Salvador",Canal 10 TVES [No 24/7]
 https://streamingcws30.com/tves/videotves/playlist.m3u8
 #EXTINF:-1 tvg-id="Canal12.sv" tvg-logo="https://i.imgur.com/UGDbp3O.png" group-title="El Salvador",Canal 12 SD
@@ -2097,12 +2095,12 @@ https://mgvchannel19-ioriver-cdn.encoders.immergo.tv/master.m3u8
 http://177.53.153.21:8000/play/a15n/index.m3u8
 #EXTINF:-1 tvg-id="HTV.sv" tvg-logo="https://www.kindpng.com/picc/m/458-4585853_htv-logo-hd-png-download.png" group-title="Música",HTV SD (Opc.2)
 http://190.108.83.69:8000/play/a00q/index.m3u8
+#EXTINF:-1 tvg-id="TVLeondeJuda.sv@SD" tvg-logo="https://i.imgur.com/ZUCppwi.png" group-title="Religious",TV Leon de Juda (720p)
+https://6110f70ea8d0e.streamlock.net/1838/1838/index.m3u8
 #EXTINF:-1 tvg-id="ElCaminoTV.sv@SD" tvg-name="El Camino TV" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/654bc8e61df62438fc68dede40b7b400bf600ea0376df860bc68761571f1611e-256.webp" group-title="Religious",El Camino TV
 https://5d32e2b9b7eed.streamlock.net:4443/ectv/ectv/index.m3u8
 #EXTINF:-1 tvg-id="JosueTV.sv@SD" tvg-logo="https://i.imgur.com/LNWGe1D.jpg" group-title="Religious",Josue TV (1080p)
 https://videoserver.tmcreativos.com:19360/abbftuhxxs/abbftuhxxs.m3u8
-#EXTINF:-1 tvg-id="TVLeondeJuda.sv@SD" tvg-logo="https://i.imgur.com/ZUCppwi.png" group-title="Religious",TV Leon de Juda (720p)
-https://6110f70ea8d0e.streamlock.net/1838/1838/playlist.m3u8
 #EXTINF:-1 tvg-id="AgapeTV.sv@SD" tvg-logo="https://i.imgur.com/DsGmrnc.png" group-title="Religious",Agape TV (720p)
 https://5fc584f3f19c9.streamlock.net/agape/smil:agape.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVCRET.sv@SD" tvg-name="TV CRET" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/84c16c01193909ac1b37897212b020523990d3f8c7c294676d12ec6e822348f8-256.webp" group-title="Religious",TV CRET
@@ -2409,10 +2407,10 @@ https://s5.mexside.net:1936/canal14/canal14/chunklist.m3u8
 https://amg00658-amg00658c59-canelatv-international-5440.playouts.now.amagi.tv/playlist/amg00658-canelamediafast-clictvaztecaappta-canelatvinternational/playlist.m3u8
 #EXTINF:-1 tvg-id="ConectaTV.mx@SD" tvg-logo="https://i.imgur.com/qEk0QGa.png" group-title="Music",Conecta TV (720p)
 https://stream8.mexiserver.com:19360/conectatvx/conectatvx.m3u8
+#EXTINF:-1 tvg-id="AcustikTV.mx@SD" tvg-name="Acustik TV" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/17c753b332015b0671f84d164b2929e7048b69be4636c512def86e1df50eef42-256.webp" group-title="News",Acustik TV
+https://s5.mexside.net:1936/clientetv/clientetv/index.m3u8
 #EXTINF:-1 tvg-id="ADN40.mx@SD" tvg-logo="https://i.imgur.com/Og17U9N.png" group-title="News",ADN 40 (720p)
 https://mdstrm.com/live-stream-playlist/60b578b060947317de7b57ac.m3u8
-#EXTINF:-1 tvg-id="AcustikTV.mx@SD" tvg-name="Acustik TV" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/17c753b332015b0671f84d164b2929e7048b69be4636c512def86e1df50eef42-256.webp" group-title="News",Acustik TV
-https://s5.mexside.net:1936/clientetv/clientetv/playlist.m3u8
 #EXTINF:-1 tvg-id="az-corazon.mx" tvg-logo="https://i.imgur.com/SMQtn2p.png" group-title="NOVELAS",MX | Corazón
 http://190.108.90.142:8000/play/a03f/index.m3u8
 #EXTINF:-1 tvg-id="Canal.TV.Azteca.Corazón.mx" tvg-name="Azteca Corazon 🇲🇽" tvg-logo="https://logo.m3uassets.com/aztecacorazon.png" group-title="Novelas 🌎",Azteca Corazon 🇲🇽
@@ -2526,7 +2524,7 @@ https://ddycmnicl95kp.cloudfront.net/live/ja5k3h31wv9r/master.m3u8
 #EXTINF:-1 tvg-id="CDNN23.ni" tvg-name="CDNN 23" tvg-logo="https://i.ibb.co/6PW0s75/Cdnn23.png" group-title="Noticias",CDNN 23
 http://138.117.4.70:8075/channel23/playlist.m3u8
 #EXTINF:-1 tvg-id="OlamMetroTV.ni@SD" tvg-name="Olam Metro TV" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/d7ddb9eb742bb6ca0b76caeff073284f3632ce8ab812d2fe28ab81be0eb47d70-256.webp" group-title="Religious",Olam Metro TV
-https://netzerstreaming.com:4433/hls/olammetro/playlist.m3u8
+https://netzerstreaming.com:4433/hls/olammetro/index.m3u8
 #EXTINF:-1 tvg-id="NicaPlus.ni@HD" group-title="TV",Nica+ (720p) [Not 24/7]
 https://cdn.kift.live/live/nica/index.m3u8
 #EXTINF:-1 tvg-id="VivaNicaraguaCanal13.ni@SD" group-title="TV",Viva Nicaragua Canal 13 (720p)
@@ -2703,6 +2701,8 @@ http://45.186.254.75:8000/play/a0et/index.m3u8
 http://38.52.200.209:8000/play/a08y/index.m3u8
 #EXTINF:-1 tvg-id="CanalIPe.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Logo_Canal_IPe_2024.png/960px-Logo_Canal_IPe_2024.png" group-title="Family",Canal IPe (720p)
 http://187.102.210.46/IPE/index.m3u8
+#EXTINF:-1 tvg-id="WillaxTV.pe@SD" tvg-logo="https://i.imgur.com/bZnDDPH.png" group-title="General",Willax TV (1080p)
+http://190.93.224.42/WILLAX/playlist.m3u8
 #EXTINF:-1 tvg-id="MitosTV.pe@SD" tvg-logo="https://i.imgur.com/uVaynHS.png" group-title="General",MitosTV
 https://live-evg5.tv360.bitel.com.pe/bitel/monitortvSRT/playlist.m3u8
 #EXTINF:-1 tvg-id="SelvaTV.pe@SD" tvg-logo="https://i.imgur.com/CVgix1C.png" group-title="General",SelvaTV
@@ -2915,8 +2915,6 @@ https://live.obslivestream.com/vivatv/playlist.m3u8
 https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latinanoticias/latinanoticias.smil/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1097" tvg-name="Canal 8 Catacaos" tvg-logo="https://cdn.m3u.cl/logo/1097_Canal_8_Catacaos.png" group-title="TV",Canal 8 Catacaos | PE
 https://live.obslivestream.com/canal8/playlist.m3u8?PlaylistM3UCL
-#EXTINF:-1 tvg-id="1290" tvg-name="Palmeras TV" tvg-logo="https://cdn.m3u.cl/logo/1290_Palmeras_TV.png" group-title="TV",Palmeras TV | PE
-https://play.agenciastreaming.com:8081/palmerastv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1578" tvg-name="PANC TV Peru" tvg-logo="https://cdn.m3u.cl/logo/1578_PANC_TV_Peru.png" group-title="TV",PANC TV Peru | PE
 https://panctv.ddns.net/hls/pe/live.m3u8
 #EXTINF:-1 tvg-id="ControversiaTV.pe@SD" tvg-logo="https://i.imgur.com/X7cPyP2.png" group-title="TV",Controversia TV (720p) [Not 24/7]
@@ -2927,8 +2925,6 @@ https://videoserver.tmcreativos.com:19360/amazonicatv/amazonicatv.m3u8
 https://live-evg7.tv360.bitel.com.pe/bitel/casmatvSRT-TRA/playlist.m3u8
 #EXTINF:-1 tvg-id="Telelima.pe@SD" group-title="TV",Telelima (720p)
 https://live-evg11.tv360.bitel.com.pe/bitel/telelimaSRT/playlist.m3u8
-#EXTINF:-1 tvg-id="WillaxTV.pe@SD" group-title="TV",Willax TV (720p)
-http://187.102.210.46/WILLAX/index.m3u8
 #EXTINF:-1 tvg-id="ZeleveTV.pe@SD" group-title="TV",Zeleve TV
 https://7.innovatestream.pe:19360/zelevetv/zelevetv.m3u8
 #EXTINF:-1 tvg-id="Teleselva.pe@SD" tvg-logo="https://i.imgur.com/cu7hTn8.png" group-title="TV",Teleselva (720p)
@@ -2977,6 +2973,8 @@ https://7.innovatestream.pe:19360/megatvjaen/megatvjaen.m3u8?PlaylistM3UCL
 https://oneplay.iptvperu.tv:1936/static/nativa1.stream/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1095" tvg-name="OK TeVe" tvg-logo="https://cdn.m3u.cl/logo/1095_OK_TeVe.png" group-title="TV",OK TeVe | PE
 https://live.obslivestream.com/oktv/video.m3u8?token=Bk-DXAXulO1OV0&PlaylistM3UCL
+#EXTINF:-1 tvg-id="1290" tvg-name="Palmeras TV" tvg-logo="https://cdn.m3u.cl/logo/1290_Palmeras_TV.png" group-title="TV",Palmeras TV | PE
+https://play.agenciastreaming.com:8081/palmerastv/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1546" tvg-name="Tele Selva" tvg-logo="https://cdn.m3u.cl/logo/1546_Tele_Selva.png" group-title="TV",Tele Selva | PE
 https://7.innovatestream.pe:19360/tvnoticiassatipo/tvnoticiassatipo.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1189" tvg-name="Telecolor TV" tvg-logo="https://cdn.m3u.cl/logo/1189_Telecolor_TV.png" group-title="TV",Telecolor TV | PE
@@ -3006,7 +3004,7 @@ https://2-fss-2.streamhoster.com/pl_138/amlst:201284-1347630/playlist.m3u8
 #EXTINF:-1 tvg-id="TheRetroChannel.pr@HD" tvg-logo="https://i.imgur.com/t3i1HtE.jpg" group-title="Music",The Retro Channel (1080p) [Not 24/7]
 https://583ed2f226ac2.streamlock.net/theretrochannel/stream/index.m3u8
 #EXTINF:-1 tvg-id="LaX.pr@SD" tvg-logo="https://i.imgur.com/i2GnQTq.png" group-title="Music",La-X (720p)
-https://stream.eleden.com/livelax/ngrp:livelax_all/playlist.m3u8
+https://stream.eleden.com/livelax/ngrp:livelax_all/index.m3u8
 #EXTINF:-1 tvg-id="RadioIslaTV.pr@SD" tvg-logo="https://i.ibb.co/PDThYr5/Logo-Radio-Isla.png" group-title="News",Radio Isla TV (1080p)
 https://panel2.videocontentstreaming.com/live/4fd37e086394ac7e11a87acbc55e8f91.m3u8
 #EXTINF:-1 tvg-id="WRUADT1.pr" tvg-name="WRUA-DT1" tvg-logo="https://i.imgur.com/YtTlZq3.png" group-title="Puerto Rico",WRUA-DT1
@@ -3113,6 +3111,8 @@ https://ss2.tvrdomi.com:1936/tvplata/tvplata/index.m3u8
 https://ss2.tvrdomi.com:1936/vision3000/vision3000/index.m3u8
 #EXTINF:-1 tvg-id="XtremoChannel.do@SD" tvg-logo="https://i.imgur.com/bvPh0Uq.png" group-title="General",Xtremo Channel (720p) [Geo-blocked]
 https://ss2.tvrdomi.com:1936/xtremochannel/xtremochannel/index.m3u8
+#EXTINF:-1 tvg-id="Teleunion.do@SD" tvg-logo="https://i.imgur.com/vTfxkjW.png" group-title="General",Teleunion (1080p)
+http://server2grupocam.com:1945/teleunion/TU/index.m3u8
 #EXTINF:-1 tvg-id="SuperTV55.do@SD" tvg-logo="https://3.bp.blogspot.com/-WO2ZKryfWoU/Wr1pO5clk_I/AAAAAAAAdJk/QYRg8_bp4OgmIWI55Y4m6i5o8RiWfCHWwCLcBGAs/s200/SuperTV55.jpg" group-title="General",Super TV 55 (720p) [Geo-blocked]
 https://ss2.tvrdomi.com:1936/supertv55/supertv55/index.m3u8
 #EXTINF:-1 tvg-id="MarkaTV.do@HD" tvg-logo="https://www.vivalivetv.com/public/files/shows/0/1/3355-294x165-FFFFFF.jpg" group-title="General",Marka TV (720p) [Not 24/7]
@@ -3161,8 +3161,6 @@ https://fox.hostlagarto.com:8081/telenord12/playlist.m3u8
 https://angelistic.live:3785/live/tvoficiallive.m3u8
 #EXTINF:-1 tvg-id="Telesistema11.do@SD" tvg-logo="https://i.imgur.com/ZzeZKCu.png" group-title="General",Telesistema 11 (1080p) [Not 24/7]
 https://cdn4.wind.do/streams/telesistema/telesistema_master.m3u8
-#EXTINF:-1 tvg-id="Teleunion.do@SD" tvg-logo="https://i.imgur.com/vTfxkjW.png" group-title="General",Teleunion (1080p)
-http://server2grupocam.com:1945/teleunion/TU/playlist.m3u8
 #EXTINF:-1 tvg-id="TVMontanaCanal10.do@SD" tvg-logo="https://i.imgur.com/DHyRWc0.png" group-title="General",TV Montana Canal 10 (720p) [Not 24/7]
 https://183.giatvcdn.com/ssh101/ssh101/tvmontana10tv/playlist.m3u8
 #EXTINF:-1 tvg-id="VegavisionCanal18.do@SD" tvg-logo="https://i.imgur.com/352jxnd.png" group-title="General",Vegavision Canal 18 (1080p) [Not 24/7]
@@ -3699,6 +3697,8 @@ https://amg01821-amg01821c22-rakuten-gb-8651.playouts.now.amagi.tv/playlist/amg0
 https://ccf9b723.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX1JveWFsd29ybGROb2JsZXpheURpbmFzdGlhc19ITFM/playlist.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_categories=IAB1&ads.content_genre=documentary%2Cbiography&ads.content_livestream=0&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_type=web&ads.device_year&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.nonce&ads.os_language&ads.placement=1&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=12&ads.rtv_channel_name=royalworld-es_es&ads.rtv_content_id=7475&ads.rtv_content_language=es&ads.rtvid=271859&ads.streaming_id=177e441d-c8ff-4fff-846b-f8601c54fa4e&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&ads.wurl_channel_id=1622
 #EXTINF:-1 tvg-id="terra-mater-wild-es" tvg-name="Terra Mater WILD" group-title="Documentales",Terra Mater WILD
 https://48a97445.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX1RlcnJhTWF0ZXJXSUxERVNfSExT/playlist.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_categories=IAB1&ads.content_genre=documentary%2Canimals%2Coutdoors&ads.content_livestream=0&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_type=web&ads.device_year&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.nonce&ads.os_language&ads.placement=1&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=0&ads.rtv_channel_name=terra-mater-wild-es_es&ads.rtv_content_id=8252&ads.rtv_content_language=es&ads.rtvid=271859&ads.streaming_id=1c7e2bd4-ac62-431f-a08d-170dc48cf3c7&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&ads.wurl_channel_id=2301
+#EXTINF:-1 tvg-id="bbchistoryes.es" tvg-name="BBC HISTORY ᵁᴴᴰ" tvg-logo="https://www.movistarplus.es/recorte/m-NEO/canal/BBHIS.png" group-title="DOCUMENTALES Y LIFESTYLE",BBC HISTORY ᵁᴴᴰ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579776.ts
 #EXTINF:-1 tvg-id="canalcocina.es" tvg-name="CANAL COCINA ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/canalcocina.png" group-title="DOCUMENTALES Y LIFESTYLE",CANAL COCINA ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840189.ts
 #EXTINF:-1 tvg-id="amcliving.es" tvg-name="AMC LIVING ᵁᴴᴰ 3840P" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/AMC_Living.svg/1280px-AMC_Living.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="DOCUMENTALES Y LIFESTYLE",CANAL DECASA ᵁᴴᴰ 3840P
@@ -3733,8 +3733,6 @@ https://janus.xpbroadcasting.com:8443/hls/xptv2.m3u8
 https://limited44.todostreaming.es/live/dejatedeh-livestream.m3u8
 #EXTINF:-1 tvg-id="ROTVValencia.es@SD" tvg-name="ROTV Valencia" tvg-logo="https://qaihytdxpdhftlewbrvd.supabase.co/storage/v1/object/public/channel-logos/19981f757ee8948bd0155729f0efd28a9155c2e81025a3013a4a9fbdebc6eb4f.png" group-title="Entertainment",ROTV Valencia
 https://rotv.romediavalencia.com:3839/live/rotvlive.m3u8
-#EXTINF:-1 tvg-id="jukin-fail-army-new" tvg-name="Fail Army" group-title="Entretenimiento",Fail Army
-https://bd93cfed.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0ZhaWxBcm15X0hMUw/playlist.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_categories=IAB1&ads.content_genre=comedy&ads.content_livestream=0&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_type=web&ads.device_year&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.nonce&ads.os_language&ads.placement=1&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=0&ads.rtv_channel_name=jukin-fail-army-new_es&ads.rtv_content_id=5552&ads.rtv_content_language=en&ads.rtvid=271859&ads.streaming_id=373b0b7a-a83e-4ef7-b1e3-6765fce0c704&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&ads.wurl_channel_id=1160
 #EXTINF:-1 tvg-id="people-are-awesome-new" tvg-name="People Are Awesome" group-title="Entretenimiento",People Are Awesome
 https://3ab76e42.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X1Blb3BsZUFyZUF3ZXNvbWVfSExT/playlist.m3u8?ads.amznbrmid&ads.amznregion&ads.amznslots&ads.app_bundle=&ads.app_store_url=rakuten.tv&ads.app_version&ads.brand_name&ads.content_categories=IAB1&ads.content_genre=entertainment&ads.content_livestream=0&ads.device_lmt=1&ads.device_make&ads.device_model&ads.device_type=web&ads.device_year&ads.env=prod&ads.extra_eids&ads.gam_correlator&ads.gdpr_consent&ads.ifa_type&ads.inv_partner_domain=rakuten.tv&ads.ip=212.227.32.194&ads.market=es&ads.network_name=RakutenTV&ads.nonce&ads.os_language&ads.placement=1&ads.player_height&ads.player_width&ads.pod_type=playerpage_midroll&ads.ppid&ads.prodq=1&ads.rating=0&ads.rtv_channel_name=people-are-awesome-new_es&ads.rtv_content_id=5120&ads.rtv_content_language=en&ads.rtvid=271859&ads.streaming_id=2a6bad78-3501-4047-8b05-1a8587a83258&ads.tivo_devcountry&ads.tivo_devmakedate&ads.tivo_mvpd&ads.tivo_platform&ads.tivo_usid&ads.tivo_uxloc&ads.user_type=visitor&ads.wurl_channel_id=1161
 #EXTINF:-1 tvg-id="revry" tvg-name="Revry" group-title="Entretenimiento",Revry
@@ -3751,8 +3749,6 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839898.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839890.ts
 #EXTINF:-1 tvg-id="bbcfood.es" tvg-name="BBC FOOD ᴴᴰ" tvg-logo="https://logo.m3uassets.com/bbcfood.png" group-title="ES| DOCUMENTALES VIP",BBC FOOD ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579774.ts
-#EXTINF:-1 tvg-id="bbchistoryes.es" tvg-name="BBC HISTORY ᴴᴰ" tvg-logo="https://logo.m3uassets.com/history.png" group-title="ES| DOCUMENTALES VIP",BBC HISTORY ᴴᴰ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1579777.ts
 #EXTINF:-1 tvg-id="dmax.es" tvg-name="DMAX ᴴᴰ" tvg-logo="https://logo.m3uassets.com/dmax.png" group-title="ES| DOCUMENTALES VIP",DMAX ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839899.ts
 #EXTINF:-1 tvg-id="maxavances.es" tvg-name="Max Avances ᴴᴰ" tvg-logo="https://logo.m3uassets.com/avance.png" group-title="ES| DOCUMENTALES VIP",Max Avances ᴴᴰ
@@ -3913,6 +3909,8 @@ https://e3b7f235.wurl.com/master/319dc4325e352117ff2ba16d22f2fb8968990c39/TEctbX
 http://edge02.cdn.omxx.net/live/es/es/unit/cuatro_fhd/index.m3u8
 #EXTINF:-1 tvg-id="DKISS.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/DKISS_2019_logo.svg/960px-DKISS_2019_logo.svg.png" group-title="General",DKISS (1080p)
 http://edge02.cdn.omxx.net/live/es/es/unit/dkiss/index.m3u8
+#EXTINF:-1 tvg-id="Telecinco.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Telecinco.svg/500px-Telecinco.svg.png" group-title="General",Telecinco (Spain) (1080p)
+http://edge02.cdn.omxx.net/live/es/es/unit/telecinco_fhd/index.m3u8
 #EXTINF:-1 tvg-id="Beteve.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Logotip_betev%C3%A9.svg/960px-Logotip_betev%C3%A9.svg.png" group-title="General",Beteve (1080p)
 https://cdnapisec.kaltura.com/p/2346171/sp/234617100/playManifest/entryId/1_vfibi2fe/protocol/https/format/applehttp/a.m3u8?referrer=aHR0cHM6Ly9iZXRldmUuY2F0
 #EXTINF:-1 tvg-id="BonDiaTV.es@SD" tvg-logo="https://i.imgur.com/VgRCu2U.png" group-title="General",Bon Dia TV (1080p)
@@ -4126,7 +4124,7 @@ https://classicarts.akamaized.net/hls/live/1024257/CAS/master.m3u8
 #EXTINF:-1 tvg-name="Agrotendencia" tvg-logo="https://graph.facebook.com/agrotendencia/picture?width=200&height=200" group-title="Int. Otros",Agrotendencia
 https://stream-us-east-1.getpublica.com/playlist.m3u8?cb=[CACHEBUSTER]&network_id=16427&hls_marker=1&position=preroll&pod_duration=120&app_bundle=com.streamingconnect.viva&ssai_enabled=1&content_channel=mirametv&app_domain=mirametv.live&app_category=linear_tv&content_cat=IAB1&content_genre=tv_broadcaster&content_network=streamingconnect&content_rating=TV-G&gdpr=[GDPR]&content_id=mirametv_live&device_type=[DEVICE_TYPE]&ip=[IP]&min_ad_duration=6&max_ad_duration=120&ua=[UA]
 #EXTINF:-1 tvg-name="AKC TV Dogs" tvg-logo="https://graph.facebook.com/WatchAKCTV/picture?width=200&height=200" group-title="Int. Otros",AKC TV Dogs EN
-https://install.akctvcontrol.com/speed/broadcast/138/desktop-playlist.m3u8
+https://install.akctvcontrol.com/speed/broadcast/141/desktop-playlist.m3u8
 #EXTINF:-1 tvg-name="Bloomberg Originals" tvg-logo="https://yt3.ggpht.com/fTP5oS376nZhVbS55-OocogCJCDH4UXIyRrirF6keIya4AN4I54TmLkFnnjvE4FRq5UMv8BO=s200" group-title="Int. Otros",Bloomberg Originals EN
 https://www.bloomberg.com/media-manifest/streams/qt.m3u8
 #EXTINF:-1 tvg-name="Fashion TV" tvg-logo="https://graph.facebook.com/FTV/picture?width=200&height=200" group-title="Int. Otros",Fashion TV
@@ -4139,8 +4137,6 @@ https://8f4cbe9fa8d44aa3bfd4283527a9effd.mediatailor.us-east-2.amazonaws.com/v1/
 https://bdc8100df748400cabc7e133824c8ceb.mediatailor.us-east-2.amazonaws.com/v1/master/c3d3fd1c31fa281b88eab2cd253e2ca576b6628b/fast-jennylive/playlist.m3u8
 #EXTINF:-1 tvg-name="Tastemade" tvg-logo="https://graph.facebook.com/TastemadeEs/picture?width=200&height=200" group-title="Int. Otros",Tastemade EN
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00047-tastemade-tastemadeinternationalenglish24i-ono/playlist.m3u8
-#EXTINF:-1 tvg-id="Boing.es@SD" tvg-logo="https://i.imgur.com/nUYuCAP.png" group-title="Kids",Boing (Spain) (720p)
-http://edge02.cdn.omxx.net/live/es/es/unit/boing/playlist.m3u8
 #EXTINF:-1 tvg-id="TVGCativos.es@SD" tvg-logo="https://i.imgur.com/rS9i9RL.png" group-title="Kids",TVG Cativos
 https://crtvg-xabarinr2-schlive.flumotion.cloud/crtvglive/smil:channel7PRG.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVGInfantil.es@SD" tvg-logo="https://i.imgur.com/brsE5Ow.png" group-title="Kids",TVG Infantil (1080p)
@@ -4149,6 +4145,8 @@ https://crtvg-infantil-schlive.flumotion.cloud/crtvglive/smil:channel5PRG.smil/p
 https://crtvg-xabarinr3-schlive.flumotion.cloud/crtvglive/smil:channel8PRG.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVGPequerrechos.es@SD" tvg-logo="https://i.imgur.com/rS9i9RL.png" group-title="Kids",TVG Pequerrechos
 https://crtvg-xabarinr1-schlive.flumotion.cloud/crtvglive/smil:channel6PRG.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="Boing.es@SD" tvg-logo="https://i.imgur.com/nUYuCAP.png" group-title="Kids",Boing (Spain)
+http://digisat.ddns.net:4022/udp/239.0.5.177:8208
 #EXTINF:-1 tvg-id="daznlaliga.es" tvg-name="(HD) DAZN LALIGA" tvg-logo="https://docdog.top/logo/countries/spain/movistar/DAZN_LALIGA.png" group-title="LALIGA",(HD) DAZN LALIGA
 http://31.43.191.125:8080/vip9781785523997/cf645f65dca1/243
 #EXTINF:-1 tvg-id="mlaliga.es" tvg-name="(HD) M+ LALIGA" tvg-logo="https://docdog.top/logo/countries/spain/movistar/M_LALIGA_TV_NEW.png" group-title="LALIGA",(HD) M+ LALIGA
@@ -4177,8 +4175,8 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1302267.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1302266.ts
 #EXTINF:-1 tvg-id="mplusligadecampeones3es.es" tvg-name="M. LIGA DE CAMPEONES 3 ᴿᴬᵂ ⁽ᴮᴷ⁾" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/spain/liga-de-campeones-3-por-movistar-plus-es.png?raw=true" group-title="M+ LIGA DE CAMPEONES ⁽ᴮᴷ⁾",M. LIGA DE CAMPEONES 3 ᴿᴬᵂ ⁽ᴮᴷ⁾
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1302265.ts
-#EXTINF:-1 tvg-id="mplusligadecampeones4es.es" tvg-name="M. LIGA DE CAMPEONES 4 ᴿᴬᵂ ⁽ᴮᴷ⁾" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/spain/liga-de-campeones-4-por-movistar-plus-es.png?raw=true" group-title="M+ LIGA DE CAMPEONES ⁽ᴮᴷ⁾",M. LIGA DE CAMPEONES 4 ᴿᴬᵂ ⁽ᴮᴷ⁾
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1302264.ts
+#EXTINF:-1 tvg-id="mligadecampeoneses.es" tvg-name="M. LIGA DE CAMPEONES 4 ᴴᴰ ⁽ᴮᴷ⁾" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/spain/liga-de-campeones-4-por-movistar-plus-es.png?raw=true" group-title="M+ LIGA DE CAMPEONES ⁽ᴮᴷ⁾",M. LIGA DE CAMPEONES 4 ᴴᴰ ⁽ᴮᴷ⁾
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1302302.ts
 #EXTINF:-1 tvg-id="mligadecampeoneses.es" tvg-name="M. LIGA DE CAMPEONES 5 ᴿᴬᵂ ⁽ᴮᴷ⁾" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/spain/liga-de-campeones-5-por-movistar-plus-es.png?raw=true" group-title="M+ LIGA DE CAMPEONES ⁽ᴮᴷ⁾",M. LIGA DE CAMPEONES 5 ᴿᴬᵂ ⁽ᴮᴷ⁾
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/1302263.ts
 #EXTINF:-1 tvg-id="mligadecampeoneses.es" tvg-name="M. LIGA DE CAMPEONES 6 ᴿᴬᵂ ⁽ᴮᴷ⁾" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/spain/liga-de-campeones-6-por-movistar-plus-es.png?raw=true" group-title="M+ LIGA DE CAMPEONES ⁽ᴮᴷ⁾",M. LIGA DE CAMPEONES 6 ᴿᴬᵂ ⁽ᴮᴷ⁾
@@ -4379,8 +4377,8 @@ https://atres-live.ondacero.es/live/delegaciones/oc/malaga/master.m3u8
 https://atres-live.ondacero.es/live/delegaciones/oc/sevilla/master.m3u8
 #EXTINF:-1 tvg-id="radio-82b7561e-621b-4c7d-930b-ac2e6f2bb38a" tvg-logo="https://statics.atresmedia.com/ondacero/webapp/static/logotipo.svg" group-title="Radio · Spain",Onda Cero Valencia
 https://atres-live.ondacero.es/live/delegaciones/oc/valencia/master.m3u8
-#EXTINF:-1 tvg-id="radio-ccf61c6d-19d3-436e-8018-1fe54e8c37d9" tvg-logo="https://www.rockfm.fm/files/webp_185_185/uploads/2024/12/10/675820a121892.jpeg" group-title="Radio · Spain",Rock FM
-https://rockfm-cope.flumotion.com/playlist.m3u8
+#EXTINF:-1 tvg-id="radio-787ae3de-f3bf-4c5e-8075-77a93c072c4f" tvg-logo="https://www.rockfm.fm/estaticos/apple-touch-icon-192x192.png" group-title="Radio · Spain",ROCK FM (España)
+http://rockfm.cope.stream.flumotion.com/cope/rockfm/playlist.m3u8
 #EXTINF:-1 tvg-id="sony-one-shark-tank-sp" tvg-name="Shark Tank" group-title="Reality",Shark Tank
 https://6d90db1dcdff465bb8a26541b809981a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-835-ES-SONYONESHARKTANK-RAKUTEN_ES/playlist.m3u8
 #EXTINF:-1 tvg-id="jail-es" tvg-name="Jail" group-title="Reality",Jail
@@ -4469,8 +4467,6 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840217.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/2103700.ts
 #EXTINF:-1 tvg-id="surfchanneles.es" tvg-name="SURF CHANNEL ᴴᴰ" tvg-logo="https://logo.m3uassets.com/channel.png" group-title="TDT ESPAÑA VIP",SURF CHANNEL ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/2103678.ts
-#EXTINF:-1 tvg-id="telecinco.es" tvg-name="TELECINCO SD" tvg-logo="https://logo.m3uassets.com/telecinco.png" group-title="TDT ESPAÑA VIP",TELECINCO SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840253.ts
 #EXTINF:-1 tvg-id="trece.es" tvg-name="TRECE TV ᴴᴰ" tvg-logo="https://logo.m3uassets.com/trecetv.png" group-title="TDT ESPAÑA VIP",TRECE TV ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840264.ts
 #EXTINF:-1 tvg-id="canaldecasa.es" tvg-name="CANAL DECASA ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/canaldecasa.png" group-title="TDT PREMIUM VIP",CANAL DECASA ᵁᴴᴰ
@@ -4833,6 +4829,284 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/2103714.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840244.ts
 #EXTINF:-1 tvg-name="U-BEAT ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/ubeat.png" group-title="TDT ESPAÑA VIP",U-BEAT ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840227.ts
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E01
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E001.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E02
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E002.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E03
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E003.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E04
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E004.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E05
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E005.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E06
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E006.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E07
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E007.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E08
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E008.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E09
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E009.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E10
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E010.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E11
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E011.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E12
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E012.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E13
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E013.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E14
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E014.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E15
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E015.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E16
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E016.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E17
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E017.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E18
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E018.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E19
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E019.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E20
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E020.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E21
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E021.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E22
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E022.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E23
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E023.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E24
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E024.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E25
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E025.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E26
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E026.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E27
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E027.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E28
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E028.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E29
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E029.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E30
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E030.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E31
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E031.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E32
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E032.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E33
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E033.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E34
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E034.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E35
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E035.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E36
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E036.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E37
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E037.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E38
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E038.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E39
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E039.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E40
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E040.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E41
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E041.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E42
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E042.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E43
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E043.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E44
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E044.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E45
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E045.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E46
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E046.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E47
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E047.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E48
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E048.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E49
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E049.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E50
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E050.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E51
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E051.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E52
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E052.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E53
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E053.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E54
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E054.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E55
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E055.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E56
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E056.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E57
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E057.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E58
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E058.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E59
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E059.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E60
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E060.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E61
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E061.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E62
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E062.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E63
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E063.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E64
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E064.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E65
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E065.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E66
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E066.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E67
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E067.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E68
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E068.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E69
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E069.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E70
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E070.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E71
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E071.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E72
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E072.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E73
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E073.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E74
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E074.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E75
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E075.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E76
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E076.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E77
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E077.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E78
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E078.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E79
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E079.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E80
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E080.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E81
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E081.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E82
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E082.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E83
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E083.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E84
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E084.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E85
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E085.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E86
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E086.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E87
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E087.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E88
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E088.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E89
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E089.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E90
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E090.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E91
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E091.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E92
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E092.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E93
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E093.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E94
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E094.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E95
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E095.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E96
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E096.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E97
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E097.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E98
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E098.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E99
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E099.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E100
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E100.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E101
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E101.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E102
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E102.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E103
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E103.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E104
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E104.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E105
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E105.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E106
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E106.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E107
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E107.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E108
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E108.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E109
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E109.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E110
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E110.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E111
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E111.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E112
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E112.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E113
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E113.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E114
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E114.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E115
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E115.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E116
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E116.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E117
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E117.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E118
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E118.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E119
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E119.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E120
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E120.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E121
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E121.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E122
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E122.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E123
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E123.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E124
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E124.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E125
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E125.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E126
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E126.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E127
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E127.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E128
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E128.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E129
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E129.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E130
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E130.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E131
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E131.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E132
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E132.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E133
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E133.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E134
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E134.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E135
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E135.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E136
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E136.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E137
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E137.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E138
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E138.mp4
+#EXTINF:-1 group-title="Telenovelas",Rebelde Way - T1 E139
+https://archive.org/download/RebeldeWay/Rebelde.Way.S01.E139.mp4
 #EXTINF:-1 group-title="Telenovelas",Rebelde Way - T2 E01
 https://archive.org/download/rebelde-way-segunda-temporada-2003-540p/001.%20Cap%C3%ADtulo%201%20%5B540p%5D.ia.mp4
 #EXTINF:-1 group-title="Telenovelas",Rebelde Way - T2 E02
@@ -5809,6 +6083,8 @@ http://45.167.1.136:8000/play/a01a
 https://pubads.g.doubleclick.net/ssai/event/8QpjAnHCQQqBxFVRdDQXCA/master.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/CINECITY2023/cinecity/refs/heads/cinecity.net/logos/novelas/CHpasiones.png" group-title="❤️ Novelas",✔️ Pasiones
 http://45.167.1.136:8000/play/a06j
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/CINECITY2023/cinecity/refs/heads/cinecity.net/logos/novelas/CHtllnovelas.png" group-title="❤️ Novelas",✔️ TLNovelas
+http://televisa-televisa-1-it.samsung.wurl.tv/playlist.m3u8
 #EXTINF:-1 tvg-name="El camino del pequeño guerrero (2026)" tvg-logo="http://redworld.pro:8880/images/396bc0c04f5cb7e02e20371cb855a5e6.jpg" group-title="⭐️ Estrenos 2026 ⭐️",El camino del pequeño guerrero (2026)
 http://starlatino.tv:8880/movie/DigitalService117f/34JXLSjPwQA4/569383.mp4
 #EXTINF:-1 tvg-name="El niño (2026)" tvg-logo="http://redworld.pro:8880/images/caee3adf7add84d89983dbc42575e8e4.jpg" group-title="⭐️ Estrenos 2026 ⭐️",El niño (2026)
@@ -5829,6 +6105,8 @@ https://stmv1.samcast.com.br/nilsonalmir7713/nilsonalmir7713/playlist.m3u8
 https://popup.live.impresa.pt/out/v1/3cc2998191024d369a901e9b4f56621b/sicnot_vertical_2.m3u8
 #EXTINF:-1 tvg-id="ESPNDeportes.us12" tvg-name="ESPN Deportes" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/15462.png?ver=40602" group-title="1 · TOP",ESPN Deportes
 http://tv.business-cdn-8k.com/live/60b1432143/0e2e4f30dc/2163094.ts
+#EXTINF:-1 tvg-logo="https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2Fa5fd9aad-4f9c-444e-82eb-dac6c00eb314%2FFailArmy_logo_dark_" group-title="24/7",FAIL ARMY
+https://failarmy-international-it.samsung.wurl.tv/3000.m3u8
 #EXTINF:-1 tvg-logo="https://www.ecured.cu/images/0/04/Pantera_Rosa_2.jpg" group-title="24/7",La pantera rosa
 https://linear-1069.frequency.stream/mt/plex/1069/hls/master/playlist.m3u8
 #EXTINF:-1 tvg-id="10" tvg-name="STAR TELEVISION" tvg-logo="https://i.imgur.com/QalEBc8.jpeg" group-title="3rstv",STAR TELEVISION
@@ -6657,6 +6935,8 @@ https://d3pnbvng3bx2nj.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68
 https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8
 #EXTINF:-1 tvg-id="fite-24-7" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a12045b8-c4b0-46f1-a480-97b5fceb9db9/FITE24-7_Channel_Logo_for_PLEX_1800x1200.png" group-title="Deportes",Fite 24/7
 https://d3d85c7qkywguj.cloudfront.net/scheduler/scheduleMaster/263.m3u8
+#EXTINF:-1 tvg-id="fox-sports-1" tvg-logo="https://i.imgur.com/O9BapV9.png" group-title="Deportes",Fox Sports 1
+http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8
 #EXTINF:-1 tvg-id="internetv-deportes" tvg-logo="https://raw.githubusercontent.com/CINECITY2023/cinecity/refs/heads/cinecity.net/logos/deportes/CHinternettvdeportes.png" group-title="Deportes",InterneTV Deportes
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=5999
 #EXTINF:-1 tvg-id="nbc-sports-now" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Deportes",NBC Sports Now
@@ -8777,8 +9057,6 @@ https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channe
 https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/5dcde0cc2efd2700090b7ff4/master.m3u8?jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6ImYzNDFiNWQwLTQ1YzAtNGI5Ni1hNmMyLTk4NWI3YTUyN2ZlMSIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiJhZTgxNGUyMS1mZjIzLTExZjEtOGNjZi03NjJkODNhNjI1MzgiLCJjbGllbnRJUCI6IjIwMC42OC4xMjguODMiLCJjaXR5IjoiQ2hpaHVhaHVhIiwicG9zdGFsQ29kZSI6IjMxMjE1IiwiY291bnRyeSI6Ik1YIiwiZG1hIjowLCJhY3RpdmVSZWdpb24iOiJWRSIsImRldmljZUxhdCI6MjguNjI5OTk5MTYwNzY2NiwiZGV2aWNlTG9uIjotMTA2LjExMDAwMDYxMDM1MTU2LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVzIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMzMuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI4LjEuMCIsImNsaWVudElEIjoiMWEyNTE1MjgtZjYxOS00M2MyLWI5YWItYjRlNTA5M2YwYjJlIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvQ2hpaHVhaHVhIiwic2VydmVyU2lkZUFkcyI6ZmFsc2UsImUyZUJlYWNvbnMiOmZhbHNlLCJmZWF0dXJlcyI6eyJtdWx0aVBvZEFkcyI6eyJjb2hvcnQiOiIiLCJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6IjFhMjUxNTI4LWY2MTktNDNjMi1iOWFiLWI0ZTUwOTNmMGIyZSIsImZ3VmNJRDJDb3BwYSI6IjFhMjUxNTI4LWY2MTktNDNjMi1iOWFiLWI0ZTUwOTNmMGIyZSIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiMWEyNTE1MjgtZjYxOS00M2MyLWI5YWItYjRlNTA5M2YwYjJlIiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiMTA0NSIsIl9md18zUF9VSUQiOiJJREw6QWxNWl9pSnlpbFlHWkJYbXp2U0hTYWxTZWJKQVJfenpObm5iZGJiZlAxQWlKQ3MyczFpdUxOQXRUMDBMbWRZdklCRVFRQVJpYmJjeV81T2hweFZBSTJtUnlwM0g4NFZ1cWFwRTdHVjZtYmZxZk1aTE9ESWlvR2I5X0lZSnZlQjhDSVJMV0kzODAwUTJ0VW9IdmxNRXIxV1ZXeWZHdXFUNFBnamFhRjZMVW9sUnVVakxjdVNJekI3Y3BhY2hMZC1PVGFjWTJuTUtXTkt4c0JMN1ZkUS0tYTFhb2l6X1ZHVGlvMW9xUlgtRGprZlhDM2ZTTVNKV3ZqYkZPeTdTa3RLY2hncDREOFZRRi1VUHVRbzNSWkdXNVpxTTQ5eGV2Vi1Md21INmZ4X3VwSzFITTVrZFF2MTI3azVPLXNkUjBXTTJXeE9uQXYyTWpETVZpWE9wTExCMy0yWjBFaGlxY2djUnRaRmtZU25uVFEiLCJmbXNfcnVsZWlkIjoiMTAwMDAsMTAwMDksMTAwMTMsMTAwMTQsMTAwMTYsMTAwMjEsMTAwMTUsMTAwMjAsMTAwMjIsMTAwMjMifX0sImRybSI6eyJuYW1lIjoid2lkZXZpbmUiLCJsZXZlbCI6IkwzIn0sInNlc3Npb25TdGFydFRpbWUiOjE3OTgwNjY0MTQxODQsImlzcyI6ImJvb3QucGx1dG8udHYiLCJzdWIiOiJwcmk6djE6cGx1dG86ZGV2aWNlczpWRTpNV0V5TlRFMU1qZ3Raall4T1MwME0yTXlMV0k1WVdJdFlqUmxOVEE1TTJZd1lqSmwiLCJhdWQiOiIqLnBsdXRvLnR2IiwiZXhwIjoxNzk4MTUyODE0LCJpYXQiOjE3OTgwNjY0MTQsImp0aSI6ImVmZTJmYzVjLTgxZDgtNDg0Yi04ZTg5LTI2YmM1NWM2ODAwOSJ9.8comAy8DbptUEjPB6Kxz5nAtCMJD_eJzpguIt5KeFiU&masterJWTPassthrough=true&advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=1a251528-f619-43c2-b9ab-b4e5093f0b2e&clientModelNumber=1.0.0&country=MX&deviceDNT=false&deviceId=1a251528-f619-43c2-b9ab-b4e5093f0b2e&deviceLat=28.6300&deviceLon=-106.1100&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=ae814e21-ff23-11f1-8ccf-762d83a62538&sid=ae814e21-ff23-11f1-8ccf-762d83a62538&userId=&country=MX&marketingRegion=MX&preferredLanguage=es-MX
 #EXTINF:-1 tvg-id="604bdf4e6d0abc0007ba77ad" tvg-logo="https://images.pluto.tv/channels/604bdf4e6d0abc0007ba77ad/colorLogoPNG_1785345745095.png" group-title="Novelas",Sin Tetas No Hay Paraíso
 https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/604bdf4e6d0abc0007ba77ad/master.m3u8?advertisingId=&appName=web&appVersion=8.1.0&app_name=web&clientDeviceType=0&clientID=3dd1718e-fec2-11f1-8000-7c1e52ad2593&clientModelNumber=1.0.0&country=AR&deviceDNT=false&deviceId=3dd1718e-fec2-11f1-8000-7c1e52ad2593&deviceLat=-34.6100&deviceLon=-58.4200&deviceMake=chrome&deviceModel=web&deviceType=web&deviceVersion=133.0.0&marketingRegion=VE&serverSideAds=false&sessionID=01614cad-fed3-11f1-95d4-d2a4a6b4e637&sid=01614cad-fed3-11f1-95d4-d2a4a6b4e637&userId=&jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6ImYzNDFiNWQwLTQ1YzAtNGI5Ni1hNmMyLTk4NWI3YTUyN2ZlMSIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIwMTYxNGNhZC1mZWQzLTExZjEtOTVkNC1kMmE0YTZiNGU2MzciLCJjbGllbnRJUCI6IjE2OC4yMjYuMjMyLjIyOCIsImNpdHkiOiJCdWVub3MgQWlyZXMiLCJwb3N0YWxDb2RlIjoiYzEyMDYgYWJlIiwiY291bnRyeSI6IkFSIiwiZG1hIjowLCJhY3RpdmVSZWdpb24iOiJWRSIsImRldmljZUxhdCI6LTM0LjYxMDAwMDYxMDM1MTU2LCJkZXZpY2VMb24iOi01OC40MTk5OTgxNjg5NDUzMSwicHJlZmVycmVkTGFuZ3VhZ2UiOiJlbiIsImRldmljZVR5cGUiOiJ3ZWIiLCJkZXZpY2VWZXJzaW9uIjoiMTMzLjAuMCIsImRldmljZU1ha2UiOiJjaHJvbWUiLCJkZXZpY2VNb2RlbCI6IndlYiIsImFwcE5hbWUiOiJ3ZWIiLCJhcHBWZXJzaW9uIjoiOC4xLjAiLCJjbGllbnRJRCI6IjNkZDE3MThlLWZlYzItMTFmMS04MDAwLTdjMWU1MmFkMjU5MyIsImNtQXVkaWVuY2VJRCI6IiIsImlzQ2xpZW50RE5UIjpmYWxzZSwidXNlcklEIjoiIiwibG9nTGV2ZWwiOiJERUZBVUxUIiwidGltZVpvbmUiOiJBbWVyaWNhL0FyZ2VudGluYS9CdWVub3NfQWlyZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7Im11bHRpUG9kQWRzIjp7ImNvaG9ydCI6IiIsImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckFkU2Vzc2lvbkV2ZW50Ijp7ImVuYWJsZWQiOnRydWV9LCJzdGl0Y2hlckRhc2hOZyI6eyJqaXRQYWNrIjoicmVwYWNrSml0LGRlY3J5cHQifSwic3RpdGNoZXJIbHNOZyI6eyJkZW11eGVkQXVkaW8iOiJqaXQifX0sImZtc1BhcmFtcyI6eyJmd1ZjSUQyIjoiM2RkMTcxOGUtZmVjMi0xMWYxLTgwMDAtN2MxZTUyYWQyNTkzIiwiZndWY0lEMkNvcHBhIjoiM2RkMTcxOGUtZmVjMi0xMWYxLTgwMDAtN2MxZTUyYWQyNTkzIiwiY3VzdG9tUGFyYW1zIjp7ImZtc19saXZlcmFtcF9pZGwiOiIiLCJmbXNfZW1haWxoYXNoIjoiIiwiZm1zX3N1YnNjcmliZXJpZCI6IiIsImZtc19pZmEiOiIiLCJmbXNfaWRmdiI6IiIsImZtc191c2VyaWQiOiIzZGQxNzE4ZS1mZWMyLTExZjEtODAwMC03YzFlNTJhZDI1OTMiLCJmbXNfdmNpZDJ0eXBlIjoidXNlcmlkIiwiZm1zX3JhbXBfaWQiOiIiLCJmbXNfaGhfcmFtcF9pZCI6IiIsImZtc19iaWRpZHR5cGUiOiIiLCJfZndfM1BfVUlEIjoiIiwiZm1zX3J1bGVpZCI6IjEwMDAwLDEwMDE0LDEwMDE2LDEwMDE1LDEwMDIxLDEwMDIyLDEwMDA5LDEwMDEzLDEwMDIwIn19LCJkcm0iOnsibmFtZSI6IndpZGV2aW5lIiwibGV2ZWwiOiJMMyJ9LCJzZXNzaW9uU3RhcnRUaW1lIjoxNzk4MDMxNzYzOTkwLCJpc3MiOiJib290LnBsdXRvLnR2Iiwic3ViIjoicHJpOnYxOnBsdXRvOmRldmljZXM6VkU6TTJSa01UY3hPR1V0Wm1Wak1pMHhNV1l4TFRnd01EQXROMk14WlRVeVlXUXlOVGt6IiwiYXVkIjoiKi5wbHV0by50diIsImV4cCI6MTc5ODExODE2NCwiaWF0IjoxNzk4MDMxNzY0LCJqdGkiOiI2ZTQ4N2IxOS1lNjMzLTQwYmEtYTY0MC02ZjM2NDIwOWQ2ODgifQ.YndI5XlmRfy20VAWZq3Yban5YVkofAIeVmbwPGOIbzQ&quality=720p&deviceMake=chrome&deviceType=web&deviceModel=web&deviceVersion=133.0.0&architecture=x86_64&buildVersion=1.0.0&includeExtendedEvents=true&masterJWTPassthrough=true
-#EXTINF:-1 group-title="Novelas",TLNovelas
-http://190.211.172.154:8965/play/a079/index.m3u8
 #EXTINF:-1 tvg-logo="https://i2.paste.pics/d157f90b58f339b618e640758707e7d3.png" group-title="Novelas",Kanal D Drama
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01602-themahqfrance-vivekanald-canelatv/playlist.m3u8
 #EXTINF:-1 tvg-id="0253" tvg-logo="https://i.imgur.com/vAJPogD.png" group-title="NOVELAS",Novelas Drama
@@ -9251,8 +9529,6 @@ http://38.187.7.77:8000/play/a036/index.m3u8
 http://38.252.208.34:40000/play/a0ep/index.m3u8
 #EXTINF:-1 group-title="Sin categoría",Las Estrellas Lat SRT
 http://200.60.124.25:8000/play/a0rk/index.m3u8
-#EXTINF:-1 tvg-logo="http://45.5.117.57:8200/playlist/tvg-logo/a02d.png" group-title="Sin categoría",Latin America Sport
-http://45.130.161.15:8000/play/a01g/index.m3u8
 #EXTINF:-1 group-title="Sin categoría",Latina - 1646
 http://191.52.214.129:8000/play/a0ao/index.m3u8
 #EXTINF:-1 group-title="Sin categoría",LATINA - TELENEX
@@ -9423,8 +9699,8 @@ http://38.190.100.202:8000/play/a05f/index.m3u8
 http://147.75.122.125:8000/play/a01r/index.m3u8
 #EXTINF:-1 group-title="Sin categoría",*DW Espanol-FICOM [Opc.2]
 http://38.44.239.254:8000/play/a0dg
-#EXTINF:-1 group-title="Sin categoría",# DW Spanish
-http://38.137.192.250:8000/play/dwspa
+#EXTINF:-1 group-title="Sin categoría",# DW Spanish [Opc.2]
+http://38.44.239.254:8000/play/dwspa
 #EXTINF:-1 group-title="Sin categoría",# Latina - IP bitel
 http://38.137.192.250:8000/play/a0pj
 #EXTINF:-1 group-title="Sin categoría",00 KARIBEÑA
@@ -9465,8 +9741,6 @@ https://api-ott-oly-fv.ottera.tv/loggingmediaurlpassthrough/a.m3u8?version=12&id
 https://wurlhemispheremedia.global.transmit.live/hls/6ae9002ae1101a8ebbae3ea2/v1/hemisphere_wapaplus_1/lg_us/latest/main/hls/playlist.m3u8
 #EXTINF:-1 tvg-id="IT4200001D8" tvg-name="Golf Television" tvg-logo="https://wsrv.nl/?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT4200001D8_20250513T010712SQUARE.png&w=300&h=300" group-title="Sport",Golf Television
 https://d3kx41egz7vop3.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-uzgx2bvzgd7s9/GolfTelevision_IT.m3u8?ads.device_did=%7BPSID%7D&ads.device_dnt=%7BTARGETOPT%7D&ads.app_domain=%7BAPP_DOMAIN%7D&ads.app_name=%7BAPP_NAME%7D&ads.consent=%7BTC_STRING%7D&ads.ssai_vendor=SSSLIVE&ads.privacy_values=%7BPRIVACY_VALUES%7D&ads.private1=%7BPRIVATE1%7D&ads.service_id=IT4200001D8
-#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/time2shine/IPTV-logos/main/logos/futbol.png" group-title="Sports",Futbol
-https://bugsfreeweb.github.io/LiveTVCollector/BugsfreeStreams/StreamsTV-BD/futbol_44252d47.m3u8
 #EXTINF:-1 tvg-id="2017" tvg-name="Barça 24H en Espanol" tvg-logo="https://gizmeon.mdc.akamaized.net/thumbnails/fastchannel/1794315125545559666.png" group-title="Sports",Barça 24H en Espanol
 https://amg17560-amg17560c2-freelivesports-emea-10992.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg17560-fcbarcelona-topbarcaspanish-freelivesportsemea/playlist.m3u8?channel_name=Top%20Barca%20Spanish&content_genre=Football,Sport&ic=IAB17,IAB17-12&rating=G&language=ES&coppa=0&content_livestream=1&us_privacy=1NYN&gdpr=0&gdpr_consent=0&cb=1797786050285350&ua=Mozilla%2F5.0%20(Windows%20NT%2010.0%3B%20Win64%3B%20x64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20Chrome%2F159.0.0.0%20Safari%2F537.36&ip=103.150.218.78&dnt=1&app_name=Free%20Live%20Sports&app_bundle=freelivesports.tv&app_store_url=&ifa_type=dpid&did=5d01d64ac5b0026957052f0330129fc6&lmt=1
 #EXTINF:-1 tvg-id="2063" tvg-name="beIN Sports XTRA En Espanol" tvg-logo="https://gizmeon.mdc.akamaized.net/thumbnails/fastchannel/1784625056799.png" group-title="Sports",beIN Sports XTRA En Espanol
@@ -9581,6 +9855,8 @@ https://archive.org/download/01_20250624_20250624_1917/pascal/11.mp4
 https://archive.org/download/03_20260710_202607/project/02.mkv
 #EXTINF:-1 tvg-name="Chucky: El Muñeco diabólico (1988) (1988)" tvg-logo="https://image.tmdb.org/t/p/w600_and_h900_bestv2/7GfrMFZuxqq1FdSZRtKflPOwoAv.jpg" group-title="TERROR",Chucky: El Muñeco diabólico (1988)
 http://contenido.aulaclases.com/peliculas/Chucky%20El%20mu%C3%B1eco%20diab%C3%B3lico%20%281988%29.mp4
+#EXTINF:-1 group-title="TV",Latin America Sport
+http://45.167.1.137:8000/play/a02n
 #EXTINF:-1 tvg-logo="https://archive.org/download/cutout-1677429730/cutout-1677429730.png" group-title="TV",Espias a escondidas (Op. 2)
 https://archive.org/download/spi_20200526/spi.mp4
 #EXTINF:-1 tvg-id="1557" tvg-name="Salsagorda Television" tvg-logo="https://cdn.m3u.cl/logo/1557_Salsagorda_Television.png" group-title="TV",Salsagorda Television | US
@@ -9593,6 +9869,8 @@ https://archive.org/download/camina.o.muere.-2025.1080p-dual-lat/Los.Extranos.Ca
 http://livefta.malimarcdn.com/ftaedge00/nat.sdp/playlist.m3u8
 #EXTINF:-1 group-title="TV",Top Latino - Urbano
 https://5cefcbf58ba2e.streamlock.net:543/latino/latino.stream/chunklist_w1943257390.m3u8
+#EXTINF:-1 tvg-name="Futbol (1080p)" tvg-logo="https://i.postimg.cc/J47pjBQZ/m3uworld4k.png" group-title="TV",Futbol (1080p)
+http://185.121.1.163:8083/FootballHD/index.m3u8#fb:M3U_World_4K
 #EXTINF:-1 group-title="TV",Cadena Oh 94.1 FM - 64 - Argentina - deportes - musica - música variada - noticias - noticias y comentarios - radio hablada - regional - talk
 https://stream.arcast.com.ar/cadenaoh/cadenaoh.stream/playlist.m3u8
 #EXTINF:-1 tvg-name="Discovery Channel Latin America" tvg-logo="https://i.postimg.cc/J47pjBQZ/m3uworld4k.png" group-title="TV",Discovery Channel Latin America
@@ -10153,8 +10431,8 @@ https://ssai.aniview.com/api/v1/hls/stream.m3u8?cb=[CACHEBUSTER]&AV_WIDTH=[ADS.W
 https://ssai.aniview.com/api/v1/hls/stream.m3u8?cb=[CACHEBUSTER]&AV_WIDTH=[ADS.W]&AV_HEIGHT=[ADS.H]&AV_APPNAME=[ADS.APP_NAME]&AV_APPSTOREURL=[ADS.APP_STORE_URL]&AV_APPPKGNAME=[ADS.APP_BUNDLE]&AV_IDFA=[ADS.IFA]&AV_IFA_TYPE=[ADS.IFA_TYPE]&AV_CCPA=[ADS.US_PRIVACY]&AV_GDPR=[ADS.GDPR]&AV_CONSENT=[ADS.GDPR_CONSENT]&AV_CONTENT_URL=&AV_CONTENT_TITLE=&AV_CONTENT_EPISODE=&AV_CONTENT_SERIES=&AV_CONTENT_SEASON=&AV_CONTENT_KEYWORDS=&AV_CONTENT_NETWORK=&AV_CONTENT_ID=[ADS.VIDAA_ADS_CONTENTID]&AV_CONTENT_CHANNEL=&AV_CONTENT_CONTEXT=&AV_CONTENT_LENGTH=&AV_VAUTH=[ADS.VAUTH]&AV_DNT=[ADS.DNT]&Content_Id=[ADS.ADS_CONTENTID]&AV_LANGUAGE=[ADS.DEVICE_LANGUAGE]&AV_RTB_DEVICE_TYPE=[ADS.DEVICE_TYPE]&AV_OSVERS=[ADS.DEVICE_OSV]&AVS_SSAIID=68c121bfca825d3ced082296&AV_CONTENT_LANGUAGE=es&AV_CONTENT_GENRE=entertainment&AV_CONTENT_CAT=IAB1&AV_CONTENT_RATING=G&AV_CLIENT_SECTION=FAST_Media_GmbH_Yu-Gi-Oh&content_channel_name=Yu-Gi-Oh%21%C2%A0Spain&content_livestream=1&AV_CONTENT_PROVIDER=FAST%20Media%20GmbH&ads.vidaa_ads_param=1190602996&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=9858
 #EXTINF:-1 group-title="VIDAA",Zona TUDN (ES)
 https://ssai.aniview.com/api/v1/hls/stream.m3u8?cb=[CACHEBUSTER]&AV_WIDTH=[ADS.W]&AV_HEIGHT=[ADS.H]&AV_APPNAME=[ADS.APP_NAME]&AV_APPSTOREURL=[ADS.APP_STORE_URL]&AV_APPPKGNAME=[ADS.APP_BUNDLE]&AV_IDFA=[ADS.IFA]&AV_IFA_TYPE=[ADS.IFA_TYPE]&AV_CCPA=[ADS.US_PRIVACY]&AV_GDPR=[ADS.GDPR]&AV_CONSENT=[ADS.GDPR_CONSENT]&AV_CONTENT_URL=&AV_CONTENT_TITLE=&AV_CONTENT_EPISODE=&AV_CONTENT_SERIES=&AV_CONTENT_SEASON=&AV_CONTENT_KEYWORDS=&AV_CONTENT_NETWORK=&AV_CONTENT_ID=[ADS.VIDAA_ADS_CONTENTID]&AV_CONTENT_CHANNEL=&AV_CONTENT_CONTEXT=&AV_CONTENT_LENGTH=&AV_VAUTH=[ADS.VAUTH]&AV_DNT=[ADS.DNT]&Content_Id=[ADS.ADS_CONTENTID]&AV_LANGUAGE=[ADS.DEVICE_LANGUAGE]&AV_RTB_DEVICE_TYPE=[ADS.DEVICE_TYPE]&AV_OSVERS=[ADS.DEVICE_OSV]&AVS_SSAIID=699f1cedde7c3aac63025144&AV_CONTENT_LANGUAGE=es&AV_CONTENT_GENRE=Sports%2CSoccer&AV_CONTENT_CAT=IAB17-44&AV_CONTENT_RATING=TV-14&AV_CLIENT_SECTION=Televisa%20S.%20de%20R.L.%20de%20C.V_Zona%20TUDN%20MX&content_channel_name=Zona%20TUDN%20MX&content_livestream=1&AV_CONTENT_PROVIDER=Televisa%20S.%20de%20R.L.%20de%20C.V&ads.vidaa_ads_param=1195788221&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=6457
-#EXTINF:-1 tvg-name="FIFA+ en Español (ES)" group-title="VIDAA",FIFA+ en Español (ES)
-https://2b77fda3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/VmlkYWEtZXNfRklGQVBsdXNTcGFuaXNoX0hMUw/playlist.m3u8?ads.wurl_channel=1780&ads.wurl_name=FIFAPlusSpanish&ads.coppa=0&ads.ifa=&ads.dnt=&ads.us_privacy=&ads.gdpr=&ads.gdpr_consent=&ads.app_name=&ads.app_bundle=&ads.app_store_url=&ads.ifa_type=&ads.custom=&ads.device_make=&ads.device_model=&ads.vidaa_ads_param=1190406319&ads.vauth=&ads.device_type=&ads.brand_name=&ads.device_osv=&ads.device_language=&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=6915
+#EXTINF:-1 tvg-name="FIFA+ en Español (US)" group-title="VIDAA",FIFA+ en Español (US)
+https://6be9de6f.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/VmlkYWEtdXNfRklGQVBsdXNTcGFuaXNoX0hMUw/playlist.m3u8?ads.wurl_channel=1780&ads.wurl_name=FIFAPlusSpanish&ads.coppa=0&ads.ifa=&ads.dnt=&ads.us_privacy=&ads.gdpr=&ads.gdpr_consent=&ads.app_name=&ads.app_bundle=&ads.app_store_url=&ads.ifa_type=&ads.custom=&ads.device_make=&ads.device_model=&ads.vidaa_ads_param=1190406319&ads.vauth=&ads.device_type=&ads.brand_name=&ads.device_osv=&ads.device_language=&ads.language=&ads.rating=&ads.ic=&ads.channel_name=&ads.content_producer_name=&ads.content_genre=&ads.client_section=&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=10143
 #EXTINF:-1 tvg-name="BBC Earth (ES)" group-title="VIDAA",BBC Earth (ES)
 https://amg00793-amg00793c24-vidaa-gb-9957.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00793-bbcstudios-bbcearthspain-vidaagb/playlist.m3u8?ads.dnt=REPLACEME&ads.app_bundle=REPLACEME&ads.brand_name=REPLACEME&ads.ifa=REPLACEME&ads.ifa_type=REPLACEME&ads.vauth=REPLACEME&ads.device_type=REPLACEME&ads.device_country=REPLACEME&ads.device_language=REPLACEME&ads.device_osv=REPLACEME&ads.app_name=REPLACEME&ads.app_store_url=REPLACEME&ads.us_privacy=REPLACEME&ads.gdpr=REPLACEME&ads.gdpr_consent=REPLACEME&ads.w=REPLACEME&ads.h=REPLACEME&ads.vidaa_ads_param=1190602996&ads.vidaa_ads_contentType=600007&ads.vidaa_ads_contentId=10128
 #EXTINF:-1 tvg-logo="https://i.imgur.com/4lsDBlE.png" group-title="Video Musica",Classic Project 8 - Espanol
@@ -13611,8 +13889,6 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840104.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840117.ts
 #EXTINF:-1 tvg-id="xtrm.es" tvg-name="XTRM ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/xtrm.png" group-title="CINE Y SERIES",XTRM ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840113.ts
-#EXTINF:-1 tvg-id="axnmovies.es" tvg-name="AXN MOVIES ᴴᴰ" tvg-logo="https://logo.m3uassets.com/axnmovies.png" group-title="ES| M+ CINE VIP",AXN MOVIES ᴴᴰ
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840167.ts
 #EXTINF:-1 tvg-id="calle13.es" tvg-name="CALLE 13 SD" tvg-logo="https://logo.m3uassets.com/calle13.png" group-title="ES| M+ CINE VIP",CALLE 13 SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840144.ts
 #EXTINF:-1 tvg-id="canalflixolé1es.es" tvg-name="CANAL FLIXOLé 1 ᴴᴰ" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/14711.jpg?31778" group-title="ES| M+ CINE VIP",CANAL FLIXOLé 1 ᴴᴰ
@@ -13627,8 +13903,6 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840143.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840162.ts
 #EXTINF:-1 tvg-id="movistaracción.es" tvg-name="MOVISTAR ACCION SD" tvg-logo="https://logo.m3uassets.com/accionpormovistarplus.png" group-title="ES| M+ CINE VIP",MOVISTAR ACCION SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840159.ts
-#EXTINF:-1 tvg-id="movistarclásicoses.es" tvg-name="MOVISTAR CLASICOS SD" tvg-logo="https://logo.m3uassets.com/clasicospormovistarplus.png" group-title="ES| M+ CINE VIP",MOVISTAR CLASICOS SD
-https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840155.ts
 #EXTINF:-1 tvg-id="movistarcomedia.es" tvg-name="MOVISTAR COMEDIA SD" tvg-logo="https://logo.m3uassets.com/comediapormovistarplus.png" group-title="ES| M+ CINE VIP",MOVISTAR COMEDIA SD
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840158.ts
 #EXTINF:-1 tvg-id="movistarindiees.es" tvg-name="MOVISTAR INDIE SD" tvg-logo="https://logo.m3uassets.com/indiepormovistarplus.png" group-title="ES| M+ CINE VIP",MOVISTAR INDIE SD
@@ -13653,6 +13927,8 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840142.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/839860.ts
 #EXTINF:-1 tvg-id="mpluscineespañoles.es" tvg-name="MOVISTAR CINE ESPAÑOL ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/cineespanolpormovistarplus.png" group-title="MOVISTAR CINE Y MÁS",MOVISTAR CINE ESPAÑOL ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840126.ts
+#EXTINF:-1 tvg-id="movistarclasicoses.es" tvg-name="MOVISTAR CLASICOS ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/clasicospormovistarplus.png" group-title="MOVISTAR CINE Y MÁS",MOVISTAR CLASICOS ᵁᴴᴰ
+https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840128.ts
 #EXTINF:-1 tvg-id="mdramaes.es" tvg-name="MOVISTAR DRAMA ᵁᴴᴰ" tvg-logo="https://logo.m3uassets.com/dramapormovistarplus.png" group-title="MOVISTAR CINE Y MÁS",MOVISTAR DRAMA ᵁᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840130.ts
 #EXTINF:-1 tvg-id="mplusorgulloes.es" tvg-name="MOVISTAR ORGULLO ᵁᴴᴰ" tvg-logo="https://www.movistarplus.es/recorte/m-NEO/canal/MORGUL.png" group-title="MOVISTAR CINE Y MÁS",MOVISTAR ORGULLO ᵁᴴᴰ
@@ -15161,6 +15437,8 @@ http://edge01.cdn.omxx.net/live/fr/fr/unit/cine_emotion_hd/index.m3u8
 http://edge01.cdn.omxx.net/live/fr/fr/unit/cine_frisson_hd/index.m3u8
 #EXTINF:-1 tvg-name="Rai Movie HD (1080p)" group-title="Películas",Rai Movie HD (1080p)
 http://team-tv.co:81/raimovie/index.m3u8
+#EXTINF:-1 tvg-id="AXNMovies.pt@SD" tvg-logo="https://i.imgur.com/tJQckal.png" group-title="Películas",AXN Movies (720p)
+http://50.7.120.34:8080/AXN_BLACK/index.m3u8
 #EXTINF:-1 tvg-id="AMCEurope.uk@Bulgary" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png" group-title="Películas",AMC Europe Bulgary
 http://212.70.131.37:8000/play/a05k
 #EXTINF:-1 tvg-id="AMCEurope.uk@CzechRepublic" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png" group-title="Películas",AMC Europe Czech Republic
@@ -17263,6 +17541,256 @@ https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840070.ts
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840065.ts
 #EXTINF:-1 tvg-id="tvgaliciaes.es" tvg-name="TV GALICIA ᴴᴰ" tvg-logo="https://logo.m3uassets.com/tvgalicia.png" group-title="TDT SERIES VIP",TV GALICIA ᴴᴰ
 https://operator2.barfik.org/live/1kjkt63535/h95736w8fc/840075.ts
+#EXTINF:-1 group-title="Series",Dark - T3 E01
+https://archive.org/download/dark-temporada-3/Dark%203x01.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E02
+https://archive.org/download/dark-temporada-3/Dark%203x02.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E03
+https://archive.org/download/dark-temporada-3/Dark%203x03.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E04
+https://archive.org/download/dark-temporada-3/Dark%203x04.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E05
+https://archive.org/download/dark-temporada-3/Dark%203x05.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E06
+https://archive.org/download/dark-temporada-3/Dark%203x06.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E07
+https://archive.org/download/dark-temporada-3/Dark%203x07.mp4
+#EXTINF:-1 group-title="Series",Dark - T3 E08
+https://archive.org/download/dark-temporada-3/Dark%203x08.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E01 - El festival del bote dragón
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1)/Ni-Hao%2C%20Kai-Lan%20(T1%20E1)%20-%20El%20festival%20del%20bote%20drag%C3%B3n.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E02 - Desfile de sombreros
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E2)%20-%20Desfile%20de%20sombreros.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E03 - El grán vuelo de Hoho
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E3)%20-%20El%20gr%C3%A1n%20vuelo%20de%20Hoho.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E04 - Amigos de Safari
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E4)%20-%20Amigos%20de%20Safari.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E05 - Giraflores voladoras
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E5)%20-%20Giraflores%20voladoras.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E06 - Un paseo en la nieve
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E6)%20-%20Un%20paseo%20en%20la%20nieve.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E07 - Las rimas de Tolee
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E7)%20-%20Las%20rimas%20de%20Tolee.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E08 - El campamento de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E8)%20-%20El%20campamento%20de%20Kai-Lan.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E09 - ¡Espera, Hoho, espera!
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E9)%20-%20%C2%A1Espera%2C%20Hoho%2C%20espera!.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E10 - El parque de las hormigas
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E10)%20-%20El%20parque%20de%20las%20hormigas.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E11 - Feliz año nuevo chino
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E11)%20-%20Feliz%20a%C3%B1o%20nuevo%20chino.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E12 - Ni-Hao, noche de brujas
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E12)%20-%20Ni-Hao%2C%20noche%20de%20brujas.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E13 - Dia en la playa
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E13)%20-%20Dia%20en%20la%20playa.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E14 - Rinto en patines
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E14)%20-%20Rinto%20en%20patines.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E15 - Lluvia o sol
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E15)%20-%20Lluvia%20o%20sol.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E16 - La feria de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E16)%20-%20La%20feria%20de%20Kai-Lan.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E17 - El dia de Lulu
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E17)%20-%20El%20dia%20de%20Lulu.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E18 - Dia de deporte
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E18)%20-%20Dia%20de%20deporte.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E19 - El viaje a China de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E19)%20-%20El%20viaje%20a%20China%20de%20Kai-Lan%20%5B1ra%20parte%5D.mp4
+#EXTINF:-1 group-title="Series",La Colección - T1 E20 - El viaje a China de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T1%20E20)%20-%20El%20viaje%20a%20China%20de%20Kai-Lan%20%5B2da%20parte%5D.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E01 - El festival de las mariquitas
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E1)%20El%20festival%20de%20las%20mariquitas.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E02 - El globo de dinosaurio
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E2)%20El%20globo%20de%20dinosaurio.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E03 - Jugando en casa de Tolee
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E3)%20Jugando%20en%20casa%20de%20Tolee.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E04 - El festival de la luna
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E4)%20El%20festival%20de%20la%20luna.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E05 - La gran obra de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E5)%20La%20gran%20obra%20de%20Kai-Lan.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E06 - La gran sorpresa de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E6)%20La%20gran%20sorpresa%20de%20Kai-Lan.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E07 - Stompy se sube al tren
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E7)%20Stompy%20se%20sube%20al%20tren.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E08 - El gran salto de Rinto
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E8)%20El%20gran%20salto%20de%20Rinto.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E09 - Rinto hace un chapuzón
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E9)%20Rinto%20hace%20un%20chapuz%C3%B3n.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E10 - El baile de las hormigas
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E10)%20El%20baile%20de%20las%20hormigas.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E11 - La nube de Lulu
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E11)%20La%20nube%20de%20Lulu.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E12 - El turno de Tolee
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E12)%20El%20turno%20de%20Tolee.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E13 - La fiesta de los patos Hula Hula
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E13)%20La%20fiesta%20de%20los%20patos%20Hula%20Hula.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E14 - Pandy está sucio
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E14)%20Pandy%20est%C3%A1%20sucio.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E15 - La montaña rusa de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E15)%20La%20monta%C3%B1a%20rusa%20de%20Kai-Lan.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E16 - La casita de juegos de Kai-Lan
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E16)%20La%20casita%20de%20juegos%20de%20Kai-Lan.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E17 - La promesa de Tolee
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E17)%20La%20promesa%20de%20Tolee.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E18 - El lugar donde todos vivimos
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E18)%20El%20lugar%20donde%20todos%20vivimos.mp4
+#EXTINF:-1 group-title="Series",La Colección - T2 E19 - Viaje al castillo del Rey Mono
+https://archive.org/download/Ni_Hao_Kai-Lan_Coleccion_Completa_Deluxe_Audio_Latino/Ni-Hao%2C%20Kai-Lan%20(T2)/Ni-Hao%2C%20Kai-Lan%20(T2%20E19)%20Viaje%20al%20castillo%20del%20Rey%20Mono.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E01 - El hijo de la niebla
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2001%20-%20El%20hijo%20de%20la%20niebla%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E02 - Yugo el Selatrop
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2002%20-%20Yugo%20el%20Selatrop%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E03 - El Cuervo Negro
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2003%20-%20El%20Cuervo%20Negro%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E04 - Miss Adefesio
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2004%20-%20Miss%20Adefesio%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E05 - Los 5 Magníficos
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2005%20-%20Los%205%20Magn%C3%ADficos%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E06 - Vampyro
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2006%20-%20Vampyro%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E07 - Venenosa
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2007%20-%20Venenosa%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E08 - Xav el Panadero
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2008%20-%20Xav%20el%20Panadero%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E09 - La mochila de Ruel
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2009%20-%20La%20mochila%20de%20Ruel%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E10 - El infierno del jálabol parte 1
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2010%20-%20El%20infierno%20del%20j%C3%A1labol%20parte%201%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E11 - El infierno del jálabol parte 2
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2011%20-%20El%20infierno%20del%20j%C3%A1labol%20parte%202%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E12 - El infierno del jálabol parte 3
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2012%20-%20El%20infierno%20del%20j%C3%A1labol%20parte%203%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E13 - Aguas tranquilas
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2013%20-%20Aguas%20tranquilas%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E14 - La isla de Moon
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2014%20-%20La%20isla%20de%20Moon%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E15 - Adamai
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2015%20-%20Adamai%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E16 - El Selacubo
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2016%20-%20El%20Selacubo%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E17 - Grugaloragrán, el Eterno
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2017%20-%20Grugaloragr%C3%A1n%2C%20el%20Eterno%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E18 - La Hermandad del Tofu
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2018%20-%20La%20Hermandad%20del%20Tofu%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E19 - El reino sadida
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2019%20-%20El%20reino%20sadida%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E20 - El Árbol de la Vida
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2020%20-%20El%20%C3%81rbol%20de%20la%20Vida%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E21 - Ígol
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2021%20-%20%C3%8Dgol%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E22 - Rubilax
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2022%20-%20Rubilax%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E23 - En busca del Dofus
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2023%20-%20En%20busca%20del%20Dofus%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E24 - Reencuentro
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2024%20-%20Reencuentro%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E25 - Entraré en la leyenda
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2025%20-%20Entrar%C3%A9%20en%20la%20leyenda%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T1 E26 - El Monte Zinit
+https://archive.org/download/WAKFUS01_ES150/Wakfu%20-%20Temp%201%20-%20Episodio%2026%20-%20El%20Monte%20Zinit%20(Castellano).mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E01
+https://archive.org/download/WAKFU_S02_ES150/wakfu-Temporada-2-epi-01.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E02
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-02.ia.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E03
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-03.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E04
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-04.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E05
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-05.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E06
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-06.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E07
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-07.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E08
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-08.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E09
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-09.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E10
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-10.ia.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E11
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-11.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E12
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-12.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E13
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-13.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E14
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-14.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E15
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-15.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E16
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-16.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E17
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-17.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E18
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-18.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E19
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-19.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E20
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-20.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E21
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-21.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E22
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-22.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E23
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-23.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E24
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-24.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E25
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-25.mp4
+#EXTINF:-1 group-title="Series",Wakfu - T2 E26
+https://archive.org/download/WAKFU_S02_ES150/wakfu-temporada-2-epi-26.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E01 - Pánico En La Fiesta De Palacio
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E01_P%C3%A1nico%20En%20La%20Fiesta%20De%20Palacio.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E02 - Problemas En El Espacio Grumoso
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E02_Problemas%20En%20El%20Espacio%20Grumoso.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E03 - Prisioneros Del Amor
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E03_Prisioneros%20Del%20Amor.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E04 - Tronquitos
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E04_Tronquitos.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E05 - El Enquiridión
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E05_El%20Enquiridi%C3%B3n.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E06 - Danzarín
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E06_Danzar%C3%ADn.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E07 - Ricardio Corazón De León
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E07_Ricardio%20Coraz%C3%B3n%20De%20Le%C3%B3n.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E08 - Hombres De Negocios
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E08_Hombres%20De%20Negocios.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E09 - Mis Dos Personas Favoritas
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E09_Mis%20Dos%20Personas%20Favoritas.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E10 - Recuerdos En La Montaña
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E10_Recuerdos%20En%20La%20Monta%C3%B1a.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E11 - Magos
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E11_Magos.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E12 - Desalojo
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E12_Desalojo.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E13 - La Ciudad De Los Ladrones
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E13_La%20Ciudad%20De%20Los%20Ladrones.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E14 - El Jardín De La Bruja
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E14_El%20Jard%C3%ADn%20De%20La%20Bruja.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E15 - ¿Qué Es La Vida
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E15_%C2%BFQu%C3%A9%20Es%20La%20Vida_.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E16 - Océanos De Temor
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E16_Oc%C3%A9anos%20De%20Temor.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E17 - Descongelando Una Boda
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E17_Descongelando%20Una%20Boda.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E18 - Gruta
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E18_Gruta.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E19 - El Duque
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E19_El%20Duque.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E20 - Ciudad Fenómeno
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E20_Ciudad%20Fen%C3%B3meno.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E21 - Donny
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E21_Donny.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E22 - Lacayo
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E22_Lacayo.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E23 - Fantaseando En Un Día Lluvioso
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E23_Fantaseando%20En%20Un%20D%C3%ADa%20Lluvioso.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E24 - ¿Pero Qué Hicieron
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E24_%C2%BFPero%20Qu%C3%A9%20Hicieron_.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E25 - Su Héroe
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E25_Su%20H%C3%A9roe.ia.mp4
+#EXTINF:-1 group-title="Series",Hora de Aventura - T1 E26 - Triturador
+https://archive.org/download/Hora-De-Aventura-Temporada-1-Completo/Hora%20de%20Aventura_S01E26_Triturador.ia.mp4
 #EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E01
 https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20taizai%20T4%20cap%201.ia.mp4
 #EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E02
@@ -17289,6 +17817,110 @@ https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espan
 https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20taizai%20T4%20cap%2012.ia.mp4
 #EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E13
 https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2013.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E14
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2014.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E15
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2015.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E16
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2016.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E17
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2017.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E18
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2018.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E19
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20T4%20sub%20espa%C3%B1ol%20cap%2019.ia.mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E20 - Sub Español (SUBFIX )
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20Temporada%204%20Capitulo%2020%20Sub%20Espa%C3%B1ol%20Completo%20(SUBFIX%20).mp4
+#EXTINF:-1 group-title="Series",Nanatsu No Taizai - T4 E21
+https://archive.org/download/nanatsu-no-taizai-temporada-4-capitulo-20-sub-espanol-completo-subfix/temporada%204/Nanatsu%20no%20Taizai%20Temporada%204%20Capitulo%2021%20en%20Sub-Espa%C3%B1ol%20%20Recuerden%20esta%20trasmisi%C3%B3n%20esta%20patrocinada%20por%20Andr%C3%A9%20Molina%202%20vayan%20a%20suscribirse%20https-__www.youtube.com_channel_UC12sn2kPlNJktdsqsQtuF1g-2.ia.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E01 - Pequeñas victorias
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x01%20-%20Peque%C3%B1as%20victorias.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E02 - El otro lado
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x02%20-%20El%20otro%20lado.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E03 - Transformaciones
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x03%20-%20Transformaciones.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E04 - Encrucijada
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x04%20-%20Encrucijada.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E05 - Divide y venceras
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x05%20-%20Divide%20y%20venceras.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E06 - Atrapados en el tiempo
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x06%20-%20Atrapados%20en%20el%20tiempo.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E07 - La puerta acuatica
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x07%20-%20La%20puerta%20acuatica.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E08 - Primeros
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x08%20-%20Primeros.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E09 - Tierra arrasada
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x09%20-%20Tierra%20arrasada.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E10 - Bajo la superficie Dual
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x10%20-%20Bajo%20la%20superficie%20Dual.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E11 - Sin regreso Dual
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x11%20-%20Sin%20regreso%20Dual.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E12 - Fuera de curso Dual
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x12%20-%20Fuera%20de%20curso%20Dual.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E13 - La maldicion Dual
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x13%20-%20La%20maldicion%20Dual.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E14 - El veneno de la serpiente
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x14%20-%20El%20veneno%20de%20la%20serpiente.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E15 - Reacción en cadena
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x15%20-%20Reacci%C3%B3n%20en%20cadena.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E16
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x16%20-%202010.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E17 - Poder absoluto
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x17%20-%20Poder%20absoluto.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E18 - La luz
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x18%20-%20La%20luz.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E19 - Prodigio
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x19%20-%20Prodigio.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E20 - El ente
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x20%20-%20El%20ente.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E21 - Doble riesgo
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x21%20-%20Doble%20riesgo.mp4
+#EXTINF:-1 group-title="Series",Stargate SG-1 - T4 E22 - Exodo
+https://archive.org/download/sg-sg1-t4-lat/Stargate%20SG1%20-%20T4x22%20-%20Exodo.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E01 - En el fuego (Parte 2)
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x01%20-%20En%20el%20fuego%20(Parte%202).mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E02 - Seth
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x02%20-%20Seth.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E03 - Blanco legitimo
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x03%20-%20Blanco%20legitimo.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E04 - Legado
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x04%20-%20Legado.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E05 - Aprendizaje
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x05%20-%20Aprendizaje.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E06 - Punto de vista
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x06%20-%20Punto%20de%20vista.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E07 - Intercambio
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x07%20-%20Intercambio.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E08 - Demonios
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x08%20-%20Demonios.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E09 - Reglas de combate
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x09%20-%20Reglas%20de%20combate.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E10 - La eternidad en un dia
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x10%20-%20La%20eternidad%20en%20un%20dia.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E11 - Pasado y presente
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x11%20-%20Pasado%20y%20presente.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E12 - Los recuerdos de Jolinar (Parte 1)
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x12%20-%20Los%20recuerdos%20de%20Jolinar%20(Parte%201).mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E13 - Demonio conocido (Parte 2)
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x13%20-%20Demonio%20conocido%20(Parte%202).mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E14 - Punta de lanza
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x14%20-%20Punta%20de%20lanza.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E15 - Simulacion
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x15%20-%20Simulacion.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E16 - Urgo
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x16%20-%20Urgo.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E17 - Cien dias
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x17%20-%20Cien%20dias.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E18 - Zona gris
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x18%20-%20Zona%20gris.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E19 - Terreno Nuevo
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x19%20-%20Terreno%20Nuevo.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E20 - Instinto maternal
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x20%20-%20Instinto%20maternal.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E21 - El craneo de cristal
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x21%20-%20El%20craneo%20de%20cristal.mp4
+#EXTINF:-1 group-title="Series",Stargate SG1 - T3 E22 - Nemesis (parte 1)
+https://archive.org/download/stagate-sg1-t3-lat/Stargate%20SG1%20-%20T3x22%20-%20Nemesis%20(parte%201).mp4
 #EXTINF:-1 group-title="Series",Bajo sospecha - T1 E01
 https://archive.org/download/bajosospechatemporada1episodio1/Bajo%20sospecha%20Temporada%201%20Episodio%201.mp4
 #EXTINF:-1 group-title="Series",Bajo sospecha - T1 E02
@@ -18911,6 +19543,64 @@ https://archive.org/download/re.-zero-temporada-2-latino/Re.Zero.kara.Hajimeru.I
 https://archive.org/download/re.-zero-temporada-2-latino/Re.Zero.kara.Hajimeru.Isekai.Seikatsu.S02E24.mp4
 #EXTINF:-1 group-title="Series",Re. Zero - T2 E25
 https://archive.org/download/re.-zero-temporada-2-latino/Re.Zero.kara.Hajimeru.Isekai.Seikatsu.S02E25.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E01 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2001%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E02 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2002%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E03 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2003%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E04 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2004%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E05 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2005%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E06 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2006%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E07 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2007%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E08 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2008%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E09 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2009%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E10 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2010%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E11 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2011%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E12 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2012%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E13 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2013%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E14 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2014%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E15 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2015%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E16 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2016%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E17 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2017%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E18 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2018%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E19 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2019%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E20 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2020%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E21 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2021%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E22 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2022%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E23 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2023%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E24 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2024%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E25 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2025%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E26 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2026%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E27 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2027%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E28 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2028%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Digimon Adventure - T5 E29 - ETC TV)
+https://archive.org/download/digimon-adventure-espanol-latino-etc-tv-rip-2017/Digimon%20Adventure%20%5BEpisodio%2029%5D%20Espa%C3%B1ol%20Latino%20(ETC%20TV).mp4
 #EXTINF:-1 group-title="Series infantiles y anime",Black Clover - T1 E01 - mkv
 https://archive.org/download/kusathegrass-anime-black-clover-s1/%5BA%5D%20Black%20Clover%20-%2001%20(1080p).mkv.mp4
 #EXTINF:-1 group-title="Series infantiles y anime",Black Clover - T1 E02 - mkv
@@ -19109,6 +19799,328 @@ https://archive.org/download/kusathegrass-anime-black-clover-s1/%5BA%5D%20Black%
 https://archive.org/download/kusathegrass-anime-black-clover-s1/%5BA%5D%20Black%20Clover%20-%2098%20(1080p).mkv.mp4
 #EXTINF:-1 group-title="Series infantiles y anime",Black Clover - T1 E99 - mkv
 https://archive.org/download/kusathegrass-anime-black-clover-s1/%5BA%5D%20Black%20Clover%20-%2099%20(1080p).mkv.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E01
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20001.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E146
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20146.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E148
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20148.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E149
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20149.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E150
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20150.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E153
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20153.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E154
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20154.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E155
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20155.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E157
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20157.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E158
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20158.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E159
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20159.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E160
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20160.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E161
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20161.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E162
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20162.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E163
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20163.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E164
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20164.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E165
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20165.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E166
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20166.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E167
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20167.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E168
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20168.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E169
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20169.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E170
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20170.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E171
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20171.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E172
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20172.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E173
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20173.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E174
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20174.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E175
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20175.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E176
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20176.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E177
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20177.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E178
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20178.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E179
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20179.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E180
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20180.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E181
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20181.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E182
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20182.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E183
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20183.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E184
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20184.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E185
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20185.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E186
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20186.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E187
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20187.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E188
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20188.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E189
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20189.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E190
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20190.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E191
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20191.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E192
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20192.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E193
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20193.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E194
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20194.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E195
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20195.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E196
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20196.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E197
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20197.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E199
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20199.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E200 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20200%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E201 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20201%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E202 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20202%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E203 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20203%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E213 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20213%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E222 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20222%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Dragon Ball Z - All Episodes - T5 E224 - Cartoon Network broadcast, VHS rip)
+https://archive.org/download/DBZ-Cloverway-Episodes/Dragon%20Ball%20Z%20(Cloverway%20LATAM%20dub)%20-%20Episode%20224%20(Cartoon%20Network%20broadcast%2C%20VHS%20rip).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E01
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2001%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E02
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2002%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E03
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2003%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E04
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2004%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E05
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2005%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E06
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2006%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E07
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2007%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E08
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2008%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E09
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2009%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E10
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2010%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E11
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2011%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E12
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2012%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E13
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2013%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E14
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2014%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E15
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2015%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E16
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2016%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E17
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2017%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E18
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2018%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E19
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2019%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E20
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2020%20en%20Espa%C3%B1ol%20Latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E21
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2021%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E22
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2022%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E23
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2023%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E24
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2024%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E25
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2025%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E26
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2026%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E27
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2027%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E28
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2028%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E29
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2029%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E30
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2030%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E31
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2031%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E32
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2032%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E33
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2033%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E34
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2034%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E35
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2035%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E36
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2036%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E37
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2037%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E38
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2038%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E39
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2039%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E40
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2040%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E41
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2041%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E42
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2042%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E43
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2043%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E44
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2044%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E45
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2045%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E46
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2046%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E47
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2047%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E48
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2048%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Magical Doremi Sharp - T1 E49
+https://archive.org/download/magical-doremi-sharp-en-espanol-latino/Magical%20Doremi%20Sharp%20Episodio%2049%20en%20Espa%C3%B1ol%20latino.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E01 - Cinco
+https://archive.org/download/mashleespanollatino/Cinco.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E02 - Cuatro
+https://archive.org/download/mashleespanollatino/Cuatro.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E03 - Diez
+https://archive.org/download/mashleespanollatino/Diez.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E04 - Doce
+https://archive.org/download/mashleespanollatino/Doce.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E05 - Dos
+https://archive.org/download/mashleespanollatino/Dos.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E06 - Nueve
+https://archive.org/download/mashleespanollatino/Nueve.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E07 - Ocho
+https://archive.org/download/mashleespanollatino/Ocho.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E08 - Once
+https://archive.org/download/mashleespanollatino/Once.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E09 - Seis
+https://archive.org/download/mashleespanollatino/Seis.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E10 - Siete
+https://archive.org/download/mashleespanollatino/Siete.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E11 - Tres
+https://archive.org/download/mashleespanollatino/Tres.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",MASHLE: MAGIC AND MUSCLES - T1 E12 - Uno
+https://archive.org/download/mashleespanollatino/Uno.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E01 - Lavado Cerebral, parte 1: Vete Cerebro, ¡vete, vete!
+https://archive.org/download/pinky-y-cerebro-4/4x01%20-%20Lavado%20Cerebral%2C%20parte%201%3A%20Vete%20Cerebro%2C%20%C2%A1vete%2C%20vete!.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E02 - Lavado Cerebral, parte 2: No soy un sombrero
+https://archive.org/download/pinky-y-cerebro-4/4x02%20-%20Lavado%20Cerebral%2C%20parte%202%3A%20No%20soy%20un%20sombrero.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E03 - Lavado Cerebral, parte 3: Un Lavado difícil
+https://archive.org/download/pinky-y-cerebro-4/4x03%20-%20Lavado%20Cerebral%2C%20parte%203%3A%20Un%20Lavado%20dif%C3%ADcil.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E04 - El espía Cerebro en Rusia
+https://archive.org/download/pinky-y-cerebro-4/4x04%20-%20El%20esp%C3%ADa%20Cerebro%20en%20Rusia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E06 - La reunión especial de Pinky y Cerebro
+https://archive.org/download/pinky-y-cerebro-4/4x06%20-%20La%20reuni%C3%B3n%20especial%20de%20Pinky%20y%20Cerebro.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E07 - El cuento de Cerebro (Una cola legendaria)
+https://archive.org/download/pinky-y-cerebro-4/4x07%20-%20El%20cuento%20de%20Cerebro%20(Una%20cola%20legendaria).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E08 - Proyecto C.E.R.E.B.R.O
+https://archive.org/download/pinky-y-cerebro-4/4x08%20-%20Proyecto%20C.E.R.E.B.R.O.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Pinky y Cerebro - T4 E09 - La Guerra de las caricaturas
+https://archive.org/download/pinky-y-cerebro-4/4x09%20-%20La%20Guerra%20de%20las%20caricaturas.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E01
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(1).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E02
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(2).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E03
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(3).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E04
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(4).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E05
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(5).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E06
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(6).ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E07 - T4 (7) (INCOMPLETO)
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(7)%20(INCOMPLETO).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E08 - T4 (8) (INCOMPLETO)
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(8)%20(INCOMPLETO).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E09 - T4 (10) (INCOMPLETO)
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(10)%20(INCOMPLETO).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E10 - T4 (15) (INCOMPLETO)
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(15)%20(INCOMPLETO).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Plaza Sésamo - T4 E11
+https://archive.org/download/plaza-sesamo-temporada-4/Plaza%20S%C3%A9samo%20T4%20(16).mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E01 - El dolor de muelas de Ren:Los vendedores de chupones
+https://archive.org/download/2x-04-en-el-ejercito/2x01%20-%20El%20dolor%20de%20muelas%20de%20Ren%3ALos%20vendedores%20de%20chupones.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E02 - El primo Sven Höek
+https://archive.org/download/2x-04-en-el-ejercito/2x02%20-%C2%A0El%20primo%20Sven%20Ho%CC%88ek.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E03 - La casa embrujada:Los luchadores
+https://archive.org/download/2x-04-en-el-ejercito/2x03%20-%20La%20casa%20embrujada%3ALos%20luchadores.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E04 - En el ejército
+https://archive.org/download/2x-04-en-el-ejercito/2x04%20-%20En%20el%20eje%CC%81rcito.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E05 - Los bebés:Exhibición canina
+https://archive.org/download/2x-04-en-el-ejercito/2x05-%20Los%20bebe%CC%81s%3AExhibicio%CC%81n%20canina.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E06 - Papi falso:En el oeste
+https://archive.org/download/2x-04-en-el-ejercito/2x06%20-%20Papi%20falso%3AEn%20el%20oeste.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E07 - Vida de reyes:Hombre Tostadas en Polvo
+https://archive.org/download/2x-04-en-el-ejercito/2x07%20-%20Vida%20de%20reyes%3AHombre%20Tostadas%20en%20Polvo.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E08 - El campamento:El gato de las pelusas de oro
+https://archive.org/download/2x-04-en-el-ejercito/2x08%20-%C2%A0El%20campamento%3AEl%20gato%20de%20las%20pelusas%20de%20oro.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E09 - Visita a Anthony
+https://archive.org/download/2x-04-en-el-ejercito/2x09%20-%C2%A0Visita%20a%20Anthony.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E10 - Los exploradores canadienses
+https://archive.org/download/2x-04-en-el-ejercito/2x10%20-%C2%A0Los%20exploradores%20canadienses.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E11 - El hijo de Stimpy
+https://archive.org/download/2x-04-en-el-ejercito/2x11%20-%20El%20hijo%20de%20Stimpy.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E12 - El club de admiradores de stimpy
+https://archive.org/download/2x-04-en-el-ejercito/2x12%20-%20El%20club%20de%20admiradores%20de%20stimpy.ia.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Ren y Stimpy - T2 E13 - El mejor amigo del hombre
+https://archive.org/download/2x-04-en-el-ejercito/2x13%20-%20El%20mejor%20amigo%20del%20hombre.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E01
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E01_Episodio%201.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E02
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E02_Episodio%202.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E03
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E03_Episodio%203.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E04
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E04_Episodio%204.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E05
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E05_Episodio%205.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E06
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E06_Episodio%206.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E07
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E07_Episodio%207.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E08
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E08_Episodio%208.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E09
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E09_Episodio%209.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E10
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E10_Episodio%2010.mp4
+#EXTINF:-1 group-title="Series infantiles y anime",Wow! Wow! Wubbzy! - T1 E11
+https://archive.org/download/wow-wow-wubbzy-T1-latino/Wow!%20Wow!%20Wubbzy!_S01E11_Episodio%20%2011.mp4
 #EXTINF:-1 group-title="Series infantiles y anime",Black Clover - T4 E154
 https://archive.org/download/black-clover-temporada-4/BCL%20-%20154.ia.mp4
 #EXTINF:-1 group-title="Series infantiles y anime",Black Clover - T4 E155
