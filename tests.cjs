@@ -709,6 +709,19 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     ok(F.ordenar([st.feeds.mala, st.feeds.buena, st.feeds.virgen], T0).map(x => x.url).join() === 'virgen,buena,mala', 'fuentes: primero las nuevas y luego las que rinden')
     const r2 = F.depurar(st, it, T0, 7); ok(r2.flojas === 1 && !st.feeds.mala && st.feeds.buena && st.feeds.fija, 'fuentes: con la lista llena sale la de peor rendimiento, nunca una buena ni una fija')
   }
+  { // vigia: un motor que trabaja y no trae nada se detecta, se remedia y se reintenta solo
+    const W = require('./vigia.cjs'), s = {}, H = 36e5; let t = 1.8e12, r; const pasa = (n, o) => { for (let i = 0; i < n; i++) { t += 48e4; r = W.anotar(s, [Object.assign({ id: 'A', busco: true, trajo: 0 }, o)], t) } return r }
+    pasa(11); ok(!r.cero.length && !W.explorar(s), 'vigia: unas pocas rondas en cero son normales')
+    pasa(1); ok(r.remedios[0].remedio === 'explorar' && W.explorar(s), 'vigia: 12 rondas en cero: explora otras busquedas')
+    pasa(4); const d1 = r.remedios[0].hastaMin; t += H; const libre = !W.descansa(s, 'A', t); pasa(1); ok(d1 === 60 && libre && r.remedios[0].hastaMin === 120 && W.descansa(s, 'A', t + H) && !r.aviso, 'vigia: descansa, vuelve a intentar y si sigue en cero descansa mas')
+    pasa(1, { busco: false }); ok(!r.remedios.length, 'vigia: una ronda en que no busco no cuenta')
+    pasa(1, { trajo: 3 }); ok(r.volvieron[0] === 'A' && !W.descansa(s, 'A', t) && !r.cero.length, 'vigia: si trae algo, todo vuelve a lo normal')
+    pasa(3, { lleno: true }); ok(r.remedios[0].remedio === 'lugar' && !W.descansa(s, 'A', t) && W.pideLugar(s, 'A') === 1 && W.pideLugar(s, 'A') === 0, 'vigia: tope lleno: pide lugar una vez y no descansa')
+    pasa(12, { lleno: true }); ok(/Tope lleno/.test(r.aviso), 'vigia: si no se destraba tras varios remedios, avisa')
+    // El estancamiento real: 10.000 fuentes, ninguna vacia ni retirada, nada entra.
+    const F = require('./fuentes.cjs'), st = { feeds: {}, vigia: { L: { nivel: 1, lugar: true } } }, it = {}; for (let i = 0; i < 1000; i++) { st.feeds['f' + i] = { url: 'f' + i, confianza: 0, first: 1, last: 2, rondas: 9 }; it['u' + i] = i < 100 ? { fuente: 'f' + i, ok: 1, checked: 1 } : { fuente: 'f' + i, fails: 3, checked: 1 } }
+    const q = F.depurar(st, it, 1.8e12, 1000, W.pideLugar(st, 'L')); ok(q.libres === 200 && st.feeds.f0 && st.feeds.f99, 'vigia: con la lista llena hace el doble de lugar sin tocar las buenas')
+  }
   { // estado-vivo: la memoria se sube una vez por hora y nunca se vuelve a una anterior
     const E = require('./estado-vivo.cjs'), fs = require('fs'), os = require('os'), p = require('path'), b = fs.mkdtempSync(p.join(os.tmpdir(), 'ev-')), r = p.join(b, 'r'); fs.mkdirSync(r)
     const g = p.join(r, 'generador-estado.json'), pone = n => fs.writeFileSync(g, JSON.stringify({ round: n })), t = 1.8e12

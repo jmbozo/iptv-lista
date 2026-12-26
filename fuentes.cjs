@@ -9,8 +9,8 @@ const fija = f => (f.confianza || 0) >= 1 || f.bloqueada
 /** Descartada hace poco: no se agrega de nuevo. */
 const descartada = (state, u, ahora) => ((state.descartadas || {})[huella(u)] || 0) > ahora / DIA
 
-/** Saca las que no aportan. Si aun falta espacio, siguen las de peor rendimiento, hasta dejar libre un 10 % para las nuevas. */
-function depurar(state, items, ahora, tope) {
+/** Saca las que no aportan. Si aun falta espacio, siguen las de peor rendimiento, hasta dejar libre un 10 % para las nuevas (mas si el vigia lo pide con extra). */
+function depurar(state, items, ahora, tope, extra) {
   const F = state.feeds || {}, D = state.descartadas || (state.descartadas = {}), hoy = ahora / DIA
   for (const k in D) if (D[k] <= hoy) delete D[k]
   const m = new Map(); for (const u in items) { const x = items[u]; let r = m.get(x.fuente); if (!r) m.set(x.fuente, r = [0, 0, 0]); r[0]++; if (x.ok && !x.fails) r[1]++; if (!x.checked) r[2]++ }
@@ -21,7 +21,7 @@ function depurar(state, items, ahora, tope) {
     // Un aviso de limite o un corte no es culpa de la lista: esas esperan mas lecturas.
     if (!r[0] && !f.agregados && !f.retirada && ahora - (f.first || 0) > PRUEBA && (f.rondas || 0) >= (/limite|tiempo_agotado|sin_respuesta/.test(f.motivo || '') ? LECTURAS * 4 : LECTURAS)) { saca(f); vacias++ } else if (!r[1] && !r[2] && f.last && ahora - (f.first || 0) > PRUEBA) resto.push([f.retirada ? 0 : r[0] ? 1 : 2, f.first || 0, f])
   }
-  let sobra = Object.keys(F).length - Math.floor(tope * (1 - LIBRE))
+  let sobra = Object.keys(F).length - Math.floor(tope * (1 - Math.min(0.5, LIBRE * (1 + (extra || 0)))))
   if (sobra > 0) for (const x of resto.sort((a, b) => a[0] - b[0] || a[1] - b[1])) { if (sobra-- <= 0) break; saca(x[2]); flojas++ }
   return { vacias, flojas, descansan: Object.keys(D).length, libres: tope - Object.keys(F).length }
 }

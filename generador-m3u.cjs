@@ -72,6 +72,7 @@ function senuelosReportados(archivo) {
 const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const Titulos = require('./titulos.cjs')
 const Fuentes = require('./fuentes.cjs')
+const Vigia = require('./vigia.cjs')
 // Exclusiones definidas por el usuario (generador-bloqueo.json): fuentes, grupos y titulos que no deben publicarse.
 const BLOQUEO = (() => {
   try {
@@ -1891,7 +1892,7 @@ async function run() {
     if (fuenteBloqueada(f.url) || fuenteBloqueada(f.origen)) { f.retirada = true; f.bloqueada = true }
     else if (f.bloqueada) { f.retirada = false; f.bloqueada = false; f.malas = 0; f.last = 0 } // ya no esta bloqueada: se reactiva
   }
-  const rotacion = Fuentes.depurar(state, state.items, Date.now(), MAX_FEEDS)
+  const rotacion = Fuentes.depurar(state, state.items, Date.now(), MAX_FEEDS, Vigia.pideLugar(state, 'Lista de fuentes'))
   let bloqueados = 0
   for (const [u, it] of Object.entries(state.items || {})) if (bloqueado(it.group, it.title, it.fuente, it.pais, u, it.region)) { delete state.items[u]; bloqueados++ }
   if (bloqueados) console.log('Exclusiones: ' + bloqueados + ' enlaces borrados')
@@ -1904,7 +1905,7 @@ async function run() {
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
   let urgentes = 0 // copias que hallo la busqueda urgente y pasan a ser respaldo fijo
-  const motor = (id, seg, respaldo, fn) => Supervisor.vigilar(state, id, fn, { ms: seg * 1000, respaldo, errores: errors, ahora: now })
+  const motor = (id, seg, respaldo, fn) => Vigia.descansa(state, id, now) ? Promise.resolve({ omitido: true, descansa: true, nuevos: 0, capitulos: 0, peliculas: 0, consultas: 0 }) : Supervisor.vigilar(state, id, fn, { ms: seg * 1000, respaldo, errores: errors, ahora: now })
   const fuentes = await motor('Fuentes', 150, { nuevos: 0 }, () => discoverFuentes(state, errors))
   NUEVAS_RONDA = 0
   MAX_VALIDAR = Math.max(60, Math.round(MAX_VALIDAR_BASE * Cerebro.memoria(state).carga)) // el cerebro decide cuanto validar
@@ -2227,6 +2228,16 @@ async function run() {
   report.cine = cine
   report.reparto = repartoInfo
   report.supervisor = Object.assign(Supervisor.resumen(state, now), { cortes })
+  { // Vigia: motores que trabajan y no traen nada. Si la lista de fuentes esta llena, la culpa es de ella y no de quienes la alimentan.
+    const llena = Object.keys(state.feeds).length >= MAX_FEEDS * 0.98, v = (id, r) => ({ id, busco: !!r && !r.omitido && !r.espera && !r.error && !llena, trajo: (r && r.nuevos) || 0 }), F = Object.values(state.feeds)
+    report.vigia = Vigia.anotar(state, [
+      { id: 'Lista de fuentes', tope: true, busco: llena, lleno: llena, trajo: llena ? 0 : F.filter(f => f.first === now).length },
+      v('Buscador de codigo', code), v('Vecindario', vecindario), v('Respaldos', RESPALDOS_INFO), v('Peliculas', peliculasDesc), v('Servidores', servidores), v('Servidores web', servidoresWeb),
+      { id: 'Series', busco: !!(series && series.consultas) && !(series.total >= series.tope), trajo: series ? (series.capitulos || 0) + (series.copias || 0) : 0, critico: true },
+      { id: 'Cine', busco: !!(cine && cine.consultas), trajo: cine ? (cine.peliculas || 0) + (cine.copias || 0) : 0 }
+    ], now)
+    if (Vigia.explorar(state)) Cerebro.memoria(state).explora = 0.5
+  }
   report.limites = { necesidad: NEC, cobertura: Math.round(COBERTURA_RESP * 100), fuentes: Limites.resumen(LIM, now) } // limites y ritmo de cada fuente
   report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }
   try {

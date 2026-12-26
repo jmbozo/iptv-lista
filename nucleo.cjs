@@ -28,7 +28,7 @@ const FAMILIAS = [
   { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos', 'medidor', 'livianas', 'reparto'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
   { id: 'aprendizaje', nombre: 'Aprendizaje', motores: ['retroalimentacion', 'personalizacion'] },
-  { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'supervisor', 'diagnostico', 'sincronizacion'] }
+  { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'supervisor', 'vigia', 'diagnostico', 'sincronizacion'] }
 ]
 // Agrupa los motores en familias (marca cada motor con su familia) y calcula el estado de cada familia.
 function agrupar(motores) {
@@ -121,6 +121,11 @@ function escribir(informe, datos, dir) {
   try {
     const s = informe && informe.supervisor
     if (s) { const c = s.cortes || {}, x = Object.keys(s.escudo || {}); n.motores.push({ id: 'supervisor', nombre: 'Supervisor', estado: s.conFalla.length || c.general || x.length ? 'aviso' : 'ok', dato: s.bien + ' de ' + s.total + ' motores bien' + (s.recuperados.length ? ', se recuperaron: ' + s.recuperados.join(', ') : '') + (s.conFalla.length ? ', en recuperacion: ' + s.conFalla.map(m => m.id).join(', ') : '') + (c.general ? ', corte de internet: no se castigo ningun enlace' : c.perdonados ? ', ' + c.perdonados + ' enlaces protegidos por caida de su servidor' : '') + (x.length ? ', catalogo anterior conservado en: ' + x.join(', ') : '') }) }
+  } catch {}
+  // Vigia: buscadores que trabajan sin traer nada y que se esta haciendo con ellos.
+  try {
+    const v = informe && informe.vigia, h = m => m < 60 ? m + ' min' : Math.round(m / 60) + ' h'
+    if (v) n.motores.push({ id: 'vigia', nombre: 'Vigía', estado: v.aviso ? 'aviso' : 'ok', dato: v.aviso || (v.cero.length ? v.cero.map(x => x.id + ': ' + (x.descansaMin ? 'sin novedades, vuelve a intentar en ' + h(x.descansaMin) : x.remedio === 'lugar' ? 'lleno, haciendo lugar' : 'sin novedades, probando otras busquedas')).join(' · ') : 'ningún buscador estancado') + (v.volvieron.length ? ' · volvieron a traer: ' + v.volvieron.join(', ') : '') })
   } catch {}
   // Buscador de series: lo que sumo la ronda y lo que tiene en espera.
   try {
