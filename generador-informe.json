@@ -1,27 +1,27 @@
 {
-  "fecha": "26-12-2026, 12:31:27 p. m.",
-  "epoch": 1798298726721,
-  "ronda": 783,
-  "duracionSeg": 361,
+  "fecha": "26-12-2026, 12:40:12 p. m.",
+  "epoch": 1798299247407,
+  "ronda": 784,
+  "duracionSeg": 366,
   "fases": {
-    "descubrir": 124.1,
-    "fuentes": 25.4,
-    "validar": 200.2,
-    "reparar": 8.1,
+    "descubrir": 150.7,
+    "fuentes": 19.7,
+    "validar": 183.1,
+    "reparar": 8.7,
     "armar": 2,
-    "portadas": 1.2
+    "portadas": 1.4
   },
   "fijados": {
-    "nuevos": 0,
-    "caidos": 2,
-    "mejoras": 2,
-    "total": 7487
+    "nuevos": 151,
+    "caidos": 35,
+    "mejoras": 1,
+    "total": 7603
   },
   "peliculasPorDia": {
     "hoy": "2026-12-26",
-    "peliculas": 3672,
-    "nuevasHoy": 447,
-    "cambioVsAyer": 360,
+    "peliculas": 3678,
+    "nuevasHoy": 455,
+    "cambioVsAyer": 366,
     "historial": [
       {
         "dia": "2026-12-21",
@@ -65,16 +65,16 @@
       },
       {
         "dia": "2026-12-26",
-        "peliculas": 3672,
-        "series": 15138,
-        "tv": 4121,
-        "nuevasPeliculas": 447,
-        "ronda": 783
+        "peliculas": 3678,
+        "series": 15434,
+        "tv": 4128,
+        "nuevasPeliculas": 455,
+        "ronda": 784
       }
     ]
   },
   "controlCalidad": {
-    "peliculas": 3672,
+    "peliculas": 3678,
     "sospechosos": 0,
     "alerta": false,
     "ejemplos": []
@@ -83,23 +83,23 @@
     "consultados": 0,
     "hallados": 0,
     "porWiki": 0,
-    "porTmdb": 8,
-    "tmdbConsultados": 8,
+    "porTmdb": 7,
+    "tmdbConsultados": 7,
     "tmdbError": "",
     "porDatos": 0,
     "datosError": "",
     "wikiEspera": false,
     "limite": false,
-    "revisadas": 0,
+    "revisadas": 1,
     "rotas": 0,
-    "enCache": 4266,
-    "peliculas": 3672,
+    "enCache": 4277,
+    "peliculas": 3678,
     "sinPortada": 168
   },
   "inteligencia": {
-    "servidores": 11567,
-    "servidoresMuertos": 486,
-    "enCuarentenaOmitidos": 46989,
+    "servidores": 11660,
+    "servidoresMuertos": 488,
+    "enCuarentenaOmitidos": 47388,
     "vecindario": {
       "omitido": true,
       "nuevos": 0,
@@ -108,36 +108,40 @@
     "reparacion": {
       "candidatos": 30,
       "probados": 30,
-      "reparados": 1
+      "reparados": 0
     }
   },
   "estabilizador": {
     "podados": 0,
-    "senuelosMarcados": 6,
+    "senuelosMarcados": 3,
     "senuelosConocidos": 41,
     "rescate": 320,
     "vigilancia": 240,
-    "confirmar": 239,
-    "titulosEnRiesgo": 2512,
+    "confirmar": 217,
+    "titulosEnRiesgo": 2735,
     "fuentesRevividas": 0,
-    "titulosVivos": 20975,
-    "conRespaldo": 1876,
-    "unaFuente": 19099
+    "titulosVivos": 21243,
+    "conRespaldo": 1870,
+    "unaFuente": 19373
   },
   "servidoresWeb": {
-    "omitido": true,
-    "nuevos": 0
+    "omitido": false,
+    "nuevos": 0,
+    "gitlab": 0,
+    "codeberg": 0,
+    "gitea": 0,
+    "archive": 0
   },
   "fuentes": {
     "total": 10000,
-    "activas": 9456,
+    "activas": 9453,
     "procesadas": 160,
     "personales": 0,
     "descubiertas": 0,
     "apiNuevas": 0,
     "codeNuevas": 0,
     "plutoNuevas": 0,
-    "directorioNuevas": 0,
+    "directorioNuevas": 50,
     "nasaNuevas": 0,
     "retiradas": [
       "github:juzkev/anbox-iptv",
@@ -471,6 +475,7 @@
       "code:mariotronik/Mariozap",
       "code:TVCABLEAR/VIP",
       "code:cocojhalex/streamchannels",
+      "code:NDeshmukh516/live-tv",
       "code:juanicp/web",
       "code:ArmandoT2/list",
       "code:junguler/m3u-radio-music-playlists",
@@ -577,6 +582,7 @@
       "respaldo:conecta2tv",
       "respaldo:ecoteltv",
       "respaldo:acustiktv",
+      "respaldo:acustiktv",
       "respaldo:frecuenciaftv",
       "respaldo:cielotv",
       "respaldo:cielotv",
@@ -648,6 +654,7 @@
       "respaldo:willaxtv",
       "respaldo:willaxtv",
       "respaldo:willaxtv",
+      "respaldo:maderotv",
       "respaldo:interradiotv",
       "respaldo:canalvmlatino",
       "respaldo:retroplustvsenal2",
@@ -689,20 +696,20 @@
   "github": {
     "omitido": true
   },
-  "candidatos": 125040,
-  "pendientes": 40703,
+  "candidatos": 125428,
+  "pendientes": 40659,
   "comprobados": 1600,
-  "validos": 22931,
-  "nuevos": 10,
+  "validos": 23240,
+  "nuevos": 7,
   "archivadosNuevos": 0,
   "porRegion": {
     "Chile": 398,
     "Latinoamérica": 1280,
-    "España": 551,
-    "Español": 14566,
-    "Norteamérica": 245,
+    "España": 553,
+    "Español": 14869,
+    "Norteamérica": 246,
     "Europa": 74,
-    "Internacional": 5817
+    "Internacional": 5820
   },
   "porPais": {
     "Alemania": 5,
@@ -716,18 +723,18 @@
     "BZ": 1,
     "Canadá": 19,
     "Chile": 398,
-    "Colombia": 105,
-    "Costa Rica": 48,
+    "Colombia": 103,
+    "Costa Rica": 49,
     "CW": 1,
-    "Ecuador": 53,
-    "El Salvador": 36,
-    "España": 551,
-    "Estados Unidos": 226,
+    "Ecuador": 54,
+    "El Salvador": 35,
+    "España": 553,
+    "Estados Unidos": 227,
     "Francia": 29,
     "GU": 1,
     "Guatemala": 35,
     "Honduras": 47,
-    "Internacional": 20351,
+    "Internacional": 20657,
     "Irlanda": 2,
     "Italia": 5,
     "JM": 1,
@@ -744,27 +751,27 @@
     "Suiza": 2,
     "SX": 1,
     "TV": 16,
-    "Uruguay": 9,
+    "Uruguay": 10,
     "Venezuela": 49
   },
   "porGrupo": {
-    "Movies": 21,
+    "Movies": 20,
     "Culture": 12,
-    "Music": 93,
+    "Music": 94,
     "Comedy": 4,
     "Kids": 15,
-    "Entertainment": 75,
-    "Series": 5386,
+    "Entertainment": 73,
+    "Series": 5449,
     "Religious": 68,
     "Outdoor": 6,
-    "General": 462,
-    "TV": 651,
-    "News": 49,
+    "General": 463,
+    "TV": 652,
+    "News": 48,
     "Education": 12,
     "Business": 2,
     "Classic": 2,
-    "Puerto Rico": 4,
-    "Chile": 25,
+    "Puerto Rico": 5,
+    "Chile": 27,
     "Argentina": 19,
     "Brazil": 1,
     "Lifestyle": 9,
@@ -772,19 +779,19 @@
     "Costa Rica": 13,
     "Dominican Republic": 8,
     "Ecuador": 12,
-    "Spain": 22,
+    "Spain": 23,
     "France": 1,
     "Guatemala": 12,
     "Honduras": 13,
     "Mexico": 13,
-    "Animation": 9,
-    "Infantiles": 7,
+    "Animation": 10,
+    "Infantiles": 8,
     "Eventuales": 1,
     "Andalucía": 24,
     "Castilla-La Mancha": 4,
     "Cataluña": 9,
     "Shop": 1,
-    "Sports": 13,
+    "Sports": 16,
     "Legislative": 12,
     "Cooking": 2,
     "Public": 1,
@@ -797,11 +804,11 @@
     "Int. Otros": 9,
     "Deportivos Int.": 2,
     "Musicales": 24,
-    "Religiosos": 10,
+    "Religiosos": 9,
     "Family": 1,
     "Travel": 5,
-    "Documentary": 5,
-    "Películas": 1122,
+    "Documentary": 4,
+    "Películas": 1127,
     "Bolivia": 6,
     "Deportes": 268,
     "Noticias": 544,
@@ -811,7 +818,7 @@
     "Cocina": 1,
     "Estilo de vida": 7,
     "Reality": 4,
-    "Música": 69,
+    "Música": 68,
     "Entretenimiento": 34,
     "Uncategorized": 26,
     "🇺🇸 LᴏᴄᴀʟNᴏᴡ: Crime & Drama": 1,
@@ -838,8 +845,8 @@
     "Paraguay": 5,
     "🇫🇷 França | Entretenimento": 1,
     "🇪🇸 Espanha | Notícias": 1,
-    "DE TODO": 23,
-    "🇺🇸 Estados Unidos | Geral": 9,
+    "DE TODO": 22,
+    "🇺🇸 Estados Unidos | Geral": 10,
     "Cine / Películas": 39,
     "RELAX🏝️": 1,
     "Sony Channels": 1,
@@ -852,7 +859,6 @@
     "Eventos": 1,
     "MÉXICO": 6,
     "Otros": 6,
-    "🇵🇪 Peru | Geral": 1,
     "🇧🇴 Bolívia | Geral": 1,
     "🇨🇦 Canadá | Geral": 1,
     "🇮🇹 Itália | Geral": 2,
@@ -860,7 +866,7 @@
     "Concierto": 3,
     "El Eternauta": 6,
     "Menem": 5,
-    "Película": 122,
+    "Película": 121,
     "Spanish": 18,
     "En Espanol,Kids": 1,
     "TV-Shows": 1,
@@ -870,7 +876,7 @@
     "BF | Comedy": 1,
     "Sport": 1,
     "United States": 13,
-    "Backup": 3,
+    "Backup": 4,
     "Noticias internacionales": 1,
     "España": 46,
     "religion": 1,
@@ -878,19 +884,20 @@
     "24/7": 2,
     "Aire libre": 8,
     "Animación": 1,
-    "Respaldos manuales": 6,
+    "Respaldos manuales": 5,
+    "Deportes (con anuncios)": 1,
     "LAT": 1,
     "Novelas y Series": 7,
     "EE. UU.": 5,
     "ENT": 29,
     "Venezuela": 2,
     "Cine": 5,
-    "Without category": 53,
+    "Without category": 54,
     "Novelas 🌎": 3,
     "USA Latinos": 2,
     "NIÑOS Y JOVENES": 4,
     "LATINO": 2,
-    "PELICULAS": 47,
+    "PELICULAS": 48,
     "Peliculas Viejas": 11,
     "⭐⭐PELICULAS NETFLIX⭐⭐": 12,
     "⭐⭐PELICULAS PRIME VIDEO⭐⭐": 8,
@@ -911,14 +918,14 @@
     "⭐⭐PELICULAS DRAGON BALL⭐⭐": 1,
     "Ciencia Ficción": 1,
     "Clásicos": 1,
-    "Cultura": 4,
+    "Cultura": 3,
     "Peliculas": 865,
     "Favoritos España": 5,
     "Rádios": 1,
     "Televisión Nacional": 3,
     "Deportes Internacionales": 7,
     "Noticias Internacionales": 3,
-    "Bolívia | Geral": 11,
+    "Bolívia | Geral": 10,
     "Películas y series": 24,
     "globalfreetv": 1,
     "ESPORTE LAT": 2,
@@ -931,11 +938,12 @@
     "Prueba": 1,
     "Generalistas · Costa Rica": 2,
     "Generalistas · El Salvador": 1,
+    "Generalistas · Bolivia": 1,
     "Bolívia | Notícias": 1,
     "Bolívia | Negócios": 1,
     "NOTICIAS Y DOCUMENTALES": 4,
     "MÚSICA": 2,
-    "DEPORTES": 44,
+    "DEPORTES": 43,
     "TV INTERNACIONAL": 2,
     "VOD | CINEMAWILIX": 3,
     "06 | Noticias": 1,
@@ -966,7 +974,7 @@
     "DAZN LA LIGA": 2,
     "M+ LALIGA": 6,
     "M+ LIGA DE CAMPEONES ⁽ᴮᴷ⁾": 17,
-    "TDT ESPAÑA VIP": 22,
+    "TDT ESPAÑA VIP": 23,
     "TDT PREMIUM VIP": 3,
     "TDT SERIES VIP": 19,
     "ES| 24/7 ESPAÑA ⱽᴵᴾ": 27,
@@ -1009,7 +1017,7 @@
     "LGTV AU": 1,
     "Camaras Live": 1,
     "FAMILIAR-INFANTIL": 3,
-    "Amerika_*Latino_MIX1": 12,
+    "Amerika_*Latino_MIX1": 14,
     "TV AO VIVO": 1,
     "Radio FM 🇦🇷": 3,
     "CHILE": 12,
@@ -1017,7 +1025,7 @@
     "PELÍCULAS": 175,
     "Radios": 2,
     "🇪🇸 España • Séries": 1,
-    "República Dominicana": 9,
+    "República Dominicana": 8,
     "00 Favoris": 1,
     "Telenovelas": 537,
     "🎬 Cine": 2,
@@ -1058,8 +1066,9 @@
     "ECUADOR 🇪🇨": 2,
     "🇪🇨 | DEPORTES ECUADOR 2": 3,
     "ESPAÑA": 2,
+    "ARGENTINA": 11,
     "PERÚ": 4,
-    "Cultural y Educativos": 1,
+    "Cultural y Educativos": 2,
     "Rutube (VPN)": 1,
     "Temporada 1": 16,
     "Temporada 2": 9,
@@ -1107,7 +1116,7 @@
     "Drama": 6,
     "Sin clasificar": 1,
     "Terror": 11,
-    "Series infantiles y anime": 8378,
+    "Series infantiles y anime": 8611,
     "PELÍCULAS MEXICANAS": 2,
     "Adult": 2,
     "ORIGINALES VIX": 2,
@@ -1136,14 +1145,12 @@
     "1 · TOP": 1,
     "4 · ESPORTE LATAM": 4,
     "5 · NOTÍCIAS": 1,
-    "FILMES / DRAMA ♥️": 1,
     "Filmes | Documentários⚡PLUS": 1,
     "Canais ⫸ Noticias": 5,
     "EUA Latino": 3,
-    "ARGENTINA": 11,
     "COLOMBIA": 6,
     "Cine y series": 1,
-    "⚡ DEPORTES PREMIUM": 3,
+    "⚡ DEPORTES PREMIUM": 4,
     "N/A": 1,
     "television": 1,
     "VENEZUELA": 4,
@@ -1176,6 +1183,7 @@
     "-": 1,
     "Pelis 6 (Latino)": 637,
     "Peliculas en Latino": 1,
+    "TV_CABLE_MULTIPLE": 1,
     "Varios": 1,
     "TV ESPANA": 2,
     "Deportes 🇦🇷": 3,
@@ -1187,8 +1195,8 @@
     "⚽ Deportes": 3,
     "🎙️ Noticias Internacional": 1,
     "Cine Latinos": 3,
-    "🌍 El Salvador": 6,
-    "🌍 Guatemala": 7,
+    "🌍 El Salvador": 5,
+    "🌍 Guatemala": 6,
     "🌍 Honduras": 4,
     "🌍 Mexico": 1,
     "🌍 Nicaragua": 5,
@@ -1200,7 +1208,7 @@
     "🇺🇸 Estados Unidos | Notícias": 1,
     "VARIADOS": 3,
     "A&E Networks Backups": 1,
-    "🇺🇸 Estados Unidos | Documentários": 2,
+    "🇺🇸 Estados Unidos | Documentários": 3,
     "🇺🇸 Estados Unidos | Entretenimento": 1,
     "🇲🇽 México | Filmes": 1,
     "Movistar Deportes": 1,
@@ -1210,7 +1218,7 @@
     "Argentina 🇦🇷": 2,
     "Documentales 🌎": 1,
     "Música 🇦🇷": 1,
-    "Cine 🇦🇷": 3,
+    "Cine 🇦🇷": 4,
     "PERU": 2,
     "Documentales y Cultura": 2,
     "🇦🇷 Argentina | Animação": 1,
@@ -1220,12 +1228,11 @@
     "ES| MOVISTAR PLUS+ VIP": 4,
     "NOVELAS Y TALKSHOWS": 1,
     "Bangla": 1,
-    "🌎 América Latina • Geral": 1,
     "Variedades": 1,
     "Niños": 1,
+    "Regionales y Generales": 1,
     "PLUTO TV": 1,
     "BR - Novelas": 1,
-    "BOLIVIA": 1,
     "Largometrajes documentales · Español": 2,
     "Mystery": 1,
     "Science fiction and horror": 3,
@@ -1234,6 +1241,7 @@
     "24/7 Novelas": 1,
     "NACIONALES": 3,
     "El Salvador - TCS": 3,
+    "🇦🇷 Argentina | Geral": 1,
     "Deportes 🇲🇽": 2,
     "🇵🇪 Peru | Família": 1,
     "🌍 España": 1,
@@ -1243,6 +1251,7 @@
     "🇻🇪 Venezuela | Família": 1,
     "Panama": 2,
     "En vivo": 2,
+    "🇵🇪 Peru | Geral": 1,
     "Religión": 2,
     "ENTRETENIMIENTO": 2,
     "RELIGIÓN": 2,
@@ -1250,7 +1259,6 @@
     "Noticias y Política": 1,
     "Cantabria": 1,
     "Int. África": 2,
-    "Deportes (con anuncios)": 1,
     "TV || PLUTO TV": 2,
     "Deportes · Probados FFmpeg": 4,
     "NOTICIAS NACIONALES": 3,
@@ -1266,7 +1274,6 @@
     "R.DOMINICANA": 1,
     "REGIONALES": 2,
     "Tamil - General": 1,
-    "Tamil": 3,
     "Relax": 1,
     "Uruguay": 2,
     "Retro": 1,
@@ -1275,18 +1282,17 @@
     "Minecraft": 2,
     "Always On": 1,
     "🇪🇨 Equador | Entretenimento": 1,
+    "FILMES / DRAMA ♥️": 1,
     "Brasil": 1,
     "04 | Deportes": 2,
     "Ukhuwah Islamiyah": 1,
     "Nuevas": 2,
-    "Deportes 🌎": 1,
-    "DEPORTES2": 1,
-    "TV_CABLE_MULTIPLE": 1,
     "Series y Películas": 10,
-    "⭐⭐⭐MÉXICO HD⭐⭐⭐": 2,
+    "🌎 América Latina • Geral": 1,
     "Variado": 1,
     "Canarias": 4,
     "Español: Cultura y Documentales": 1,
+    "⭐⭐⭐MÉXICO HD⭐⭐⭐": 2,
     "Canais | Músicas": 1,
     "🇨🇱 Chile | Entretenimento": 1,
     "CANAIS | EVANGÉLICOS": 1,
@@ -1305,6 +1311,7 @@
     "ROB RUN": 1,
     "Anime Squad": 1,
     "MTV CHANNEL": 1,
+    "Tamil": 3,
     "CANALES INDEPENDIENTES": 1,
     "SANTA FE": 1,
     "MX": 1,
@@ -1318,9 +1325,10 @@
     "Salta": 1,
     "🇦🇷 Argentina | Música": 1,
     "⚽ DEPORTES": 1,
-    "🇦🇷 Argentina | Geral": 1,
     "Entretenimiento / Cine / Series": 5,
     "Películas y Series": 4,
+    "Deportes 🌎": 1,
+    "DEPORTES2": 1,
     "UNIVERSAL+": 4,
     "Nepali Channels": 2,
     "⭐DEPORTES⭐": 1,
@@ -1329,35 +1337,36 @@
     "COSTA RICA": 1
   },
   "formatos": {
-    "hls": 4372,
-    "mp4": 17544,
-    "ts": 527,
+    "hls": 4371,
+    "mp4": 17847,
+    "ts": 534,
     "mkv": 484,
     "webm": 4
   },
   "rechazosRonda": {
-    "formato_invalido": 53,
-    "sin_respuesta": 384,
-    "no_encontrado": 54,
-    "requiere_credenciales": 27,
-    "tiempo_agotado": 166,
-    "respuesta_html": 2
+    "formato_invalido": 131,
+    "sin_respuesta": 206,
+    "no_encontrado": 50,
+    "tiempo_agotado": 135,
+    "requiere_credenciales": 26,
+    "respuesta_html": 46
   },
   "errores": [
-    "GitHub servidores: limite"
+    "GitHub servidores: limite",
+    "gitlab limite"
   ],
   "canales": {
-    "total": 4121,
-    "sinRespaldo": 2974,
-    "unRespaldo": 690,
-    "conRespaldo": 1147,
+    "total": 4128,
+    "sinRespaldo": 2988,
+    "unRespaldo": 687,
+    "conRespaldo": 1140,
     "respaldoMedio": 0.5,
     "identidad": {
       "unidos": 200,
-      "separados": 42,
-      "locales": 1195
+      "separados": 43,
+      "locales": 1198
     },
-    "sinIdr": 197
+    "sinIdr": 199
   },
   "buscaRespaldos": {
     "omitido": false,
@@ -1368,17 +1377,17 @@
     "cadaMin": 5,
     "falta": 0.64,
     "buscados": [
-      "\"RTL 102.5 Napulè Italia IT\"",
-      "\"Real Madrid 🇪🇸\"",
-      "\"BBC Series español\"",
-      "\"SKY SPORTS la liga\"",
-      "\"M. DEPORTES 4\"",
-      "\"M. DEPORTES 5\""
+      "\"RT en Español\"",
+      "\"LOVE NATURE\"",
+      "\"Radio Italia TV IT\"",
+      "\"Spirit TV USA EN\"",
+      "\"ETB Basque\"",
+      "\"LAT | History Español\""
     ]
   },
   "series": {
     "consultas": 6,
-    "halladas": 68,
+    "halladas": 73,
     "fichas": 0,
     "series": 0,
     "capitulos": 0,
@@ -1400,48 +1409,46 @@
   },
   "cine": {
     "consultas": 4,
-    "halladas": 4,
+    "halladas": 0,
     "fichas": 48,
-    "peliculas": 8,
+    "peliculas": 6,
     "copias": 0,
-    "descartadas": 40,
+    "descartadas": 42,
     "errores": 0,
     "nombres": [
-      "Jericó (1991)",
-      "Postales de Leningrado (2007)",
-      "Alien from L.A. (1988)",
-      "Veneno para las hadas (1986)",
-      "Glup, una aventura sin desperdicio (2004)",
-      "Las Limpias (1987)",
-      "La mansión de Araucaima (1986)",
-      "Cara de Ángel (1953)"
+      "Huelepega (1999)",
+      "Las cariñosas (1979)",
+      "Chantaje en Broadway (1957)",
+      "Cacería Humana (2024)",
+      "Las Braceras (1981)",
+      "Cuna de valientes (1972)"
     ],
     "ritmo": 2,
     "aprendidas": 120,
-    "enCola": 1295,
-    "total": 220
+    "enCola": 1247,
+    "total": 226
   },
   "reparto": {
-    "cuidado": 801,
-    "atrasados": 2,
-    "atrasadosProbados": 2,
-    "sumar": 799,
+    "cuidado": 826,
+    "atrasados": 49,
+    "atrasadosProbados": 49,
+    "sumar": 774,
     "pendientes": {
-      "tv": 10977,
-      "peliculas": 8,
-      "series": 8782
+      "tv": 10818,
+      "peliculas": 7,
+      "series": 8494
     },
     "cupos": {
-      "tv": 329,
-      "peliculas": 170,
-      "series": 300
+      "tv": 310,
+      "peliculas": 164,
+      "series": 299
     },
     "aciertoPct": {
-      "tv": 9,
-      "peliculas": 54,
+      "tv": 8,
+      "peliculas": 55,
       "series": 95
     },
-    "mbApp": 8,
+    "mbApp": 8.1,
     "freno": true
   },
   "supervisor": {
@@ -1453,9 +1460,9 @@
       "general": false,
       "servidores": [
         "iptvperu.tv",
-        "com.br"
+        "445569.xyz"
       ],
-      "perdonados": 28
+      "perdonados": 32
     },
     "escudo": {}
   },
@@ -1468,14 +1475,14 @@
         "estado": "libre",
         "hastaMin": 0,
         "ritmo": 2,
-        "ok": 4469,
+        "ok": 4543,
         "limites": 0,
         "seguidos": 0
       },
       {
         "fuente": "codeberg",
         "estado": "espera",
-        "hastaMin": 186,
+        "hastaMin": 177,
         "ritmo": 0.25,
         "ok": 0,
         "limites": 8,
@@ -1486,7 +1493,7 @@
         "estado": "libre",
         "hastaMin": 0,
         "ritmo": 2,
-        "ok": 332,
+        "ok": 336,
         "limites": 22,
         "seguidos": 0
       },
@@ -1495,7 +1502,7 @@
         "estado": "libre",
         "hastaMin": 0,
         "ritmo": 2,
-        "ok": 5678,
+        "ok": 5742,
         "limites": 0,
         "seguidos": 0
       },
@@ -1504,7 +1511,7 @@
         "estado": "libre",
         "hastaMin": 0,
         "ritmo": 2,
-        "ok": 405,
+        "ok": 410,
         "limites": 0,
         "seguidos": 0
       },
@@ -1513,8 +1520,8 @@
         "estado": "espera",
         "hastaMin": 3,
         "ritmo": 1.2,
-        "ok": 1232,
-        "limites": 80,
+        "ok": 1251,
+        "limites": 81,
         "seguidos": 1
       },
       {
@@ -1522,7 +1529,7 @@
         "estado": "libre",
         "hastaMin": 0,
         "ritmo": 2,
-        "ok": 630,
+        "ok": 640,
         "limites": 11,
         "seguidos": 0
       },
@@ -1531,46 +1538,46 @@
         "estado": "libre",
         "hastaMin": 0,
         "ritmo": 2,
-        "ok": 1947,
+        "ok": 1950,
         "limites": 0,
         "seguidos": 0
       }
     ]
   },
   "apps": {
-    "eventos": 28,
+    "eventos": 29,
     "enlaces": 15,
     "conocidos": 14,
     "fallando": 3,
     "aprendidos": 0,
     "mecanismos": {},
-    "primerCuadroP50": 10064,
-    "primerCuadroP95": 10064,
+    "primerCuadroP50": 15287,
+    "primerCuadroP95": 15287,
     "exitoPct": null,
     "aperturaP50": null,
     "aperturaP95": null,
     "aperturas": 0,
     "versiones": {
       "samsung 1.4.1": {
-        "ok": 1,
+        "ok": 2,
         "mal": 0,
         "abre": 1,
         "caidas": 0,
-        "t": 1798298567051
+        "t": 1798299130897
       }
     }
   },
   "cerebro": {
-    "ronda": 783,
+    "ronda": 784,
     "meta": 12000,
     "carga": 0.8,
     "busqueda": 0.4,
     "explora": 0.25,
-    "exito": 57,
+    "exito": 63,
     "diagnostico": [
       {
         "nivel": "ok",
-        "texto": "Enlaces válidos estables (22931, mediana reciente 21921)."
+        "texto": "Enlaces válidos estables (23240, mediana reciente 22152)."
       },
       {
         "nivel": "medio",
@@ -1646,7 +1653,7 @@
     ],
     "prediccion": {
       "estado": "meta",
-      "porHora": 1286.8,
+      "porHora": 1342.9,
       "texto": "Meta de 12000 enlaces válidos alcanzada."
     },
     "aprendizaje": {
@@ -1654,9 +1661,9 @@
         {
           "tipo": "serie",
           "q": "mediatype:movies AND language:(spa OR Spanish OR español OR ",
-          "usos": 2,
-          "nuevos": 118,
-          "rend": 59
+          "usos": 3,
+          "nuevos": 182,
+          "rend": 60.67
         },
         {
           "tipo": "cine",
@@ -1668,16 +1675,16 @@
         {
           "tipo": "serie",
           "q": "mediatype:movies AND language:(spa OR Spanish OR español OR ",
-          "usos": 19,
+          "usos": 20,
           "nuevos": 584,
-          "rend": 30.74
+          "rend": 29.2
         },
         {
           "tipo": "serie",
           "q": "mediatype:movies AND language:(spa OR Spanish OR español OR ",
-          "usos": 32,
+          "usos": 33,
           "nuevos": 835,
-          "rend": 26.09
+          "rend": 25.3
         },
         {
           "tipo": "cine",
@@ -1705,18 +1712,18 @@
         {
           "tipo": "web",
           "q": "series completas m3u",
-          "usos": 3,
+          "usos": 4,
           "nuevos": 0,
           "rend": 0
         }
       ],
-      "probadas": 219
+      "probadas": 220
     },
     "cargaValidar": 1600
   },
   "publicacion": "actualizada",
   "anios": {
-    "consultados": 3,
+    "consultados": 6,
     "hallados": 0,
     "aplicados": 94,
     "pendientes": 0,
@@ -1725,26 +1732,26 @@
     "series": 6369
   },
   "titulosEspanol": {
-    "peliculas": 2814,
-    "consultados": 8,
-    "conTitulo": 1734,
-    "conNota": 1807,
+    "peliculas": 2821,
+    "consultados": 7,
+    "conTitulo": 1741,
+    "conNota": 1809,
     "carteles": 1107,
     "error": ""
   },
   "notasSeries": {
-    "series": 305,
-    "consultadas": 3,
-    "conNota": 134,
-    "conAnio": 181,
-    "carteles": 85,
+    "series": 311,
+    "consultadas": 6,
+    "conNota": 136,
+    "conAnio": 183,
+    "carteles": 87,
     "error": ""
   },
   "portadasSeries": {
-    "series": 217,
-    "consultadas": 3,
+    "series": 221,
+    "consultadas": 4,
     "halladas": 1,
-    "aplicadas": 150,
+    "aplicadas": 151,
     "sinCartel": [
       "Oh Mi Diosa Las Aventuras De La Mini Diosa",
       "Mickey Mouse y el Pato Donald",
@@ -1754,6 +1761,7 @@
       "Darwin y Newts",
       "Los Pokemons Más Sexualizados",
       "MAD",
+      "Tripping The Rift / Tropezando En El Espacio",
       "Baqueta y Claqueta",
       "PSR",
       "Capítulo 2 De La Mujer Del Diablo Temporada 1 Online Latino HD, Castellano Y Subtitulado PELISPLUS",
@@ -1764,8 +1772,7 @@
       "Acampados: El Campamento Vaquero",
       "#Caso",
       "American Crime Story 2x 2",
-      "La 2 TVE El Chavo Animado",
-      "Quien ma0 a sara"
+      "La 2 TVE El Chavo Animado"
     ]
   },
   "novedades": {
@@ -1777,8 +1784,8 @@
     "canales": 160
   },
   "podcasts": {
-    "leidos": 2,
-    "sinCambio": 0,
+    "leidos": 9,
+    "sinCambio": 4,
     "cortados": 0,
     "fallos": 0,
     "otroIdioma": 0,
@@ -1809,7 +1816,7 @@
     "nuevos": 58
   },
   "memoria": {
-    "mb": 79,
+    "mb": 79.2,
     "sueltos": 0
   }
 }
