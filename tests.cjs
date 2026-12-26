@@ -280,6 +280,19 @@ ok(/\(x\.fails \|\| 0\) > 0 \? 1000/.test(require('node:fs').readFileSync('gener
   const base = t => String(t || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\b(hd|sd|opc\.?\s*\d+|chile)\b/g, ' ').replace(/[^a-z0-9]/g, '')
   ok(K.claveCanal('CL | TNT Sports', base) === K.claveCanal('TNT Sports (Opc. 2)', base), 'canales: el prefijo de pais no separa el mismo canal')
   ok(K.claveCanal('UK | Sky Sports', base) !== K.claveCanal('ES | Sky Sports', base), 'canales: un prefijo no hispano no se une con el espanol')
+  ok(new Set(['TV Peru', 'TV Chile', 'TV+'].map(t => K.claveCanal(t, require('./generador-m3u.cjs').baseTitulo))).size === 3 && K.claveCanal('TV Perú (720p)', require('./generador-m3u.cjs').baseTitulo) === K.claveCanal('TV Peru', require('./generador-m3u.cjs').baseTitulo), 'canales: TV Peru, TV Chile y TV+ son canales distintos')
+  ok(['ARG | Telefe', 'Telefe ᴿᴬᵂ', 'AR: Telefe HD', 'Telefe | AR', 'Telefe 🇦🇷 (Op. 4)'].every(t => K.claveCanal(t, require('./generador-m3u.cjs').baseTitulo) === 'telefe'), 'canales: los adornos de las listas no separan el mismo canal')
+  { const x = (title, id, pais) => ({ title, tvg: { id: id || '' }, pais: pais || '', ok: 1 }), f = y => K.claveCanal(y.title, require('./generador-m3u.cjs').baseTitulo)
+    const l = [x('TVN', 'TVN.cl@SD', 'cl'), x('TVN HD', 'TVN.cl@SD', 'cl'), x('TVN (Dominican Republic)', 'TVN.do@HD', 'do'), x('ESPN 2 🇦🇷'), x('ESPN 2 | CL'), x('UCV TV', 'ucvtv.cl'), x('UCV Televisión', 'ucvtv.cl'), x('Canal Sur Andalucia', 'canalsur.es'), x('Canal Sur 2', 'canalsur.es')]
+    const ctx = K.contexto(l, f, () => true), k = y => K.aplicarContexto(f(y), y, ctx)
+    ok(k(l[0]) === k(l[1]) && k(l[0]) !== k(l[2]), 'canales: TVN de Chile no usa de respaldo a TVN de Dominicana')
+    ok(k(x('TVN')) === k(l[0]), 'canales: sin pais, un homonimo va con el mas comun')
+    ok(k(l[3]) === k(l[4]), 'canales: una marca internacional si se respalda entre paises')
+    ok(k(l[5]) === k(l[6]) && k(l[7]) !== k(l[8]), 'canales: el identificador une nombres parecidos, no numeros distintos')
+    const loc = K.locales([x('Radio Chiloé', 'RadioChiloe.cl@SD', 'cl')], f)
+    ok(K.reconocerPais(x('Radio Chiloe'), '', loc, f) === 'cl' && K.reconocerPais(x('Radio Chiloe'), 'Italy', loc, f) === '' && K.reconocerPais(x('Radio Chiloe', '', 'it'), '', loc, f) === '', 'canales: una copia sin pais de un canal local se reconoce, salvo que diga otro pais')
+    ok(K.reconocerPais(x('Hechos'), 'ECUADOR', loc, f) === 'ec' && K.reconocerPais(x('News 18'), 'Hindi', loc, f) === '' && K.reconocerPais(x('AR:Alhiwar News'), 'NEWS HD', loc, f) === '' && K.reconocerPais(x('AR: Cronica'), 'Argentina', loc, f) === 'ar', 'canales: "AR:" puede ser arabe; el grupo con nombre de pais hispano sirve de prueba')
+  }
   ok(K.claveCanal('TNT Sports Premium', base) !== K.claveCanal('TNT Sports', base), 'canales: Premium es otro canal')
   const g = [
     { url: 'http://a.com/1', ok: t0, fails: 0 }, { url: 'http://b.com/1', ok: t0 - 2 * H, fails: 3 }, { url: 'http://c.com/1', ok: t0 - 30 * H, fails: 4 },

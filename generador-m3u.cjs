@@ -1205,8 +1205,8 @@ async function descubrirRespaldos(state, items, errors) {
   const vivos = Object.values(items).filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
   const mapa = Canales.escasos(vivos, claveRespaldo, now)
   // Intensidad automatica: la cobertura (canales con 2 o mas copias sanas) se compara con la meta del nucleo (80 %); mientras falte, busca mas y mas seguido.
-  const claves = new Set(); for (const x of vivos) { const k = claveRespaldo(x); if (k) claves.add(k) }
-  const cobertura = claves.size ? 1 - mapa.size / claves.size : 1
+  const claves = new Set(); for (const x of vivos) { if (!x.ok || now - x.ok > 120 * HOUR) continue; const k = claveRespaldo(x); if (k) claves.add(k) }
+  const cobertura = claves.size ? 1 - mapa.size / claves.size : 1 // solo canales publicados
   COBERTURA_RESP = cobertura; state.coberturaResp = cobertura
   const inten = Canales.intensidadRespaldos(cobertura, 0.8, 4 * mem.busqueda * Limites.ritmo(LIM, 'github-codigo'))
   if (!Limites.libre(LIM, 'github-codigo', now)) return { omitido: true, nuevos: 0, consultas: 0, espera: true, cobertura: Math.round(cobertura * 100), ...inten }
@@ -1517,6 +1517,11 @@ function loadExtraFeeds(state) {
 
 function candidatoDeLista(it, feed) {
   const nuevo = makeItem(it, feed)
+  // Copia de un canal hispano que llega sin pais ("PY | Paraguay TV", grupo "ECUADOR"): se le reconoce antes del filtro de idioma, que si no la bota.
+  if (!nuevo.pais && tipoCandidato(nuevo) === 'tv' && !Titulos.esPortugues(nuevo.title)) {
+    const c = Canales.reconocerPais(nuevo, it.group || it.attrs?.['group-title'] || '', LOCALES, claveRespaldo, PUBLICADOS)
+    if (c) { nuevo.pais = c; nuevo.paisNombre = PAISES[c] || c.toUpperCase(); nuevo.region = regionDe(c, nuevo.group) }
+  }
   const excluido = grupo => bloqueado(grupo, nuevo.title, nuevo.fuente, nuevo.pais, it.url, nuevo.region)
   if (excluido(it.group || it.attrs?.['group-title']) || excluido(nuevo.group)) return null
   return nuevo
@@ -1675,7 +1680,21 @@ function planesSeries(items) {
 // No usar una edición de otro año o idioma como respaldo automático.
 function claveRespaldo(x) {
   const vod = Versiones.respaldo({t:x.title,g:x.group,f:x.formato,y:anioDe(x),audio:x.audio})
-  return vod || Canales.claveCanal(x.title, baseTitulo) || ('u:' + normUrl(x.url))
+  if (vod) return vod
+  const k = Canales.claveCanal(x.title, baseTitulo)
+  return k ? (IDENTIDAD ? Canales.aplicarContexto(k, x, IDENTIDAD) : k) : 'u:' + normUrl(x.url)
+}
+// Identidad de los canales segun lo que hay publicado: separa homonimos de paises distintos (TVN de Chile y de Dominicana) y une nombres del mismo canal.
+let IDENTIDAD = null, LOCALES = null, PUBLICADOS = null
+function prepararIdentidad(items) {
+  IDENTIDAD = null
+  const tv = Object.values(items).filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
+  const sano = x => x.ok && (x.fails || 0) < 5 && now - x.ok <= 120 * HOUR
+  const ctx = Canales.contexto(tv, claveRespaldo, sano)
+  IDENTIDAD = ctx
+  LOCALES = Canales.locales(tv.filter(sano), claveRespaldo)
+  PUBLICADOS = new Set(tv.filter(sano).map(claveRespaldo))
+  return { unidos: ctx.alias.size, separados: ctx.separa.size, locales: LOCALES.size }
 }
 
 function ordenarLive(live) {
@@ -1862,6 +1881,8 @@ async function run() {
   const cuarentena = Intel.crearCuarentena(muertos, 3)
   const code = await motor('Buscador de codigo', 120, { nuevos: 0 }, () => discoverCode(state, errors))
   const vecindario = await motor('Vecindario', 90, null, () => descubrirVecindario(state, errors))
+  let identidadInfo = null
+  try { identidadInfo = prepararIdentidad(items) } catch (e) { IDENTIDAD = null; LOCALES = null; errors.push('Identidad: ' + (e && e.message || 'error')) }
   RESPALDOS_INFO = await motor('Respaldos', 120, null, () => descubrirRespaldos(state, items, errors))
   const seriesDesc = motor('Series', 150, { error: 'sin respuesta', capitulos: 0 }, () => descubrirSeries(state, items, errors)) // a la vez que las demas busquedas: no alarga la ronda
   const peliculasDesc = await motor('Peliculas', 150, null, () => discoverPeliculas(state, errors))
@@ -1926,7 +1947,7 @@ async function run() {
         cubos.tv.sort((a, b) => prioridadCanal(b) - prioridadCanal(a) || escasez(b) - escasez(a) || sinPin(b) - sinPin(a) || prox(b) - prox(a) || (a.checked || 0) - (b.checked || 0))
         // Reserva para respaldos: mientras la cobertura este lejos de la meta, parte de la validacion va a candidatos de canales con una sola copia sana (ya hay miles de candidatos esperando).
         const nResp = Canales.cuotaRespaldo(COBERTURA_RESP, 0.8, quotas.tv)
-        const conResp = cubos.tv.filter(x => escasez(x) > 0).slice(0, nResp), elegidos = new Set(conResp)
+        const conResp = cubos.tv.filter(x => escasez(x) > 0).sort((a, b) => (a.checked ? 1 : 0) - (b.checked ? 1 : 0)).slice(0, nResp) // primero lo nunca probado, elegidos = new Set(conResp)
         due.push(...conResp, ...cubos.tv.filter(x => !elegidos.has(x)).slice(0, quotas.tv - conResp.length))
         continue
       }
@@ -2048,6 +2069,7 @@ async function run() {
   try {
     const enVivo = live.filter(x => !['peliculas', 'series', 'documentales'].includes(tipoCandidato(x)))
     CANALES_INFO = Canales.resumen(enVivo)
+    if (identidadInfo) CANALES_INFO.identidad = identidadInfo
     CANALES_INFO.sinIdr = enVivo.filter(x => x.sinIdr).length
   } catch { CANALES_INFO = null }
 
@@ -2459,7 +2481,7 @@ function actualizarFijados(pin, items, now, baseFn) {
 }
 
 module.exports = {
-  REGIONALES, candidatoDeLista, diversificar, claveRespaldo,
+  REGIONALES, candidatoDeLista, diversificar, claveRespaldo, prepararIdentidad, baseTitulo,
   validate,
   actualizarFijados, parseM3U, episode, key, clean, attr, tipoCandidato, regionDe, inferirGeo,
   idrTS, ordenarLive, planesSeries, validateHls, comaFueraDeComillas, repararTitulo, bloqueado, anioDe, controlCalidad, discoverPeliculas, podarItems, descubrirVecindario, repararEnlaces, senuelosReportados, codecsTS, detectarSenuelos, huellaSegmento, validateHls, planEstabilizacion, revivirFuentes, resumenRespaldo, titulosObjetivo, calidadEnlace, puntaje, anioDe, esLatino, groupFor, buildCatalog, save, FILES
