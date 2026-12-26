@@ -176,16 +176,19 @@ function cartelSeguro(r, titulo, anio) {
 function fondoSeguro(r, titulo, anio) { const e = obraTmdb(r, titulo, anio); return e && e.identica && /^\/[\w.-]+$/.test(e.b || '') ? e.b : '' }
 const ponerCartel = (l, c) => { if (c && c.b) for (const x of l) x.fb = c.b; if (!c || !c.p) return 0; const u = 'https://image.tmdb.org/t/p/w500' + c.p; let n = 0; for (const x of l) if (x.l !== u) { x.l = u; n = 1 } return n }
 const ponerNota = (l, c) => { if (!c || !c.c) return 0; for (const x of l) { x.ca = c.c; if (c.q) x.cq = 1 } return 1 }
+// Año de estreno de la serie segun TMDB, solo con la obra segura. Con titulo identico y muchos votos manda sobre el de IMDb, que a veces calza con otra serie del mismo nombre.
+function anioTmdb(r, titulo) { const e = obraTmdb(r, titulo, 0); return e && e.seguro && e.y && (e.identica || e.v >= 20) ? { y: e.y, m: e.identica ? 1 : 0 } : {} }
+const ponerAnio = (l, c) => { if (!c || !c.y || !l.some(x => c.m || !x.sy)) return 0; for (const x of l) if (c.m || !x.sy) x.sy = c.y; return 1 }
 // Series: una consulta por serie; la nota va en todos sus capitulos.
-async function notasSeries(datos, cache, { serieFn, fetchTmdb, ahora = Date.now(), max = 60, pausa = 100 }) {
-  const info = { series: 0, consultadas: 0, conNota: 0, carteles: 0, error: '' }, grupos = new Map()
+async function notasSeries(datos, cache, { serieFn, fetchTmdb, ahora = Date.now(), max = 120, pausa = 100 }) {
+  const info = { series: 0, consultadas: 0, conNota: 0, conAnio: 0, carteles: 0, error: '' }, grupos = new Map()
   for (const x of datos) { const n = serieFn(x); if (!n || claveTitulo(n).length < 2) continue; const k = 'serie|' + claveTitulo(n); if (!grupos.has(k)) grupos.set(k, { n, l: [] }); grupos.get(k).l.push(x) }
   info.series = grupos.size
-  for (const [k, g] of [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 4 || ahora - cache[k].t > 30 * DIA).slice(0, max)) {
-    try { const r = await fetchTmdb('tv', nombreTmdb(g.n)); cache[k] = { ...notaTmdb(r, g.n, 0), p: cartelSeguro(r, g.n, 0), b: fondoSeguro(r, g.n, 0), t: ahora, v: 4 }; info.consultadas++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80); break }
+  for (const [k, g] of [...grupos].filter(([k]) => !cache[k] || cache[k].v !== 5 || ahora - cache[k].t > 30 * DIA).slice(0, max)) {
+    try { const r = await fetchTmdb('tv', nombreTmdb(g.n)); cache[k] = { ...notaTmdb(r, g.n, 0), ...anioTmdb(r, g.n), p: cartelSeguro(r, g.n, 0), b: fondoSeguro(r, g.n, 0), t: ahora, v: 5 }; info.consultadas++ } catch (e) { info.error = String((e && e.message) || 'error').slice(0, 80); break }
     if (pausa) await new Promise(r => setTimeout(r, pausa))
   }
-  for (const [k, g] of grupos) { info.conNota += ponerNota(g.l, cache[k]); info.carteles += ponerCartel(g.l, cache[k]) }
+  for (const [k, g] of grupos) { ponerAnio(g.l, cache[k]); if (g.l.some(x => x.sy)) info.conAnio++; info.conNota += ponerNota(g.l, cache[k]); info.carteles += ponerCartel(g.l, cache[k]) }
   return info
 }
 async function completarTitulos(datos, cache, { esPeli, fetchTmdb, ahora = Date.now(), max = 900, pausa = 100, tope = 90000 }) {
@@ -411,4 +414,4 @@ async function completarSeries(datos, cache, opt) {
   return info
 }
 
-module.exports = { cartelSeguro, notaTmdb, notasSeries, elegirTmdb, tituloTmdb, completarTitulos, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }
+module.exports = { anioTmdb, cartelSeguro, notaTmdb, notasSeries, elegirTmdb, tituloTmdb, completarTitulos, consultaDatos, elegirDatos, completarSeries, elegirSerie, elegirAnime, elegirTv, nombreSerie, claveTitulo, portadaArchive, urlBusqueda, urlWiki, elegirConWiki, urlWikiLote, elegirDeLote, variantes, consulta, elegir, completar, similitud }

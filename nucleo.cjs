@@ -23,7 +23,7 @@ function portadasDato(p) { return p && p.peliculas ? (p.peliculas - (p.sinPortad
 function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada || 0) / p.peliculas > 0.1 ? 'aviso' : 'ok' }
 
 const FAMILIAS = [
-  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'podcasts'] },
+  { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'novedades', 'podcasts'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
   { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos', 'reparto'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
@@ -103,6 +103,8 @@ function escribir(informe, datos, dir) {
     const g = JSON.parse(fs.readFileSync(require('path').join(dir, '..', 'guardian.json'), 'utf8'))
     n.motores.push({ id: 'guardian', nombre: 'Guardián', estado: g.fallosSeguidos >= 2 ? 'aviso' : 'ok', dato: g.fallosSeguidos ? g.fallosSeguidos + ' rondas seguidas con fallo' : 'sin fallos' + (g.ultimoOk ? ', última ronda ok ' + g.ultimoOk : '') })
   } catch {}
+  const nv = informe && informe.novedades
+  if (nv) n.motores.push({ id: 'novedades', nombre: 'Novedades de series', estado: nv.error ? 'aviso' : 'ok', dato: nv.error ? 'sin datos: ' + nv.error : nv.estrenos + ' estrenos, ' + nv.conCapitulos + ' con capítulos nuevos y ' + nv.nuevas + ' recién agregadas' })
   // Podcasts: van aparte del catalogo; la app baja podcasts.json solo si cambia su revision.
   try {
     const p = informe && informe.podcasts

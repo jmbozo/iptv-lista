@@ -2267,7 +2267,10 @@ async function run() {
     report.supervisor.escudo = Supervisor.escudo(state, catalog.datos, previos, x => CatE.tipo(x, gsE), sirve, now)
   } catch (e) { errors.push('Escudo: ' + (e && e.message || 'error')) }
   save('catalogo.json', JSON.stringify(catalog.datos))
-  try { require('./corto.cjs').escribir(catalog.datos, __dirname) } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
+  try {
+    const nv = require('./corto.cjs').escribir(catalog.datos, __dirname, { novedades: state.novedades || (state.novedades = {}), ahora: now, desde: u => items[u] && items[u].first }).novedades, cu = e => nv.filter(x => x.e === e).length
+    report.novedades = nv.error ? nv : { estrenos: cu('e'), conCapitulos: cu('c'), nuevas: cu('n') }
+  } catch (e) { console.error('Aviso: catálogo corto no generado: ' + (e && e.message)) }
   try { report.guia = { canales: require('./guia.cjs').escribir(require('./corto.cjs').armar(catalog.datos).corto.items, __dirname) } } catch (e) { errors.push('Guía: ' + (e && e.message || 'error')) }
   report.podcasts = await podcasts; if (report.podcasts.error) errors.push('Podcasts: ' + report.podcasts.error)
   try { require('./nucleo.cjs').escribir(report, catalog.datos, __dirname) } catch (e) { console.error('Aviso: núcleo no generado: ' + (e && e.message)) }

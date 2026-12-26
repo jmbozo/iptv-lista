@@ -3,7 +3,7 @@
 var D = (function () {
   const BASE = 'https://jmbozo.github.io/iptv-lista/', CONTINUAR = 'Continuar viendo', MI_LISTA = 'Mi lista'
   const ORDEN = ['Estrenos', 'Chile', 'Noticias', 'Deportes', 'Cine y series', 'Infantil', 'Música', 'Documentales y cultura', 'Novelas', 'Cocina y estilo', 'Religión', 'Variedades', 'Internacional']
-  let items = [], cats = [], nucleo = null, respaldos = null, guia = { c: {}, p: {} }, series = new Map(), porU = new Map()
+  let novs = [], items = [], cats = [], nucleo = null, respaldos = null, guia = { c: {}, p: {} }, series = new Map(), porU = new Map()
 
   // ---- memoria: lo grande en IndexedDB, lo chico en localStorage ----
   const base = new Promise(ok => { try { const r = indexedDB.open('iptv', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null) } catch (e) { ok(null) } })
@@ -34,6 +34,7 @@ var D = (function () {
     for (const c of o.items) { if (!m.has(c.u)) m.set(c.u, c); if (c.sn) { if (!s.has(c.sn)) s.set(c.sn, []); s.get(c.sn).push(c) } }
     s.forEach(l => l.sort((a, b) => (a.st || 1) - (b.st || 1) || (a.se || 0) - (b.se || 0)))
     items = o.items; cats = o.cats; series = s; porU = m
+    novs = (o.nov || []).filter(x => s.has(x.s)).map(x => { const c = s.get(x.s)[0]; c.sumo = x.n > 0; c.nov = x.e === 'e' ? 'Estreno' : x.e === 'c' ? (x.n === 1 ? '1 capítulo nuevo' : (x.n > 99 ? '+' + x.n + ' capítulos' : x.n + ' capítulos nuevos')) : 'Recién agregada'; return c })
   }
   // ---- podcasts: el indice trae sus filas ya ordenadas por el nucleo; los capitulos se piden al abrir ----
   let pods = [], podFilas = [], podPor = {}
@@ -125,6 +126,8 @@ var D = (function () {
   function mejores(s) { const l = items.filter(c => c.ca >= 70 && c.cq && (s === 'series' ? c.sn : c.tp === 'p')).sort((a, b) => b.ca - a.ca || (conImg(b.l) ? 1 : 0) - (conImg(a.l) ? 1 : 0)), ya = {}, r = []; for (const c of l) { const n = simple(nombre(c)); if (!ya[n] && r.length < 200) { ya[n] = 1; r.push(c) } } return r }
   function miLista() { const m = {}, ya = {}; for (const c of items.concat(pods)) { const k = clave(c); if (!m[k]) m[k] = c } const r = []; for (const k of fav) if (m[k] && !ya[k]) { ya[k] = 1; r.push(m[k]) } return r }
   function continuar() { const r = [], ya = {}; for (const u of vis) { const c = porU.get(u); if (!c) continue; if (c.sn) { if (ya[c.sn]) continue; ya[c.sn] = 1; r.push(sigue(episodios(c.sn))) } else if (avance(c) < 0.95) r.push(c); if (r.length >= 20) break } return r }
+  /** Primero las que sigues que sumaron capitulos; el resto en el orden del nucleo. */
+  function novedades() { const mias = {}; for (const u of vis) { const c = porU.get(u); if (c && c.sn) mias[c.sn] = 1 } for (const c of miLista()) if (c.sn) mias[c.sn] = 1; const m = c => c.sumo && mias[c.sn]; return novs.filter(m).concat(novs.filter(c => !m(c))) }
   function filas(s) {
     if (s === 'podcasts') return filasPod()
     const r = []
@@ -135,6 +138,7 @@ var D = (function () {
     if (s === 'pelis' || s === 'series') {
       r.sort((a, b) => (b.t === 'Estrenos') - (a.t === 'Estrenos') || b.fuente.length - a.fuente.length)
       const m = mejores(s); if (m.length >= 4) r.splice(r.length && r[0].t === 'Estrenos' ? 1 : 0, 0, { t: 'Mejor calificadas', items: m.slice(0, 10), fuente: m, poster: true, puesto: true })
+      if (s === 'series') { const v = novedades(); if (v.length >= 3) r.unshift({ t: 'Novedades', items: v.slice(0, 20), fuente: v, poster: true, modo: 'novedad' }) }
     }
     return r
   }

@@ -580,6 +580,19 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     fp.rmSync(dir, { recursive: true, force: true })
   }).catch(e => { console.error('podcasts:', e); process.exitCode = 1 })
 }
+{ // novedades de series
+  const N = require('./novedades.cjs'), Pa = require('./portadas.cjs'), D = 864e5, hoy = Date.UTC(2026, 11, 26, 15), L = 'https://image.tmdb.org/t/p/w500/a.jpg'
+  const s = (sn, se, o) => Object.assign({ tp: 's', sn, st: 1, se, l: L, u: sn + se }, o), nov = (m, l, t, f) => N.calcular(m, l, t, f).map(x => x.s + ':' + x.e + (x.n || '')).join(' ')
+  ok(N.empacar([3, 1, 2, 9]) === '1-3,9' && [...N.abrir('1-3,9')].join() === '1,2,3,9', 'novedades: guarda los capitulos en tramos')
+  const m = {}, ini = [s('Vieja', 1), s('Vieja', 2)], visto = () => hoy - 20 * D
+  ok(nov(m, ini, hoy, visto) === '', 'novedades: lo que ya estaba no es novedad')
+  ok(nov(m, ini.map(x => Object.assign({}, x, { u: 'otro' + x.se })), hoy + 1) === '', 'novedades: cambiar el enlace no lo vuelve capitulo nuevo')
+  ok(nov(m, ini.concat(s('Vieja', 3), s('Vieja', 4), s('Clasica', 1, { sy: 1970 }), s('Actual', 1, { sy: 2026 }), s('Fea', 1, { l: 'http://x/y.png' })), hoy + 2) === 'Actual:e Vieja:c2 Clasica:n', 'novedades: estreno solo si es de ahora, luego capitulos nuevos, luego recien agregadas y sin cartel no entra')
+  ok(nov(m, ini.concat(s('Vieja', 3), s('Clasica', 1), s('Clasica', 2)), hoy + 3600e3) === 'Vieja:c2 Clasica:n', 'novedades: una serie que entra por partes no cuenta como capitulos nuevos')
+  ok(nov(m, ini.concat(s('Vieja', 3), s('Clasica', 1), s('Actual', 1, { sy: 2026 })), hoy + 8 * D) === 'Actual:e', 'novedades: a los dias salen solas; el estreno dura un mes')
+  const r = l => ({ results: l.map(([n, y, v]) => ({ name: n, original_name: n, first_air_date: y + '-01-01', vote_count: v, vote_average: 8 })) })
+  ok(Pa.anioTmdb(r([['Chernobyl', 2019, 6000]]), 'Chernobyl').y === 2019 && !Pa.anioTmdb(r([['Arthur', 1996, 90], ['Arthur', 2015, 60]]), 'Arthur').y, 'años de series: solo si no hay duda')
+}
 { // podcasts: ampliacion automatica (sin internet)
   const P = require('./podcasts.cjs'), hoy = Date.UTC(2026, 11, 26, 12), D = 24 * 3600000
   const f = (id, a, o) => Object.assign({ collectionId: id, collectionName: 'Pod ' + id, artistName: a, feedUrl: 'https://x.cl/' + id, trackCount: 50, releaseDate: new Date(hoy - D).toISOString(), genreIds: [] }, o)

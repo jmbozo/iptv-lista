@@ -248,7 +248,7 @@ final class Ui {
 
     // ---- tarjeta ----
     /** SOLO: el cartel ya trae el titulo. NOMBRE: titulo y año debajo, para cuando se busca. AVANCE: lo que falta por ver. */
-    static final int SOLO = 0, NOMBRE = 1, AVANCE = 2;
+    static final int SOLO = 0, NOMBRE = 1, AVANCE = 2, NOVEDAD = 3; // NOVEDAD: por que es nuevo
     static final class Tarjeta { LinearLayout raiz; ImageView imagen; TextView nombre, sub, nota; View avance; boolean poster; int modo; }
 
     /** Tarjeta unica de toda la app: cartel 2:3 o canal 16:9, con lo escrito siempre en las mismas lineas. w en dp; 0 = ocupa el ancho de su columna. */
@@ -266,7 +266,7 @@ final class Ui {
         FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(W, W, Gravity.TOP | Gravity.END); np.setMargins(0, dp(c, 6), dp(c, 6), 0); caja.addView(t.nota, np);
         f.addView(caja, new LinearLayout.LayoutParams(M, W));
         if (t.modo == NOMBRE) { t.nombre = linea(texto(c, "", DATO, TEXTO, false)); t.nombre.setPadding(0, dp(c, 8), 0, 0); f.addView(t.nombre, new LinearLayout.LayoutParams(M, W)); }
-        if (t.modo != SOLO) { t.sub = linea(texto(c, "", MINI, SUAVE, false)); t.sub.setPadding(0, dp(c, t.modo == NOMBRE ? 4 : 8), 0, dp(c, 2)); f.addView(t.sub, new LinearLayout.LayoutParams(M, W)); }
+        if (t.modo != SOLO) { t.sub = linea(texto(c, "", MINI, modo == NOVEDAD ? ACENTO : SUAVE, false)); t.sub.setPadding(0, dp(c, t.modo == NOMBRE ? 4 : 8), 0, dp(c, 2)); f.addView(t.sub, new LinearLayout.LayoutParams(M, W)); }
         t.raiz = f; f.setTag(t);
         f.setLayoutParams(new androidx.recyclerview.widget.RecyclerView.LayoutParams(w > 0 ? dp(c, w) : M, W));
         conFoco(f, 1.06f);
@@ -291,9 +291,9 @@ final class Ui {
         if (t.nombre != null) t.nombre.setText(c.nombre());
         if (t.sub != null) {
             Guia.Programa g = vod || pod ? null : Guia.ahora(c);
-            t.sub.setText(rec != null ? mem.falta(rec.cap) : pod ? c.p : t.modo == AVANCE ? falta(c, local) : vod ? (c.estreno() > 0 ? String.valueOf(c.estreno()) : c.serie != null ? "Serie" : "Película") : g != null ? g.titulo : c.p == null ? "" : c.p);
+            t.sub.setText(rec != null ? mem.falta(rec.cap) : pod ? c.p : t.modo == AVANCE ? falta(c, local) : t.modo == NOVEDAD && c.nov != null ? c.nov : vod ? (c.estreno() > 0 ? String.valueOf(c.estreno()) : c.serie != null ? "Serie" : "Película") : g != null ? g.titulo : c.p == null ? "" : c.p);
         }
-        t.raiz.setContentDescription(c.nombre() + (vod && c.nota > 0 ? ", calificación " + c.estrellas().substring(2) : "") + (vod && local.esFavorito(c.i) ? ", en Mi lista" : ""));
+        t.raiz.setContentDescription(c.nombre() + (t.modo == NOVEDAD && c.nov != null ? ", " + c.nov : "") + (vod && c.nota > 0 ? ", calificación " + c.estrellas().substring(2) : "") + (vod && local.esFavorito(c.i) ? ", en Mi lista" : ""));
     }
 
     /** "T1 E4" en series; "Quedan 41 min" en peliculas. */

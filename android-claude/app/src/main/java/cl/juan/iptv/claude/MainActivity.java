@@ -42,7 +42,7 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     static final int INICIO = 0, VIVO = 1, PELIS = 2, SERIES = 3, PODCASTS = 4, FAVS = 5, BUSCAR = 6;
-    static final String MI_LISTA = "Mi lista", CONTINUAR = "Continuar viendo", MEJORES = "Mejor calificadas", ESCUCHAR = "Seguir escuchando";
+    static final String MI_LISTA = "Mi lista", CONTINUAR = "Continuar viendo", MEJORES = "Mejor calificadas", NOVEDADES = "Novedades", ESCUCHAR = "Seguir escuchando";
     static final String[] MENU = {"Inicio", "En vivo", "Películas", "Series", "Podcasts", MI_LISTA, "Buscar"};
     static final int[] ICONOS = {R.drawable.ic_inicio, R.drawable.ic_vivo, R.drawable.ic_pelis, R.drawable.ic_series, R.drawable.ic_podcast, R.drawable.ic_lista, R.drawable.ic_buscar};
     static final String[] ORDEN_FILAS = {"Estrenos", "Chile", "Noticias", "Deportes", "Cine y series", "Infantil", "Música", "Documentales y cultura", "Novelas", "Cocina y estilo", "Religión", "Variedades", "Internacional"};
@@ -344,7 +344,7 @@ public class MainActivity extends Activity {
     private void verTodo(Fila f) {
         if (f == null || f.fuente == null) return;
         vistaTodo = f.titulo;
-        resultados.clear(); resultados.addAll(f.porNota || f.cuadro ? f.fuente : colapsar(f.fuente, 3000));
+        resultados.clear(); resultados.addAll(f.porNota || f.cuadro || f.modo == Ui.NOVEDAD ? f.fuente : colapsar(f.fuente, 3000));
         if (vivoEnLista()) { // primero los que tienen logo y programacion
             catVivo = f.titulo;
             List<Datos.Canal> con = new ArrayList<>(), sin = new ArrayList<>();
@@ -423,6 +423,14 @@ public class MainActivity extends Activity {
         return r;
     }
 
+    /** Primero las que sigues (vistas o en Mi lista) que sumaron capitulos; el resto en el orden del nucleo. */
+    private List<Datos.Canal> novedades() {
+        Set<String> mias = new HashSet<>(); for (int id : local.vistos()) { Datos.Canal c = datos.porId(id); if (c != null && c.serie != null) mias.add(c.serie); }
+        for (Datos.Canal c : miLista(false)) if (c.serie != null) mias.add(c.serie);
+        List<Datos.Canal> a = new ArrayList<>(), b = new ArrayList<>(); for (Datos.Canal c : datos.novedades) (c.sumo && mias.contains(c.serie) ? a : b).add(c);
+        a.addAll(b); return a;
+    }
+
     private List<Datos.Canal> miLista(boolean soloCanales) {
         Set<Integer> fs = local.favoritos(); List<Datos.Canal> l = new ArrayList<>();
         for (Datos.Canal c : datos.canales) if (fs.contains(c.i) && !(soloCanales && c.vod())) l.add(c);
@@ -452,6 +460,7 @@ public class MainActivity extends Activity {
             Fila m = new Fila(); m.titulo = MEJORES; m.porNota = true; m.poster = true; m.fuente = mejores(s);
             m.items = new ArrayList<>(m.fuente.subList(0, Math.min(10, m.fuente.size())));
             if (m.items.size() >= 4) filas.add(!filas.isEmpty() && filas.get(0).titulo.equals("Estrenos") ? 1 : 0, m); // despues de Estrenos
+            if (s == SERIES) { Fila v = new Fila(); v.titulo = NOVEDADES; v.poster = true; v.modo = Ui.NOVEDAD; v.fuente = novedades(); v.items = new ArrayList<>(v.fuente.subList(0, Math.min(20, v.fuente.size()))); if (v.items.size() >= 3) filas.add(0, v); }
         }
         if (vivoEnLista()) { // En vivo en el celular: directo a la lista de canales de una categoria
             destacados.clear();
@@ -641,10 +650,10 @@ public class MainActivity extends Activity {
         private final Fila fila;
         TarjetasAdapter(Fila f) { fila = f; }
         @Override public int getItemCount() { return fila.items.size(); }
-        @Override public int getItemViewType(int pos) { return fila.cuadro ? fila.porNota ? 5 : fila.modo == Ui.AVANCE ? 6 : 4 : fila.porNota ? 3 : !fila.poster ? 0 : fila.modo == Ui.AVANCE ? 2 : 1; }
+        @Override public int getItemViewType(int pos) { return fila.cuadro ? fila.porNota ? 5 : fila.modo == Ui.AVANCE ? 6 : 4 : fila.porNota ? 3 : !fila.poster ? 0 : fila.modo == Ui.NOVEDAD ? 7 : fila.modo == Ui.AVANCE ? 2 : 1; }
         @Override public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup p, int t) {
-            boolean cuadro = t >= 4; int an = cuadro ? Ui.ANCHO_PODCAST : t != 0 ? Ui.ANCHO_CARTEL : Ui.ANCHO_CANAL;
-            Ui.Tarjeta tj = cuadro ? Ui.tarjeta(MainActivity.this, 1f, an, t == 6 ? Ui.AVANCE : t == 5 ? Ui.SOLO : Ui.NOMBRE) : Ui.tarjeta(MainActivity.this, t != 0, an, t == 2 ? Ui.AVANCE : Ui.SOLO);
+            boolean cuadro = t >= 4 && t < 7; int an = cuadro ? Ui.ANCHO_PODCAST : t != 0 ? Ui.ANCHO_CARTEL : Ui.ANCHO_CANAL;
+            Ui.Tarjeta tj = cuadro ? Ui.tarjeta(MainActivity.this, 1f, an, t == 6 ? Ui.AVANCE : t == 5 ? Ui.SOLO : Ui.NOMBRE) : Ui.tarjeta(MainActivity.this, t != 0, an, t == 2 ? Ui.AVANCE : t == 7 ? Ui.NOVEDAD : Ui.SOLO);
             if (t != 3 && t != 5) { ((RecyclerView.LayoutParams) tj.raiz.getLayoutParams()).setMargins(0, 0, dp(8), 0); return new RecyclerView.ViewHolder(tj.raiz) { }; }
             // Ranking: el numero asoma por la izquierda del cartel.
             FrameLayout c = new FrameLayout(MainActivity.this); c.setClipChildren(false); RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(W, W); lp.rightMargin = dp(8); c.setLayoutParams(lp);

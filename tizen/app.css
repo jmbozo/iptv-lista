@@ -47,7 +47,7 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 .nota { position: absolute; right: 12px; top: 12px; padding: 4px 12px; border-radius: 12px; background: rgba(11,18,32,.85); color: #FFC83D; font-size: 24px; font-weight: 700; }
 .av { position: absolute; left: 0; bottom: 0; height: 8px; width: 100%; background: rgba(255,255,255,.25); } .av i { display: block; height: 100%; background: #2DD4BF; }
 .nom, .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nom { padding-top: 14px; font-size: 28px; line-height: 34px; } .sub { padding-top: 6px; font-size: 24px; line-height: 30px; color: #9DACC4; min-height: 36px; }
-.avance .sub { padding-top: 14px; }
+.avance .sub, .novedad .sub { padding-top: 14px; } .novedad .sub { color: #2DD4BF; }
 .todo .cj { color: #9DACC4; font-weight: 700; } .todo .cj span { position: absolute; left: 0; right: 0; top: 50%; margin-top: -18px; text-align: center; font-size: 28px; line-height: 36px; } .todo.foco .cj { color: #F1F5FB; }
 .puesto { position: relative; } .puesto > b { position: absolute; left: 0; bottom: -28px; font-size: 230px; line-height: 230px; font-weight: 800; letter-spacing: -14px; color: #0B1220; -webkit-text-stroke: 4px #7E8FAD; }
 .puesto .poster { margin-right: 0; }

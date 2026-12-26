@@ -72,7 +72,7 @@
     if (!poster) { const g = D.ahora(c); return '<div class="it tj canal"><div class="cj">' + dibujo(n, true) + img(c) + (g ? barra(g.av) : '') + '</div><div class="nom">' + esc(n) + '</div><div class="sub">' + esc(g ? g.t : c.p || '') + '</div></div>' }
     const a = v ? D.avance(c.sn && modo !== 'avance' ? D.sigue(D.episodios(c.sn)) : c) : 0
     return '<div class="it tj poster ' + (modo || '') + '"><div class="cj">' + dibujo(n) + img(c, !v) + (v && c.ca ? '<div class="nota">★ ' + D.nota(c) + '</div>' : '') + (a > 0 && a < 0.95 ? barra(a) : '') + '</div>' +
-      (modo === 'nombre' ? '<div class="nom">' + esc(n) + '</div><div class="sub">' + (D.anio(c) || (v ? (c.sn ? 'Serie' : 'Película') : esc(c.p))) + '</div>' : modo === 'avance' ? '<div class="sub">' + esc(D.falta(c)) + '</div>' : '') + '</div>'
+      (modo === 'nombre' ? '<div class="nom">' + esc(n) + '</div><div class="sub">' + (D.anio(c) || (v ? (c.sn ? 'Serie' : 'Película') : esc(c.p))) + '</div>' : modo === 'avance' ? '<div class="sub">' + esc(D.falta(c)) + '</div>' : modo === 'novedad' ? '<div class="sub">' + esc(c.nov) + '</div>' : '') + '</div>'
   }
   const datos = (c, l) => '<div class="dat">' + (c.ca ? '<em>★ ' + D.nota(c) + '</em>' : '') + esc(l.filter(Boolean).join(', ')) + '</div>'
   const boton = (t, i, pri) => '<div class="it bt' + (pri ? ' pri' : '') + '">' + ico(i) + t + '</div>'
@@ -80,9 +80,9 @@
   const ANCHO_PUESTO = [0, 90, 122, 122, 128, 122, 126, 118, 126, 126, 222]
 
   function filaTitulos(f) {
-    const total = !f.fuente ? 0 : f.puesto ? f.fuente.length : D.colapsar(f.fuente, 3000).length, mas = total > f.items.length, n = f.items.length + (mas ? 1 : 0)
+    const total = !f.fuente ? 0 : f.puesto || f.modo === 'novedad' ? f.fuente.length : D.colapsar(f.fuente, 3000).length, mas = total > f.items.length, n = f.items.length + (mas ? 1 : 0)
     return {
-      alto: f.cuadro ? (f.puesto ? 350 : 420) : f.poster ? (f.modo === 'avance' ? 484 : 440) : 372, n: n, j: 0, margen: 72, t: f.t,
+      alto: f.cuadro ? (f.puesto ? 350 : 420) : f.poster ? (f.modo === 'avance' || f.modo === 'novedad' ? 484 : 440) : 372, n: n, j: 0, margen: 72, t: f.t,
       crear() {
         return html('<div><h2>' + esc(f.t) + '</h2><div class="pista">' + f.items.map((c, k) => f.puesto ? '<div class="puesto" style="display:inline-block;margin-right:20px;padding-left:' + ANCHO_PUESTO[k + 1] + 'px"><b>' + (k + 1) + '</b>' + tarjeta(c, true, f.cuadro ? 'solo' : '') + '</div>' : tarjeta(c, f.poster, f.modo)).join('') +
           (mas ? '<div class="it tj todo ' + (f.cuadro ? 'cuadro' : f.poster ? 'poster' : 'canal') + '"><div class="cj"><span>Ver todo<br>' + total + '</span></div></div>' : '') + '</div></div>')
@@ -152,7 +152,7 @@
     if (!enRiel) pila.enfocar()
   }
   function categoria(f) {
-    lugares[seccion] = lugar(); enCat = f; const l = f.puesto ? f.fuente : D.colapsar(f.fuente, 3000)
+    lugares[seccion] = lugar(); enCat = f; const l = f.puesto || f.modo === 'novedad' ? f.fuente : D.colapsar(f.fuente, 3000)
     $('contenido').innerHTML = ''; pila = Pila($('contenido'), 1080, 176)
     pila.poner([{ alto: 128, n: 0, crear: () => html('<div style="padding-top:56px"><h2>' + esc(f.t) + '</h2></div>') }].concat(filasGrilla(l))); pila.enfocar()
   }

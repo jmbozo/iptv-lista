@@ -33,6 +33,8 @@ final class Datos {
         boolean muyVotada;
         String x, tema; long ultimo; boolean explicito; // solo podcasts (tp = c): de que trata, tema y fecha del ultimo capitulo
         boolean podcast() { return "c".equals(tp); }
+        String nov; // por que esta en Novedades ("Estreno", "3 capítulos nuevos"); null = no esta
+        boolean sumo; // la serie ya estaba y sumo capitulos
         String b; // imagen horizontal sin texto (TMDB), para portadas grandes
         boolean vod() { return serie != null || "p".equals(tp) || "s".equals(tp); }
         String nombre() { return serie != null ? serie : t; }
@@ -64,6 +66,7 @@ final class Datos {
 
     private static final java.util.regex.Pattern SERIE = java.util.regex.Pattern.compile("^(.+?)\\s*[-\u2013]\\s*T(\\d+)\\s*E(\\d+)\\s*$", java.util.regex.Pattern.CASE_INSENSITIVE);
     private java.util.Map<String, List<Canal>> series = new java.util.HashMap<>();
+    volatile List<Canal> novedades = new ArrayList<>();
 
     /** Capitulos de una serie en orden de temporada y episodio. */
     List<Canal> episodios(String serie) {
@@ -153,6 +156,13 @@ final class Datos {
         for (Canal c : lista) if (c.serie != null) { List<Canal> l = ss.get(c.serie); if (l == null) { l = new ArrayList<>(); ss.put(c.serie, l); } l.add(c); }
         for (List<Canal> l : ss.values()) java.util.Collections.sort(l, (a, b) -> a.temp != b.temp ? a.temp - b.temp : a.ep - b.ep);
         series = ss;
+        List<Canal> nv = new ArrayList<>(); JSONArray na = o.optJSONArray("nov"); // novedades de series, ya ordenadas por el nucleo
+        for (int j = 0; na != null && j < na.length(); j++) {
+            JSONObject x = na.optJSONObject(j); List<Canal> l = x == null ? null : ss.get(x.optString("s")); if (l == null) continue;
+            Canal c = l.get(0); String e = x.optString("e"); int k = x.optInt("n", 0); c.sumo = k > 0;
+            c.nov = e.equals("e") ? "Estreno" : e.equals("c") ? k == 1 ? "1 capítulo nuevo" : k > 99 ? "+" + k + " capítulos" : k + " capítulos nuevos" : "Recién agregada"; nv.add(c);
+        }
+        novedades = nv;
         java.util.Map<Integer, Canal> pi = new java.util.HashMap<>();
         // Numero propio de cada titulo, sacado de su enlace: no cambia aunque el catalogo se reordene (favoritos y avance dependen de el).
         for (Canal c : lista) { int k = clave(c.u); while (pi.containsKey(k)) k = k == Integer.MAX_VALUE ? 1 : k + 1; c.i = k; pi.put(k, c); }

@@ -39,10 +39,12 @@ function armar(datos) {
   for (const o of items) if (o.sn) o.sn = Tit.escribir(o.sn)
   return { corto: { v: 1, n: items.length, cats, items, tl: limpios }, respaldos: resp, seriesUnidas: unidas }
 }
-function escribir(datos, dir) {
-  const fs = require('fs'), r = armar(datos)
+/** op.novedades: memoria de novedades; op.desde(url): cuando se vio por primera vez. */
+function escribir(datos, dir, op = {}) {
+  const fs = require('fs'), r = armar(datos); let nov = null
+  if (op.novedades) try { nov = r.corto.nov = require('./novedades.cjs').calcular(op.novedades, r.corto.items, op.ahora || Date.now(), op.desde && (o => op.desde(o.u))) } catch (e) { nov = { error: e.message } }
   fs.writeFileSync(dir + '/catalogo-corto.json', JSON.stringify(r.corto))
   fs.writeFileSync(dir + '/catalogo-respaldos.json', JSON.stringify(r.respaldos))
-  return { items: r.corto.n, conRespaldo: Object.keys(r.respaldos).length, seriesUnidas: r.seriesUnidas }
+  return { items: r.corto.n, conRespaldo: Object.keys(r.respaldos).length, seriesUnidas: r.seriesUnidas, novedades: nov }
 }
 module.exports = { armar, escribir }
