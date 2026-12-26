@@ -15,6 +15,8 @@ La app ya esta hecha y probada en navegador; nunca se ha visto en una TV real. F
 - `curl -s http://IP_TV:8001/api/v2/` devuelve modelo, año (dos primeros digitos de `model`), `developerMode` y `developerIP`.
 - Si no responde como Samsung, parar y decirlo: este paquete solo sirve para Samsung Tizen (2017 en adelante).
 
+Si la TV y el computador tienen IP de redes distintas (por ejemplo 10.x y 192.168.x), no se ven: poner los dos en el mismo wifi antes de seguir.
+
 ## 2. Modo desarrollador (lo hace Juan en la TV)
 Apps > Configuracion > marcar 12345 > Developer mode On > escribir la IP **de la Mac** > apagar y encender la TV manteniendo pulsado el boton de encendido.
 Comprobar: `developerMode` en "1", `developerIP` igual a la IP de la Mac y puerto 26101 abierto (`nc -z -w 3 IP_TV 26101`).
@@ -33,7 +35,7 @@ Comprobar: `developerMode` en "1", `developerIP` igual a la IP de la Mac y puert
 - Guia oficial: https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html
 
 ## 5. Firmar e instalar
-Copiar a una carpeta vacia `iptv-tizen/` estos archivos de `https://raw.githubusercontent.com/jmbozo/iptv-lista/main/tizen/`: `config.xml index.html app.css datos.js reproductor.js app.js icono.png`.
+Copiar a una carpeta vacia `iptv-tizen/` estos archivos de `https://raw.githubusercontent.com/jmbozo/iptv-lista/main/tizen/`: `config.xml index.html app.css datos.js reproductor.js app.js icono.png fondo.webp cartel0.webp cartel1.webp cartel2.webp cartel3.webp`.
 
 ```
 T=~/tizen-studio/tools/ide/bin/tizen
