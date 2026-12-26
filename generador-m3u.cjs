@@ -12,6 +12,7 @@ let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Memoria = require('./memoria.cjs') // guarda la memoria del motor ocupando menos
+const Reparto = require('./reparto.cjs') // cuanto prueba cada tipo
 const Series = require('./series.cjs') // buscador de series
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
 let SALUD = {} // salud de cada servidor, recalculada en cada ronda
@@ -1943,7 +1944,7 @@ async function run() {
   fase('fuentes')
 
   let due = []
-  let estabilizador = {}
+  let estabilizador = {}, repartoInfo = null
   let sostenidos = new Set() // enlaces que ademas de validarse deben demostrar que la transmision se sostiene
   {
     const plan = planEstabilizacion(items, state.pin, now, baseTitulo, { anioFn: x => (tipoCandidato(x) === 'peliculas' ? anioDe(x) : 0), rescate: Math.round(MAX_VALIDAR * 0.2), vigilancia: Math.round(MAX_VALIDAR * 0.15), confirmar: Math.round(MAX_VALIDAR * 0.25) })
@@ -1951,6 +1952,10 @@ async function run() {
     sostenidos = new Set([...plan.confirmar, ...plan.vigilancia])
     const prio = new Set(plan.lista)
     due.push(...plan.lista)
+    // Cuidado extra: lo que funciona y lleva demasiado sin revisarse entra antes que lo nuevo.
+    const plazo = x => (DE_ARCHIVE(x) ? 72 : tipoCandidato(x) === 'peliculas' || x.cors === false ? 3 : 6) * HOUR
+    const tarde = Reparto.atrasados(Object.values(items).filter(x => !prio.has(x)), now, plazo, Math.max(0, Math.min(Math.round(MAX_VALIDAR * 0.15), MAX_VALIDAR - due.length)))
+    for (const x of tarde.lista) { prio.add(x); due.push(x) }
     const candidatosDue = Object.values(items)
       .filter(x => !prio.has(x))
       .filter(x => cuarentena.permite(x)) // servidores muertos: solo un sondeo, el cupo va a los que si responden
@@ -1974,7 +1979,13 @@ async function run() {
     for (const x of candidatosDue) cubos[tipoCandidato(x)].push(x)
     for (const k of Object.keys(cubos)) cubos[k].sort((a, b) => (a.checked || 0) - (b.checked || 0))
     const cupo = Math.max(0, MAX_VALIDAR - due.length)
-    const quotas = { tv: Math.round(cupo * PRIORIDADES.cuotas.tv), peliculas: Math.round(cupo * PRIORIDADES.cuotas.peliculas), series: Math.round(cupo * PRIORIDADES.cuotas.series) }
+    // Reparto automatico: segun pendientes y aciertos. Si el catalogo de la app ya pesa mucho, las series van mas lento.
+    let mbApp = 0; try { mbApp = fs.statSync(path.join(__dirname, 'catalogo-corto.json')).size / 1e6 } catch {}
+    const freno = mbApp > 7 ? { series: 0.1 } : null, pend = {}
+    for (const k of Object.keys(cubos)) pend[k] = cubos[k].filter(x => !x.checked).length
+    const partes = Reparto.partes(state.reparto, pend, cupo, freno), quotas = {}
+    for (const k of Object.keys(cubos)) quotas[k] = Math.round(cupo * partes[k])
+    repartoInfo = { cuidado: due.length, atrasados: tarde.total, atrasadosProbados: tarde.lista.length, sumar: cupo, pendientes: pend, cupos: { ...quotas }, aciertoPct: Object.fromEntries(Reparto.TIPOS.map(k => [k, Math.round(100 * Reparto.acierto(state.reparto, k))])), mbApp: Math.round(mbApp * 10) / 10, freno: !!freno }
     for (const k of ['tv', 'peliculas', 'series']) {
       if (k === 'tv') {
         // Busqueda activa: entre igual prioridad, primero los canales que aun no tienen servidor fijado.
@@ -2003,10 +2014,10 @@ async function run() {
       due.push(...cubos[k].slice(0, quotas[k]))
     }
     let i = 0
-    const orden = ['series', 'peliculas', 'tv']
+    const orden = Reparto.orden(state.reparto, freno), yaDue = new Set(due)
     while (due.length < MAX_VALIDAR && i < orden.length) {
       const k = orden[i]
-      due.push(...cubos[k].slice(quotas[k], quotas[k] + (MAX_VALIDAR - due.length)))
+      due.push(...cubos[k].filter(x => !yaDue.has(x)).slice(0, MAX_VALIDAR - due.length))
       i++
     }
   }
@@ -2045,6 +2056,7 @@ async function run() {
 
   // Si se cayo internet o un servidor completo, esos fallos no se cuentan: los enlaces se vuelven a probar en la proxima ronda.
   let cortes = null; try { cortes = Supervisor.cortes(state, pruebas, now) } catch (e) { errors.push('Cortes: ' + (e && e.message || 'error')) }
+  try { Reparto.aprender(state, pruebas.map(p => ({ tipo: tipoCandidato(p.it), estreno: !p.antes.checked, bien: !p.motivo, perdonada: !!p.motivo && (p.it.fails || 0) === (p.antes.fails || 0) }))) } catch (e) { errors.push('Reparto: ' + (e && e.message || 'error')) }
   fase('validar')
   const reparacion = await motor('Reparador', 90, null, () => repararEnlaces(items, state))
   fase('reparar')
@@ -2197,6 +2209,7 @@ async function run() {
   if (RESPALDOS_INFO) report.buscaRespaldos = RESPALDOS_INFO
   report.series = series
   report.cine = cine
+  report.reparto = repartoInfo
   report.supervisor = Object.assign(Supervisor.resumen(state, now), { cortes })
   report.limites = { necesidad: NEC, cobertura: Math.round(COBERTURA_RESP * 100), fuentes: Limites.resumen(LIM, now) } // limites y ritmo de cada fuente
   report.apps = RETRO_INFO || { eventos: 0, enlaces: 0, conocidos: 0, fallando: 0 }

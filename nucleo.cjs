@@ -25,7 +25,7 @@ function portadasEstado(p) { return !p || !p.peliculas ? 'aviso' : (p.sinPortada
 const FAMILIAS = [
   { id: 'catalogo', nombre: 'Catálogo', motores: ['catalogo', 'identidad', 'titulos', 'podcasts'] },
   { id: 'enriquecimiento', nombre: 'Enriquecimiento', motores: ['portadas', 'anios'] },
-  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos'] },
+  { id: 'fuentes', nombre: 'Fuentes', motores: ['buscador', 'series', 'cine', 'respaldos', 'reparto'] },
   { id: 'reproduccion', nombre: 'Reproducción', motores: ['reproduccion'] },
   { id: 'aprendizaje', nombre: 'Aprendizaje', motores: ['retroalimentacion', 'personalizacion'] },
   { id: 'operacion', nombre: 'Operación', motores: ['guardian', 'supervisor', 'diagnostico', 'sincronizacion'] }
@@ -118,6 +118,8 @@ function escribir(informe, datos, dir) {
   try {
     const c = informe && informe.cine
     if (c) n.motores.push({ id: 'cine', nombre: 'Buscador de películas', estado: c.error || c.sinClave ? 'aviso' : c.espera ? 'espera' : 'ok', dato: c.error ? 'sin datos: ' + c.error : c.sinClave ? 'falta la clave de TMDB' : c.espera ? 'en pausa por limite de la fuente' : '+' + (c.peliculas || 0) + ' en la ultima ronda · ' + (c.total || 0) + ' halladas · ' + (c.enCola || 0) + ' en cola' })
+    const p = informe && informe.reparto
+    if (p) n.motores.push({ id: 'reparto', nombre: 'Reparto del esfuerzo', estado: 'ok', dato: p.cuidado + ' enlaces para cuidar y ' + p.sumar + ' para sumar (canales ' + p.cupos.tv + ', películas ' + p.cupos.peliculas + ', series ' + p.cupos.series + '); ' + p.atrasados + ' atrasados' })
     const s = informe && informe.series
     if (s) n.motores.push({ id: 'series', nombre: 'Buscador de series', estado: s.error ? 'aviso' : s.espera ? 'espera' : 'ok', dato: s.error ? 'sin datos: ' + s.error : s.espera ? 'en pausa por limite de la fuente' : s.series + ' series y ' + s.capitulos + ' capítulos nuevos en la ronda, ' + s.total + ' capítulos encontrados, ' + s.enCola + ' fichas en cola' + (s.temporadas ? '; ' + s.conRepuesto + ' de ' + s.temporadas + ' temporadas con repuesto, ' + s.riesgo + ' en recuperación, ' + s.aprendidas + ' búsquedas aprendidas' : '') })
   } catch {}

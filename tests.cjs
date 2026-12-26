@@ -664,4 +664,13 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   ok(!b('Películas', 'Heretic (2024)', 'http://a/x.mp4') && !b('TV', 'Milenio Television', 'http://a/x.m3u8') && !b('Classic TV', 'Televisión Nacional (1980)', 'http://a/x.mp4') && !b('Películas', 'Heretic (2024) sub español', 'http://a/x.mp4'), 'idioma: conserva lo que si es')
   const r = g.rendimientoFuentes({ a: { fuente: 'f', checked: 1, ok: 1 }, b: { fuente: 'f', checked: 1, ok: 0 }, c: { fuente: 'f', checked: 0, ok: 0 } }).get('f'); ok(r[0] === 2 && r[1] === 1, 'fuentes: rendimiento en una sola pasada')
 }
+{ // reparto del esfuerzo entre tipos
+  const R = require('./reparto.cjs'), H = 3600000, mem = { tv: { probados: 3000, buenos: 30 }, peliculas: { probados: 300, buenos: 25 }, series: { probados: 7000, buenos: 6700 } }, suma = p => p.tv + p.peliculas + p.series
+  const a = R.partes(mem, { tv: 8000, peliculas: 65, series: 11000 }, 700), b = R.partes(mem, { tv: 8000, peliculas: 65, series: 0 }, 700), c = R.partes(null, { tv: 0, peliculas: 0, series: 0 }, 700), d = R.partes(mem, { tv: 8000, peliculas: 65, series: 11000 }, 700, { series: 0 })
+  ok(a.series > 0.55 && a.tv >= 0.2 && a.peliculas >= 0.2 && b.series === 0.15 && d.series === 0.15 && [a, b, c, d].every(p => Math.abs(suma(p) - 1) < 1e-9), 'reparto: mas a donde hay mas por ganar, con minimo para todos')
+  ok(R.orden(mem)[0] === 'series' && R.orden(mem, { series: 0.01 })[0] === 'peliculas', 'reparto: lo que sobra va primero a donde mas se acierta')
+  const st = {}; R.aprender(st, [{ tipo: 'tv', estreno: true, bien: true }, { tipo: 'tv', estreno: true, bien: false }, { tipo: 'tv', estreno: true, perdonada: true }, { tipo: 'tv', estreno: false, bien: true }]); ok(st.reparto.tv.probados === 2 && st.reparto.tv.buenos === 1, 'reparto: solo aprende de estrenos y no de cortes')
+  const t0 = 1e12, x = (h, o) => Object.assign({ ok: t0 - h * H, checked: t0 - h * H, fails: 0 }, o), l = [x(1), x(10), x(30), x(200), x(30, { fails: 1 }), x(30, { ok: 0 })], r = R.atrasados(l, t0, () => 6 * H, 1)
+  ok(r.total === 2 && r.lista.length === 1 && r.lista[0] === l[2], 'reparto: primero lo que funciona y lleva mas atraso')
+}
 process.on('exit', c => { if (!c) console.log('Pruebas OK:', n) }) // al salir, para contar tambien las asincronas
