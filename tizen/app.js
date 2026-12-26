@@ -318,7 +318,7 @@
       tCorre = setInterval(() => { if (Math.abs(Motor.real() - base) < 300 || Motor.pausado()) return; clearInterval(tCorre); arranco(u) }, 400)
     }
     function arranco(u) {
-      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p' + (Motor.alto() || !Motor.web ? '' : ' ' + Motor.ficha())) }, 30000); setTimeout(pistasEs, 1500)
+      corre = true; gira(false); tapar(false); yaCarga(); const ms = Date.now() - t0; tOk = setTimeout(() => { vueltas = 0; D.reportar(u, 'ok', ms, c, vivo() ? '' : (segundo(u) ? 'web ' : 'avplay ') + Motor.alto() + 'p' + (!Motor.web || Motor.alto() && !Motor.web() ? '' : ' ' + Motor.ficha())) }, segundo(u) ? 10000 : 30000); setTimeout(pistasEs, 1500)
       if (Motor.web && !vivo() && !audio()) setTimeout(() => { if (!corre || fuentes[fi] !== u || Motor.web()) return; const al = Motor.alto(); if (al) D.daAlto(true); else if (otro[u] === undefined && !Motor.pausado() && (Motor.sinVideo() || D.daAlto())) noSeVe() }, 5000) // se oye y no se ve (sin video o 0 lineas en una TV que si las dice): cambia sola
       if (luego) { const p = luego; luego = 0; if (p < Motor.dur() - 30000) Motor.ir(p) }
       if (visible) pintar()
@@ -343,7 +343,7 @@
     /** Que reproductor usa cada copia: 1 = el segundo (<video>). Lo marca el nucleo (dr) o quien mira, si no ve la imagen. */
     const segundo = u => Motor.web && !vivo() && !audio() && (otro[u] === undefined ? D.sinImagen(u) || !!c.dr && u === c.u : otro[u])
     /** Suena pero no se ve: la misma copia con el otro reproductor, desde donde iba. La TV lo recuerda. */
-    function noSeVe() { const u = fuentes[fi], p = luego || Motor.pos(), w = !segundo(u); D.reportar(u, 'estanca', Date.now() - t0, c, 'sin imagen ' + (w ? 'avplay' : 'web')); otro[u] = w; D.sinImagen(u, w); guardar(); clearTimeout(tReint); cargarFuente(p); decir('Cambio de reproductor…', 4000) }
+    function noSeVe() { const u = fuentes[fi], p = luego || Motor.pos(), w = !segundo(u); D.reportar(u, 'estanca', Date.now() - t0, c, 'sin imagen ' + (w ? 'avplay' : 'web')); otro[u] = w; dicho = {}; D.sinImagen(u, w); guardar(); clearTimeout(tReint); cargarFuente(p); decir('Cambio de reproductor…', 4000) }
     function cargarFuente(pos, directo) {
       // directo: si se quedo en negro al partir por la mitad, el segundo intento parte del principio y salta cuando ya hay imagen.
       luego = directo && pos > 10000 ? pos : 0; corre = false; clearInterval(tCorre); agotado = false; lleva = 0; tapar(true); avisarLento(); empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]

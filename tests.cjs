@@ -697,6 +697,21 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
     let m = null; try { m = new Function('window', 'document', 'localStorage', fz.readFileSync('./tizen/reproductor.js', 'utf8') + '; return Motor')(win, { getElementById: falso }, { getItem: () => '14', setItem() {}, removeItem() {} }) } catch (e) { console.log(e.message) }
     ok(m && m.nativo === true && v.join() === '14', 'tizen: el reproductor arranca en una TV real y repone el volumen') }
   // Actualizacion sola: lo publicado coincide con el codigo y la huella que calcula la TV es la misma que la de Node.
+  { // tizen: el MP4 se vuelve a envolver sin las cajas que dejan la TV en negro
+    const En = new Function('window', require('fs').readFileSync('./tizen/reproductor.js', 'utf8').split('// Motor de video con una sola cara')[0] + '; return Envase')({})
+    const n = x => { const b = Buffer.alloc(4); b.writeInt32BE(x); return b }, cj = (id, ...l) => { const c = Buffer.concat(l.map(x => typeof x === 'number' ? n(x) : Buffer.from(x))); return Buffer.concat([n(c.length + 8), Buffer.from(id), c]) }, z = k => Buffer.alloc(k)
+    const avcC = cj('avcC', [1, 0x64, 0, 0x1f, 255, 225, 0, 0]), esds = cj('esds', 0, [3, 19, 0, 1, 0, 4, 15, 64, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 2, 0x11, 0x90])
+    const pista = (id, tipo, lang, esc, media, stsd, tam, sitio, dur, extra) => cj('trak', cj('tkhd', [0, 0, 0, 3], 0, 0, id, z(64)), cj('edts', cj('elst', 0, 1, 1000, media, 65536)), cj('mdia', cj('mdhd', 0, 0, 0, esc, 0, lang, [0, 0]), cj('hdlr', 0, 0, tipo, z(13)), cj('minf', cj('stbl', cj('stsd', 0, 1, stsd), cj('stts', 0, 1, tam.length, dur), cj('stsc', 0, 1, 1, 1, 1), cj('stsz', 0, 0, tam.length, ...tam), cj('stco', 0, tam.length, ...sitio), ...extra))))
+    const vid = c => pista(1, 'vide', [0x55, 0xc4], 24000, 1001, cj(c, z(78), avcC), [10, 20, 30, 40], [100, 115, 140, 175], 24000, [cj('stss', 0, 2, 1, 3), cj('ctts', 0, 1, 4, 1001)])
+    const son = pista(2, 'soun', [0x4e, 0x61], 48000, 0, cj('mp4a', z(28), esds), [5, 5, 5, 5], [110, 135, 170, 215], 48000, [])
+    const mv = c => new Uint8Array(cj('moov', cj('mvhd', 0, 0, 0, 1000, 4000, z(80)), vid(c), son, cj('pssh', z(40)))), m = En.leer(mv('avc1'), () => true)
+    ok(m && m.v.mime === 'video/mp4; codecs="avc1.64001f"' && m.a.mime === 'audio/mp4; codecs="mp4a.40.2"' && m.v.n === 4 && m.v.sitio[3] === 175 && m.v.corre === 0 && m.a.corre === 2002, 'envase: lee pistas, codec, posiciones y desfase de imagen y sonido')
+    ok(En.clave(m.v, 1.5) === 0 && En.clave(m.v, 3.5) === 2 && En.clave(m.v, 99) === 2, 'envase: para saltar parte de un cuadro completo')
+    const ini = Buffer.from(En.inicio(m, m.v)), tr = Buffer.from(En.trozo(m.v, 2, 4, 1, (p, k) => new Uint8Array(k).fill(p & 255)))
+    ok(ini.includes('mvex') && ini.includes('avcC') && !ini.includes('pssh') && ini.readUInt32BE(0) + ini.readUInt32BE(ini.readUInt32BE(0)) === ini.length, 'envase: cabecera nueva sin restos de proteccion')
+    const q = tr.readUInt32BE(0); ok(tr.readUInt32BE(q) === 78 && tr[q + 8] === 140 && tr[q + 38] === 175 && tr.readUInt32BE(tr.indexOf('trun') + 12) === q + 8 && tr.readUInt32BE(tr.indexOf('tfdt') + 12) === 48000, 'envase: pedazo con sus cuadros y su tiempo')
+    ok(En.leer(mv('encv'), () => true) === null, 'envase: un video cifrado de verdad se rechaza')
+  }
   { const P = require('./tizen/publicar.cjs').armar(), av = JSON.parse(fz.readFileSync('./app-version.json', 'utf8')).samsung, doc = { write() {}, addEventListener() {}, documentElement: { classList: { contains: () => false } } }
     const A = new Function('window', 'document', 'localStorage', 'setTimeout', fz.readFileSync('./tizen/arranque.js', 'utf8') + '; return Arranque')({ addEventListener() {} }, doc, { getItem: () => null, setItem() {}, removeItem() {} }, () => 0)
     ok(A.firmaDe(P.p) === P.sha256 && A.version === P.p.nombre, 'tizen: la huella y la version de la actualizacion coinciden')

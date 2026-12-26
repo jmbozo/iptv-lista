@@ -188,8 +188,8 @@ var D = (function () {
   // ---- reportes al nucleo: solo enlace, evento, hora y mecanismo. Solo aciertos: una falla de AVPlay no debe bajar un canal que en Android si abre. El navegador de pruebas no manda nada ----
   let cola = leer('cola', []), enviando = false
   function reportar(u, e, ms, c, d) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok' && e !== 'abre' && e !== 'estanca') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay', a: 'samsung', v: (window.Arranque || {}).version }; if (ms > 0) o.ms = Math.round(ms); if (d) o.d = d; cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
-  /** Copias que en esta TV se oyen pero no se ven con el reproductor principal. Con v, lo anota. */
-  function sinImagen(u, v) { const l = leer('sinimg', []); if (v === undefined) return l.indexOf(u) >= 0; poner('sinimg', (v ? [u] : []).concat(l.filter(q => q !== u)).slice(0, 100)) }
+  /** Copias que en esta TV se oyen pero no se ven con el reproductor principal: vale para todo ese servidor. Con v, lo anota. */
+  function sinImagen(u, v) { const l = leer('sinimg', []); const s = q => q.split('/')[2]; if (v === undefined) return l.some(q => s(q) === s(u)); poner('sinimg', (v ? [u] : []).concat(l.filter(q => q !== u && (v || s(q) !== s(u)))).slice(0, 100)) }
   /** Si esta TV sabe decir las lineas de imagen: entonces 0 lineas es que no se ve. */
   function daAlto(si) { if (si) { if (!leer('daAlto', 0)) poner('daAlto', 1); return true } return !!leer('daAlto', 0) }
   /** Al volver a la app se busca version nueva si ya paso media hora (el arranque por si solo espera 6). */
