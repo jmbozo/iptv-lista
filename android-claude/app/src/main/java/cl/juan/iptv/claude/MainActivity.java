@@ -434,7 +434,7 @@ public class MainActivity extends Activity {
 
     private List<Datos.Canal> miLista(boolean soloCanales) {
         Set<Integer> fs = local.favoritos(); List<Datos.Canal> l = new ArrayList<>();
-        for (Datos.Canal c : datos.canales) if (fs.contains(c.i) && !(soloCanales && c.vod())) l.add(c);
+        for (Datos.Canal c : datos.todos) if (fs.contains(c.i) && !(soloCanales && c.vod())) l.add(c);
         return l;
     }
 

@@ -31,6 +31,8 @@ final class Datos {
         int temp, ep, y;
         int nota; // calificacion de TMDB en decimas (78 = 7,8); 0 = sin nota
         boolean muyVotada;
+        boolean subtitulada; // no tiene audio en español
+        boolean copia;       // otra copia de una pelicula que ya tiene tarjeta
         String x, tema; long ultimo; boolean explicito; // solo podcasts (tp = c): de que trata, tema y fecha del ultimo capitulo
         String z = ""; // para dormir: s = sonido que se repite sin fin, m = musica suave, h = podcast de historias o meditacion
         boolean podcast() { return "c".equals(tp); }
@@ -77,7 +79,8 @@ final class Datos {
         return l == null ? new ArrayList<Canal>() : l;
     }
 
-    List<Canal> canales = new ArrayList<>();
+    List<Canal> canales = new ArrayList<>(); // lo que se lista
+    List<Canal> todos = new ArrayList<>();   // con las otras copias de cada pelicula: para lo que ya se veia o estaba en Mi lista
     List<String> cats = new ArrayList<>();
     JSONObject nucleo;
     String rev = "";
@@ -150,7 +153,7 @@ final class Datos {
             c.l = x.optString("l", null); c.f = x.optString("f", null); c.p = x.optString("p", null);
             c.y = x.optInt("y", 0); c.sy = x.optInt("sy", 0); c.nota = x.optInt("ca", 0); c.muyVotada = x.optInt("cq", 0) == 1; c.b = x.optString("b", null);
             c.mp = x.optString("mp", null); c.sinIdr = x.optInt("d", 0) == 1;
-            c.tp = x.optString("tp", null);
+            c.tp = x.optString("tp", null); c.subtitulada = x.optInt("su", 0) == 1; c.copia = x.optInt("du", 0) == 1;
             String sn = x.optString("sn", "");
             if (sn.length() > 0) { c.serie = sn; c.temp = x.optInt("st", 1); c.ep = x.optInt("se", 0); }
             if (c.t.length() > 0 && c.u.length() > 0) lista.add(c);
@@ -170,7 +173,8 @@ final class Datos {
         // Numero propio de cada titulo, sacado de su enlace: no cambia aunque el catalogo se reordene (favoritos y avance dependen de el).
         for (Canal c : lista) { int k = clave(c.u); while (pi.containsKey(k)) k = k == Integer.MAX_VALUE ? 1 : k + 1; c.i = k; pi.put(k, c); }
         porIdMapa = pi;
-        cats = cs; canales = lista;
+        List<Canal> vis = new ArrayList<>(lista.size()); for (Canal c : lista) if (!c.copia) vis.add(c);
+        cats = cs; todos = lista; canales = vis;
         rev = nucleo != null ? nucleo.optJSONObject("catalogo") != null ? nucleo.getJSONObject("catalogo").optString("rev", "") : "" : "";
     }
 

@@ -129,6 +129,7 @@ final class Ui {
     static CharSequence datos(Datos.Canal c, String... partes) {
         StringBuilder s = new StringBuilder();
         for (String p : partes) if (p != null && !p.isEmpty()) s.append(s.length() > 0 ? ", " : "").append(p);
+        if (c.subtitulada) s.append(s.length() > 0 ? ", " : "").append("subtitulada");
         if (c.nota <= 0) return s;
         String e = c.estrellas(); android.text.SpannableString r = new android.text.SpannableString(e + (s.length() > 0 ? "   " + s : ""));
         r.setSpan(new android.text.style.ForegroundColorSpan(DORADO), 0, e.length(), 0); r.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), 0, e.length(), 0);

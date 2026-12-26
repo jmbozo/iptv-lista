@@ -74,7 +74,7 @@
     return '<div class="it tj poster ' + (modo || '') + '"><div class="cj">' + dibujo(n) + img(c, !v) + (v && c.ca ? '<div class="nota">★ ' + D.nota(c) + '</div>' : '') + (a > 0 && a < 0.95 ? barra(a) : '') + '</div>' +
       (modo === 'nombre' ? '<div class="nom">' + esc(n) + '</div><div class="sub">' + (D.anio(c) || (v ? (c.sn ? 'Serie' : 'Película') : esc(c.p))) + '</div>' : modo === 'avance' ? '<div class="sub">' + esc(D.falta(c)) + '</div>' : modo === 'novedad' ? '<div class="sub">' + esc(c.nov) + '</div>' : '') + '</div>'
   }
-  const datos = (c, l) => '<div class="dat">' + (c.ca ? '<em>★ ' + D.nota(c) + '</em>' : '') + esc(l.filter(Boolean).join(', ')) + '</div>'
+  const datos = (c, l) => '<div class="dat">' + (c.ca ? '<em>★ ' + D.nota(c) + '</em>' : '') + esc(l.concat(c.su ? 'subtitulada' : '').filter(Boolean).join(', ')) + '</div>'
   /** Solo el principal (o lo que sin texto no se entiende) lleva su nombre a la vista; el resto es un icono y muestra su nombre debajo al enfocarlo. */
   const boton = (t, i, pri, con) => '<div class="it bt' + (pri ? ' pri' : con ? '' : ' solo') + '">' + ico(i, pri || con ? 34 : 38) + (pri || con ? t : '<span>' + t + '</span>') + '</div>'
   const portada = c => { const f = D.fondo(c), l = D.conImg(c.l) ? c.l : ''; return (f ? '' : '<div class="port propio"></div>') + '<div class="port' + (f ? '' : ' cartel') + '" style="background-image:url(\'' + esc((f || l).replace(/'/g, '%27')) + '\')"></div>' }

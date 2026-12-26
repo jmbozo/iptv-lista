@@ -12,6 +12,7 @@ let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Memoria = require('./memoria.cjs') // guarda la memoria del motor ocupando menos
+const Medidor = require('./medidor.cjs') // idioma real, peso y velocidad de las peliculas
 const Reparto = require('./reparto.cjs') // cuanto prueba cada tipo
 const Series = require('./series.cjs') // buscador de series
 const Intel = require('./inteligencia.cjs') // salud por servidor, cuarentena, vecindario y autocorreccion
@@ -675,6 +676,18 @@ async function getBytes(url, range, timeout = 14000, max = 512, conOrigen = fals
   const ct = (r.headers.get('content-type') || '').toLowerCase()
   const body = await readLimited(r, max)
   return { status: r.status, body, ct, cors: corsPermite(r.headers.get('access-control-allow-origin')) }
+}
+
+/** Trozo de un archivo para el medidor: { b, total, ms } (ms desde el primer dato). En las pruebas de velocidad, lo que alcance a llegar sirve. */
+async function rangoMedidor(url, desde, bytes, ms) {
+  const c = new AbortController(), reloj = setTimeout(() => c.abort(), ms), partes = []; let n = 0, t0 = 0, total = 0
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)', range: 'bytes=' + desde + '-' + (desde + bytes - 1) }, signal: c.signal })
+    if (r.status !== 206) throw new Error('HTTP ' + r.status + ' sin rango')
+    total = +((r.headers.get('content-range') || '').split('/')[1]) || 0
+    for await (const d of r.body) { if (!t0) t0 = Date.now(); partes.push(Buffer.from(d)); n += d.length; if (n >= bytes) break }
+  } catch (e) { if (!n || bytes < 1e6) throw e } finally { clearTimeout(reloj); c.abort() }
+  return { b: Buffer.concat(partes), total, ms: t0 ? Date.now() - t0 : 0 }
 }
 
 function isHtml(body, ct) {
@@ -2086,6 +2099,7 @@ async function run() {
     return (isHttps(u) ? 2 : 0) + (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u) ? 0 : 1) +
       (it && it.ok ? 1 : 0) + (it && it.cors === false ? -1 : 0) - ((it && it.fails) || 0) * 0.5 -
       (it && it.appFalla ? 30 : 0) - // las apps reportaron fallos reales
+      (it && it.med ? Medidor.ajuste(it) : 0) - // entre copias de la misma pelicula: doblada y liviana primero
       (it && it.sinIdr ? 50 : 0) // sin cuadros IDR: el navegador no lo decodifica; va despues de cualquier copia que si
   }
   const live = []
@@ -2096,7 +2110,7 @@ async function run() {
     .filter(x => x.ok && (x.fails || 0) < 5 && now - x.ok <= (DE_ARCHIVE(x) ? 240 : 120) * HOUR)
     // Un enlace sano siempre va antes que uno con fallos: si aparece una copia estable, pasa a ser la principal.
     .sort((a, b) => {
-      const pt = x => calidad(x.url) + (state.pin[baseTitulo(x.title)] === x.url ? 100 : 0) - ((x.fails || 0) > 0 ? 1000 : 0)
+      const pt = x => calidad(x.url) + (state.pin[baseTitulo(x.title)] === x.url && !(x.med && Medidor.ajuste(x) > 5) ? 100 : 0) - ((x.fails || 0) > 0 ? 1000 : 0)
       return pt(b) - pt(a)
     })
   for (const x of candidatos) {
@@ -2225,6 +2239,12 @@ async function run() {
   const catalog = buildCatalog(ordenarLive(live), report, now)
   save('catalogo.html', catalog.html)
   // Podcasts: corre a la vez que las portadas y los años, para no alargar la ronda.
+  // Medidor de peliculas: a la par de los podcasts, cuando ya termino la validacion (asi la prueba de velocidad no compite por la conexion).
+  const medidor = motor('Medidor', 75, null, () => {
+    const pub = live.filter(x => tipoCandidato(x) === 'peliculas'), l = new Map()
+    for (const x of pub) for (const c of [x].concat(porBase.get(claveRespaldo(x)) || [])) if (!l.has(c.url)) l.set(c.url, { it: c, clave: Medidor.clave({ t: c.title, y: anioDe(c) }), y: anioDe(c) })
+    return Medidor.ronda([...l.values()], { ahora: now, max: LIMITES.medidorPorRonda || 40, ms: 45000, hilos: 4, rango: rangoMedidor })
+  })
   const podcasts = Promise.resolve().then(() => require('./podcasts.cjs').ronda(__dirname, { ms: 45000, max: 60, hilos: 5 })).catch(e => ({ error: e && e.message || 'error' }))
   // Años: busca el de las peliculas que no lo traen (antes de categorizar, porque las categorias por año lo usan).
   try {
@@ -2266,6 +2286,12 @@ async function run() {
     const sirve = x => { const it = items[x.u]; return !!it && (it.fails || 0) < 8 && !it.appFalla && !(it.motivo === 'no_encontrado' && it.fails >= 3) && !bloqueado(it.group, it.title, it.fuente, it.pais, it.url, it.region) }
     report.supervisor.escudo = Supervisor.escudo(state, catalog.datos, previos, x => CatE.tipo(x, gsE), sirve, now)
   } catch (e) { errors.push('Escudo: ' + (e && e.message || 'error')) }
+  // Una tarjeta por pelicula: la copia doblada y liviana al frente, las demas como otras fuentes; marca las que solo estan subtituladas.
+  report.medidor = await medidor
+  try {
+    const CatM = require('./categorias.cjs'), gsM = CatM.gruposSerie(catalog.datos), juntas = Medidor.juntar(catalog.datos, u => items[u], x => CatM.tipo(x, gsM) === 'pelicula')
+    report.medidor = Object.assign(report.medidor || { medidas: 0, falla: true }, { juntas, soloSub: catalog.datos.filter(x => x.su && !x.du).length })
+  } catch (e) { errors.push('Medidor: ' + (e && e.message || 'error')) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try {
     const nv = require('./corto.cjs').escribir(catalog.datos, __dirname, { novedades: state.novedades || (state.novedades = {}), ahora: now, desde: u => items[u] && items[u].first }).novedades, cu = e => nv.filter(x => x.e === e).length
@@ -2320,18 +2346,22 @@ function titulosObjetivo(items, pin, now, baseFn, tipoFn, buscados, max) {
     const tuvoOk = arr.some(x => x.ok && now - x.ok <= 7 * 24 * HOUR)
     if (!tuvoOk) continue
     const riesgo = vivos.length === 0
-    if (!riesgo && (vivos.length >= 2 || (pin && pin[k]))) continue
+    // Solo la hay subtitulada: se le busca una copia doblada aunque el enlace este sano, una vez por semana.
+    const sub = !riesgo && tipoFn(vivos[0]) === 'peliculas' && vivos.every(Medidor.soloSub)
+    if (sub && buscados && now - (buscados[k] || 0) < 7 * 24 * HOUR) continue
+    if (!riesgo && !sub && (vivos.length >= 2 || (pin && pin[k]))) continue
     const ref = vivos[0] || arr.slice().sort((a, b) => (b.ok || 0) - (a.ok || 0))[0]
     const titulo = String(ref.title || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
     if (titulo.length < 4 || titulo.length > 60) continue
     // Capitulos sueltos no se buscan uno a uno; los archivos se buscan sin extension.
     if (/\b(cap[ií]tulo|episodio|cap\.?|temporada)\s*\d+|\bs\d{1,2}\s*e\d{1,3}\b|\b\d{1,2}x\d{1,2}\b/i.test(titulo)) continue
-    const tituloLimpio = titulo.replace(/\.(mp4|mkv|avi|webm|m3u8?)$/i, '').trim()
+    const sinExt = titulo.replace(/\.(mp4|mkv|avi|webm|m3u8?)$/i, '').trim()
+    const tituloLimpio = sub ? sinExt.replace(/\b(?:19|20)\d\d\b/g, ' ').replace(/\s*\b(?:\d{3,4}p\b.*|cam\b.*|sub(?:s|titulad[oa]s?)?\b.*)$/i, '').replace(/\s+/g, ' ').trim() || sinExt : sinExt
     if (tituloLimpio.length < 4) continue
     const tipo = tipoFn(ref)
-    cand.push({ k, titulo: tituloLimpio, tipo, riesgo, anio: anioDe(ref) || 0 })
+    cand.push({ k, titulo: tituloLimpio, tipo, riesgo, anio: anioDe(ref) || 0, ...(sub ? { sub: true } : {}) })
   }
-  const peso = c => (c.riesgo ? 100000 : 0) + (c.tipo === 'peliculas' ? 30000 : c.tipo === 'series' ? 20000 : 0) + c.anio
+  const peso = c => (c.riesgo ? 100000 : 0) + (c.sub ? 50000 : 0) + (c.tipo === 'peliculas' ? 30000 : c.tipo === 'series' ? 20000 : 0) + c.anio
   cand.sort((a, b) => peso(b) - peso(a))
   return cand.slice(0, max)
 }

@@ -59,7 +59,7 @@ final class Local {
         if (sp.getInt("claves", 1) >= 2) return;
         SharedPreferences.Editor e = sp.edit().putInt("claves", 2);
         java.util.Map<Integer, Datos.Canal> por = new java.util.HashMap<>();
-        if (hayCatalogo) for (Datos.Canal c : datos.canales) por.put(c.n, c);
+        if (hayCatalogo) for (Datos.Canal c : datos.todos) por.put(c.n, c);
         Set<String> fav = new HashSet<>();
         for (int i : favoritos()) { Datos.Canal c = por.get(i); if (c != null) fav.add(String.valueOf(c.i)); }
         JSONArray rec = new JSONArray(), vod = new JSONArray();

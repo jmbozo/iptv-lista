@@ -740,4 +740,35 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const t0 = 1e12, x = (h, o) => Object.assign({ ok: t0 - h * H, checked: t0 - h * H, fails: 0 }, o), l = [x(1), x(10), x(30), x(200), x(30, { fails: 1 }), x(30, { ok: 0 })], r = R.atrasados(l, t0, () => 6 * H, 1)
   ok(r.total === 2 && r.lista.length === 1 && r.lista[0] === l[2], 'reparto: primero lo que funciona y lleva mas atraso')
 }
+{ // medidor de peliculas: idioma real, peso y velocidad
+  const M = require('./medidor.cjs'), T = Date.parse('2026-06-01T12:00:00Z'), DIA = 86400000
+  const el = (id, ...h) => { const c = Buffer.concat(h.map(x => Buffer.isBuffer(x) ? x : Buffer.from(x))), t = Buffer.alloc(8); t.writeUIntBE(c.length, 2, 6); t[0] = 1; return Buffer.concat([Buffer.from(id, 'hex'), t, c]) }
+  const dur = Buffer.alloc(8); dur.writeDoubleBE(6000000); const pista = (tipo, l, n) => el('ae', el('83', [tipo]), l ? el('22b59c', l) : Buffer.alloc(0), n ? el('536e', n) : Buffer.alloc(0))
+  const mkv = (...p) => Buffer.concat([el('1a45dfa3', [0]), el('18538067', el('114d9b74', el('53ab', [0x16, 0x54, 0xae, 0x6b])), el('1549a966', el('2ad7b1', [0x0f, 0x42, 0x40]), el('4489', dur)), el('1654ae6b', ...p))])
+  const doble = M.leerMkv(mkv(pista(1, 'und'), pista(2, 'eng'), pista(2, 'spa'))), sola = M.leerMkv(mkv(pista(2, 'eng'), pista(17, 'spa'))), muda = M.leerMkv(mkv(pista(2, ''))), nombre = M.leerMkv(mkv(pista(2, '', 'Latino 5.1')))
+  ok(doble.segundos === 6000 && doble.audio.length === 2 && M.idioma(doble, 'X') === 1 && M.idioma(nombre, 'X') === 1, 'medidor: lee duracion e idioma de un mkv y no confunde el indice con las pistas')
+  ok(M.idioma(sola, 'X') === 0 && M.idioma(muda, 'X') === undefined && M.idioma(sola, 'X [Latino]') === undefined && M.idioma({ audio: [{ l: 'eng', n: '' }], subs: [] }, 'X') === undefined && M.idioma({ audio: [{ l: 'eng', n: '' }], subs: [] }, 'X sub español') === 0, 'medidor: solo dice subtitulada cuando hay prueba')
+  const it = (url, o) => Object.assign({ url, title: 'Peli (2015)', formato: 'mp4', fails: 0 }, o), x = (i, y, clave) => ({ it: i, y, clave: clave || i.url })
+  const l = [x(it('vieja'), 1990), x(it('nueva'), 2026), x(it('sub', { title: 'Peli (2015) sub español' }), 2015), x(it('queja', { appMal: 1 }), 1990), x(it('c1'), 2000, 'k'), x(it('c2'), 2000, 'k'), x(it('hecha', { med: { t: T - 90 * DIA, es: 1 } }), 2026), x(it('lenta', { med: { t: T - 3 * DIA, m: 6, v: 2 } }), 2026), x(it('canal', { formato: 'hls' }), 2026)]
+  ok(M.elegir(l, T, 9).lista.map(q => q.url).join() === 'queja,c1,c2,sub,nueva,lenta' && M.elegir(l, T, 2).pendientes === 4, 'medidor: mide solo donde cambia una decision; lo antiguo, unico y sin quejas no se toca')
+  const its = { pes: it('pes', { med: { es: 1, m: 8, v: 3 } }), liv: it('liv', { med: { es: 1, m: 2 } }), ing: it('ing', { med: { es: 0, m: 1 } }), otra: it('otra', { title: 'Peli (2016) sub' }) }
+  const d = [{ t: 'Peli (2015)', y: 2015, u: 'pes', a: ['z'] }, { t: 'Peli (2015) sub español', y: 2015, u: 'ing', a: [] }, { t: 'Peli (2015) [Dual]', y: 2015, u: 'liv', a: [], ca: 70 }, { t: 'Peli (2016) sub', y: 2016, u: 'otra', a: [] }, { t: 'Canal', u: 'q', a: [] }]
+  ok(M.juntar(d, u => its[u], q => q.u !== 'q') === 2 && !d[2].du && d[2].a.join() === 'pes,z,ing' && d[0].du && d[1].du && d[1].su && !d[2].su && d[3].su && !d[3].du && d.length === 5, 'medidor: al frente la doblada y liviana, las demas quedan como otras fuentes y no se quita ninguna')
+  const c = require('./corto.cjs').armar([{ t: 'Peli (2015)', y: 2015, u: 'http://a/x.mp4', g: 'Películas', f: 'mp4', su: 1, du: 1, a: [] }]).corto.items[0]; ok(c.su === 1 && c.du === 1, 'medidor: las marcas llegan a las apps')
+  const S = {}; for (const q of [it('http://a/s', { title: 'Una historia (2026) 720p sub español', ok: T }), it('http://a/d', { title: 'Doblada (2026)', ok: T, med: { es: 1 } }), it('http://a/d2', { title: 'Doblada (2026)', ok: T })]) S[q.url] = q
+  const o = g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', {}, 5), visto = {}; visto[S['http://a/s'].title] = T - 3 * DIA
+  ok(o.length === 1 && o[0].sub && o[0].titulo === 'Una historia' && !g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', visto, 5).length, 'medidor: a la que solo esta subtitulada se le busca copia doblada, una vez por semana')
+}
+{ // mp4: lo mismo, saltando de caja en caja; y la velocidad solo en lo pesado
+  const M = require('./medidor.cjs'), caja = (n, ...h) => { const c = Buffer.concat(h), t = Buffer.alloc(8); t.writeUInt32BE(c.length + 8, 0); t.write(n, 4, 'latin1'); return Buffer.concat([t, c]) }
+  const mv = Buffer.alloc(100); mv.writeUInt32BE(1000, 12); mv.writeUInt32BE(6000000, 16)
+  const pista = (l, tipo) => { const md = Buffer.alloc(24), hd = Buffer.alloc(24); md.writeUInt16BE([...l].reduce((a, q) => a * 32 + q.charCodeAt(0) - 96, 0), 20); hd.write(tipo, 8, 'latin1'); return caja('trak', caja('tkhd', Buffer.alloc(84)), caja('mdia', caja('mdhd', md), caja('hdlr', hd))) }
+  const f = Buffer.concat([caja('ftyp', Buffer.alloc(16)), caja('mdat', Buffer.alloc(70000)), caja('moov', caja('mvhd', mv), pista('und', 'vide'), pista('eng', 'soun'), pista('spa', 'soun'))])
+  M.leerMp4(async (p, k) => f.slice(p, p + k), f.length, f.slice(0, 65536)).then(r => ok(r && r.segundos === 6000 && r.audio.map(q => q.l).join() === 'eng,spa' && M.idioma(r, 'X') === 1, 'medidor: mp4 con el indice al final'))
+  let pedidos = 0; const rango = total => async (u, p, k) => { pedidos++; return { b: p < f.length ? f.slice(p, p + k) : Buffer.alloc(k), total, ms: 12000 } }
+  M.medir({ url: 'a', title: 'X' }, { ahora: 1, rango: rango(6e9) }).then(m => ok(m.gb === 6 && m.m === 8 && m.v === 2 && M.lenta(m), 'medidor: pesada y con servidor lento queda marcada'))
+  let juntas = 0, tope = 0; const turno = async (u, p, k) => { if (k < 1e6) return { b: p < f.length ? f.slice(p, p + k) : Buffer.alloc(k), total: 6e9, ms: 5 }; tope = Math.max(tope, ++juntas); await new Promise(r => setTimeout(r, 5)); juntas--; return { b: Buffer.alloc(k), total: 6e9, ms: p > 3e9 ? 1000 : 12000 } }
+  Promise.all(['c', 'd', 'e'].map(url => M.medir({ url, title: 'X' }, { ahora: 1, rango: turno }))).then(r => ok(tope === 1 && r.every(m => m.v === 24 && !M.lenta(m)), 'medidor: velocidad de a una y una muestra lenta suelta no condena'))
+  M.medir({ url: 'b', title: 'X' }, { ahora: 1, rango: rango(1e9) }).then(m => ok(m.m === 1.3 && m.v === undefined && !M.lenta(m), 'medidor: a una liviana no se le gasta la prueba de velocidad'))
+}
 process.on('exit', c => { if (!c) console.log('Pruebas OK:', n) }) // al salir, para contar tambien las asincronas

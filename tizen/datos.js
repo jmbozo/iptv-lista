@@ -33,7 +33,7 @@ var D = (function () {
     if (location.protocol === 'https:' && !(window.webapis && window.webapis.avplay)) o.items = o.items.filter(c => !/^http:/i.test(c.u))
     for (const c of o.items) { if (!m.has(c.u)) m.set(c.u, c); if (c.sn) { if (!s.has(c.sn)) s.set(c.sn, []); s.get(c.sn).push(c) } }
     s.forEach(l => l.sort((a, b) => (a.st || 1) - (b.st || 1) || (a.se || 0) - (b.se || 0)))
-    items = o.items; cats = o.cats; series = s; porU = m
+    items = o.items.filter(c => !c.du) /* du: otra copia de una pelicula que ya tiene tarjeta */; cats = o.cats; series = s; porU = m
     novs = (o.nov || []).filter(x => s.has(x.s)).map(x => { const c = s.get(x.s)[0]; c.sumo = x.n > 0; c.nov = x.e === 'e' ? 'Estreno' : x.e === 'c' ? (x.n === 1 ? '1 capítulo nuevo' : (x.n > 99 ? '+' + x.n + ' capítulos' : x.n + ' capítulos nuevos')) : 'Recién agregada'; return c })
   }
   // ---- podcasts: el indice trae sus filas ya ordenadas por el nucleo; los capitulos se piden al abrir ----
@@ -127,7 +127,7 @@ var D = (function () {
   function colapsar(l, max) { const r = [], ya = {}; for (const c of l) { if (c.sn) { if (ya[c.sn]) continue; ya[c.sn] = 1 } r.push(c); if (r.length >= max) break } if (r.length && vod(r[0])) r.sort((a, b) => anio(b) - anio(a)); return r }
   function deCat(n, s) { const k = cats.indexOf(n), con = [], sin = []; if (k >= 0) for (const c of items) { if (c.k !== k || (s === 'vivo' && vod(c)) || (s === 'pelis' && c.tp !== 'p') || (s === 'series' && !c.sn)) continue; (conImg(c.l) ? con : sin).push(c) } return con.concat(sin) }
   function mejores(s) { const l = items.filter(c => c.ca >= 70 && c.cq && (s === 'series' ? c.sn : c.tp === 'p')).sort((a, b) => b.ca - a.ca || (conImg(b.l) ? 1 : 0) - (conImg(a.l) ? 1 : 0)), ya = {}, r = []; for (const c of l) { const n = simple(nombre(c)); if (!ya[n] && r.length < 200) { ya[n] = 1; r.push(c) } } return r }
-  function miLista() { const m = {}, ya = {}; for (const c of items.concat(pods)) { const k = clave(c); if (!m[k]) m[k] = c } const r = []; for (const k of fav) if (m[k] && !ya[k]) { ya[k] = 1; r.push(m[k]) } return r }
+  function miLista() { const m = {}, ya = {}; for (const c of Array.from(porU.values()).concat(pods)) { const k = clave(c); if (!m[k]) m[k] = c } const r = []; for (const k of fav) if (m[k] && !ya[k]) { ya[k] = 1; r.push(m[k]) } return r }
   function continuar() { const r = [], ya = {}; for (const u of vis) { const c = porU.get(u); if (!c) continue; if (c.sn) { if (ya[c.sn]) continue; ya[c.sn] = 1; r.push(sigue(episodios(c.sn))) } else if (avance(c) < 0.95) r.push(c); if (r.length >= 20) break } return r }
   /** Primero las que sigues que sumaron capitulos; el resto en el orden del nucleo. */
   function novedades() { const mias = {}; for (const u of vis) { const c = porU.get(u); if (c && c.sn) mias[c.sn] = 1 } for (const c of miLista()) if (c.sn) mias[c.sn] = 1; const m = c => c.sumo && mias[c.sn]; return novs.filter(m).concat(novs.filter(c => !m(c))) }
