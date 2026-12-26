@@ -40,6 +40,8 @@ h2 { font-size: 36px; font-weight: 700; line-height: 44px; padding-bottom: 20px;
 .cj img.ya { opacity: 1; }
 .canal .cj img, .cj img.logo { object-fit: contain; padding: 32px; background: #16213A; }
 .dib { position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 22px; font-weight: 700; font-size: 32px; line-height: 38px; overflow: hidden; }
+.dib { background: linear-gradient(180deg, #22304D, #16213A); } .dib.d0, .dib.d1, .dib.d2, .dib.d3 { background-size: cover; background-position: center top; }
+.dib.d0 { background-image: url(cartel0.webp); } .dib.d1 { background-image: url(cartel1.webp); } .dib.d2 { background-image: url(cartel2.webp); } .dib.d3 { background-image: url(cartel3.webp); }
 .dib span { position: absolute; left: 22px; right: 22px; bottom: 22px; max-height: 266px; overflow: hidden; word-wrap: break-word; }
 .canal .dib { font-size: 60px; line-height: 180px; padding: 0; text-align: center; } .canal .dib span { position: static; }
 .nota { position: absolute; right: 12px; top: 12px; padding: 4px 12px; border-radius: 12px; background: rgba(11,18,32,.85); color: #FFC83D; font-size: 24px; font-weight: 700; }

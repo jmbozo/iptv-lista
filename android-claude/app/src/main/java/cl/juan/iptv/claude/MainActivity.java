@@ -153,7 +153,8 @@ public class MainActivity extends Activity {
         grilla = new RecyclerView(this); grilla.setLayoutManager(new GridLayoutManager(this, 3)); grilla.setClipToPadding(false);
         grillaAdapter = new GrillaAdapter(); grilla.setAdapter(grillaAdapter);
         caja.addView(grilla, new FrameLayout.LayoutParams(M, M));
-        vacio = Ui.texto(this, "", Ui.CUERPO, Ui.SUAVE, false); vacio.setGravity(Gravity.CENTER); vacio.setLineSpacing(0, 1.25f); vacio.setPadding(dp(40), 0, dp(40), dp(80));
+        vacio = Ui.texto(this, "", Ui.CUERPO, Ui.SUAVE, false); vacio.setGravity(Gravity.CENTER); vacio.setLineSpacing(0, 1.25f); vacio.setPadding(dp(40), 0, dp(40), dp(80)); vacio.setTextColor(Ui.LECTURA);
+        android.graphics.drawable.Drawable marca = getResources().getDrawable(R.drawable.logo, null); marca.setBounds(0, 0, dp(96), dp(64)); vacio.setCompoundDrawables(null, marca, null, null); vacio.setCompoundDrawablePadding(dp(16));
         caja.addView(vacio, new FrameLayout.LayoutParams(M, M)); vacio.setVisibility(View.GONE);
         columna.addView(caja, new LinearLayout.LayoutParams(M, 0, 1));
     }

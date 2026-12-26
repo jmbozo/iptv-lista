@@ -2,7 +2,6 @@ package cl.juan.iptv.claude;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -16,19 +15,22 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 
-/** Portada dibujada con el titulo, para lo que no tiene cartel. Cada titulo conserva siempre su color. */
+/** Portada neutra para lo que no tiene cartel: una de las cuatro imagenes de Órbita con el titulo encima (cada titulo conserva siempre la suya). En canales, las iniciales sobre un tono liso. */
 final class Cartel extends Drawable {
     private String titulo;
     private boolean corto = false;
-    private final int color;
+    private static final int[] FONDOS = {R.drawable.cartel0, R.drawable.cartel1, R.drawable.cartel2, R.drawable.cartel3};
+    private static final android.graphics.Bitmap[] listos = new android.graphics.Bitmap[4];
+    private final android.content.res.Resources res;
+    private final int cual;
     private final float densidad;
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
     Cartel(Context c, String t) {
         titulo = t == null ? "" : t.trim();
         densidad = c.getResources().getDisplayMetrics().density;
-        color = Color.HSVToColor(new float[]{((titulo.hashCode() & 0x7fffffff) % 24) * 15f, 0.55f, 0.42f});
+        res = c.getResources(); cual = (titulo.hashCode() & 0x7fffffff) % 4;
         tp.setColor(Ui.TEXTO); tp.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
     }
 
@@ -44,15 +46,17 @@ final class Cartel extends Drawable {
         Rect b = getBounds(); int w = b.width(), h = b.height();
         if (w <= 0 || h <= 0) return;
         c.save(); c.clipRect(b); c.translate(b.left, b.top);
-        p.setShader(new LinearGradient(0, 0, 0, h, color, Paleta.oscuro(color, 0.35), Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, w, h, p);
         if (corto) {
+            p.setShader(new LinearGradient(0, 0, 0, h, Ui.PANEL2, Ui.PANEL, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p);
             p.setShader(null); tp.setTextSize(Math.min(h * 0.42f, w * 0.3f));
             c.drawText(titulo, (w - tp.measureText(titulo)) / 2f, h / 2f - (tp.ascent() + tp.descent()) / 2f, tp);
             c.restore(); return;
         }
+        if (listos[cual] == null) listos[cual] = android.graphics.BitmapFactory.decodeResource(res, FONDOS[cual]);
+        android.graphics.Bitmap f = listos[cual]; float k = Math.max(w / (float) f.getWidth(), h / (float) f.getHeight());
+        c.drawBitmap(f, null, new android.graphics.RectF(0, 0, f.getWidth() * k, f.getHeight() * k), p);
         int m = Math.round(w * 0.1f), ancho = w - 2 * m, alto = h - 2 * m;
-        p.setShader(null); p.setColor(Ui.ACENTO); c.drawRect(m, m, m + w * 0.18f, m + 3 * densidad, p);
         if (!titulo.isEmpty() && ancho > 0) {
             // La letra mas grande con la que cabe entero y sin partir palabras.
             StaticLayout l = null;

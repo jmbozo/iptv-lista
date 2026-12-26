@@ -61,7 +61,7 @@
 
   // ---- piezas ----
   function cargar(el) { const m = el.querySelector('img[data-u]'); if (!m) return; const u = m.getAttribute('data-u'); m.removeAttribute('data-u'); m.onload = () => m.classList.add('ya'); m.onerror = () => { const g = m.getAttribute('data-g'); if (g) { m.removeAttribute('data-g'); m.src = g } else if (m.parentNode) m.parentNode.removeChild(m) }; m.src = u }
-  function dibujo(t, corto) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; const c = h % 24 * 15, x = corto ? t.split(/[^A-Za-zÀ-ÿ0-9]+/).filter(Boolean).slice(0, 3).map(p => p[0].toUpperCase()).join('') : t; return '<div class="dib" style="background:linear-gradient(180deg,hsl(' + c + ',38%,30%),hsl(' + c + ',38%,11%))"><span>' + esc(x) + '</span></div>' }
+  function dibujo(t, corto) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; const x = corto ? t.split(/[^A-Za-zÀ-ÿ0-9]+/).filter(Boolean).slice(0, 3).map(p => p[0].toUpperCase()).join('') : t; return '<div class="dib' + (corto ? '' : ' d' + h % 4) + '"><span>' + esc(x) + '</span></div>' }
   const barra = p => '<div class="av"><i style="width:' + Math.round(p * 100) + '%"></i></div>'
   function img(c, logo) { if (!D.conImg(c.l)) return ''; const u = D.chica(c.l); return '<img data-u="' + esc(u) + '"' + (u !== c.l ? ' data-g="' + esc(c.l) + '"' : '') + (logo ? ' class="logo"' : '') + '>' }
   /** modo: '' solo cartel; 'nombre' titulo y año; 'avance' lo que falta. Los canales siempre llevan nombre y programa. */
@@ -137,7 +137,7 @@
   function mostrar(s, guardarLugar) {
     if (guardarLugar !== false && pila && !enCat) lugares[seccion] = lugar()
     seccion = s; enCat = null; firma = D.firma(); pintarRiel(); if (enRiel) foco($('riel').children[r])
-    const caja = $('contenido'); caja.innerHTML = ''; pila = null; caja.className = s !== 'buscar' && !D.hay() ? 'carga' : ''
+    const caja = $('contenido'); caja.innerHTML = ''; pila = null; caja.className = s !== 'buscar' && (!D.hay() || s === 'lista' && !D.miLista().length) ? 'carga' : ''
     if (s === 'buscar') { Busca.abrir(caja); return }
     pila = Pila(caja, 1080, 176); hero = []; hi = 0
     if (!D.hay()) { pila.poner([texto(sinRed ? 'No hay catálogo todavía. Revisa que la TV tenga internet; lo intento de nuevo cada minuto.' : 'Descargando el catálogo…', 'msj', 400)].map(f => { f.crear = (c => () => { const e = c(); e.style.paddingTop = '460px'; return e })(f.crear); return f })); return }
