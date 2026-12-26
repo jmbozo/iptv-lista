@@ -50,6 +50,15 @@ function metricas(r, c) {
   }
 }
 
+// Ultima version publicada de la app (app-version.json, lo escribe android-claude/publicar.cjs). Si algo no calza, las apps no reciben aviso.
+function version(texto) {
+  try {
+    const a = JSON.parse(texto).android
+    if (a.codigo > 0 && a.nombre && /^https:\/\/github\.com\/jmbozo\/iptv-lista\/releases\/download\/[^/]+\/Orbita\.apk$/.test(a.url) && /^[0-9a-f]{64}$/.test(a.sha256)) return { android: a }
+  } catch {}
+  return null
+}
+
 function armar({ informe, corto, respaldos, ahora }) {
   const r = informe || {}, c = r.canales || {}, cer = r.cerebro || {}
   const sCorto = JSON.stringify(corto), sResp = JSON.stringify(respaldos)
@@ -88,6 +97,7 @@ function escribir(informe, datos, dir) {
   const n = armar({ informe, corto: k.corto, respaldos: k.respaldos, ahora: Date.now() })
   // Direccion publica del receptor (tunel de Cloudflare): la deja tunel-receptor.ps1 en la carpeta de la ronda local, una carpeta arriba del repositorio.
   try { const u = fs.readFileSync(require('path').join(dir, '..', 'tunel-receptor.txt'), 'utf8').trim(); if (/^https:\/\/[a-z0-9.-]+$/i.test(u)) n.reportes.url = u + '/reporte' } catch {}
+  try { const v = version(fs.readFileSync(dir + '/app-version.json', 'utf8')); if (v) n.app = v } catch {}
   // Guardian de la ronda local (lo deja ronda.ps1 una carpeta arriba del repositorio).
   try {
     const g = JSON.parse(fs.readFileSync(require('path').join(dir, '..', 'guardian.json'), 'utf8'))
@@ -99,4 +109,4 @@ function escribir(informe, datos, dir) {
   fs.writeFileSync(dir + '/nucleo.json', JSON.stringify(n))
   return n
 }
-module.exports = { armar, escribir, REPRODUCCION }
+module.exports = { armar, escribir, version, REPRODUCCION }

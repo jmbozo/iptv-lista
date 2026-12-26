@@ -541,6 +541,10 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   ok(rep.length === 1 && rep[0].url === 'http://c.tv/index.m3u8', 'reparar: solo caidos reales con variante y sin reparar')
 }
 { // app Samsung: el paquete sale completo y el codigo no usa sintaxis que las TV de 2017 a 2019 no entienden
+  const nv = require('./nucleo.cjs').version, vb = { codigo: 31, nombre: '3.1', url: 'https://github.com/jmbozo/iptv-lista/releases/download/orbita-3.1/Orbita.apk', sha256: 'a'.repeat(64) }, vj = o => JSON.stringify({ android: Object.assign({}, vb, o) })
+  ok(nv(vj({})).android.codigo === 31 && nv(vj({ url: 'https://otro.sitio/Orbita.apk' })) === null && nv(vj({ sha256: 'x' })) === null && nv('roto') === null, 'nucleo: version de la app solo desde las publicaciones del proyecto y con huella')
+  const tzd = require('fs').readFileSync('./tizen/datos.js', 'utf8').match(/function reglas\(\) \{[\s\S]*?\n  \}/)[0], tzr = n => new Function('nucleo', tzd + '; return reglas()')(n)
+  ok(tzr({ reproduccion: { reintentoSeg: [3, 9], intentos: 4, estancadoSeg: 20 } }).esperas.join() === '3,9' && tzr({ reproduccion: { intentos: 4 } }).intentos === 4 && tzr(null).intentos === 12 && tzr({ reproduccion: { reintentoSeg: ['x'], estancadoSeg: 0 } }).estancado === 10, 'tizen: sigue las reglas de reproduccion del nucleo y tiene valores de reserva')
   const Tz = require('./tizen/empaquetar.cjs'), fz = require('fs'), w = Tz.armar()
   ok(w.readUInt32LE(0) === 0x04034b50 && w.readUInt16LE(w.length - 12) === Tz.ARCHIVOS.length && Tz.ARCHIVOS.every(a => w.includes(Buffer.from(a))), 'tizen: paquete .wgt con todos sus archivos')
   const js = Tz.ARCHIVOS.filter(a => /\.js$/.test(a)).map(a => fz.readFileSync('./tizen/' + a, 'utf8')).join('\n').replace(/^\s*\/\/.*$/gm, '')

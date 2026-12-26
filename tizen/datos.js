@@ -53,6 +53,12 @@ var D = (function () {
     })
   }
   const cadaMin = () => Math.max(10, (nucleo && nucleo.sync && nucleo.sync.revisarCadaMin) || 16)
+  /** Reglas de reproduccion del nucleo (las mismas que sigue la app Android); si faltan o vienen mal, las de siempre. */
+  function reglas() {
+    const r = nucleo && nucleo.reproduccion || {}, n = (v, min, max, d) => typeof v === 'number' && v >= min && v <= max ? v : d
+    const e = Array.isArray(r.reintentoSeg) && r.reintentoSeg.length && r.reintentoSeg.every(x => n(x, 1, 600, 0)) ? r.reintentoSeg : [6, 12, 20, 30, 45, 60]
+    return { esperas: e, intentos: n(r.intentos, 1, 50, 12), estancado: n(r.estancadoSeg, 5, 120, 10) }
+  }
   function cargarGuia() { if (Date.now() - leer('guiaT', 0) < 2 * 3600e3 && Object.keys(guia.c).length) return Promise.resolve(false); return bajar(BASE + 'guia.json?' + Math.floor(Date.now() / 36e5)).then(t => { guia = JSON.parse(t); ponerG('guia', t); poner('guiaT', Date.now()); return true }) }
   function respaldosDe(c) {
     const de = () => ((respaldos && respaldos[c.i]) || []).filter(u => u !== c.u)
@@ -151,5 +157,5 @@ var D = (function () {
     x.open('POST', url); x.timeout = 15000; x.setRequestHeader('Content-Type', 'text/plain'); x.onloadend = () => { enviando = false; if (x.status === 200) { cola = cola.slice(n); poner('cola', cola) } }; x.send(JSON.stringify(cola.slice(0, n)))
   }
 
-  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, cargarGuia, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') , reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
+  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') , reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
 })()

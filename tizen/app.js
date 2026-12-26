@@ -255,7 +255,7 @@
       tGuardar = setInterval(guardar, 10000)
     }
     function soloApp() { gira(false); decir('Este título no abre desde un navegador. Necesita la app instalada en la TV.') }
-    function vigilar() { clearTimeout(tEstanca); tEstanca = setTimeout(() => otraFuente(), empezo ? 15000 : 25000) } // AVPlay a veces se queda cargando sin avisar
+    function vigilar() { clearTimeout(tEstanca); tEstanca = setTimeout(() => otraFuente(), (D.reglas().estancado + (empezo ? 0 : 15)) * 1000) } // AVPlay a veces se queda cargando sin avisar
     function cargarFuente(pos) {
       empezo = false; t0 = Date.now(); clearTimeout(tOk); gira(true); vigilar(); subsOn = false; sub.textContent = ''; const u = fuentes[fi]
       Motor.abrir(u, pos, {
@@ -269,7 +269,7 @@
       clearTimeout(tOk); clearTimeout(tEstanca); const pos = empezo && !vivo() ? Motor.pos() : D.pos(c); guardar(); Motor.cerrar(); empezo = false
       if (fi + 1 < fuentes.length) { fi++; decir('Probando otra fuente', 3000); cargarFuente(pos); return }
       if (fuentes.every(Motor.bloqueada)) { soloApp(); return }
-      if (vivo() && vueltas < 5) { const s = [4, 8, 15, 30, 60][vueltas++]; fi = 0; gira(false); decir('Sin señal. Reintento en ' + s + ' segundos'); tReint = setTimeout(() => { decir(''); cargarFuente(0) }, s * 1000); return }
+      const R = D.reglas(); if (vivo() && vueltas < R.intentos) { const s = R.esperas[Math.min(vueltas++, R.esperas.length - 1)]; fi = 0; gira(false); decir('Sin señal. Reintento en ' + s + ' segundos'); tReint = setTimeout(() => { decir(''); cargarFuente(0) }, s * 1000); return }
       gira(false); decir(vivo() ? 'Este canal no tiene señal ahora. Cambia de canal con las flechas arriba y abajo.' : 'Este título no responde ahora. Vuelve atrás y prueba otro.')
     }
     /** Si el audio no viene en español y hay subtitulos en español, los pone; si hay audio en español, lo elige. */

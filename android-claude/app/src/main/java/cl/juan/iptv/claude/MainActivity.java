@@ -251,7 +251,7 @@ public class MainActivity extends Activity {
             Reporte.de(this, datos).enviarAhora();
             ui.post(() -> {
                 if (datos.canales.isEmpty()) { if (cargaTexto != null) cargaTexto.setText("No hay catálogo todavía. Revisa la conexión a internet."); return; }
-                quitarCarga();
+                quitarCarga(); Actualizar.avisar(this, datos.nucleo);
                 if (cambio || filas.isEmpty() && resultados.isEmpty()) { avisar(null); refrescar(); }
             });
             ui.postDelayed(this::sincronizar, datos.cadaMin() * 60_000L);
