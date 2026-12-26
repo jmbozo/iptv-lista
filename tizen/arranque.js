@@ -5,7 +5,7 @@
 //  3. Ya abierta, busca una version nueva (app-version.json), comprueba su huella y la deja lista para la proxima apertura.
 //  4. Manda las caidas al receptor: app, version y texto del error. Nada personal.
 var Arranque = (function () {
-  const INSTALADA = { codigo: 148, nombre: '1.4.8' }, SCRIPTS = ['datos.js', 'reproductor.js', 'app.js']
+  const INSTALADA = { codigo: 149, nombre: '1.4.9' }, SCRIPTS = ['datos.js', 'reproductor.js', 'app.js']
   const BASE = 'https://jmbozo.github.io/iptv-lista/', HORA = 36e5, ESPERA = 30000
   const nativo = !!(window.webapis && window.webapis.avplay)
   const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v } catch (e) { return d } }

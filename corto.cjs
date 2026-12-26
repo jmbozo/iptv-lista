@@ -1,5 +1,5 @@
 // Catalogo corto para apps: lo justo para pintar y reproducir, sin los respaldos (van aparte y se piden al abrir un canal).
-//  - catalogo-corto.json: { v, n, cats, items: [{i,t,u,l,f,p,y,k,d,tp,mp,su,du}] }  (k = indice en cats)
+//  - catalogo-corto.json: { v, n, cats, items: [{i,t,u,l,f,p,y,k,d,tp,mp,su,dr,du}] }  (k = indice en cats)
 //  - catalogo-respaldos.json: { "<i>": [urls] } solo para los canales que tienen respaldo
 // Funciones puras; escribir a disco lo hace el generador.
 'use strict'
@@ -26,6 +26,7 @@ function armar(datos) {
     if (x.sy) o.sy = x.sy // año de estreno de la serie (IMDb), para ordenar series por lanzamiento
     if (x.d) o.d = 1
     if (x.su) o.su = 1 // solo subtitulada: no se encontro audio en español
+    if (x.dr) o.dr = 1 // trae restos de proteccion: la app de Samsung lo abre con su segundo reproductor
     if (x.du) o.du = 1 // otra copia de una pelicula que ya tiene tarjeta: la app no la lista, pero la conserva para lo que se estaba viendo
     if (tp === 'pelicula') o.tp = 'p'
     else if (tp === 'serie') { o.tp = 's'; const si = Cat.serieInfo(x, gs, ord); if (si) { o.sn = si.n; o.st = si.t; o.se = si.e } } // sn = nombre de la serie, st = temporada, se = capitulo

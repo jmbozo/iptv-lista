@@ -2123,6 +2123,8 @@ async function run() {
     porTitulo.add(kTit)
     live.push(x)
   }
+  // La copia fijada cede su lugar si hay otra de la misma pelicula que carga igual de bien y se ve mejor.
+  live.forEach((x, i) => { if (tipoCandidato(x) === 'peliculas') live[i] = Medidor.masNitida(x, porBase.get(claveRespaldo(x)) || []) })
   // Reconstruir cada ronda para no conservar espejos vencidos.
   for (const x of live) {
     const alt = Canales.respaldos(x.url, porBase.get(claveRespaldo(x)) || [], calidad, now)

@@ -58,7 +58,8 @@ var Motor = (function () {
       const v = ++vez, vigente = f => () => { if (v === vez) f() }; cb = o; W.soltar()
       const esHls = /\.m3u8|\/play\//i.test(url)
       if (W.bloqueada(url)) { setTimeout(vigente(() => cb.falla('http')), 0); return }
-      vid.onwaiting = vigente(() => cb.carga(true)); vid.onplaying = vigente(() => { cb.carga(false) }); vid.ontimeupdate = vigente(() => cb.tiempo(vid.currentTime * 1000)); vid.onended = vigente(() => cb.fin()); vid.onerror = vigente(() => { if (esHls && enTv && !hls && window.Hls) conHls(); else cb.falla('video') })
+      vid.onwaiting = vigente(() => cb.carga(true)); vid.onplaying = vigente(() => { cb.carga(false) }); let ini = -1; vid.ontimeupdate = vigente(() => { if (ini < 0) ini = vid.currentTime; if (nativo && vid.currentTime - ini > 3 && (!vid.videoWidth || vid.webkitDecodedFrameCount === 0)) { ini = Infinity; cb.falla('sin imagen'); return } cb.tiempo(vid.currentTime * 1000) }); vid.onended = vigente(() => cb.fin()); vid.onerror = vigente(() => { if (esHls && enTv && !hls && window.Hls) conHls(); else cb.falla('video') })
+      let baja = 0; vid.onprogress = vigente(() => { if (cb.avanza) cb.avanza(++baja) }) // mientras baje algo, se le da tiempo
       vid.onloadedmetadata = vigente(() => { if (pos > 10000 && pos < W.dur() - 30000) vid.currentTime = pos / 1000; vid.play().catch(nada); cb.listo() })
       const conHls = () => { hls = new window.Hls(); hls.on('hlsError', (e, d) => { if (v === vez && d.fatal) cb.falla(d.details) }); hls.loadSource(url); hls.attachMedia(vid) }
       if (esHls && window.Hls && !enTv) conHls(); else vid.src = url
@@ -67,8 +68,19 @@ var Motor = (function () {
     cerrar() { vez++; W.soltar() }, pausa() { vid.pause() }, seguir() { vid.play().catch(nada) }, pausado: () => vid.paused, ir(ms) { vid.currentTime = ms / 1000 },
     dur: () => isFinite(vid.duration) ? vid.duration * 1000 : 0, pos: () => vid.currentTime * 1000, real: () => vid.currentTime * 1000, estado: () => 'web' + vid.readyState, alto: () => vid.videoHeight, pistas: () => [], elegir: nada, volumen(f) { vid.volume = Math.max(0, Math.min(1, f)) }, fondo(o) { if (o) vid.pause(); else vid.play().catch(nada) }
   }
+  // Dentro de la TV, <video> es el segundo reproductor: para archivos que AVPlay toca sin mostrar imagen.
+  function doble() {
+    let act = N; const m = {}
+    Object.keys(N).forEach(k => { m[k] = function () { return act[k].apply(act, arguments) } })
+    m.abrir = (url, pos, o) => {
+      const q = o.web ? W : N; if (q !== act) { act.cerrar(); act = q } const e = document.documentElement.classList; if (e.contains('viendo')) { e.toggle('nativo', q === N); e.toggle('navegador', q === W) }
+      act.abrir(url, pos, o)
+    }
+    m.volumen = volTv; m.web = () => act === W
+    return m
+  }
   if (!nativo) { const s = document.createElement('script'); s.src = '../vendor/hls.min.js'; document.head.appendChild(s) }
   N.bloqueada = () => false
-  const m = nativo ? N : W; m.nativo = nativo
+  const m = nativo ? doble() : W; m.nativo = nativo
   return m
 })()

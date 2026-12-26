@@ -188,6 +188,8 @@ var D = (function () {
   // ---- reportes al nucleo: solo enlace, evento, hora y mecanismo. Solo aciertos: una falla de AVPlay no debe bajar un canal que en Android si abre. El navegador de pruebas no manda nada ----
   let cola = leer('cola', []), enviando = false
   function reportar(u, e, ms, c, d) { if (c && cap(c)) return; if (!window.webapis || e !== 'ok' && e !== 'abre' && e !== 'estanca') return; const o = { u: u, e: e, t: Date.now(), m: 'avplay', a: 'samsung', v: (window.Arranque || {}).version }; if (ms > 0) o.ms = Math.round(ms); if (d) o.d = d; cola.push(o); cola = cola.slice(-500); poner('cola', cola); enviar() }
+  /** Copias que en esta TV se oyen pero no se ven con el reproductor principal. Con v, lo anota. */
+  function sinImagen(u, v) { const l = leer('sinimg', []); if (v === undefined) return l.indexOf(u) >= 0; poner('sinimg', (v ? [u] : []).concat(l.filter(q => q !== u)).slice(0, 100)) }
   /** Pide al nucleo otras copias de una pelicula que no carga: las prueba en el momento. Si no contesta, lista vacia. */
   function otraCopia(u) {
     const url = nucleo && nucleo.reportes && nucleo.reportes.url
@@ -204,5 +206,5 @@ var D = (function () {
     x.open('POST', url); x.timeout = 15000; x.setRequestHeader('Content-Type', 'text/plain'); x.onloadend = () => { enviando = false; if (x.status === 200) { cola = cola.slice(n); poner('cola', cola) } }; x.send(JSON.stringify(cola.slice(0, n)))
   }
 
-  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, suelto, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, otraCopia, reportarAbre, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join() + esNoche(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
+  return { CONTINUAR, MI_LISTA, hay: () => items.length > 0, cargarLocal, sincronizar, cadaMin, reglas, cargarGuia, pod, cap, capsDe, sigueCap, escuchando, suelto, fecha, largo, respaldosDe, ahora, despues, hora, simple, vod, nombre, anio, conImg, esCartel, nota, categoria, genero, chica, fondo, esFav, alternarFav, verReciente, pos, avance, guardar, terminado, episodios, sigue, falta, quedan, colapsar, deCat, mejores, miLista, filas, destacados, buscar, similares, sinopsis, reportar, sinImagen, otraCopia, reportarAbre, enviar, dos, firma: () => fav.length + '|' + vis[0] + '|' + (prog[vis[0]] || '') + '|' + podRec.map(r => r.e.u + avance(r.e)).join() + esNoche(), reproduccion: () => (nucleo && nucleo.reproduccion) || {}, pref: (k, v) => { if (v === undefined) return leer('pref.' + k, null); poner('pref.' + k, v) } }
 })()
