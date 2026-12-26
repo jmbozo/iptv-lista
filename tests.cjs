@@ -691,6 +691,11 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const Tz = require('./tizen/empaquetar.cjs'), fz = require('fs'), w = Tz.armar()
   ok(w.readUInt32LE(0) === 0x04034b50 && w.readUInt16LE(w.length - 12) === Tz.ARCHIVOS.length && Tz.ARCHIVOS.every(a => w.includes(Buffer.from(a))), 'tizen: paquete .wgt con todos sus archivos')
   const js = Tz.ARCHIVOS.filter(a => /\.js$/.test(a)).map(a => fz.readFileSync('./tizen/' + a, 'utf8')).join('\n').replace(/^\s*\/\/.*$/gm, '')
+  // En la TV hay webapis.avplay y se ejecuta codigo que el navegador nunca toca: el reproductor debe arrancar igual (1.3.0 quedo en negro).
+  { const falso = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : falso(), apply: () => falso(), set: () => true }), v = []
+    const win = { webapis: { avplay: { getState: () => 'NONE' } }, tizen: { tvaudiocontrol: { setVolume: x => v.push(x), getVolume: () => 10 } } }
+    let m = null; try { m = new Function('window', 'document', 'localStorage', fz.readFileSync('./tizen/reproductor.js', 'utf8') + '; return Motor')(win, { getElementById: falso }, { getItem: () => '14', setItem() {}, removeItem() {} }) } catch (e) { console.log(e.message) }
+    ok(m && m.nativo === true && v.join() === '14', 'tizen: el reproductor arranca en una TV real y repone el volumen') }
   ok(!/\?\.[a-z(\[]|\?\?|\basync\b|\bawait\b|\.flat\(|padStart|matchAll|catch \{|(?:\{|,|\() ?\.\.\./.test(js), 'tizen: sin sintaxis nueva para TV antiguas')
 }
 { // buscador de peliculas: identidad, idioma y solo obras libres

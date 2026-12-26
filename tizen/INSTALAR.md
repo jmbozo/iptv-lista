@@ -25,6 +25,8 @@ Comprobar: `developerMode` en "1", `developerIP` igual a la IP de la Mac y puert
 - Tizen Studio 6.1 CLI para Mac, 280 MB: https://download.tizen.org/sdk/Installer/tizen-studio_6.1/web-cli_Tizen_Studio_6.1_macos-64.bin
 - Es para Intel; en una Mac con chip Apple (`uname -m` = arm64) no esta comprobado y puede pedir Rosetta. Requiere Java; revisar con `java -version`.
 - Despues, con `~/tizen-studio/package-manager/package-manager-cli.bin`: ver con `show-pkgs` la extension de certificados (`cert-add-on`) y la de TV (`TV-SAMSUNG-Public`, `TV-SAMSUNG-Extension-Tools`). Instalar solo lo necesario.
+- OJO con los datos: `Certificate-Manager` por el gestor de paquetes arrastra ~1,6 GB que no hacen falta. Alcanza con dos zip oficiales (134 MB): https://download.tizen.org/sdk/tizenstudio/official/binary/certificate-manager-product_1.3.11_macos-64.zip y https://download.tizen.org/sdk/extensions/tizen-certificate-extension_2.0.75.zip (dentro, `binary/cert-add-on_2.0.75_macos-64.zip`). Copiar con `ditto` el `certificate-manager.app` de ambos sobre `~/tizen-studio/tools/certificate-manager/certificate-manager.app` y abrirlo. Probado en Intel, macOS 12.7.6.
+- Si el modo desarrollador esta activo pero el puerto 26101 sigue cerrado: desenchufar la TV 1 minuto.
 - Samsung avisa que la extension de certificados anterior a 2.0.73 ya no permite crear certificados (desde septiembre de 2025): comprobar la version.
 - Guia oficial: https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html
 

@@ -2,7 +2,7 @@
 // Motor de video con una sola cara: AVPlay en la TV; <video> (con hls.js si hace falta) en el navegador de pruebas.
 var Motor = (function () {
   const nativo = !!(window.webapis && window.webapis.avplay), av = nativo ? window.webapis.avplay : null, vid = document.getElementById('vid')
-  const nada = () => {}
+  const nada = () => {}, probar = f => { try { return f() } catch (e) { return undefined } } // va primero: la TV la usa apenas arranca
   let vez = 0, cb = {}, hls = null, dur = 0, ahora = 0
   const idioma = (x, n) => { const l = String(x || '').toLowerCase(); if (!l || l === 'und' || l === 'unknown') return 'Pista ' + n; if (/^(es|spa)/.test(l)) return 'Español'; if (/^en/.test(l)) return 'Inglés'; if (/^(pt|por)/.test(l)) return 'Portugués'; if (/^fr/.test(l)) return 'Francés'; if (/^(ja|jpn)/.test(l)) return 'Japonés'; if (/^(ko|kor)/.test(l)) return 'Coreano'; if (/^it/.test(l)) return 'Italiano'; if (/^(de|ger|deu)/.test(l)) return 'Alemán'; return l.toUpperCase() }
   const esEs = l => /^(es|spa)/i.test(l || '')
@@ -17,7 +17,6 @@ var Motor = (function () {
   })
   if (nativo) probar(() => { const v = localStorage.getItem('volTv'); if (v !== null) { window.tizen.tvaudiocontrol.setVolume(+v); localStorage.removeItem('volTv') } }) // se cerro a medio bajar
   const estado = () => { try { return av.getState() } catch (e) { return 'NONE' } }
-  const probar = f => { try { return f() } catch (e) { return undefined } }
 
   const N = {
     abrir(url, pos, o) {
