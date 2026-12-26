@@ -763,6 +763,11 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const o = g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', {}, 5), visto = {}; visto[S['http://a/s'].title] = T - 3 * DIA
   ok(o.length === 1 && o[0].sub && o[0].titulo === 'Una historia' && !g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', visto, 5).length, 'medidor: a la que solo esta subtitulada se le busca copia doblada, una vez por semana')
 }
+{ // la pelicula de una sola copia que se pega en la TV va antes en la busqueda de otra copia
+  const T = Date.now(), S = {}; for (const [u, y, o] of [['http://a/n', 2026, {}], ['http://a/q', 1999, { appMal: 1 }], ['http://a/l', 1998, { med: { m: 6, v: 2 } }]]) S[u] = Object.assign({ url: u, title: 'Pelicula ' + u.slice(-1).repeat(5) + ' (' + y + ')', year: y, ok: T, fails: 0 }, o)
+  const o = g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', {}, 5)
+  ok(o.length === 3 && o[0].queja && o[1].queja && !o[2].queja, 'objetivo: primero las peliculas que se pegan')
+}
 { // mp4: lo mismo, saltando de caja en caja; y la velocidad solo en lo pesado
   const M = require('./medidor.cjs'), caja = (n, ...h) => { const c = Buffer.concat(h), t = Buffer.alloc(8); t.writeUInt32BE(c.length + 8, 0); t.write(n, 4, 'latin1'); return Buffer.concat([t, c]) }
   const mv = Buffer.alloc(100); mv.writeUInt32BE(1000, 12); mv.writeUInt32BE(6000000, 16)

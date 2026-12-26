@@ -2358,10 +2358,10 @@ function titulosObjetivo(items, pin, now, baseFn, tipoFn, buscados, max) {
     const sinExt = titulo.replace(/\.(mp4|mkv|avi|webm|m3u8?)$/i, '').trim()
     const tituloLimpio = sub ? sinExt.replace(/\b(?:19|20)\d\d\b/g, ' ').replace(/\s*\b(?:\d{3,4}p\b.*|cam\b.*|sub(?:s|titulad[oa]s?)?\b.*)$/i, '').replace(/\s+/g, ' ').trim() || sinExt : sinExt
     if (tituloLimpio.length < 4) continue
-    const tipo = tipoFn(ref)
-    cand.push({ k, titulo: tituloLimpio, tipo, riesgo, anio: anioDe(ref) || 0, ...(sub ? { sub: true } : {}) })
+    const tipo = tipoFn(ref), queja = !riesgo && tipo === 'peliculas' && (ref.appMal > 0 || Medidor.lenta(ref.med)) // una sola copia y ademas se pega: es la que mas necesita otra
+    cand.push({ k, titulo: tituloLimpio, tipo, riesgo, anio: anioDe(ref) || 0, ...(sub ? { sub: true } : {}), ...(queja ? { queja: true } : {}) })
   }
-  const peso = c => (c.riesgo ? 100000 : 0) + (c.sub ? 50000 : 0) + (c.tipo === 'peliculas' ? 30000 : c.tipo === 'series' ? 20000 : 0) + c.anio
+  const peso = c => (c.riesgo ? 100000 : 0) + (c.queja ? 80000 : 0) + (c.sub ? 50000 : 0) + (c.tipo === 'peliculas' ? 30000 : c.tipo === 'series' ? 20000 : 0) + c.anio
   cand.sort((a, b) => peso(b) - peso(a))
   return cand.slice(0, max)
 }

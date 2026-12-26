@@ -281,7 +281,7 @@
   function reproducir(c, lista, inicio) { Rep.abrir(c, lista, inicio) }
   const Rep = (function () {
     // Una pelicula pesada o de un servidor lento puede tardar: se le da mas tiempo que a un canal, y solo se abandona si deja de avanzar.
-    const VOD_ESPERA = 60, VOD_OTRA = 30, VOD_AVISO = 8, VOD_VUELTAS = 2, VOD_NEGRO = 25
+    const VOD_ESPERA = 60, VOD_OTRA = 30, VOD_AVISO = 15, VOD_VUELTAS = 2, VOD_NEGRO = 25
     let corre = false, tCorre, luego = 0, dicho = {}, agotado = false, lleva = 0, tLento, c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
     const vivo = () => !D.vod(c), h = s => { s = Math.max(0, Math.floor(s / 1000)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + D.dos(m % 60) : m) + ':' + D.dos(s % 60) }
     const cap = () => c.sn ? D.episodios(c.sn) : [], audio = () => D.cap(c), sigCap = () => { if (audio()) return D.sigueCap(c); const l = cap(), k = l.indexOf(c); return k >= 0 ? l[k + 1] : null }
@@ -324,7 +324,7 @@
     } // AVPlay a veces se queda cargando sin avisar
     /** Mientras no hay imagen se ve la portada, no una pantalla negra. */
     function tapar(si) { const e = $('tapa'); if (!e) return; if (!si || audio()) { e.className = 'oculta'; return } if (e.className) { e.innerHTML = D.vod(c) ? portada(c) : '<div class="port propio"></div>'; e.className = '' } }
-    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => decir('Está tardando: el archivo es pesado o el servidor va lento. Sigue cargando…'), VOD_AVISO * 1000) }
+    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => decir(fi + 1 < fuentes.length ? 'Va lento. Si no parte, pruebo otra fuente sola…' : 'El servidor de esta película va lento ahora. Sigo cargando, no hace falta que hagas nada…'), VOD_AVISO * 1000) }
     function yaCarga() { clearTimeout(tLento); clearTimeout(tEstanca); if (!vivo()) decir('') }
     function cargarFuente(pos, directo) {
       // directo: si se quedo en negro al partir por la mitad, el segundo intento parte del principio y salta cuando ya hay imagen.
