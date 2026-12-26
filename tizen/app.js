@@ -282,7 +282,7 @@
   const Rep = (function () {
     // Una pelicula pesada o de un servidor lento puede tardar: se le da mas tiempo que a un canal, y solo se abandona si deja de avanzar.
     const VOD_ESPERA = 60, VOD_OTRA = 30, VOD_AVISO = 15, VOD_VUELTAS = 2, VOD_NEGRO = 25
-    let corre = false, tCorre, luego = 0, dicho = {}, agotado = false, lleva = 0, tLento, c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
+    let corre = false, tCorre, luego = 0, dicho = {}, pedidas = {}, agotado = false, lleva = 0, tLento, c, lista, fuentes, fi, vueltas, visible, zona, bj, bs, tOcultar, tEstanca, tOk, tReint, tSalto, tGuardar, destino = null, t0, empezo, sub, tSub, msj, subsOn, eligio, ultimo, seguras, apagaA = 0, elegido = 0, tApaga, tVela, dice = '', dormido = false
     const vivo = () => !D.vod(c), h = s => { s = Math.max(0, Math.floor(s / 1000)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + D.dos(m % 60) : m) + ':' + D.dos(s % 60) }
     const cap = () => c.sn ? D.episodios(c.sn) : [], audio = () => D.cap(c), sigCap = () => { if (audio()) return D.sigueCap(c); const l = cap(), k = l.indexOf(c); return k >= 0 ? l[k + 1] : null }
     const decir = (t, ms) => { msj.textContent = t; msj.classList.toggle('oculta', !t); clearTimeout(decir.t); if (t && ms) decir.t = setTimeout(() => msj.classList.add('oculta'), ms) }
@@ -303,7 +303,7 @@
     const proteger = si => { try { const a = window.webapis.appcommon; a.setScreenSaver(si ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON) } catch (e) { /* navegador */ } }
 
     function poner(x, desde) {
-      dormido = false; parar(); dicho = {}; c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
+      dormido = false; parar(); dicho = {}; pedidas = {}; c = x; fuentes = [x.u]; seguras = !Motor.bloqueada(x.u); fi = 0; vueltas = 0; eligio = false; D.verReciente(x); decir(''); sub.textContent = ''; $('disco').className = audio() ? '' : 'oculta'; $('disco').innerHTML = audio() ? '<div style="background-image:url(\'' + esc(c.pod.l.replace('400x400', '600x600')) + '\')"></div>' : ''
       D.respaldosDe(x).then(l => { if (c === x) { for (const u of l) if (fuentes.indexOf(u) < 0) fuentes.push(u); if (visible) pintar(); if (!seguras) { const k = fuentes.findIndex(u => !Motor.bloqueada(u)); if (k >= 0) { fi = k; cargarFuente(D.avance(x) < 0.95 ? D.pos(x) : 0) } else soloApp() } } })
       if (seguras) cargarFuente(desde ? 0 : D.avance(x) < 0.95 ? D.pos(x) : 0); mostrarCtl(); velar()
       tGuardar = setInterval(guardar, 10000)
@@ -324,7 +324,20 @@
     } // AVPlay a veces se queda cargando sin avisar
     /** Mientras no hay imagen se ve la portada, no una pantalla negra. */
     function tapar(si) { const e = $('tapa'); if (!e) return; if (!si || audio()) { e.className = 'oculta'; return } if (e.className) { e.innerHTML = D.vod(c) ? portada(c) : '<div class="port propio"></div>'; e.className = '' } }
-    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => decir(fi + 1 < fuentes.length ? 'Va lento. Si no parte, pruebo otra fuente sola…' : 'El servidor de esta película va lento ahora. Sigo cargando, no hace falta que hagas nada…'), VOD_AVISO * 1000) }
+    /** Busqueda urgente: el nucleo prueba otras copias de esta pelicula. Si sigue sin imagen cuando llega una buena, cambia sola; si ya partio, queda de reserva. */
+    function pedirOtra() {
+      const u = fuentes[fi], x = c; if (vivo() || audio() || c.sn || pedidas[u]) return; pedidas[u] = 1
+      D.otraCopia(u).then(l => {
+        if (c !== x) return
+        const n = l.filter(q => fuentes.indexOf(q) < 0); if (n.length) fuentes.splice.apply(fuentes, [fi + 1, 0].concat(n))
+        const esperando = !$('gira').classList.contains('oculta') && fuentes[fi] === u
+        if (n.length && (esperando || agotado)) { clearTimeout(tReint); vueltas = 0; otraFuente('lento'); decir('Encontré otra copia. Cambio ahora…', 4000) }
+        else if (esperando && !n.length && fi + 1 >= fuentes.length) decir('No encontré otra copia que funcione ahora. Sigo intentando con esta…')
+        if (visible) pintar()
+      })
+    }
+    function avisarLento() { clearTimeout(tLento); if (!vivo()) tLento = setTimeout(() => { avisoLento(); pedirOtra() }, VOD_AVISO * 1000) }
+    function avisoLento() { decir(fi + 1 < fuentes.length ? 'Va lento. Si no parte, pruebo otra fuente sola…' : c.sn || audio() || pedidas[fuentes[fi]] ? 'El servidor va lento ahora. Sigo cargando…' : 'El servidor va lento. Sigo cargando y busco otra copia…') }
     function yaCarga() { clearTimeout(tLento); clearTimeout(tEstanca); if (!vivo()) decir('') }
     function cargarFuente(pos, directo) {
       // directo: si se quedo en negro al partir por la mitad, el segundo intento parte del principio y salta cuando ya hay imagen.
@@ -342,7 +355,7 @@
       if (fi + 1 < fuentes.length) { fi++; decir('Probando otra fuente', 3000); cargarFuente(pos); return }
       if (fuentes.every(Motor.bloqueada)) { soloApp(); return }
       const R = D.reglas(); if (vivo() && vueltas < R.intentos) { const s = R.esperas[Math.min(vueltas++, R.esperas.length - 1)]; fi = 0; gira(false); decir('Sin señal. Reintento en ' + s + ' segundos'); tReint = setTimeout(() => { decir(''); cargarFuente(0) }, s * 1000); return }
-      if (!vivo() && vueltas < VOD_VUELTAS) { vueltas++; fi = 0; tapar(true); gira(true); decir('Se cortó la carga. Lo intento de nuevo…'); tReint = setTimeout(() => cargarFuente(pos, negro), 3000); return }
+      if (!vivo() && vueltas < VOD_VUELTAS) { pedirOtra(); vueltas++; fi = 0; tapar(true); gira(true); decir('Se cortó la carga. Lo intento de nuevo…'); tReint = setTimeout(() => cargarFuente(pos, negro), 3000); return }
       if (!vivo()) agotado = true
       gira(false); decir(vivo() ? 'Este canal no tiene señal ahora. Cambia de canal con las flechas arriba y abajo.' : 'Este título no responde ahora. Pulsa OK para intentarlo de nuevo o Volver para elegir otro.')
     }

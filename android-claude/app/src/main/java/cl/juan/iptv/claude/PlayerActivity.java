@@ -77,7 +77,17 @@ public class PlayerActivity extends FragmentActivity {
     private long inicio = 0, primerCuadroMs = 0;
     private final Runnable marcarOk = () -> { reporte.add(fuentes.get(idx), "ok", MECANISMO, primerCuadroMs); intentos = 0; };
     private final Espera espera = new Espera();
-    private final Runnable avisarLento = () -> { if (vod && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) mostrar(Espera.LENTO, 60_000); };
+    private final Runnable avisarLento = () -> { if (vod && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { mostrar(Espera.LENTO, 60_000); pedirOtra(); } };
+    private final java.util.Set<String> pedidas = new java.util.HashSet<>();
+    /** Pide otra copia al núcleo; si al llegar sigue sin cargar, cambia sola. */
+    private void pedirOtra() {
+        if (remoto || idx >= fuentes.size()) return; final String u = fuentes.get(idx); final int cual = idActual; if (!pedidas.add(u)) return;
+        hilo.execute(() -> { final List<String> l = datos.otraCopia(u); ui.post(() -> {
+            if (idActual != cual || jugador == null || l.isEmpty()) return;
+            int k = idx + 1; for (String x : l) if (!fuentes.contains(x)) fuentes.add(Math.min(k++, fuentes.size()), x);
+            if (k > idx + 1 && !remoto && idx < fuentes.size() && u.equals(fuentes.get(idx)) && jugador.getPlaybackState() == Player.STATE_BUFFERING) fallo("Encontré otra copia. Cambio ahora…");
+        }); });
+    }
     private final Runnable marcarEstancado = () -> {
         if (vod && espera.avanza(jugador)) { vigilar(); return; } // sigue bajando: no se abandona
         reporte.add(fuentes.get(idx), "estanca", MECANISMO);

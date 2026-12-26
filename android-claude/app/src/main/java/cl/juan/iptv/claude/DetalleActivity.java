@@ -79,7 +79,17 @@ public class DetalleActivity extends androidx.fragment.app.FragmentActivity {
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
     private final Runnable marcarOk = () -> { if (actual != null && idx < fuentes.size()) reporte.add(fuentes.get(idx), "ok", "media3", primerCuadroMs); };
     private final Espera espera = new Espera();
-    private final Runnable avisarLento = () -> { if (barraEst != null && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) barraEst.setText(Espera.LENTO); };
+    private final Runnable avisarLento = () -> { if (barraEst != null && jugador != null && jugador.getPlaybackState() == Player.STATE_BUFFERING) { barraEst.setText(Espera.LENTO); pedirOtra(); } };
+    private final java.util.Set<String> pedidas = new java.util.HashSet<>();
+    /** Pide otra copia al núcleo; si al llegar sigue sin cargar, cambia sola. */
+    private void pedirOtra() {
+        if (remoto || actual == null || idx >= fuentes.size()) return; final String u = fuentes.get(idx); final Datos.Canal cual = actual; if (!pedidas.add(u)) return;
+        hilo.execute(() -> { final List<String> l = datos.otraCopia(u); ui.post(() -> {
+            if (actual != cual || jugador == null || l.isEmpty()) return;
+            int k = idx + 1; for (String x : l) if (!fuentes.contains(x)) fuentes.add(Math.min(k++, fuentes.size()), x);
+            if (k > idx + 1 && !remoto && idx < fuentes.size() && u.equals(fuentes.get(idx)) && jugador.getPlaybackState() == Player.STATE_BUFFERING) siguienteFuente();
+        }); });
+    }
     private void vigilar() { ui.removeCallbacks(this.marcarEstancado); ui.postDelayed(this.marcarEstancado, actual != null && esVod(actual) ? Espera.limite(idx + 1 < fuentes.size()) : 12_000); }
     private final Runnable marcarEstancado = () -> { if (actual != null && esVod(actual) && espera.avanza(jugador)) { vigilar(); return; } if (idx < fuentes.size()) reporte.add(fuentes.get(idx), "estanca", "media3"); siguienteFuente(); };
     private final Runnable guardar = new Runnable() { @Override public void run() {

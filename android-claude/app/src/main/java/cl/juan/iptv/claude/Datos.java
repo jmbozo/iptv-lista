@@ -207,6 +207,23 @@ final class Datos {
         try { return nucleo.getJSONObject("reproduccion"); } catch (Exception e) { return new JSONObject(); }
     }
 
+    /** Búsqueda urgente: el núcleo prueba en el momento otras copias de una película que no carga. Vacía si no hay o no contesta. Fuera del hilo principal. */
+    List<String> otraCopia(String u) {
+        List<String> r = new ArrayList<>(); String url = urlReportes(); if (url == null || !url.endsWith("/reporte")) return r;
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url.substring(0, url.length() - 8) + "/otra").openConnection();
+            c.setConnectTimeout(8000); c.setReadTimeout(30000); c.setRequestMethod("POST"); c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream o = c.getOutputStream()) { o.write(new JSONObject().put("u", u).toString().getBytes("UTF-8")); }
+            if (c.getResponseCode() != 200) return r;
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] q = new byte[4096]; int n;
+            try (java.io.InputStream e = c.getInputStream()) { while ((n = e.read(q)) > 0 && b.size() < 65536) b.write(q, 0, n); }
+            JSONArray l = new JSONObject(b.toString("UTF-8")).optJSONArray("urls");
+            for (int i = 0; l != null && i < l.length() && r.size() < 5; i++) { String x = l.optString(i, ""); if (x.startsWith("http://") || x.startsWith("https://")) r.add(x); }
+        } catch (Exception e) { /* sin PC no hay búsqueda urgente: sigue con lo que hay */ } finally { if (c != null) c.disconnect(); }
+        return r;
+    }
+
     String urlReportes() {
         try {
             String u = nucleo.getJSONObject("reportes").optString("url", "");

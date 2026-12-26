@@ -12,6 +12,7 @@ let RESPALDOS_INFO = null // resultado del buscador de respaldos en la ronda
 let CANALES_INFO = null // resumen de respaldos de canales en vivo
 let NUEVAS_RONDA = 0 // fuentes nuevas que dieron las busquedas en esta ronda
 const Memoria = require('./memoria.cjs') // guarda la memoria del motor ocupando menos
+const Urgente = require('./urgente.cjs') // otra copia al instante para la pelicula que se pega
 const Medidor = require('./medidor.cjs') // idioma real, peso y velocidad de las peliculas
 const Reparto = require('./reparto.cjs') // cuanto prueba cada tipo
 const Series = require('./series.cjs') // buscador de series
@@ -676,18 +677,6 @@ async function getBytes(url, range, timeout = 14000, max = 512, conOrigen = fals
   const ct = (r.headers.get('content-type') || '').toLowerCase()
   const body = await readLimited(r, max)
   return { status: r.status, body, ct, cors: corsPermite(r.headers.get('access-control-allow-origin')) }
-}
-
-/** Trozo de un archivo para el medidor: { b, total, ms } (ms desde el primer dato). En las pruebas de velocidad, lo que alcance a llegar sirve. */
-async function rangoMedidor(url, desde, bytes, ms) {
-  const c = new AbortController(), reloj = setTimeout(() => c.abort(), ms), partes = []; let n = 0, t0 = 0, total = 0
-  try {
-    const r = await fetch(url, { headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)', range: 'bytes=' + desde + '-' + (desde + bytes - 1) }, signal: c.signal })
-    if (r.status !== 206) throw new Error('HTTP ' + r.status + ' sin rango')
-    total = +((r.headers.get('content-range') || '').split('/')[1]) || 0
-    for await (const d of r.body) { if (!t0) t0 = Date.now(); partes.push(Buffer.from(d)); n += d.length; if (n >= bytes) break }
-  } catch (e) { if (!n || bytes < 1e6) throw e } finally { clearTimeout(reloj); c.abort() }
-  return { b: Buffer.concat(partes), total, ms: t0 ? Date.now() - t0 : 0 }
 }
 
 function isHtml(body, ct) {
@@ -1909,6 +1898,7 @@ async function run() {
   for (const f of FIXED_FEEDS) addFeed(state, { ...f, origen: f.origen, confianza: 2 })
   const personales = loadExtraFeeds(state)
   const github = await discoverGitHub(state, errors)
+  let urgentes = 0 // copias que hallo la busqueda urgente y pasan a ser respaldo fijo
   const motor = (id, seg, respaldo, fn) => Supervisor.vigilar(state, id, fn, { ms: seg * 1000, respaldo, errores: errors, ahora: now })
   const fuentes = await motor('Fuentes', 150, { nuevos: 0 }, () => discoverFuentes(state, errors))
   NUEVAS_RONDA = 0
@@ -1920,6 +1910,7 @@ async function run() {
   // Retroalimentacion: lo que las apps vieron de verdad al reproducir (archivo fuera del repositorio, lo llena receptor.cjs).
   RETRO_INFO = null
   try {
+    try { urgentes = Urgente.aplicar(fs.readFileSync(path.join(__dirname, '..', 'halladas.jsonl'), 'utf8'), items, now) } catch { /* todavia no hubo urgencias */ }
     const Retro = require('./retro.cjs'), fr = process.env.IPTV_REPORTES || path.join(__dirname, '..', 'reportes-app.jsonl')
     if (fs.existsSync(fr)) {
       const txt = fs.readFileSync(fr, 'utf8')
@@ -2015,6 +2006,11 @@ async function run() {
         const conf = new Set(cubos[k].filter(x => x.fuente === FUENTE_CINE && !x.checked).slice(0, Math.round(quotas[k] * 0.2)))
         if (conf.size) { due.push(...conf); quotas[k] -= conf.size; cubos[k] = cubos[k].filter(x => !conf.has(x)) }
       }
+      // Peliculas con una sola copia: sus otros enlaces sin probar van antes, y primero los de las que se pegan.
+      if (k === 'peliculas') try {
+        const libres = new Set(cubos[k]), f = new Set(Urgente.faltos(Object.values(items).filter(x => tipoCandidato(x) === 'peliculas'), { anio: anioDe, titulosEs: state.titulosEs }).filter(x => libres.has(x)).slice(0, Math.round(quotas[k] * 0.3)))
+        if (f.size) { due.push(...f); quotas[k] -= f.size; cubos[k] = cubos[k].filter(x => !f.has(x)) }
+      } catch (e) { errors.push('Respaldos de películas: ' + (e && e.message || 'error')) }
       // 80% por prioridad: peliculas por anio de mas nuevo a mas viejo, luego hispanas y actualidad.
       const reserva = Math.floor(quotas[k] * 0.2)
       const top = cubos[k].slice().sort((a, b) => {
@@ -2243,7 +2239,7 @@ async function run() {
   const medidor = motor('Medidor', 75, null, () => {
     const pub = live.filter(x => tipoCandidato(x) === 'peliculas'), l = new Map()
     for (const x of pub) for (const c of [x].concat(porBase.get(claveRespaldo(x)) || [])) if (!l.has(c.url)) l.set(c.url, { it: c, clave: Medidor.clave({ t: c.title, y: anioDe(c) }), y: anioDe(c) })
-    return Medidor.ronda([...l.values()], { ahora: now, max: LIMITES.medidorPorRonda || 40, ms: 45000, hilos: 4, rango: rangoMedidor })
+    return Medidor.ronda([...l.values()], { ahora: now, max: LIMITES.medidorPorRonda || 40, ms: 45000, hilos: 4, rango: Medidor.rango })
   })
   const podcasts = Promise.resolve().then(() => require('./podcasts.cjs').ronda(__dirname, { ms: 45000, max: 60, hilos: 5 })).catch(e => ({ error: e && e.message || 'error' }))
   // Años: busca el de las peliculas que no lo traen (antes de categorizar, porque las categorias por año lo usan).
@@ -2292,6 +2288,13 @@ async function run() {
     const CatM = require('./categorias.cjs'), gsM = CatM.gruposSerie(catalog.datos), juntas = Medidor.juntar(catalog.datos, u => items[u], x => CatM.tipo(x, gsM) === 'pelicula')
     report.medidor = Object.assign(report.medidor || { medidas: 0, falla: true }, { juntas, soloSub: catalog.datos.filter(x => x.su && !x.du).length })
   } catch (e) { errors.push('Medidor: ' + (e && e.message || 'error')) }
+  // Otros enlaces conocidos de cada pelicula, para el receptor (busqueda urgente). Fuera del repositorio.
+  try {
+    const CatU = require('./categorias.cjs'), gsU = CatU.gruposSerie(catalog.datos)
+    const ind = Urgente.indice(catalog.datos, Object.values(items).filter(x => tipoCandidato(x) === 'peliculas'), { anio: anioDe, titulosEs: state.titulosEs, esPeli: x => CatU.tipo(x, gsU) === 'pelicula', bloqueado: x => bloqueado(x.group, x.title, x.fuente, x.pais, x.url, x.region) })
+    const fijas = Urgente.sumar(catalog.datos, ind, u => items[u])
+    fs.writeFileSync(path.join(__dirname, '..', 'candidatas.json'), JSON.stringify(ind)); report.urgente = { conCandidatas: Object.keys(ind).length, halladas: urgentes, respaldos: fijas }
+  } catch (e) { errors.push('Urgente: ' + (e && e.message || 'error')) }
   save('catalogo.json', JSON.stringify(catalog.datos))
   try {
     const nv = require('./corto.cjs').escribir(catalog.datos, __dirname, { novedades: state.novedades || (state.novedades = {}), ahora: now, desde: u => items[u] && items[u].first }).novedades, cu = e => nv.filter(x => x.e === e).length

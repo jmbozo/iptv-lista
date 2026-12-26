@@ -768,6 +768,21 @@ ok(require('./corto.cjs').armar([{ t: 'A', u: 'http://a/1.mp4', l: 'http://es.we
   const o = g.titulosObjetivo(S, {}, T, q => q, () => 'peliculas', {}, 5)
   ok(o.length === 3 && o[0].queja && o[1].queja && !o[2].queja, 'objetivo: primero las peliculas que se pegan')
 }
+{ // busqueda urgente de otra copia
+  const U = require('./urgente.cjs'), T = Date.now(), it = (url, title, o) => Object.assign({ url, title, year: +/\d{4}/.exec(title)[0], checked: T, ok: 0, fails: 0 }, o)
+  const P = [it('http://a.io/1.mp4', 'Peli (2015)', { ok: T }), it('http://b.io/2.mkv', 'PELI (2015) [Latino]', { checked: 0 }), it('http://c.io/3.mp4', 'Movie (2015)', { checked: 0 }), it('http://d.io/4.mp4', 'Peli (2015)', { fails: 9, motivo: 'no_encontrado' }), it('http://e.io/5.mp4', 'Peli (1990)', { checked: 0 }), ...Array.from({ length: 40 }, (_, k) => k).map(k => it('http://muerta.io/' + k + '.mp4', 'Peli (2015)', { fails: 1, motivo: 'sin_respuesta' }))]
+  const titulosEs = { 'peli|2015': { n: 'Peli', p: '/x.jpg' }, 'movie|2015': { n: '', p: '/x.jpg' } }, o = { anio: x => x.year, titulosEs, esPeli: () => true }
+  const I = U.indice([{ t: 'Peli (2015)', y: 2015, u: 'http://a.io/1.mp4', a: [] }], P, o)
+  ok(Object.values(I).join() === 'http://b.io/2.mkv,http://c.io/3.mp4', 'urgente: junta la misma pelicula con otro nombre y descarta otro año, enlaces muertos y servidores muertos')
+  const dS = [{ u: 'p', a: [] }], iS = { p: ['s', 'm', 'q'] }, sS = { s: { ok: T, fails: 0, title: 'X' }, m: { ok: 0, fails: 2, title: 'X' }, q: { ok: T, fails: 0, title: 'X sub español' } }
+  ok(U.sumar(dS, iS, u => sS[u]) === 1 && dS[0].a.join() === 's' && iS.p.join() === 'm,q', 'urgente: la copia sana conocida queda de respaldo fijo; la subtitulada y la caida no')
+  ok(U.faltos(P.slice(0, 5), o).map(x => x.url).sort().join() === 'http://b.io/2.mkv,http://c.io/3.mp4', 'urgente: lo que falta probar de las que tienen una sola copia')
+  const items = {}; for (const x of P) items[x.url] = Object.assign({}, x, { checked: T - 1000 })
+  ok(U.aplicar(JSON.stringify({ t: T, u: 'http://b.io/2.mkv', med: { t: T, gb: 1, es: 1 } }) + '\nbasura\n' + JSON.stringify({ t: T, u: 'http://no.existe/x.mp4' }), items, T) === 1 && items['http://b.io/2.mkv'].ok === T && items['http://b.io/2.mkv'].med.es === 1, 'urgente: lo hallado queda como respaldo y no se inventan enlaces')
+  const ftyp = Buffer.alloc(4096); ftyp.write('ftyp', 4, 'latin1'); const texto = async u => { if (/buena/.test(u)) return '#EXTM3U'; throw new Error('HTTP 404') }
+  U.buscar(['http://x.io/mala.m3u8', 'http://y.io/buena.m3u8', 'http://z.io/a.mp4'], { de: 'http://a.io/1.mp4', texto, rango: async () => ({ b: ftyp, total: 9e8, ms: 5 }), respiro: 20 }).then(r => ok(r.urls.length === 1 && r.urls[0].u === 'http://y.io/buena.m3u8' && r.probadas === 3, 'urgente: devuelve solo lo que de verdad abre'))
+  U.buscar([], {}).then(r => ok(!r.urls.length && r.ms < 50, 'urgente: sin candidatas contesta al tiro'))
+}
 { // mp4: lo mismo, saltando de caja en caja; y la velocidad solo en lo pesado
   const M = require('./medidor.cjs'), caja = (n, ...h) => { const c = Buffer.concat(h), t = Buffer.alloc(8); t.writeUInt32BE(c.length + 8, 0); t.write(n, 4, 'latin1'); return Buffer.concat([t, c]) }
   const mv = Buffer.alloc(100); mv.writeUInt32BE(1000, 12); mv.writeUInt32BE(6000000, 16)

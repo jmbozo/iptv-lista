@@ -51,6 +51,18 @@ function idioma(p, titulo) {
   return 0
 }
 
+/** Trozo de un archivo para el medidor: { b, total, ms } (ms desde el primer dato). En las pruebas de velocidad, lo que alcance a llegar sirve. */
+async function rango(url, desde, bytes, ms) {
+  const c = new AbortController(), reloj = setTimeout(() => c.abort(), ms), partes = []; let n = 0, t0 = 0, total = 0
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'IPTV-lista/1.0 (uso personal)', range: 'bytes=' + desde + '-' + (desde + bytes - 1) }, signal: c.signal })
+    if (r.status !== 206) throw new Error('HTTP ' + r.status + ' sin rango')
+    total = +((r.headers.get('content-range') || '').split('/')[1]) || 0
+    for await (const d of r.body) { if (!t0) t0 = Date.now(); partes.push(Buffer.from(d)); n += d.length; if (n >= bytes) break }
+  } catch (e) { if (!n || bytes < 1e6) throw e } finally { clearTimeout(reloj); c.abort() }
+  return { b: Buffer.concat(partes), total, ms: t0 ? Date.now() - t0 : 0 }
+}
+
 // ---- medir una copia ----
 // Las pruebas de velocidad van de a una: dos a la vez se quitan conexion y salen lentas sin serlo (medido 26-12-2026).
 let cola = Promise.resolve()
@@ -144,4 +156,4 @@ function juntar(datos, item, esPeli, max = 4) {
 /** Misma pelicula = mismo titulo limpio y mismo año. Sin año no se junta: hay muchas peliculas distintas con el mismo nombre. */
 function clave(x) { const t = simple(x.te || require('./titulos.cjs').limpiar(x.t, 'p', x.y)); return t.length > 1 && x.y ? t + '|' + x.y : '' }
 
-module.exports = { leerMkv, leerMp4, idioma, medir, elegir, ronda, costo, ajuste, juntar, clave, soloSub, lenta, resumen }
+module.exports = { rango, leerMkv, leerMp4, idioma, medir, elegir, ronda, costo, ajuste, juntar, clave, soloSub, lenta, resumen }

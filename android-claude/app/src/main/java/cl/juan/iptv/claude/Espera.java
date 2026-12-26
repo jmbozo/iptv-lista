@@ -13,8 +13,8 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
  */
 final class Espera {
     static final int VUELTAS = 2;
-    static final long AVISO_MS = 8_000;
-    static final String LENTO = "Está tardando: el archivo es pesado o el servidor va lento. Sigue cargando…";
+    static final long AVISO_MS = 15_000;
+    static final String LENTO = "El servidor va lento. Sigo cargando y busco otra copia…";
     private long bajado;
 
     /** Cuánto se espera sin avance: menos si queda otra fuente que probar. */
